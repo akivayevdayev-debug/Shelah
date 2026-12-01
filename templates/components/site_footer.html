@@ -6,8 +6,8 @@
     so the columns never change shape between pages. The home page includes
     it as the last child of #homeGrid. Styles: static/css/site-footer.css. -#}
 {%- macro footer_link(slug, key, href=None) -%}
-<li><a href="{{ href or '/' ~ slug }}" class="site-footer-link"{% if current == slug %} aria-current="page"{% endif %}
-        {{ lang_attrs(key) }}>{{ _(key) }}</a></li>
+<a href="{{ href or '/' ~ slug }}" class="site-footer-link"{% if current == slug %} aria-current="page"{% endif %}
+        {{ lang_attrs(key) }}>{{ _(key) }}</a>
 {%- endmacro -%}
 <footer class="site-footer">
     <div class="site-footer-inner">
@@ -25,27 +25,27 @@
             <div class="site-footer-col">
                 <h2 class="site-footer-heading" {{ lang_attrs('site_footer.explore') }}>{{ _('site_footer.explore') }}</h2>
                 <ul>
-                    {{ footer_link('siddur', 'site_footer.siddur') }}
-                    {{ footer_link('glossary', 'site_footer.glossary') }}
+                    <li>{{ footer_link('siddur', 'site_footer.siddur') }}</li>
+                    <li>{{ footer_link('glossary', 'site_footer.glossary') }}</li>
                 </ul>
             </div>
             <div class="site-footer-col">
                 <h2 class="site-footer-heading" {{ lang_attrs('site_footer.about_section') }}>{{ _('site_footer.about_section') }}</h2>
                 <ul>
-                    {{ footer_link('about', 'site_footer.about') }}
-                    {{ footer_link('help', 'site_footer.help') }}
-                    {{ footer_link('accessibility', 'site_footer.accessibility') }}
+                    <li>{{ footer_link('about', 'site_footer.about') }}</li>
+                    <li>{{ footer_link('help', 'site_footer.help') }}</li>
+                    <li>{{ footer_link('accessibility', 'site_footer.accessibility') }}</li>
                 </ul>
             </div>
             <div class="site-footer-col">
                 <h2 class="site-footer-heading" {{ lang_attrs('site_footer.legal') }}>{{ _('site_footer.legal') }}</h2>
                 <ul>
-                    {{ footer_link('terms', 'site_footer.terms_of_service') }}
-                    {{ footer_link('privacy', 'site_footer.privacy_policy') }}
-                    {{ footer_link('ai-disclosure', 'site_footer.ai_disclosure') }}
-                    {{ footer_link('acceptable-use', 'site_footer.acceptable_use') }}
-                    {{ footer_link('dmca', 'site_footer.dmca') }}
-                    {{ footer_link('licenses', 'site_footer.licenses') }}
+                    <li>{{ footer_link('terms', 'site_footer.terms_of_service') }}</li>
+                    <li>{{ footer_link('privacy', 'site_footer.privacy_policy') }}</li>
+                    <li>{{ footer_link('ai-disclosure', 'site_footer.ai_disclosure') }}</li>
+                    <li>{{ footer_link('acceptable-use', 'site_footer.acceptable_use') }}</li>
+                    <li>{{ footer_link('dmca', 'site_footer.dmca') }}</li>
+                    <li>{{ footer_link('licenses', 'site_footer.licenses') }}</li>
                 </ul>
             </div>
         </nav>

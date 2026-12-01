@@ -10352,7 +10352,7 @@ function hasParenthetical(text) {
         // "Genesis 1:3" -> { chapterRef: "Genesis 1", segment: "3" }; null for a
         // ref with no single trailing segment ("Genesis 1", "Genesis 1:3-5").
         function verseInChapter(ref) {
-            const match = /^([^:]+?)\s*:\s*(\d+)$/.exec(String(ref || '').replace(/\s+/g, ' ').trim());
+            const match = /^([^:]*[^:\s])\s*:\s*(\d+)$/.exec(String(ref || '').replace(/\s+/g, ' ').trim());
             return match ? { chapterRef: match[1], segment: match[2] } : null;
         }
 

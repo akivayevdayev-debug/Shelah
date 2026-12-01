@@ -85,7 +85,7 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:373fe5bc11f05bd5c30f9445021fa772f1b40cc77007574f487fc1c3e8641016"
+        "source": "sha256:b68795fdd8b1cf48ee371029953e7b6fdaefb8a4f6c1d8ef01a669b747b13cb6"
       },
       "topbar_shared.js": {
         "source": "sha256:9dcb1e3498ab88554d02c3a604ce488d328600d117d1d60ed3c65a4dc0dc105d"
@@ -107,7 +107,7 @@
         "citation-markers.js": "sha256:4a6039289400517dfa19bb0fff4aa4971c3e1191371ecd20b814f98e90693e6e",
         "citation-popover.js": "sha256:f75664f4b3a90721d426f3bbc4324eaf7abfcc6a9d0be5491719e9bec2791174",
         "commentary-preload.js": "sha256:3ebd68ac512e625f55f5522dd5cc283873b631d2794cee78cd60bf489a09442c",
-        "common-answers.js": "sha256:86fa4cd291bf9dee16748edb6ad074200f2af82f0a80d2cee05523cd1d9849de",
+        "common-answers.js": "sha256:00242fc1960216e13bec813d8d1052ae736feaa7c4619c46a3fbe20a41a96f6d",
         "conversation-api.js": "sha256:0b3a5f82781f4965af7a1058b1f4df1d0cebae70af64a7d682f0c2c3008553d9",
         "conversation-entry.js": "sha256:25f9b62da24bcf0965429fa8162bc3b9dfa348b17ce0fdfa0d898ef945d24677",
         "conversation-mini.js": "sha256:1647deb441429f0027fc5da64655cc897b856714abc7a5b6ede80113e46be3ac",
@@ -121,13 +121,13 @@
         "icons.js": "sha256:849e07bad74ea893eb2c8e5cfe1a5e211d64820d342ce52163c879517d2dca28",
         "main.js": "sha256:42ce684aa5b8a6c97a708153c390c24aafb08097e6037d9240b8bfde5206a63d",
         "minhag-setting.js": "sha256:3f6723cd6b45a227b97a2fc4dab06365e1da3ae5e01b367ab6c07dd40d8f1060",
-        "motion.js": "sha256:b86f09d23abd2171e9b85c2c9ce753b00e2be71e18b608e9ab885c6257679280",
+        "motion.js": "sha256:f425bdc000d8f1ed7fc8d4569ff7110269ca9060aa4f9f309ee9a22a49ac800b",
         "reader-ui.js": "sha256:afb5716e6b2112361fe652cc9efd2c6a4503ad9e560b898f0b00f992a4dc4fa8",
         "router.js": "sha256:0d047c46ceafc74c94158d9e13994ff59a61db4b5a0c56d2d5f331fe73a50ff8",
         "siddur-day.js": "sha256:90fc1ca893af55d80db83a1322b5e4c24c8c52c2fec2b10e17248032add6f3d5",
         "siddur-reader.js": "sha256:26b77e0be26044619e63ed9937786235fd7ec0d43d744ab9fb9243176d50a62d",
         "siddur.js": "sha256:7746a00c275469d8542c99dded357c30c06a8a16e8cc27e879bf75c91d40dcc7",
-        "source-cards.js": "sha256:f7119b86dae14a5fd5efd600c96bb4b59e52d9b1cc9f9ff4a43f3d3455fae653",
+        "source-cards.js": "sha256:bfb4641d2c917fcc0cbef3c8a71fc2a689eb1866105f96ff0a92b98883767ef2",
         "state.js": "sha256:2db1919d2ba9f9ba4f0b7ede3bf9b6634e8a73dd568a02fd27013cab4eb4fd5d",
         "text-versions.js": "sha256:0d1f35884b4946e9b66239e7b89740aff87166618f91ee0e2f74cee4d5e93bb8",
         "zmanim.js": "sha256:487d8b92dffcf41310ab5fe5503d963392c9c99f6f1eb07945eb1bfa805a6dbc"
@@ -144,11 +144,11 @@
         "js/i18n.js": "ecf7a5776dac",
         "js/language-menu.js": "daf666490723",
         "js/load-region.js": "cd7ccc80f956",
-        "js/main.js": "cd20ce7b4c55",
-        "js/motion.js": "98dd294f0471",
+        "js/main.js": "cfc06702db37",
+        "js/motion.js": "29230d2345e4",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
-        "js/shell.js": "7f610598961b",
+        "js/shell.js": "673508fd699d",
         "js/topbar_shared.js": "5011ef892701"
       },
       "unreached": []

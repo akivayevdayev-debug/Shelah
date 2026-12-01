@@ -24,7 +24,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
 
 RUN_TESTS=1
-[ "${1:-}" = "--no-tests" ] && RUN_TESTS=0
+[[ "${1:-}" = "--no-tests" ]] && RUN_TESTS=0
 
 PY="$ROOT/.venv/bin/python"
 FAILED=""
@@ -40,7 +40,7 @@ changed() {
 CHANGED="$(changed)"
 has() { printf '%s\n' "$CHANGED" | grep -Eq "$1"; }
 
-if [ -z "$CHANGED" ]; then
+if [[ -z "$CHANGED" ]]; then
     echo "Nothing changed against HEAD."
 fi
 
@@ -71,7 +71,7 @@ if has '^(templates/|static/js/)'; then
     TMP="$(mktemp -d /tmp/finish_fixture.XXXXXX)"
     git archive HEAD | tar -x -C "$TMP"
     printf '%s\n' "$CHANGED" | while IFS= read -r f; do
-        [ -f "$f" ] || continue
+        [[ -f "$f" ]] || continue
         mkdir -p "$TMP/$(dirname "$f")" && cp "$f" "$TMP/$f"
     done
     rm -rf "$TMP/static/min" && cp -R static/min "$TMP/static/min"
@@ -89,7 +89,7 @@ if has '^(templates/|static/js/)'; then
 fi
 
 # 4. graphify (cluster-only rewrites graph.html, which update deletes).
-if command -v graphify >/dev/null 2>&1 && [ -d graphify-out ]; then
+if command -v graphify >/dev/null 2>&1 && [[ -d graphify-out ]]; then
     step "graphify"
     graphify update . >/dev/null 2>&1 \
         && GRAPHIFY_VIZ_NODE_LIMIT=20000 graphify cluster-only . >/dev/null 2>&1 \
@@ -97,7 +97,7 @@ if command -v graphify >/dev/null 2>&1 && [ -d graphify-out ]; then
 fi
 
 # 5. Lint and tests
-if [ "$RUN_TESTS" = 1 ]; then
+if [[ "$RUN_TESTS" = 1 ]]; then
     step "ruff"
     "$ROOT/.venv/bin/ruff" check . -q || fail "ruff"
 
@@ -107,17 +107,17 @@ if [ "$RUN_TESTS" = 1 ]; then
     "$PY" -m pytest -q -p no:cacheprovider --no-cov \
         --deselect tests/test_shell_dom_fixture.py::test_fixture_is_the_page_the_server_renders \
         2>&1 | tail -3
-    [ "${PIPESTATUS[0]}" = 0 ] || fail "pytest"
+    [[ "${PIPESTATUS[0]}" = 0 ]] || fail "pytest"
 
     step "npm test"
     npm test --silent 2>&1 | grep -E '^ℹ (pass|fail)|^✖ ' | grep -v 'failing tests' | head -12
-    [ "${PIPESTATUS[0]}" = 0 ] || fail "npm test"
+    [[ "${PIPESTATUS[0]}" = 0 ]] || fail "npm test"
 fi
 
 # 6. Staged files
 step "staged"
 STAGED="$(git diff --cached --name-only)"
-if [ -n "$STAGED" ]; then
+if [[ -n "$STAGED" ]]; then
     git diff --cached --stat | tail -15
     printf '%s\n' "$STAGED" | grep -E ' [0-9]\.[A-Za-z0-9]*$' | sed 's/^/  WARNING iCloud conflict copy staged: /'
     printf '%s\n' "$STAGED" | grep -x 'DECISIONS.md' | sed 's/^/  WARNING never commit: /'
@@ -125,7 +125,7 @@ else
     echo "nothing staged"
 fi
 
-if [ -n "$FAILED" ]; then
+if [[ -n "$FAILED" ]]; then
     printf '\nFAILED:%b\n' "$FAILED"
     exit 1
 fi

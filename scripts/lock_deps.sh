@@ -22,7 +22,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 UPGRADE=()
-[ "${1:-}" = "--upgrade" ] && UPGRADE=(--upgrade)
+[[ "${1:-}" = "--upgrade" ]] && UPGRADE=(--upgrade)
 TARGET=(--python-platform x86_64-manylinux2014 --python-version 3.14)
 
 compile_keeping_preamble() {

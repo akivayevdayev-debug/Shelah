@@ -54,7 +54,7 @@ function strip(tokens, list, atStart) {
 export function questionKey(question, rules = EMPTY_RULES) {
     const variants = rules?.variants || {};
     const text = String(question ?? "")
-        .replace(/־/g, " ")
+        .replaceAll("־", " ")
         .normalize("NFD")
         .replace(MARK_RE, "")
         .replace(HEBREW_MARKS_RE, "")

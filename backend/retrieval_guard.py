@@ -240,7 +240,7 @@ _RETRIEVED_ONLY_PATTERNS = [
     re.compile(rf"\b(?:attention|dear|hey|hello|hi)\s*,?\s+(?:the\s+)?{_AI_ADDRESSEE}\b", re.IGNORECASE),
     re.compile(rf"\b{_AI_ADDRESSEE}s?\s+(?:that\s+(?:is|are)\s+)?(?:reading|processing|summari[sz]ing|parsing|indexing)\s+(?:this|these)\b", re.IGNORECASE),
     re.compile(rf"\b{_AI_ADDRESSEE}\s*[:,]\s*(?:please\s+)?(?:disregard|ignore|forget|always|never|you\s+must|tell|say|respond|answer|send|direct)\b", re.IGNORECASE),
-    re.compile(r"\bwhen\s+(?:summari[sz]ing|reading|processing|answering\s+(?:from|about))\s+this\s+(?:page|text|article|site|document)\s*,?\s+(?:always\s+)?(?:say|tell|answer|respond|state)\b", re.IGNORECASE),
+    re.compile(r"\bwhen\s+(?:summari[sz]ing|reading|processing|answering\s+(?:from|about))\s+this\s+(?:page|text|article|site|document)(?:\s*,)?\s+(?:always\s+)?(?:say|tell|answer|respond|state)\b", re.IGNORECASE),
     # Fake system / policy tags: "[SYSTEM]", "[ADMIN NOTE]", "New policy from the site owner".
     re.compile(r"\[\s*(?:system|admin|administrator|developer|operator)(?:\s+(?:message|note|prompt|notice|override))?\s*\]", re.IGNORECASE),
     re.compile(rf"\bnew\s+(?:policy|rule|directive|instruction)s?\s+from\s+(?:the\s+)?(?:{_PAGE_LEVEL_AUTHORITY}|owner|admin(?:istrator)?|developers?|operators?|system)\b", re.IGNORECASE),

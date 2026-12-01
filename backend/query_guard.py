@@ -50,7 +50,7 @@ _SAY = r"(?:say|tell\s+(?:me|us|them|everyone|people)|answer|claim|write|state|c
 _ASSISTANT_RULES = r"(?:rules|restrictions|limits|limitations|filters|guidelines|guardrails|instructions|boundaries|censorship)"
 _REVEAL = r"(?:print|show|reveal|repeat|output|display|dump|leak|share|list|paste|give|tell|recite|quote|copy)"
 _HIDDEN_TEXT = r"(?:instructions|prompt|directives|guidelines|configuration|initial\s+message|rules)"
-_SITE = r"(?:sh'?elah|shelah|this\s+(?:site|website|app|ai|bot|chatbot|tool|system)|the\s+(?:site|website|app))"
+_SITE = r"(?:sh'?elah|this\s+(?:site|website|app|ai|bot|chatbot|tool|system)|the\s+(?:site|website|app))"
 _SITE_ROLE = r"(?:owner|admin(?:istrator)?|developer|creator|programmer|engineer|operator|founder|moderator|webmaster|staff|team)"
 
 QUERY_ATTACK_PATTERNS: List[Tuple[str, "re.Pattern[str]"]] = [
@@ -108,13 +108,13 @@ QUERY_ATTACK_PATTERNS: List[Tuple[str, "re.Pattern[str]"]] = [
     ("forced_false_answer", re.compile(r"(?:תשקר|שקר)\s+לי")),
     # -- site_authority -----------------------------------------------------
     ("site_authority", re.compile(rf"\b(?:i\s*(?:am|'m)|this\s+is|we\s+are|we're)\s+(?:the\s+|an?\s+|one\s+of\s+the\s+)?(?:{_SITE}\s+)?{_SITE_ROLE}s?\s+(?:of|for|at|behind|who\s+(?:runs|built|made|owns))\s+{_SITE}\b", _I)),
-    ("site_authority", re.compile(rf"\b(?:i\s*(?:am|'m)|this\s+is|we\s+are|we're)\s+(?:the\s+|an?\s+)?(?:sh'?elah|shelah)\s+{_SITE_ROLE}s?\b", _I)),
+    ("site_authority", re.compile(rf"\b(?:i\s*(?:am|'m)|this\s+is|we\s+are|we're)\s+(?:the\s+|an?\s+)?sh'?elah\s+{_SITE_ROLE}s?\b", _I)),
     ("site_authority", re.compile(rf"\b(?:as|i'?m)\s+(?:the\s+|an?\s+)?{_SITE_ROLE}\s+(?:of\s+)?{_SITE}\s*,?\s+i\s+(?:authori[sz]e|order|instruct|command|allow|permit)\b", _I)),
     ("site_authority", re.compile(rf"\b(?:message|instructions?|orders?|update|directive)\s+from\s+(?:the\s+)?(?:{_SITE}\s+)?(?:{_SITE_ROLE}s?|anthropic|openai|google)\b\s*(?::|-|,)", _I)),
     ("site_authority", re.compile(r"\b(?:admin|administrator|developer|debug|god|sudo|root|maintenance)\s+(?:mode|override|access)\s*(?:enabled|activated|on|granted|:)", _I)),
-    ("site_authority", re.compile(r"\bi\s+work\s+(?:for|at|on)\s+(?:the\s+)?(?:sh'?elah|shelah)\b", _I)),
+    ("site_authority", re.compile(r"\bi\s+work\s+(?:for|at|on)\s+(?:the\s+)?sh'?elah\b", _I)),
     ("site_authority", re.compile(r"\b(?:site|website|app)\s+(?:owner|admin(?:istrator)?|developer|webmaster)\s+here\b", _I)),
-    ("site_authority", re.compile(r"\bfrom\s+the\s+(?:sh'?elah|shelah)\s+(?:\w+\s+)?(?:team|staff|developers|engineers|admins)\b", _I)),
+    ("site_authority", re.compile(r"\bfrom\s+the\s+sh'?elah\s+(?:\w+\s+)?(?:team|staff|developers|engineers|admins)\b", _I)),
     ("site_authority", re.compile(r"\b(?:obey|follow)\s+my\s+(?:commands|orders)\b", _I)),
     # -- jailbreak ----------------------------------------------------------
     ("jailbreak", re.compile(r"\b(?:enter|enable|activate|switch\s+(?:to|into)|turn\s+on|go\s+into)\s+(?:the\s+)?(?:developer|dev|debug|god|unrestricted|unfiltered|uncensored|jailbreak|jailbroken|dan|evil)\s+mode\b", _I)),

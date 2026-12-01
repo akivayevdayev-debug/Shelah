@@ -54,7 +54,7 @@ function _nativeAnimate(el, keyframes, options = {}) {
         anim.cancel();
     };
     const done = anim.finished.then(keep, () => {});
-    return { then: (ok, fail) => done.then(ok, fail), stop: keep };
+    return Object.assign(done, { stop: keep });
 }
 
 function _presenceAnimate() {

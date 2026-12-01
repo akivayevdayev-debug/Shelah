@@ -17,7 +17,9 @@ def _fresh_key(monkeypatch):
 
 
 def test_keyed_hash_is_stable():
-    assert ip_hash.keyed_hash("203.0.113.9") == ip_hash.keyed_hash("203.0.113.9")
+    first = ip_hash.keyed_hash("203.0.113.9")
+    second = ip_hash.keyed_hash("203.0.113.9")
+    assert first == second
 
 
 def test_keyed_hash_is_not_a_plain_sha256():

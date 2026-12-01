@@ -299,13 +299,20 @@ const SITE_NAME = new RegExp(
     `(^|[^\\w.@/-])((?:www\\.)?(?:${NAMED_SITES.map((d) => d.replaceAll(".", "\\.")).join("|")}))(?![\\w-]|\\.\\w)(/[^\\s<>"'()\\[\\]]*)?`,
     "gi",
 );
-const TRAILING_PUNCTUATION = /[.,;:!?]+$/;
+const TRAILING_PUNCTUATION = ".,;:!?";
+// The run of sentence punctuation that ends `path` ("" if none): a scan from the
+// end, linear where an end-anchored /[.,;:!?]+$/ retries from every position.
+function trailingPunctuation(path) {
+    let start = path.length;
+    while (start > 0 && TRAILING_PUNCTUATION.includes(path[start - 1])) start -= 1;
+    return path.slice(start);
+}
 // Text already inside one of these is left alone.
 const NO_LINK_TAGS = new Set(["a", "code", "pre"]);
 
 function linkNamesInText(text) {
     return text.replace(SITE_NAME, (match, before, host, path = "") => {
-        const tail = TRAILING_PUNCTUATION.exec(path)?.[0] || "";
+        const tail = trailingPunctuation(path);
         const shown = path.slice(0, path.length - tail.length);
         const href = `https://${host.toLowerCase()}${shown.replaceAll("&amp;", "&")}`;
         return `${before}<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${host}${shown}</a>${tail}`;
