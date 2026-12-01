@@ -58,7 +58,7 @@ from backend import preload, startup_timing
 # import later, Sentry silently stops instrumenting the app — no exception,
 # no log line. Keep this import (or an equivalent early import of
 # backend.logging_setup) ahead of the FastAPI(...) call below.
-from backend.logging_setup import _capture_backend_error, bind_client_key, bind_request_id, bind_user_id, get_logger, log_mitigation
+from backend.logging_setup import _capture_backend_error, bind_client_key, bind_request_id, bind_user_id, get_logger, hash_user_id, log_mitigation
 
 logger = logging.getLogger(__name__)
 
@@ -888,7 +888,7 @@ async def _run_ask_async_fallback(
             "question": question,
             "mode": mode,
             "community_lens": canonical_lens,
-            "user_id": user_id or "",
+            "user_id_hash": hash_user_id(user_id) if user_id else "",
         },
     )
 

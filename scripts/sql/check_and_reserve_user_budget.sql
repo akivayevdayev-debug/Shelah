@@ -86,11 +86,17 @@ BEGIN
     IF p_key_column = c_user_id_column THEN
         SELECT COALESCE(SUM(cost_usd), 0) INTO v_total
         FROM public.ai_usage_log
-        WHERE user_id = p_key_value AND created_at >= v_start_of_day;
+        WHERE user_id = p_key_value AND created_at >= v_start_of_day
+          -- An abandoned reservation (cache or common-answer hit, refusal,
+          -- crash) stops counting once its TTL passes, not at the daily sweep.
+          AND NOT (reserved AND reservation_expires_at < now());
     ELSE
         SELECT COALESCE(SUM(cost_usd), 0) INTO v_total
         FROM public.ai_usage_log
-        WHERE client_key = p_key_value AND created_at >= v_start_of_day;
+        WHERE client_key = p_key_value AND created_at >= v_start_of_day
+          -- An abandoned reservation (cache or common-answer hit, refusal,
+          -- crash) stops counting once its TTL passes, not at the daily sweep.
+          AND NOT (reserved AND reservation_expires_at < now());
     END IF;
 
     IF v_total + p_reservation_usd > p_threshold_usd THEN

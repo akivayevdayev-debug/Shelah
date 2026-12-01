@@ -605,6 +605,14 @@
     from { opacity: 0; transform: scale(0.96); }
     to { opacity: 1; transform: none; }
 }
+/* Daily suggested questions settling in (conversation.css .conv-suggest--daily);
+   the fade is the reduced-motion version. */
+@keyframes conv-suggest-in {
+    from { opacity: 0; transform: scale(0.97); }
+}
+@keyframes conv-suggest-fade {
+    from { opacity: 0; }
+}
 
 
 /* ═══════════════════════════════════════════════════════════════════

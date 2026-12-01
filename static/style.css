@@ -15,6 +15,22 @@ html {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* On a touchscreen a long press on a control selected its label and opened
+   the copy/lookup callout, the clearest "this is a web page" tell. Controls
+   only: links, text and form fields keep selection and their callout. */
+@media (pointer: coarse) {
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    summary {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+}
+
 /* Thin scrollbars tinted from the text colour (35%, 60% under the pointer)
    in light and dark alike. These two rules came with the daisyUI stylesheet
    this page used to load from a CDN (138 KiB, render-blocking, none of its

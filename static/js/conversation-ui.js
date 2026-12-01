@@ -58,6 +58,8 @@ import { createCitationPopover } from "./citation-popover.js";
 import { createConversationShare } from "./conversation-share.js";
 import { createVoiceInput } from "./conversation-voice.js";
 import { createMiniWidget } from "./conversation-mini.js";
+import { createDailySuggestions } from "./daily-suggestions.js";
+import { getDailySuggestions } from "./conversation-api.js";
 import {
     normalizeSize,
     expandedSize,
@@ -142,6 +144,7 @@ const ui = {
 
 let store = null;
 let shareControl = null;
+let dailySuggestions = null;
 let voice = null;
 let mini = null;
 // Answers to common questions (common-answers.js): created, and its list
@@ -513,6 +516,7 @@ function render() {
     const minhag = state.minhagLocked ? conversation?.minhag : state.draftMinhag;
     const name = communityName(minhag, l, options);
     const hasMessages = state.messages.length > 0;
+    if (!hasMessages) dailySuggestions?.sync({ signedIn: ui.signedIn, userId: window.Clerk?.user?.id || "", lang: l });
     if (hasMessages) ui.publicState = null;
     const answerView = Boolean(state.answerView) && !conversation;
     els.panel.dataset.hasThread = conversation ? "true" : "false";
@@ -2998,6 +3002,10 @@ export function installConversationUI({ storeFactory = createConversationStore }
     store.subscribe(scheduleRender);
     shareControl = createConversationShare();
     shareControl.subscribe(scheduleRender);
+    dailySuggestions = createDailySuggestions({
+        list: els.panel.querySelector(".conv-suggest"),
+        fetchJson: getDailySuggestions,
+    });
 
     ui.layout = effectiveLayout();
     ui.signedIn = isSignedIn();

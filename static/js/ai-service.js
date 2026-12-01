@@ -31,7 +31,10 @@ import { ACCEPT_PROGRESS, isProgressResponse, readProgressStream } from "./ask-p
 // failure shape as the plain response, and a server that answers with plain
 // JSON is handled exactly as before.
 
-const AI_REQUEST_TIMEOUT_MS = 60000;
+// Above the server's worst case (context stage 15 s + AI_TOTAL_BUDGET_SECONDS
+// 45 s + the 15 s source fallback, asgi.py) and below Vercel's maxDuration
+// (90 s): at 60 s a slow but valid answer was cut off and retried, paying twice.
+const AI_REQUEST_TIMEOUT_MS = 80000;
 const AI_MAX_ATTEMPTS = 3;
 
 async function buildAuthHeaders(baseHeaders) {

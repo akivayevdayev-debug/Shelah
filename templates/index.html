@@ -81,7 +81,7 @@
     <!-- no-flash theme: read the real persisted prefs blob (Sh'elahPrefs.theme —
          see APP_PREFS_KEY/setThemePreference below) before first paint. Falls back
          to the OS preference for 'system'/unset, matching applyThemePreferenceClass(). -->
-    <script>(function(){var t='system';try{var raw=localStorage.getItem("Sh'elahPrefs");if(raw){var p=JSON.parse(raw).theme;if(p==='light'||p==='dark')t=p;}}catch(e){}if(t==='system'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.toggle('theme-dark',t==='dark');})()</script>
+    <script>(function(){var t='system';try{var raw=localStorage.getItem("Sh'elahPrefs");if(raw){var p=JSON.parse(raw).theme;if(p==='light'||p==='dark')t=p;}}catch(e){}if(t==='system'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.toggle('theme-dark',t==='dark');if(p==='light'||p==='dark'){var ms=document.querySelectorAll('meta[name="theme-color"][media]');for(var i=0;i<ms.length;i++){var m=ms[i];m.setAttribute('data-media',m.media);m.media=m.media.indexOf(t)>-1?'all':'not all';}}})()</script>
     <!-- View transitions between views (static/js/motion.js transitionView) are
          behind a flag: VIEW_TRANSITIONS=true on the server (app.py), or this
          browser's localStorage "shelah.viewTransitions" = "on" / "off". -->
@@ -174,8 +174,8 @@
          before then are queued by the listener below and handed to the SDK by
          sentry-init.js once it is up. -->
     <script>(function(w){var q=w.__shelahEarlyErrors=[];function pu(x){if(q.length<10)q.push(x);}function oe(ev){pu(ev.error||ev.message);}function or(ev){pu(ev.reason);}w.addEventListener('error',oe);w.addEventListener('unhandledrejection',or);w.__shelahEarlyErrorsStop=function(){w.removeEventListener('error',oe);w.removeEventListener('unhandledrejection',or);};})(window)</script>
-    <script defer src="https://browser.sentry-cdn.com/11.12.0/bundle.min.js"
-            integrity="sha384-fpjRzLWxkdRneAxDGo5pt5gKsjCWYV5ksPD+S1lx80QHBhs6Oe58hf8sKUKubCES"
+    <script defer src="https://browser.sentry-cdn.com/11.21.0/bundle.min.js"
+            integrity="sha384-KrF9AZd1AOOU7gmZ+4Q3bLJ2lYSeaaHjUq6PNpYpEVrEg6G2EvnZRWAJtoMeVpaO"
             crossorigin="anonymous"></script>
     <script defer src="{{ asset_url('js/sentry-init.js') }}"></script>
     {% endif %}

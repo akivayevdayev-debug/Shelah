@@ -28,10 +28,10 @@
 
 import { ACCEPT_PROGRESS, isProgressResponse, readProgressStream } from "./ask-progress.js";
 
-// Client abort ceiling: above the server's AI_TOTAL_BUDGET_SECONDS (45s,
-// backend/claude.py) and below Vercel's maxDuration (90s, vercel.json), same
-// ordering ai-service.js's /ask client uses.
-const REQUEST_TIMEOUT_MS = 60000;
+// Client abort ceiling: above the server's worst case (context 15 s +
+// AI_TOTAL_BUDGET_SECONDS 45 s + source fallback 15 s) and below Vercel's
+// maxDuration (90 s, vercel.json), same value ai-service.js's /ask client uses.
+const REQUEST_TIMEOUT_MS = 80000;
 const MAX_ATTEMPTS = 3;
 const BACKOFF_MS = 1200;
 const RETRYABLE_STATUSES = new Set([502, 503, 504]);
@@ -213,6 +213,12 @@ async function request(path, options) {
 
 function conversationPath(id, suffix = "") {
     return `/api/conversations/${encodeURIComponent(String(id))}${suffix}`;
+}
+
+// Today's suggested questions (backend/routes_suggestions.py); no retries,
+// since the built-in suggestions are a fine answer to any failure.
+export function getDailySuggestions(path) {
+    return request(path, { retry: false });
 }
 
 export async function listConversations({ limit = 20 } = {}) {

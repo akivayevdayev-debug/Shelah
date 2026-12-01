@@ -1043,11 +1043,24 @@ body.conv-modal-open {
     mask: var(--icon-caret-right) center / contain no-repeat;
 }
 [dir="rtl"] .conv-suggest__btn::after { transform: scaleX(-1); }
-.conv-suggest__btn:hover {
-    background: var(--ctrl-bg-hover);
-    border-color: var(--conv-edge);
+@media (hover: hover) and (pointer: fine) {
+    .conv-suggest__btn:hover {
+        background: var(--ctrl-bg-hover);
+        border-color: var(--conv-edge);
+    }
 }
-.conv-suggest__btn:active { transform: scale(0.99); }
+.conv-suggest__btn:active { transform: scale(0.97); }
+/* Today's questions (static/js/daily-suggestions.js) arrive after the page:
+   they settle in one after another instead of the text swapping in place. */
+.conv-suggest--daily .conv-suggest__btn {
+    animation: conv-suggest-in var(--motion-dur-base) var(--motion-ease-out) both;
+}
+.conv-suggest--daily li:nth-child(2) .conv-suggest__btn { animation-delay: 40ms; }
+.conv-suggest--daily li:nth-child(3) .conv-suggest__btn { animation-delay: 80ms; }
+.conv-suggest--daily li:nth-child(4) .conv-suggest__btn { animation-delay: 120ms; }
+@media (prefers-reduced-motion: reduce) {
+    .conv-suggest--daily .conv-suggest__btn { animation-name: conv-suggest-fade; }
+}
 .conv-panel[data-size="mini"] .conv-suggest { display: none; }
 
 .conv-link-btn {

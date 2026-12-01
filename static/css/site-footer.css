@@ -148,6 +148,8 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--hit-min, 44px);
+    /* Short words ("Help", "About") were 32-41 px wide on a phone. */
+    min-width: var(--hit-min, 44px);
     font-size: 0.9375rem;
     color: var(--footer-ink);
     text-decoration: underline;

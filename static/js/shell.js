@@ -1329,7 +1329,22 @@ function hasParenthetical(text) {
             document.documentElement.style.colorScheme = darkMode ? 'dark' : 'light';
             document.body.style.colorScheme = darkMode ? 'dark' : 'light';
             settle();
-            // Dual theme-color <meta media="..."> tags in <head> handle PWA chrome natively.
+            syncThemeColorMeta(normalizeThemePreference(appState?.prefs?.theme) === 'system' ? '' : resolvedTheme);
+        }
+
+        // The two theme-color <meta media="(prefers-color-scheme: …)"> tags in
+        // <head> colour the phone's status bar and browser toolbar. They follow
+        // the system scheme, so a reader who picked Light on a dark phone (or
+        // Dark on a light one) got a toolbar in the other theme's colour. A
+        // chosen theme turns its own tag on for every scheme; System puts the
+        // media queries back. The head script does the same before first paint.
+        function syncThemeColorMeta(forcedTheme) {
+            document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+                const media = meta.getAttribute('data-media') || meta.getAttribute('media');
+                if (!media) return;
+                meta.setAttribute('data-media', media);
+                meta.setAttribute('media', forcedTheme ? (media.includes(forcedTheme) ? 'all' : 'not all') : media);
+            });
         }
 
         function updateThemeToggleUi(lang = getCurrentLanguage()) {

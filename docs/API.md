@@ -276,6 +276,16 @@ The client (`static/js/citation-markers.js`, `citation-popover.js`) renders each
 
 **Errors:** `400` (no valid question, invalid `retry_of`), `401`, `402` `{"code": "daily_budget_exhausted"}`, `404` (unknown or foreign conversation), `429`, `503` `{"code": "ai_paused"}` with a `Retry-After` to the next UTC midnight when the global breaker is tripped. There is no cached-answer fallback here: a thread's answer depends on the thread's own history.
 
+### `GET /api/suggestions/daily?lang=<code>`
+
+Signed-in only (`401` otherwise). Today's four "questions to start with" for the reader, written by Claude Haiku from their eight most recent question lines (conversation titles and one-shot asks; nothing else is sent). `backend/routes_suggestions.py`, `backend/daily_suggestions.py`, client `static/js/daily-suggestions.js`.
+
+```json
+{ "items": ["…", "…"], "day": "2026-12-01", "lang": "en" }
+```
+
+At most one model call per reader, language and UTC day: the result is kept in Redis and in memory until midnight UTC, and the browser stores it for the day. `items` is empty (the page keeps its built-in suggestions) when the reader has asked nothing yet, Claude is down, the global cost breaker is tripped, or anything fails. `Cache-Control: private, no-store`.
+
 ---
 
 ## Answer history and sharing
