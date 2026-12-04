@@ -1412,7 +1412,7 @@
 
                             <button data-onclick="openCalendarModal" class="home-calendar-btn">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16" fill="currentColor" class="home-calendar-btn__icon" aria-hidden="true"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Z"/></svg>
-                                <span data-en="Monthly Holiday Calendar" data-he="לוח חגים חודשי" data-es="Calendario mensual de festividades" data-ru="Календарь праздников на месяц" data-fr="Calendrier mensuel des fêtes" data-de="Feiertagskalender des Monats" data-ar="تقويم الأعياد الشهري">Monthly Holiday Calendar</span></button>
+                                <span data-en="Jewish Calendar" data-he="לוח השנה העברי" data-es="Calendario judío" data-ru="Еврейский календарь" data-fr="Calendrier juif" data-de="Jüdischer Kalender" data-ar="التقويم اليهودي">Jewish Calendar</span></button>
                         </section>
 
                         <section class="home-today-section">
@@ -1661,33 +1661,20 @@
     <dialog id="calendarModal"
         class="hidden fixed inset-0 z-100 m-0 w-full h-full max-w-none max-h-none bg-slate-900/55 backdrop-blur-[3px] flex items-start justify-center px-4 pb-4 pt-14"
         aria-labelledby="calendarModalTitle">
-        <div class="bg-[#faf7f0] rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col relative border border-[#d7cebc]"
+        <div class="bg-[#faf7f0] rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col relative border border-[#d7cebc]"
             style="box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 4px 12px rgba(78,64,30,0.12);">
             <!-- Modal Header -->
-            <div class="flex items-center justify-between px-6 py-4 border-b border-[#d7cebc] bg-[#f5efe5]"
-                style="background: linear-gradient(135deg, #f5efe5 0%, #ede7d5 100%);">
+            <div class="cal-modal-header flex items-center justify-between px-6 py-3 border-b border-[#d7cebc]">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-full bg-[#1f3f63] flex items-center justify-center shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16" fill="currentColor" class="w-4 h-4 text-white" aria-hidden="true"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Z"/></svg>
                     </div>
                     <div>
                         <h2 id="calendarModalTitle" class="font-serif text-lg font-bold text-[#002147] leading-tight"
-                            data-en="Monthly Jewish Holiday Calendar" data-he="לוח חגים יהודי חודשי" data-es="Calendario mensual de festividades judías" data-ru="Календарь еврейских праздников на месяц" data-fr="Calendrier mensuel des fêtes juives" data-de="Jüdischer Feiertagskalender des Monats" data-ar="تقويم الأعياد اليهودية الشهري">Monthly Jewish Holiday Calendar</h2>
-                        <!-- text-[#64748b] (Tailwind slate-500) measured 3.85-4.45:1 against this header's
-                             #f5efe5→#ede7d5 gradient (fails 4.5:1 AA at the gradient's darker end); #566175
-                             clears 5.05-5.46:1 across the gradient. Applied to all 3 uses in this header for
-                             visual consistency. -->
-                        <p class="text-xs text-[#566175] mt-0.5" data-en="Jewish holidays and Shabbat" data-he="חגים יהודיים ושבת" data-es="Festividades judías y Shabat" data-ru="Еврейские праздники и Шабат" data-fr="Fêtes juives et Chabbat" data-de="Jüdische Feiertage und Schabbat" data-ar="الأعياد اليهودية والشبات">Jewish holidays &amp; Shabbat</p>
+                            data-en="Jewish Calendar" data-he="לוח השנה העברי" data-es="Calendario judío" data-ru="Еврейский календарь" data-fr="Calendrier juif" data-de="Jüdischer Kalender" data-ar="التقويم اليهودي">Jewish Calendar</h2>
                     </div>
                 </div>
-                <!-- Legend + close -->
-                <div class="flex items-center gap-3">
-                    <div class="hidden sm:flex items-center gap-3 text-xs text-[#566175]">
-                        <span class="flex items-center gap-1"><span class="cal-legend-mark cal-legend-mark--holiday"
-                                aria-hidden="true"></span><span data-en="Holiday" data-he="חג" data-es="Festividad" data-ru="Праздник" data-fr="Fête" data-de="Feiertag" data-ar="عيد">Holiday</span></span>
-                        <span class="flex items-center gap-1"><span class="cal-legend-mark cal-legend-mark--shabbat"
-                                aria-hidden="true"></span><span data-en="Shabbat" data-he="שבת" data-es="Shabat" data-ru="Шабат" data-fr="Chabbat" data-de="Schabbat" data-ar="الشبات">Shabbat</span></span>
-                    </div>
+                <div class="flex items-center">
                     <button data-onclick="closeCalendarModal" type="button"
                         class="w-8 h-8 flex items-center justify-center rounded-full border border-[#c8b88a] bg-white/70 hover:bg-white text-[#566175] hover:text-[#1f3f63] transition"
                         aria-label="Close calendar">
@@ -1738,7 +1725,7 @@
     <div id="textsMenuModal"
         class="fixed inset-0 z-100 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4 hidden">
         <div
-            class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col relative">
             <button data-onclick="closeTextsMenu" type="button" aria-label="Close"
                 class="absolute top-4 right-4 z-10 modal-close-icon-btn"><span class="contents" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></span></button>
 
@@ -1751,7 +1738,7 @@
             <div class="overflow-y-auto flex-1 px-6 py-6 custom-scrollbar">
                 <!-- Siddur Section: the curated Edot HaMizrach siddur first -->
                 <div class="mb-8">
-                    <h3 class="font-serif text-lg font-bold text-[#00827f] mb-4 pb-2 border-b" data-en="Siddur" data-he="סידור" data-es="Sidur" data-ru="Сидур" data-fr="Siddour" data-de="Siddur" data-ar="السيدور">Siddur</h3>
+                    <h3 class="font-serif text-lg font-bold text-[#006d6a] mb-4 pb-2 border-b" data-en="Siddur" data-he="סידור" data-es="Sidur" data-ru="Сидур" data-fr="Siddour" data-de="Siddur" data-ar="السيدور">Siddur</h3>
                     <div id="siddurTocMenu" class="siddur-toc-mount" aria-busy="true">
                         <p class="sr-only" data-en="Loading the siddur..." data-he="טוען את הסידור..." data-es="Cargando el sidur..." data-ru="Загрузка сидура..." data-fr="Chargement du siddour..." data-de="Siddur wird geladen …" data-ar="جارٍ تحميل السيدور...">Loading the siddur...</p>
                         <div class="sk-prayer-row" aria-hidden="true"></div>
@@ -1800,7 +1787,7 @@
     <dialog id="chapterGridModal" aria-labelledby="chapterGridTitle"
         class="hidden fixed inset-0 z-110 m-0 w-full h-full max-w-none max-h-none bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
         <div
-            class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[88vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-4xl max-h-[88vh] overflow-hidden flex flex-col relative">
             <button id="closeChapterGridModalBtn" type="button"
                 class="absolute top-3 right-3 z-10 modal-close-icon-btn"
                 aria-label="Close chapter menu"><span class="contents" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></span></button>
@@ -2326,7 +2313,7 @@
     <div id="libraryCategoryModal"
         class="hidden fixed inset-0 z-108 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
         <div
-            class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-3xl max-h-[88vh] overflow-hidden flex flex-col relative">
             <button id="closeLibraryCategoryBtn" type="button"
                 class="absolute top-3 right-3 z-10 modal-close-icon-btn"
                 aria-label="Close category browser"><span class="contents" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></span></button>
@@ -2343,7 +2330,7 @@
     <div id="devtoolsInspectorModal"
         class="hidden fixed inset-0 z-110 bg-slate-900/70 backdrop-blur-xs items-center justify-center p-4">
         <div
-            class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col relative">
             <button id="closeDevtoolsInspectorBtn" type="button"
                 class="absolute top-4 right-4 z-10 modal-close-icon-btn" aria-label="Close"><span class="contents" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></span></button>
             <div class="bg-linear-to-r from-navy to-blue-900 text-white px-6 py-4 border-b">

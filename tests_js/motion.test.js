@@ -124,7 +124,7 @@ test('animateIn calls window.Motion.animate with a spring transition and the req
     assert.deepEqual(keyframes.transform, ['translateY(12px)', 'translateY(0)']);
     assert.equal(transition.type, 'SPRING_TYPE_MARKER');
     assert.equal(transition.delay, 0.1);
-    assert.equal(transition.stiffness, mod.appleSpring(0.42, 0.06).stiffness);
+    assert.equal(transition.stiffness, mod.appleSpring(0.32, 0.06).stiffness);
 });
 
 test('animateOut no-ops on a null element', async () => {
@@ -146,7 +146,7 @@ test('animateOut calls window.Motion.animate with the exit spring and offset', a
     const { keyframes, transition } = animate.calls[0];
     assert.deepEqual(keyframes.opacity, [1, 0]);
     assert.deepEqual(keyframes.transform, ['translateY(0)', 'translateY(-10px)']);
-    assert.equal(transition.stiffness, mod.appleSpring(0.32, 0).stiffness);
+    assert.equal(transition.stiffness, mod.appleSpring(0.24, 0).stiffness);
 });
 
 // ── staggerIn ────────────────────────────────────────────────────────────
@@ -211,7 +211,7 @@ test('springMove calls animate with the move spring', async () => {
     const el = makeEl();
     await mod.springMove(el, 'translateX(40px)', { delay: 0.2 });
     assert.deepEqual(animate.calls[0].keyframes, { transform: 'translateX(40px)' });
-    assert.equal(animate.calls[0].transition.stiffness, mod.appleSpring(0.46, 0.1).stiffness);
+    assert.equal(animate.calls[0].transition.stiffness, mod.appleSpring(0.36, 0.1).stiffness);
     assert.equal(animate.calls[0].transition.delay, 0.2);
 });
 
@@ -346,7 +346,7 @@ test('slideOut animates from resting to the exit offset using the exit spring', 
     await mod.slideOut(el, { to: 'right', distance: '30px' });
     const { keyframes, transition } = animate.calls[0];
     assert.deepEqual(keyframes.transform, ['translate(0,0)', 'translateX(30px)']);
-    assert.equal(transition.stiffness, mod.appleSpring(0.32, 0).stiffness);
+    assert.equal(transition.stiffness, mod.appleSpring(0.24, 0).stiffness);
 });
 
 test('slideOut falls back to setting the exit transform directly when reduced', async () => {
@@ -511,7 +511,7 @@ test('dismiss() still hides once its fade never reports finished (M-14 ceiling)'
     const done = mod.dismiss(el, { preset: 'fade', onHidden: () => { hiddenCalled = true; } });
     await timers.advance(0);
     assert.equal(el.classList.contains('is-hiding'), true, 'still leaving before the ceiling');
-    assert.deepEqual(timers.delays(), [400], "the ceiling is the fade's own 0.2 s plus 0.2 s");
+    assert.deepEqual(timers.delays(), [340], "the ceiling is the fade's own 0.14 s plus 0.2 s");
     await timers.advance(400);
     await done;
     assert.equal(el.classList.contains('hidden'), true);

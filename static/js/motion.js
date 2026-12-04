@@ -83,9 +83,9 @@ function _springTransition(config, extra = {}) {
 
 
 // ── Default spring presets ──────────────────────────────────────────────────
-const SPRING_ENTER  = appleSpring(0.42, 0.06);
-const SPRING_EXIT   = appleSpring(0.32, 0);
-const SPRING_MOVE   = appleSpring(0.46, 0.1);
+const SPRING_ENTER  = appleSpring(0.32, 0.06);
+const SPRING_EXIT   = appleSpring(0.24, 0);
+const SPRING_MOVE   = appleSpring(0.36, 0.1);
 const TWEEN_OPACITY = { duration: 0.24, ease: [0.25, 0, 0.3, 1] };
 
 
@@ -366,16 +366,16 @@ function _originMorph(mover, origin, preset) {
 // motion in the app: near-critically damped springs (no overshoot tail to wait
 // out) that read as settled in ~0.3 s going in and ~0.2 s going out, with the
 // fade finishing first. Quicker than that reads as a snap, not a movement.  Every other preset keeps the `_FADE` defaults and its own spring.
-const SPRING_MENU_ENTER = appleSpring(0.3, 0.02);
-const SPRING_MENU_LEAVE = appleSpring(0.2, 0);
-const _FADE = { in: 0.22, out: 0.2, outMorph: 0.24, outEase: [0.4, 0, 1, 1] };
+const SPRING_MENU_ENTER = appleSpring(0.22, 0.02);
+const SPRING_MENU_LEAVE = appleSpring(0.15, 0);
+const _FADE = { in: 0.18, out: 0.14, outMorph: 0.18, outEase: [0.4, 0, 1, 1] };
 const _PRESENCE = {
     // Anchored dropdowns: rise a few px into place (or grow out of their trigger).
     popover: {
         y: 12, scale: 0.98, exitY: 8, exitScale: 0.98,
         spring: SPRING_MENU_ENTER, morphSpring: SPRING_MENU_ENTER, leave: SPRING_MENU_LEAVE,
         // Ease-out on the way out too: the fade starts moving at once instead of lingering.
-        fade: { in: 0.16, out: 0.14, outMorph: 0.16, outEase: [0.25, 0, 0.3, 1] },
+        fade: { in: 0.12, out: 0.1, outMorph: 0.12, outEase: [0.25, 0, 0.3, 1] },
     },
     // Phone bottom sheets (the chapter picker): the card travels its full
     // height up from the bottom edge and back down, the way the drawers do.
@@ -383,8 +383,8 @@ const _PRESENCE = {
     // out late, so the sheet reads as sliding rather than as a cross-fade.
     sheet:   {
         y: 'full', scale: 1, exitY: 'full', exitScale: 1,
-        spring: appleSpring(0.46, 0.05), leave: appleSpring(0.32, 0),
-        fade: { in: 0.12, out: 0.26, outEase: [0.7, 0, 1, 1] },
+        spring: appleSpring(0.38, 0.05), leave: appleSpring(0.26, 0),
+        fade: { in: 0.1, out: 0.2, outEase: [0.7, 0, 1, 1] },
         awaitExit: true,
     },
     // Centred modal cards on larger screens.
@@ -397,8 +397,8 @@ const _PRESENCE = {
     // simply appears where it lives, on phones and desktop alike.
     window:  {
         y: 0, scale: 0.985, exitY: 0, exitScale: 0.985,
-        spring: appleSpring(0.36, 0), leave: SPRING_MENU_LEAVE,
-        fade: { in: 0.24, out: 0.18 },
+        spring: appleSpring(0.26, 0), leave: SPRING_MENU_LEAVE,
+        fade: { in: 0.16, out: 0.12 },
     },
     // Surfaces docked to the bottom edge on phones (the conversation sheet,
     // its minimised bar, the search tray): travel the element's full height
@@ -407,14 +407,14 @@ const _PRESENCE = {
     // screen until the slide has finished instead of cutting it at the fade.
     drawer:  {
         y: 'full', scale: 1, exitY: 'full', exitScale: 1,
-        spring: appleSpring(0.48, 0.08), leave: appleSpring(0.34, 0),
-        fade: { in: 0.1, out: 0.24, outEase: [0.7, 0, 1, 1] },
+        spring: appleSpring(0.4, 0.08), leave: appleSpring(0.28, 0),
+        fade: { in: 0.08, out: 0.2, outEase: [0.7, 0, 1, 1] },
         awaitExit: true,
     },
 };
 // Exit springs are critically damped so the element settles without a rebound
 // while it is already leaving.
-const SPRING_LEAVE = appleSpring(0.3, 0);
+const SPRING_LEAVE = appleSpring(0.22, 0);
 const _presence = new WeakMap();
 
 const _xf = (y, scale) => `translateY(${y}px) scale(${scale})`;

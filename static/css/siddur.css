@@ -7,7 +7,8 @@
    color (WCAG 1.4.1) by size, weight, an inset or a text label, and "today"
    is a text badge on a quiet tint. Logical properties throughout, so RTL
    (?lang=he) mirrors itself. No keyframes here; the only transitions are
-   150ms color/background feedback, off under prefers-reduced-motion. */
+   150ms color/background feedback and the 0.97 press, off under
+   prefers-reduced-motion. */
 
 /* ── Reader header ────────────────────────────────────────────────────── */
 
@@ -192,7 +193,8 @@
     color: var(--ink-primary);
     text-decoration: none;
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
-        border-color var(--motion-dur-fast) var(--motion-ease-out);
+        border-color var(--motion-dur-fast) var(--motion-ease-out),
+        transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 .siddur-card:hover {
@@ -273,7 +275,7 @@
     font-size: var(--text-sm);
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
+    transition: background-color var(--motion-dur-fast) var(--motion-ease-out), transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 .siddur-chip[hidden] {
@@ -291,12 +293,13 @@
 .siddur-section-chip:active,
 .siddur-next-link:active {
     background: var(--control-bg-hover);
-    transform: translateY(1px);
+    transform: scale(0.97);
 }
 
 /* On, said in words as well as by the check mark (never color alone). */
 .siddur-chip[aria-pressed="true"] {
-    border-width: 2px;
+    border-color: var(--control-accent);
+    box-shadow: inset 0 0 0 1px var(--control-accent);
     font-weight: 600;
 }
 
@@ -320,7 +323,6 @@
     margin: 0 0 var(--space-md);
     padding: var(--space-sm) var(--space-md);
     border: 1px solid var(--surface-border);
-    border-inline-start: 3px solid var(--control-accent);
     border-radius: var(--radius-md);
     background: var(--surface-subtle);
     color: var(--ink-primary);
@@ -685,7 +687,7 @@
     border-radius: var(--radius-md);
     color: var(--ink-primary);
     text-decoration: none;
-    transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
+    transition: background-color var(--motion-dur-fast) var(--motion-ease-out), transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 .siddur-next-link:hover {

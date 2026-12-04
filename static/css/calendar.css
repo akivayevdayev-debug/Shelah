@@ -231,99 +231,6 @@ body.theme-dark {
     color: var(--cal-header-color);
 }
 
-/* Shabbat / parashah days (green) and holidays (red). Classes come from
-   markCalendarDayKinds() in templates/index.html. The marker before the
-   number differs in SHAPE too -- a filled dot for a holiday, a ring for
-   Shabbat -- so the state never rests on colour alone; the legend in the
-   modal header uses the same two marks. */
-.fc .fc-daygrid-day.cal-day-shabbat {
-    background: color-mix(in srgb, var(--cal-day-shabbat-fg) 6%, var(--cal-cell-bg));
-}
-
-.fc .fc-daygrid-day.cal-day-holiday {
-    background: color-mix(in srgb, var(--cal-day-holiday-fg) 7%, var(--cal-cell-bg));
-}
-
-.fc .fc-daygrid-day.cal-day-shabbat:hover {
-    background: color-mix(in srgb, var(--cal-day-shabbat-fg) 11%, var(--cal-cell-bg));
-}
-
-.fc .fc-daygrid-day.cal-day-holiday:hover {
-    background: color-mix(in srgb, var(--cal-day-holiday-fg) 12%, var(--cal-cell-bg));
-}
-
-.fc .cal-day-shabbat .fc-daygrid-day-number { color: var(--cal-day-shabbat-fg); }
-.fc .cal-day-holiday .fc-daygrid-day-number { color: var(--cal-day-holiday-fg); }
-
-/* Days from the neighbouring months. No opacity on the cell top: it dimmed
-   the number below 4.5:1. The number takes the muted text token at a lighter
-   weight, so it reads quieter than the current month's. Holiday and Shabbat
-   numbers keep their colour (both clear 4.5:1 on their tint); the dot marker carries the
-   kind either way. */
-/* The dark selector is repeated with #calendarModal and :is() so it outranks
-   style.css's dark `.fc .fc-daygrid-day-number { color: cream }` (0,3,1). */
-.fc .fc-day-other .fc-daygrid-day-number,
-:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-day-other .fc-daygrid-day-number {
-    color: var(--text-muted);
-    font-weight: 400;
-}
-
-.fc .fc-day-other.cal-day-holiday .fc-daygrid-day-number,
-:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-day-other.cal-day-holiday .fc-daygrid-day-number {
-    color: var(--cal-day-holiday-fg);
-}
-
-.fc .fc-day-other.cal-day-shabbat .fc-daygrid-day-number,
-:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-day-other.cal-day-shabbat .fc-daygrid-day-number {
-    color: var(--cal-day-shabbat-fg);
-}
-
-.fc .cal-day-shabbat .fc-daygrid-day-number::before,
-.fc .cal-day-holiday .fc-daygrid-day-number::before,
-.cal-legend-mark {
-    content: '';
-    display: inline-block;
-    flex-shrink: 0;
-    width: var(--sp-2);
-    height: var(--sp-2);
-    border-radius: 50%;
-    vertical-align: middle;
-}
-
-.fc .cal-day-shabbat .fc-daygrid-day-number::before,
-.fc .cal-day-holiday .fc-daygrid-day-number::before {
-    margin-inline-end: var(--sp-1);
-    transform: translateY(-1px);
-}
-
-/* style.css paints the dark day cell with --surface-base and the day
-   number cream; the tint and colour have to win there. */
-:is([data-theme="dark"], body.theme-dark) .fc .fc-daygrid-day.cal-day-shabbat {
-    background: color-mix(in srgb, var(--cal-day-shabbat-fg) 8%, var(--surface-base));
-}
-
-:is([data-theme="dark"], body.theme-dark) .fc .fc-daygrid-day.cal-day-holiday {
-    background: color-mix(in srgb, var(--cal-day-holiday-fg) 9%, var(--surface-base));
-}
-
-:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .cal-day-shabbat .fc-daygrid-day-number {
-    color: var(--cal-day-shabbat-fg);
-}
-
-:is([data-theme="dark"], body.theme-dark) .fc .cal-day-holiday .fc-daygrid-day-number {
-    color: var(--cal-day-holiday-fg);
-}
-
-.fc .cal-day-holiday .fc-daygrid-day-number::before,
-.cal-legend-mark--holiday {
-    background: var(--cal-day-holiday-fg);
-}
-
-.fc .cal-day-shabbat .fc-daygrid-day-number::before,
-.cal-legend-mark--shabbat {
-    box-shadow: inset 0 0 0 2px var(--cal-day-shabbat-fg);
-}
-
 /* Column headers (day names) */
 .fc .fc-col-header-cell-cushion {
     color: var(--cal-number-color);
@@ -626,6 +533,19 @@ html.rtl .fc-daygrid-event {
 /* ZMANIM LIST IMPROVEMENTS */
 /* ═══════════════════════════════════════════════════════ */
 
+/* Zmanim rows: a whole-pixel height, so every hairline lands on a pixel
+   and renders alike (at py-1.5 with a 22.5px line box, alternate dividers
+   fell between pixels and looked missing). */
+.today-zmanim-list [data-zman-row] {
+    min-height: 2.25rem;
+    padding-block: 0;
+    line-height: 1.25rem;
+    border-bottom-color: color-mix(in srgb, var(--surface-border) 73%, var(--ink-primary) 27%);
+}
+:is([data-theme="dark"], body.theme-dark) .today-zmanim-list [data-zman-row]:not(.zman-next-highlight) {
+    border-bottom-color: color-mix(in srgb, var(--surface-border) 70%, var(--ink-primary) 30%);
+}
+
 /* Zmanim row focus state */
 .today-zmanim-list [data-zman-row]:focus-visible {
     outline: 2px solid var(--accent-primary);
@@ -640,12 +560,13 @@ html.rtl .fc-daygrid-event {
 body.theme-dark #calendarModal>div {
     background: var(--surface-elevated);
     border-color: var(--surface-border);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3) !important;
 }
 
 /* Modal header strip */
+/* Same ground as the content below it: one window, not a band on top. */
 body.theme-dark #calendarModal>div>div:first-child {
-    background: linear-gradient(135deg, var(--cal-modal-header-start) 0%, var(--cal-modal-header-end) 100%) !important;
+    background: var(--surface-base) !important;
     border-color: var(--surface-border);
 }
 
@@ -658,14 +579,6 @@ body.theme-dark #calendarModal .rounded-full.bg-\[#1f3f63\] {
 body.theme-dark #calendarModalTitle {
     color: var(--accent-cream, #f3eadd);
 }
-
-/* Legend and subtitle text */
-body.theme-dark #calendarModal .text-xs.text-\[#566175\],
-body.theme-dark #calendarModal p.text-xs {
-    color: var(--text-muted, #a09688);
-}
-
-/* Legend colour swatches — keep as-is (coloured), no override needed */
 
 /* Close button — focus-visible ring (icon swap didn't have one before;
    same ring (--accent-primary) used across ai.css/reader.css/
@@ -793,3 +706,315 @@ html.rtl .fc .fc-daygrid-day {
     .fc-daygrid-event:active,
     #calendarModal button[aria-label="Close calendar"]:active { scale: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   CALENDAR — 2026-12 refresh
+   One quiet system for the month view, scoped to #calendarModal so it
+   outranks the older theme overrides in style.css:
+   - toolbar: month title (Hebrew months under it), then Today and a
+     joined ‹ › pair, one row at every width;
+   - grid: a framed, rounded table with even lines; today is a filled
+     circle on its date, the picked day a tinted cell;
+   - chips: a light tint of their category colour with the label in that
+     colour (no saturated fills, no drop shadow);
+   - each cell carries its Hebrew date (dayCellDidMount in shell.js).
+   ═══════════════════════════════════════════════════════════════════ */
+#calendarModal {
+    --cal-ctrl-h: 2.25rem;
+    --cal-ctrl-radius: 0.5rem;
+    --cal-ctrl-bg: var(--surface-base, #faf7f0);
+    --cal-ctrl-border: color-mix(in srgb, var(--surface-border) 75%, var(--ink-primary) 25%);
+    --cal-ctrl-hover: color-mix(in srgb, var(--ink-primary) 6%, var(--cal-ctrl-bg));
+    --cal-ctrl-ink: var(--ink-heading, #002147);
+    /* Raised control material: a faint top-lit face, a bright top edge and a
+       tight contact shadow, so Today and ‹ › read as real buttons. */
+    --cal-ctrl-face: linear-gradient(to bottom, color-mix(in srgb, white 70%, var(--cal-ctrl-bg)), var(--cal-ctrl-bg));
+    --cal-ctrl-face-hover: linear-gradient(to bottom, color-mix(in srgb, white 45%, var(--cal-ctrl-hover)), var(--cal-ctrl-hover));
+    --cal-ctrl-lift: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(40, 32, 18, 0.1), 0 0 0 0.5px rgba(40, 32, 18, 0.04);
+    --cal-ctrl-press: inset 0 1px 2px rgba(40, 32, 18, 0.12);
+    --cal-frame: color-mix(in srgb, var(--surface-border) 80%, var(--ink-primary) 20%);
+    --cal-line: var(--surface-border);
+    --cal-today-dot: var(--ink-heading, #002147);
+    --cal-today-ink: #fff;
+    --cal-pick-bg: color-mix(in srgb, var(--control-accent) 8%, var(--cal-cell-bg));
+    --cal-chip-tint: 13%;
+    --cal-chip-ink-mix: black 18%;
+}
+
+:is([data-theme="dark"], body.theme-dark) #calendarModal {
+    --cal-ctrl-bg: var(--surface-elevated);
+    --cal-ctrl-hover: color-mix(in srgb, white 7%, var(--cal-ctrl-bg));
+    --cal-ctrl-ink: var(--accent-cream, #f3eadd);
+    --cal-ctrl-face: linear-gradient(to bottom, color-mix(in srgb, white 7%, var(--cal-ctrl-bg)), var(--cal-ctrl-bg));
+    --cal-ctrl-face-hover: linear-gradient(to bottom, color-mix(in srgb, white 11%, var(--cal-ctrl-bg)), var(--cal-ctrl-hover));
+    --cal-ctrl-lift: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.45);
+    --cal-ctrl-press: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+    --cal-frame: color-mix(in srgb, var(--surface-border) 70%, white 10%);
+    --cal-today-dot: var(--accent-gold, #c9ac5e);
+    --cal-today-ink: #14130f;
+    --cal-chip-tint: 26%;
+    --cal-chip-ink-mix: white 62%;
+}
+
+/* Header: title only (the dot legend and the "holidays & Shabbat" line
+   repeated what the grid already shows). */
+#calendarModal .cal-header-sub,
+#calendarModal .cal-header-legend { display: none; }
+
+/* Close: a quiet icon button, ring only for keyboard focus. */
+#calendarModal button[aria-label="Close calendar"],
+:is([data-theme="dark"], body.theme-dark) #calendarModal button[aria-label="Close calendar"] {
+    border: 0;
+    border-radius: var(--cal-ctrl-radius);
+    background: transparent;
+    color: var(--ink-secondary);
+}
+#calendarModal button[aria-label="Close calendar"]:hover,
+:is([data-theme="dark"], body.theme-dark) #calendarModal button[aria-label="Close calendar"]:hover {
+    background: color-mix(in srgb, var(--ink-primary) 8%, transparent) !important;
+    color: var(--cal-ctrl-ink);
+}
+#calendarModal button[aria-label="Close calendar"]:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+
+/* ── Toolbar ─────────────────────────────────────────────────────── */
+#calendarModal .fc .fc-toolbar {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-3);
+    padding-bottom: 0;
+    margin-bottom: var(--sp-4);
+    border-bottom: 0;
+}
+#calendarModal .fc .fc-toolbar-chunk:last-child {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    flex: none;
+}
+#calendarModal .fc .fc-toolbar-title {
+    margin: 0;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.2;
+    text-align: start;
+    color: var(--cal-ctrl-ink);
+    font-variant-numeric: lining-nums;
+}
+/* The Hebrew months the grid spans ("Kislev – Tevet 5787"), set in datesSet. */
+#calendarModal .fc .fc-toolbar-title[data-hebrew-span]::after {
+    content: attr(data-hebrew-span);
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink-secondary);
+}
+
+/* Today and ‹ › : one height, one border, one radius. The pair is a joined
+   segment; Today greys out while the current month is shown. */
+#calendarModal .fc .fc-button-primary,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-button-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--cal-ctrl-h);
+    min-height: 0;
+    min-width: var(--cal-ctrl-h);
+    padding: 0 0.875rem;
+    border: 1px solid var(--cal-ctrl-border);
+    border-radius: var(--cal-ctrl-radius);
+    background: var(--cal-ctrl-face);
+    color: var(--cal-ctrl-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: var(--cal-ctrl-lift);
+    text-transform: none;
+    transition: border-color var(--motion-dur-fast) var(--motion-ease-out),
+        scale var(--motion-dur-fast) var(--motion-ease-out);
+}
+#calendarModal .fc .fc-prev-button,
+#calendarModal .fc .fc-next-button {
+    width: var(--cal-ctrl-h);
+    padding: 0;
+}
+#calendarModal .fc .fc-button-group { gap: 0; }
+#calendarModal .fc .fc-button-group > .fc-button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+#calendarModal .fc .fc-button-group > .fc-button:last-child { border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: -1px; }
+@media (hover: hover) and (pointer: fine) {
+    #calendarModal .fc .fc-button-primary:not(:disabled):hover,
+    :is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-button-primary:not(:disabled):hover {
+        background: var(--cal-ctrl-face-hover);
+        border-color: color-mix(in srgb, var(--cal-ctrl-border) 70%, var(--cal-ctrl-ink) 30%);
+        box-shadow: var(--cal-ctrl-lift);
+    }
+}
+#calendarModal .fc .fc-button-primary:not(:disabled):active,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-button-primary:not(:disabled):active {
+    background: var(--cal-ctrl-hover);
+    box-shadow: var(--cal-ctrl-press);
+    scale: 0.97;
+}
+#calendarModal .fc .fc-button-primary:focus:not(:focus-visible) { outline: none; box-shadow: var(--cal-ctrl-lift); }
+#calendarModal .fc .fc-button-primary:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--control-accent);
+    outline-offset: 2px;
+}
+#calendarModal .fc .fc-button-primary:disabled,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-button-primary:disabled {
+    /* Shown while the current month is on screen: same shape, quieter label. */
+    opacity: 1;
+    color: var(--ink-secondary) !important;
+    background: var(--cal-ctrl-bg);
+    border-color: var(--cal-ctrl-border) !important;
+    cursor: default;
+    box-shadow: none;
+}
+#calendarModal .fc .fc-button svg { flex: none; width: 1rem; height: 1rem; stroke-width: 2.25; }
+@media (pointer: coarse) {
+    #calendarModal { --cal-ctrl-h: var(--hit-min); }
+}
+
+/* ── Grid ────────────────────────────────────────────────────────── */
+#calendarModal .fc .fc-view {
+    border: 1px solid var(--cal-frame);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--cal-cell-bg);
+}
+#calendarModal .fc {
+    --fc-classic-border: var(--cal-line);
+    --fc-classic-strong-border: var(--cal-line);
+}
+#calendarModal .fc .fc-col-header-cell,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-col-header-cell {
+    background: color-mix(in srgb, var(--ink-primary) 3%, var(--cal-cell-bg));
+}
+#calendarModal .fc .fc-col-header-cell-cushion,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-col-header-cell-cushion {
+    padding: 0.5rem 0.25rem;
+    color: var(--ink-secondary);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+#calendarModal .fc .fc-daygrid-day,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-daygrid-day,
+#calendarModal .fc .fc-daygrid-day.fc-day-today,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc-day-today {
+    background: var(--cal-cell-bg);
+    box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+    #calendarModal .fc .fc-daygrid-day:hover { background: color-mix(in srgb, var(--ink-primary) 4%, var(--cal-cell-bg)); }
+}
+#calendarModal .fc .fc-day-other,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-day-other {
+    background: color-mix(in srgb, var(--ink-primary) 3%, var(--cal-cell-bg));
+}
+#calendarModal .fc .fc-daygrid-day.cal-day-selected,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-daygrid-day.cal-day-selected {
+    outline: 0;
+    background: var(--cal-pick-bg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--control-accent) 40%, transparent);
+}
+
+/* Cell top: Hebrew date at the start, day number at the end. */
+#calendarModal .fc .fc-daygrid-day-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row;
+    gap: var(--sp-1);
+    padding: 0.375rem 0.375rem 0.125rem;
+}
+#calendarModal .fc .fc-daygrid-day-number,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-daygrid-day-number {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.625rem;
+    height: 1.625rem;
+    padding: 0 0.25rem;
+    margin-inline-start: auto;
+    border-radius: 999px;
+    color: var(--ink-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+#calendarModal .fc .fc-day-other .fc-daygrid-day-number,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-day-other .fc-daygrid-day-number {
+    color: var(--ink-secondary);
+    font-weight: 500;
+}
+#calendarModal .fc .fc-day-today .fc-daygrid-day-number,
+:is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-day-today .fc-daygrid-day-number {
+    background: var(--cal-today-dot);
+    color: var(--cal-today-ink);
+    font-weight: 700;
+}
+#calendarModal .cal-cell-hebrew {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+}
+#calendarModal .cal-cell-hebrew:lang(he) { font-family: var(--font-hebrew); font-size: 0.8125rem; }
+#calendarModal .fc-day-other .cal-cell-hebrew { opacity: 0.75; }
+
+/* ── Event chips ─────────────────────────────────────────────────── */
+#calendarModal .fc-event {
+    --cal-chip: var(--cal-event-special);
+    margin: 2px 4px 0;
+    padding: 0.1875rem 0.375rem;
+    border: 0 !important;
+    border-radius: 0.3125rem;
+    background: color-mix(in srgb, var(--cal-chip) var(--cal-chip-tint), var(--cal-cell-bg)) !important;
+    color: color-mix(in srgb, var(--cal-chip), var(--cal-chip-ink-mix)) !important;
+    box-shadow: none !important;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+#calendarModal .fc-event :is(.fc-event-main, .fc-event-title, .cal-event-label) { color: inherit !important; }
+/* Long names end in an ellipsis instead of being cut mid-letter. */
+#calendarModal .fc-daygrid-event .fc-event-main { display: flex; align-items: center; min-width: 0; }
+#calendarModal .fc-daygrid-event .cal-event-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#calendarModal .fc-event:is(.cal-cat-major, .cal-cat-holiday) { --cal-chip: var(--cal-event-holiday); }
+#calendarModal .fc-event:is(.cal-cat-shabbat, .cal-cat-parashat) { --cal-chip: var(--cal-event-shabbat); }
+#calendarModal .fc-event.cal-cat-roshchodesh { --cal-chip: var(--cal-event-rh); }
+#calendarModal .fc-event.cal-cat-minor { --cal-chip: var(--cal-event-minor); }
+#calendarModal .fc-event.cal-cat-modern { --cal-chip: var(--cal-event-modern); }
+#calendarModal .fc-event.cal-cat-fast { --cal-chip: var(--cal-event-fast); }
+#calendarModal .fc-daygrid-event::after { background: currentColor; }
+#calendarModal .fc-daygrid-event:hover::after { opacity: 0.08; }
+#calendarModal .fc .fc-event .cal-event-icon { opacity: 0.85; }
+
+/* Phones: one compact row, no stacked toolbar; icon chips stay tinted. */
+@media (max-width: 767px) {
+    #calendarModal .fc .fc-toolbar { flex-direction: row; align-items: center; }
+    #calendarModal .fc .fc-toolbar-title { font-size: 1.0625rem; text-align: start; }
+    #calendarModal .fc .fc-daygrid-day-top { padding: 0.25rem 0.125rem 0; justify-content: center; }
+    #calendarModal .fc .fc-daygrid-day-number { margin-inline: auto; font-size: 0.75rem; min-width: 1.5rem; height: 1.5rem; }
+    #calendarModal .cal-cell-hebrew { display: none; }
+    #calendarModal .fc-event { margin: 2px 2px 0; padding: 0.1875rem 0.125rem; }
+}
+@media (max-width: 380px) {
+    #calendarModal .fc .fc-today-button { padding: 0 0.625rem; }
+}
+
+/* Agenda: the picked day's heading and its Hebrew date share one line. */
+#calendarModal .cal-agenda {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: var(--sp-3);
+}
+#calendarModal .cal-agenda-hebrew { margin: 0; grid-column: 2; grid-row: 1; }
+#calendarModal .cal-agenda-heading { grid-column: 1; grid-row: 1; }
+#calendarModal .cal-agenda-list { grid-column: 1 / -1; }

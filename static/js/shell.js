@@ -12292,6 +12292,41 @@ function hasParenthetical(text) {
             });
         }
 
+        // Hebrew dates for the month grid. A cell's date is a UTC-midnight marker
+        // (see dayHeaderContent), so it is formatted in UTC. Hebrew numerals in
+        // Hebrew mode, plain digits otherwise; the month name follows the language.
+        function calendarHebrewFormatter(options) {
+            const lang = getCurrentLanguage();
+            try {
+                return new Intl.DateTimeFormat(`${lang}-u-ca-hebrew`, { timeZone: 'UTC', ...options });
+            } catch {
+                return null;
+            }
+        }
+
+        function calendarCellHebrew(date) {
+            const fmt = calendarHebrewFormatter({ day: 'numeric', month: 'short' });
+            if (!fmt) return '';
+            const parts = fmt.formatToParts(date);
+            const day = parts.find((p) => p.type === 'day')?.value || '';
+            // The 1st of a Hebrew month names the month; other days show the day only.
+            if (day === '1' || day === 'א׳') return parts.filter((p) => p.type === 'day' || p.type === 'month').map((p) => p.value).join(' ');
+            return day;
+        }
+
+        function calendarHebrewSpan(start, endExclusive) {
+            const fmtMonth = calendarHebrewFormatter({ month: 'long' });
+            const fmtFull = calendarHebrewFormatter({ month: 'long', year: 'numeric' });
+            if (!fmtMonth || !fmtFull) return '';
+            const last = new Date(endExclusive.getTime() - 86400000);
+            const a = fmtFull.formatToParts(start);
+            const b = fmtFull.formatToParts(last);
+            const year = (parts) => parts.find((p) => p.type === 'year')?.value;
+            if (fmtFull.format(start) === fmtFull.format(last)) return fmtFull.format(start);
+            if (year(a) === year(b)) return `${fmtMonth.format(start)} – ${fmtFull.format(last)}`;
+            return `${fmtFull.format(start)} – ${fmtFull.format(last)}`;
+        }
+
         function ensureCalendarReady() {
             if (holidaysCalendar || !window.FullCalendar) return;
             const calendarEl = document.getElementById('calendar');
@@ -12340,6 +12375,17 @@ function hasParenthetical(text) {
                 },
                 datesSet: function (info) {
                     window.ShelahCalendarDetail?.close({ immediate: true });
+                    const titleEl = calendarEl.querySelector('.fc-toolbar-title');
+                    // The month's own days, not the grid's leading/trailing weeks.
+                    const [shownYear, shownMonth] = calendarDateKey(info.view.currentStart).split('-').map(Number);
+                    const span = calendarHebrewSpan(
+                        new Date(Date.UTC(shownYear, shownMonth - 1, 1)),
+                        new Date(Date.UTC(shownYear, shownMonth, 1)),
+                    );
+                    if (titleEl) {
+                        if (span) titleEl.setAttribute('data-hebrew-span', span);
+                        else titleEl.removeAttribute('data-hebrew-span');
+                    }
                     markCalendarDayKinds();
                     // Near a year boundary, warm the neighbouring year so paging
                     // across Dec/Jan is a cache hit too.
@@ -12395,6 +12441,18 @@ function hasParenthetical(text) {
                     if (icon && slot) slot.prepend(icon);
                 },
                 dayCellDidMount: function (info) {
+                    const top = info.el.querySelector('.fc-daygrid-day-top');
+                    const dayKey = info.el.dataset.date || calendarDateKey(info.date);
+                    const [y, m, d] = dayKey.split('-').map(Number);
+                    const hebrew = top && calendarCellHebrew(new Date(Date.UTC(y, m - 1, d)));
+                    if (hebrew && !top.querySelector('.cal-cell-hebrew')) {
+                        const tag = document.createElement('span');
+                        tag.className = 'cal-cell-hebrew';
+                        tag.setAttribute('aria-hidden', 'true');
+                        if (getCurrentLanguage() === 'he') tag.lang = 'he';
+                        tag.textContent = hebrew;
+                        top.prepend(tag);
+                    }
                     if (calendarSelectedKey && info.el.dataset.date === calendarSelectedKey) {
                         info.el.classList.add('cal-day-selected');
                     }

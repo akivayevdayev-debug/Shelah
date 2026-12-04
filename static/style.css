@@ -891,7 +891,7 @@ button.topbar-user-menu-item:focus-visible {
 
 .lang-menu-label {
     margin: 0;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.5;
     letter-spacing: 0.1em;
@@ -933,7 +933,7 @@ button.topbar-user-menu-item:focus-visible {
 }
 
 .lang-menu-gloss {
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 400;
     color: #475569;
 }
@@ -1172,12 +1172,14 @@ button.topbar-user-menu-item:focus-visible {
 }
 
 #settingsPanel button:not(#bookmarkCurrentBtn) {
-    background: #e2e8f0 !important;
-    border-color: #cbd5e1 !important;
+    background: var(--ctrl-bg) !important;
+    border-color: var(--ctrl-border) !important;
 }
 
-#settingsPanel button:hover:not(#bookmarkCurrentBtn) {
-    background: #cfd8e9 !important;
+@media (hover: hover) and (pointer: fine) {
+    #settingsPanel button:hover:not(#bookmarkCurrentBtn) {
+        background: var(--ctrl-bg-hover) !important;
+    }
 }
 
 #semanticBookmarkBtn {
@@ -2305,7 +2307,7 @@ html.theme-dark::-webkit-scrollbar-thumb:hover,
    while they load. */
 #searchSuggestions .suggestion-group-heading {
     padding-block: var(--sp-2) var(--sp-1);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -3296,17 +3298,16 @@ body.mobile-panel-open {
 
 .home-section-label {
     font-size: var(--text-xs);
-    letter-spacing: 0.17em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    font-variant: small-caps;
     /* Was a hardcoded #64748b (the pre-2026-08-15 --ink-secondary value,
        see docs/ACCESSIBILITY_AUDIT.md finding 3) that never picked up the
        token fix, leaving this at 4.45:1 on --surface-0 -- WCAG 2.1 AA
        needs 4.5:1. Caught by the automated pa11y-ci check; switched to the
        token so it now tracks the fixed value (and the dark-theme override
        below). */
-    color: var(--ink-secondary);
-    font-weight: 700;
+    color: var(--ink-primary);
+    font-weight: 600;
     margin-bottom: 0.85rem;
 }
 
@@ -3407,18 +3408,21 @@ html.rtl .home-main-layout #popularTextsGrid {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--hit-min);
-    gap: 0.45rem;
+    gap: 0.5rem;
     margin-top: 1rem;
-    padding: 0.5rem 1rem;
-    border: 1.5px solid #c4ab6e;
-    background: linear-gradient(135deg, #fffaf0 0%, #f7f1e1 100%);
-    border-radius: 0.45rem;
-    color: #1f3f63;
-    font-weight: 700;
-    font-size: 0.82rem;
-    letter-spacing: 0.04em;
+    padding: 0.5rem 1rem 0.5rem 0.875rem;
+    /* The Today card's one action: a solid navy button, lit from the top
+       (a faint face gradient plus a 1px highlight) with a tight contact
+       shadow, and a gold calendar mark. */
+    border: 1px solid #00162f;
+    background: linear-gradient(to bottom, #0c3160 0%, var(--ink-heading, #002147) 100%);
+    border-radius: 0.5rem;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
     cursor: pointer;
-    box-shadow: 0 1px 4px rgba(78, 64, 30, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 22, 47, 0.28), 0 4px 10px -4px rgba(0, 22, 47, 0.4);
     transition: background var(--motion-dur-fast) var(--motion-ease-out), border-color var(--motion-dur-fast) var(--motion-ease-out), transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
@@ -3428,9 +3432,25 @@ html.rtl .home-main-layout #popularTextsGrid {
     height: 1.1em;
 }
 
+/* Gold mark on the navy face (8.6:1). Written with the svg element so it
+   outranks the generic icon colour rules. */
+.home-calendar-btn svg.home-calendar-btn__icon {
+    color: #dcc382;
+}
+
 .home-calendar-btn:hover {
-    background: linear-gradient(135deg, #fff5e0 0%, #f2e8c8 100%);
-    border-color: #b09050;
+    background: linear-gradient(to bottom, #15407a 0%, #062b58 100%);
+    border-color: #00162f;
+}
+
+.home-calendar-btn:active {
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+    scale: 0.97;
+}
+
+.home-calendar-btn:focus-visible {
+    outline: 2px solid var(--ink-heading, #002147);
+    outline-offset: 2px;
 }
 
 /* The raised shadow is a fading layer (ai.css, audit M-9). */
@@ -3760,25 +3780,24 @@ html.rtl .home-main-layout #popularTextsGrid {
         inset-inline-end: calc(var(--sp-2) * -1);
     }
 
+    /* Active tab: navy label and icon, no box. */
     .mobile-tab-btn.mobile-tab-active {
-        background: #ede3d1;
-        color: #473d2f;
-        box-shadow: inset 0 0 0 1px #d8c9af;
+        background: transparent;
+        color: var(--ink-heading);
+        box-shadow: none;
     }
 
-    /* The active pill is one sliding element (#mobileTabIndicator), positioned
-       by JS with a spring. Once it is placed (.has-indicator) it supplies the
-       fill, so the active button drops its own background; without JS the
-       button styling above still marks the tab. */
+    /* The active marker is one sliding element (#mobileTabIndicator),
+       positioned by JS with a spring over the active button. It draws a
+       short bar on the bar's top edge (::after); without JS the label colour
+       above still marks the tab. */
     .mobile-tab-indicator {
         position: absolute;
         top: 0;
         left: 0;
         width: 0;
         height: 0;
-        border-radius: 0.6rem;
-        background: #ede3d1;
-        box-shadow: inset 0 0 0 1px #d8c9af;
+        background: transparent;
         pointer-events: none;
         z-index: 0;
         opacity: 0;
@@ -3786,6 +3805,18 @@ html.rtl .home-main-layout #popularTextsGrid {
 
     .mobile-bottom-tabs.has-indicator .mobile-tab-indicator {
         opacity: 1;
+    }
+
+    .mobile-tab-indicator::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        inset-inline: 0;
+        margin-inline: auto;
+        width: 1.75rem;
+        height: 3px;
+        border-radius: 0 0 3px 3px;
+        background: var(--ink-heading);
     }
 
     .mobile-bottom-tabs.has-indicator .mobile-tab-btn.mobile-tab-active {
@@ -4268,14 +4299,18 @@ html.theme-dark,
 }
 
 :is([data-theme="dark"], body.theme-dark) .mobile-tab-btn.mobile-tab-active {
-    background: var(--control-bg-hover);
-    color: var(--control-text-strong);
-    box-shadow: inset 0 0 0 1px var(--control-border);
+    background: transparent;
+    color: var(--gold);
+    box-shadow: none;
 }
 
 :is([data-theme="dark"], body.theme-dark) .mobile-tab-indicator {
-    background: var(--control-bg-hover);
-    box-shadow: inset 0 0 0 1px var(--control-border);
+    background: transparent;
+    box-shadow: none;
+}
+
+:is([data-theme="dark"], body.theme-dark) .mobile-tab-indicator::after {
+    background: var(--gold);
 }
 
 :is([data-theme="dark"], body.theme-dark) .mobile-bottom-tabs.has-indicator .mobile-tab-btn.mobile-tab-active {
@@ -5120,7 +5155,10 @@ html.theme-dark,
     background: color-mix(in srgb, var(--text-muted) 60%, var(--control-border));
 }
 
-:is([data-theme="dark"], body.theme-dark) .home-section-label,
+:is([data-theme="dark"], body.theme-dark) .home-section-label {
+    color: var(--ink-primary);
+}
+
 :is([data-theme="dark"], body.theme-dark) .home-daily-label,
 :is([data-theme="dark"], body.theme-dark) .text-blue-100 {
     color: var(--home-label-color);
@@ -5192,16 +5230,24 @@ html.theme-dark,
 }
 
 :is([data-theme="dark"], body.theme-dark) .home-calendar-btn {
-    background: linear-gradient(135deg, var(--surface-elevated) 0%, var(--surface-subtle) 100%);
-    border-color: color-mix(in srgb, var(--gold) 55%, var(--surface-border));
-    color: var(--gold);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(to bottom, #d8bf78 0%, #c4a557 100%);
+    border-color: #9f8441;
+    color: #17130a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 10px -4px rgba(0, 0, 0, 0.6);
 }
 
 :is([data-theme="dark"], body.theme-dark) .home-calendar-btn:hover {
-    background: linear-gradient(135deg, var(--surface-pill) 0%, var(--surface-elevated) 100%);
-    border-color: var(--gold);
-    color: var(--gold-light);
+    background: linear-gradient(to bottom, #e2cb8a 0%, #ccad60 100%);
+    border-color: #a98d48;
+    color: #17130a;
+}
+
+:is([data-theme="dark"], body.theme-dark) .home-calendar-btn:active {
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+:is([data-theme="dark"], body.theme-dark) .home-calendar-btn:focus-visible {
+    outline-color: var(--gold);
 }
 
 :is([data-theme="dark"], body.theme-dark) #nextZmanBadge {
@@ -6429,4 +6475,11 @@ details[open]::details-content {
     .cl-otpCodeFieldInput[aria-invalid="true"] {
         animation: none;
     }
+}
+
+/* Texts menu: the three section headings keep their category colours in
+   light mode; on the dark sheet those deep tones fall under AA, so they
+   share the heading ink there. */
+:is([data-theme="dark"], body.theme-dark) #textsMenuModal h3 {
+    color: var(--ink-heading);
 }

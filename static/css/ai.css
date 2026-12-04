@@ -428,7 +428,7 @@
 }
 
 #popularTextsGrid button { --hover-lift-shadow: 0 4px 12px rgba(0, 0, 0, 0.09); }
-.home-calendar-btn { --hover-lift-shadow: 0 3px 10px rgba(78, 64, 30, 0.18); }
+.home-calendar-btn { --hover-lift-shadow: 0 6px 16px -4px rgba(0, 22, 47, 0.45); }
 
 #popularTextsGrid button::after,
 .home-calendar-btn::after,
