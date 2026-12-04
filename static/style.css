@@ -312,17 +312,22 @@ html {
     font-size: 0.75rem;
 }
 
-.topbar-flat-btn:hover,
 .topbar-flat-btn:focus-visible {
     background: rgba(0, 0, 0, 0.06) !important;
     color: #3a3128;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .topbar-flat-btn:hover {
+        background: rgba(0, 0, 0, 0.06) !important;
+        color: #3a3128;
+    }
 }
 
 :is([data-theme="dark"], body.theme-dark) .topbar-flat-btn {
     color: var(--accent-cream);
 }
 
-:is([data-theme="dark"], body.theme-dark) .topbar-flat-btn:hover,
 :is([data-theme="dark"], body.theme-dark) .topbar-flat-btn:focus-visible {
     background: var(--control-bg) !important;
     /* !important needed: at (0,3,1) this already outranks
@@ -330,6 +335,17 @@ html {
        specificity alone, but importance is compared before specificity,
        so a plain (non-important) color here still lost outright. */
     color: var(--control-text-strong) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :is([data-theme="dark"], body.theme-dark) .topbar-flat-btn:hover {
+        background: var(--control-bg) !important;
+        /* !important needed: at (0,3,1) this already outranks
+           .library-shell .lang-btn's always-on (0,2,0) color rule on
+           specificity alone, but importance is compared before specificity,
+           so a plain (non-important) color here still lost outright. */
+        color: var(--control-text-strong) !important;
+    }
 }
 
 /* ─── TOPBAR LIBRARY BUTTON ─────────────────────────────────── */
@@ -343,11 +359,18 @@ html {
     transition: opacity var(--motion-dur-fast) var(--motion-ease-out), background var(--motion-dur-fast) var(--motion-ease-out), border-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.topbar-library-btn:hover,
 .topbar-library-btn:focus-visible {
     opacity: 1;
     background: rgba(0, 33, 71, 0.07) !important;
     border-color: rgba(0, 33, 71, 0.15) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .topbar-library-btn:hover {
+        opacity: 1;
+        background: rgba(0, 33, 71, 0.07) !important;
+        border-color: rgba(0, 33, 71, 0.15) !important;
+    }
 }
 
 :is([data-theme="dark"], body.theme-dark) .topbar-library-btn {
@@ -355,10 +378,16 @@ html {
     border-color: transparent !important;
 }
 
-:is([data-theme="dark"], body.theme-dark) .topbar-library-btn:hover,
 :is([data-theme="dark"], body.theme-dark) .topbar-library-btn:focus-visible {
     background: rgba(255, 255, 255, 0.09) !important;
     border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :is([data-theme="dark"], body.theme-dark) .topbar-library-btn:hover {
+        background: rgba(255, 255, 255, 0.09) !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+    }
 }
 
 
@@ -585,11 +614,18 @@ html {
     color: var(--accent-cream) !important;
 }
 
-:is([data-theme="dark"], body.theme-dark) #settingsMenuBtn:hover,
 :is([data-theme="dark"], body.theme-dark) #settingsMenuBtn:focus-visible {
     background: var(--control-bg) !important;
     border-color: transparent !important;
     color: var(--control-text-strong) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :is([data-theme="dark"], body.theme-dark) #settingsMenuBtn:hover {
+        background: var(--control-bg) !important;
+        border-color: transparent !important;
+        color: var(--control-text-strong) !important;
+    }
 }
 
 /* Language menu button: mirrors #settingsMenuBtn exactly (see the long
@@ -601,11 +637,18 @@ html {
     color: var(--accent-cream) !important;
 }
 
-:is([data-theme="dark"], body.theme-dark) #langMenuBtn:hover,
 :is([data-theme="dark"], body.theme-dark) #langMenuBtn:focus-visible {
     background: var(--control-bg) !important;
     border-color: transparent !important;
     color: var(--control-text-strong) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :is([data-theme="dark"], body.theme-dark) #langMenuBtn:hover {
+        background: var(--control-bg) !important;
+        border-color: transparent !important;
+        color: var(--control-text-strong) !important;
+    }
 }
 
 #settingsMenuBtn svg {
@@ -688,9 +731,14 @@ html.rtl #hebrewDateDisplay {
     line-height: 1.5;
 }
 
-.topbar-user-menu-btn:hover,
 .topbar-user-menu-btn:focus-visible {
     color: var(--control-text-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .topbar-user-menu-btn:hover {
+        color: var(--control-text-strong);
+    }
 }
 
 /* These are a CSS-only fallback for the dropdown's resting position — the
@@ -757,16 +805,26 @@ button.topbar-user-menu-item {
     }
 }
 
-.topbar-user-menu-item:hover,
 .topbar-user-menu-item:focus-visible {
     color: #223e5a;
 }
 
-a.topbar-user-menu-item:hover,
+@media (hover: hover) and (pointer: fine) {
+    .topbar-user-menu-item:hover {
+        color: #223e5a;
+    }
+}
+
 a.topbar-user-menu-item:focus-visible,
-button.topbar-user-menu-item:hover,
 button.topbar-user-menu-item:focus-visible {
     background: #f4eee2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    a.topbar-user-menu-item:hover,
+    button.topbar-user-menu-item:hover {
+        background: #f4eee2;
+    }
 }
 
 :is([data-theme="dark"], body.theme-dark) #userProfileMenu {
@@ -778,10 +836,16 @@ button.topbar-user-menu-item:focus-visible {
     color: var(--accent-cream);
 }
 
-:is([data-theme="dark"], body.theme-dark) .topbar-user-menu-item:hover,
 :is([data-theme="dark"], body.theme-dark) .topbar-user-menu-item:focus-visible {
     background: var(--control-bg-hover) !important;
     color: var(--control-text-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :is([data-theme="dark"], body.theme-dark) .topbar-user-menu-item:hover {
+        background: var(--control-bg-hover) !important;
+        color: var(--control-text-strong);
+    }
 }
 
 /* ─── TOPBAR LANGUAGE MENU ──────────────────────────────────────
@@ -3405,58 +3469,90 @@ html.rtl .home-main-layout #popularTextsGrid {
 }
 
 .home-calendar-btn {
+    /* A secondary control (the page's primary action is Ask), drawn in the
+       same material as the calendar's own Today / ‹ › buttons it opens:
+       a faintly top-lit face, a 1px edge, a tight contact shadow, 0.5rem
+       radius. The trailing caret says it opens something. */
+    --hc-bg: var(--ctrl-bg);
+    --hc-bg-hover: var(--ctrl-bg-hover);
+    --hc-ink: var(--ink-heading, #002147);
+    --hc-border: color-mix(in srgb, var(--surface-border) 75%, var(--ink-primary) 25%);
+    --hc-face: linear-gradient(to bottom, color-mix(in srgb, white 60%, var(--hc-bg)), var(--hc-bg));
+    --hc-lift: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(40, 32, 18, 0.08);
     display: inline-flex;
     align-items: center;
+    gap: var(--sp-2);
     min-block-size: var(--hit-min);
-    gap: 0.5rem;
-    margin-top: 1rem;
-    padding: 0.5rem 1rem 0.5rem 0.875rem;
-    /* The Today card's one action: a solid navy button, lit from the top
-       (a faint face gradient plus a 1px highlight) with a tight contact
-       shadow, and a gold calendar mark. */
-    border: 1px solid #00162f;
-    background: linear-gradient(to bottom, #0c3160 0%, var(--ink-heading, #002147) 100%);
+    margin-top: var(--sp-4);
+    padding-inline: 0.875rem 0.625rem;
+    border: 1px solid var(--hc-border);
     border-radius: 0.5rem;
-    color: #fff;
+    background: var(--hc-face);
+    box-shadow: var(--hc-lift);
+    color: var(--hc-ink);
+    font-size: 0.875rem;
     font-weight: 600;
-    font-size: 0.8125rem;
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 22, 47, 0.28), 0 4px 10px -4px rgba(0, 22, 47, 0.4);
-    transition: background var(--motion-dur-fast) var(--motion-ease-out), border-color var(--motion-dur-fast) var(--motion-ease-out), transform var(--motion-dur-fast) var(--motion-ease-out);
+    transition: border-color var(--motion-dur-fast) var(--motion-ease-out),
+        scale var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.home-calendar-btn__icon {
+.home-calendar-btn__icon,
+.home-calendar-btn__caret {
     flex: none;
-    width: 1.1em;
-    height: 1.1em;
+    width: 1rem;
+    height: 1rem;
 }
 
-/* Gold mark on the navy face (8.6:1). Written with the svg element so it
-   outranks the generic icon colour rules. */
 .home-calendar-btn svg.home-calendar-btn__icon {
-    color: #dcc382;
+    color: var(--hc-ink);
 }
 
-.home-calendar-btn:hover {
-    background: linear-gradient(to bottom, #15407a 0%, #062b58 100%);
-    border-color: #00162f;
+.home-calendar-btn svg.home-calendar-btn__caret {
+    color: var(--ink-secondary);
+    transition: translate var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+html.rtl .home-calendar-btn__caret {
+    scale: -1 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .home-calendar-btn:hover {
+        border-color: color-mix(in srgb, var(--hc-border) 70%, var(--hc-ink) 30%);
+    }
+
+    .home-calendar-btn:hover .home-calendar-btn__caret {
+        translate: 2px 0;
+    }
+
+    html.rtl .home-calendar-btn:hover .home-calendar-btn__caret {
+        translate: -2px 0;
+    }
 }
 
 .home-calendar-btn:active {
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+    background: var(--hc-bg-hover);
+    box-shadow: inset 0 1px 2px rgba(40, 32, 18, 0.1);
     scale: 0.97;
 }
 
 .home-calendar-btn:focus-visible {
-    outline: 2px solid var(--ink-heading, #002147);
+    outline: 2px solid var(--control-accent);
     outline-offset: 2px;
 }
 
-/* The raised shadow is a fading layer (ai.css, audit M-9). */
-@media (hover: hover) and (pointer: fine) {
-    .home-calendar-btn:hover { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) {
+    .home-calendar-btn,
+    .home-calendar-btn svg.home-calendar-btn__caret {
+        transition: border-color var(--motion-dur-fast) var(--motion-ease-out);
+    }
+
+    .home-calendar-btn:active { scale: 1; }
+    .home-calendar-btn:hover .home-calendar-btn__caret { translate: none; }
 }
+
 
 .home-daily-entry {
     padding: 0;
@@ -4931,10 +5027,11 @@ html.theme-dark,
     color: var(--icon-muted) !important;
 }
 
-/* The calendar button's label is gold; a grey icon beside it read as
-   disabled. The icon takes the label's colour (7.7:1 on the button). */
+/* The calendar button's mark is the site's gold, not the muted grey every
+   other button icon takes here (a grey mark read as disabled). !important
+   because the rule above is. */
 :is([data-theme="dark"], body.theme-dark) .home-calendar-btn svg.home-calendar-btn__icon {
-    color: currentColor !important;
+    color: var(--gold) !important;
     opacity: 1;
 }
 
@@ -5230,24 +5327,16 @@ html.theme-dark,
 }
 
 :is([data-theme="dark"], body.theme-dark) .home-calendar-btn {
-    background: linear-gradient(to bottom, #d8bf78 0%, #c4a557 100%);
-    border-color: #9f8441;
-    color: #17130a;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 10px -4px rgba(0, 0, 0, 0.6);
-}
-
-:is([data-theme="dark"], body.theme-dark) .home-calendar-btn:hover {
-    background: linear-gradient(to bottom, #e2cb8a 0%, #ccad60 100%);
-    border-color: #a98d48;
-    color: #17130a;
+    --hc-bg: var(--surface-elevated);
+    --hc-bg-hover: color-mix(in srgb, white 7%, var(--surface-elevated));
+    --hc-ink: var(--accent-cream, #f3eadd);
+    --hc-border: color-mix(in srgb, var(--surface-border) 75%, var(--ink-primary) 25%);
+    --hc-face: linear-gradient(to bottom, color-mix(in srgb, white 7%, var(--hc-bg)), var(--hc-bg));
+    --hc-lift: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 :is([data-theme="dark"], body.theme-dark) .home-calendar-btn:active {
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-:is([data-theme="dark"], body.theme-dark) .home-calendar-btn:focus-visible {
-    outline-color: var(--gold);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 :is([data-theme="dark"], body.theme-dark) #nextZmanBadge {

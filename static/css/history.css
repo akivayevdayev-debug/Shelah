@@ -75,8 +75,10 @@ body.theme-dark {
     opacity: 1;
 }
 
-.history-search-input:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--ctrl-border));
+@media (hover: hover) and (pointer: fine) {
+    .history-search-input:hover:not(:disabled) {
+        border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--ctrl-border));
+    }
 }
 
 .history-search-input:focus-visible {
@@ -139,8 +141,10 @@ body.theme-dark {
         border-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.history-row:hover {
-    background: var(--history-row-hover);
+@media (hover: hover) and (pointer: fine) {
+    .history-row:hover {
+        background: var(--history-row-hover);
+    }
 }
 
 .history-row--confirming {
@@ -179,9 +183,11 @@ body.theme-dark {
     color: var(--ink-heading);
 }
 
-.history-row-open:hover .history-row-q {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+@media (hover: hover) and (pointer: fine) {
+    .history-row-open:hover .history-row-q {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
 }
 
 .history-row-date {
@@ -213,9 +219,11 @@ body.theme-dark {
     block-size: 1.125rem;
 }
 
-.history-row-del:hover {
-    color: var(--history-danger);
-    background: color-mix(in srgb, var(--history-danger) 10%, transparent);
+@media (hover: hover) and (pointer: fine) {
+    .history-row-del:hover {
+        color: var(--history-danger);
+        background: color-mix(in srgb, var(--history-danger) 10%, transparent);
+    }
 }
 
 .history-row-del:active {
@@ -258,8 +266,10 @@ body.theme-dark {
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.history-btn:hover:not(:disabled) {
-    background: var(--ctrl-bg-hover);
+@media (hover: hover) and (pointer: fine) {
+    .history-btn:hover:not(:disabled) {
+        background: var(--ctrl-bg-hover);
+    }
 }
 
 .history-btn:active:not(:disabled) {
@@ -277,8 +287,10 @@ body.theme-dark {
     color: var(--ink-on-accent);
 }
 
-.history-btn--primary:hover:not(:disabled) {
-    background: var(--ctrl-filled-hover);
+@media (hover: hover) and (pointer: fine) {
+    .history-btn--primary:hover:not(:disabled) {
+        background: var(--ctrl-filled-hover);
+    }
 }
 
 .history-btn--danger {
@@ -287,8 +299,10 @@ body.theme-dark {
     color: var(--history-danger-ink);
 }
 
-.history-btn--danger:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--history-danger) 88%, var(--ink-heading));
+@media (hover: hover) and (pointer: fine) {
+    .history-btn--danger:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--history-danger) 88%, var(--ink-heading));
+    }
 }
 
 .history-more {
@@ -328,8 +342,10 @@ body.theme-dark {
     padding: var(--sp-2) var(--sp-3);
 }
 
-.history-row--skeleton:hover {
-    background: var(--history-row-bg);
+@media (hover: hover) and (pointer: fine) {
+    .history-row--skeleton:hover {
+        background: var(--history-row-bg);
+    }
 }
 
 .history-skel {
@@ -375,10 +391,12 @@ body.theme-dark {
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.ask-history-view-all:hover {
-    background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+@media (hover: hover) and (pointer: fine) {
+    .ask-history-view-all:hover {
+        background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
 }
 
 .ask-history-view-all:focus-visible {

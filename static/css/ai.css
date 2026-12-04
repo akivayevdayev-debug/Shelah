@@ -422,16 +422,13 @@
    card every frame). The resting shadow stays on the element; the layer
    adds the raised one, from its border edge (inset -1px). The dark theme
    never raised these two, so there the layer is dropped. */
-#popularTextsGrid button,
-.home-calendar-btn {
+#popularTextsGrid button {
     position: relative;
 }
 
 #popularTextsGrid button { --hover-lift-shadow: 0 4px 12px rgba(0, 0, 0, 0.09); }
-.home-calendar-btn { --hover-lift-shadow: 0 6px 16px -4px rgba(0, 22, 47, 0.45); }
 
 #popularTextsGrid button::after,
-.home-calendar-btn::after,
 .sidebar-show-tab::after {
     content: '';
     position: absolute;
@@ -445,13 +442,12 @@
 
 @media (hover: hover) and (pointer: fine) {
     #popularTextsGrid button:hover::after,
-    .home-calendar-btn:hover::after,
     .sidebar-show-tab:hover::after {
         opacity: 1;
     }
 }
 
-:is([data-theme="dark"], body.theme-dark) :is(#popularTextsGrid button, .home-calendar-btn)::after {
+:is([data-theme="dark"], body.theme-dark) :is(#popularTextsGrid button)::after {
     content: none;
 }
 
@@ -893,8 +889,7 @@ body.search-loading .search-liftoff-underlay::before {
 
 /* ── Home grid ───────────────────────────────────────────── */
 .home-library-link,
-.home-daily-link,
-.home-calendar-btn {
+.home-daily-link {
     transition: transform var(--motion-dur-fast) var(--motion-ease-out), opacity var(--motion-dur-fast) var(--motion-ease-out), scale var(--motion-dur-fast) var(--motion-ease-out);
 }
 

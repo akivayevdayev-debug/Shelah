@@ -328,7 +328,7 @@
     --motion-dur-slow:   400ms;
     /* One turn of the search bar's loading halo (shelah-halo-orbit). */
     --motion-dur-orbit:  3s;
-    --motion-ease-out:   cubic-bezier(0.25, 0, 0.3, 1);
+    --motion-ease-out:   cubic-bezier(0.23, 1, 0.32, 1);   /* strong ease-out: instant response, soft landing */
     --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     /* Deceleration curve for card/scale-in transform reveals — no overshoot,
        distinct from --motion-ease-spring; was repeated as a raw literal at

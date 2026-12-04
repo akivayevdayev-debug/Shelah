@@ -287,8 +287,10 @@ body.conv-modal-open {
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-new-btn:hover,
-.conv-pop__new:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-new-btn:hover,
+    .conv-pop__new:hover { background: var(--ctrl-bg-hover); }
+}
 .conv-new-btn:active,
 .conv-pop__new:active { transform: scale(0.97); }
 .conv-sidebar .conv-new-btn { width: 100%; }
@@ -335,7 +337,9 @@ body.conv-modal-open {
     cursor: pointer;
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-list__item:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-list__item:hover { background: var(--ctrl-bg-hover); }
+}
 /* The open conversation: a tint and a bar on its leading edge, so it is not
    told apart by colour alone. */
 .conv-list__item[aria-current="true"] {
@@ -528,9 +532,11 @@ body.conv-modal-open {
         color var(--motion-dur-fast) var(--motion-ease-out),
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-icon-btn:hover {
-    background: var(--ctrl-bg-hover);
-    color: var(--ink-primary);
+@media (hover: hover) and (pointer: fine) {
+    .conv-icon-btn:hover {
+        background: var(--ctrl-bg-hover);
+        color: var(--ink-primary);
+    }
 }
 .conv-icon-btn:active { transform: scale(0.97); }
 .conv-icon-btn[aria-expanded="true"] {
@@ -601,7 +607,9 @@ body.conv-modal-open {
     border: 1px solid var(--ctrl-border);
     background: var(--ctrl-bg);
 }
-.conv-panel[data-size="full"] .conv-menu-btn:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-panel[data-size="full"] .conv-menu-btn:hover { background: var(--ctrl-bg-hover); }
+}
 .conv-menu-btn:not([data-locked="true"]) .conv-menu-btn__minhag > svg { display: none; }
 /* A phone's full page has one short line for the title: the community already
    rides on the settings pill, so the subtitle that repeats it steps aside and a
@@ -729,7 +737,9 @@ body.conv-modal-open {
     cursor: pointer;
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-mode-opt:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-mode-opt:hover { background: var(--ctrl-bg-hover); }
+}
 .conv-mode-opt:has(:focus-visible) {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
@@ -772,7 +782,9 @@ body.conv-modal-open {
     cursor: pointer;
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-web-opt:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-web-opt:hover { background: var(--ctrl-bg-hover); }
+}
 .conv-web-opt__state {
     flex: none;
     font-weight: 700;
@@ -813,7 +825,9 @@ body.conv-modal-open {
     text-align: start;
     cursor: pointer;
 }
-.conv-menu__item:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-menu__item:hover { background: var(--ctrl-bg-hover); }
+}
 .conv-menu__item--danger { color: var(--conv-danger); }
 .conv-panel:not([data-has-thread="true"]) .conv-needs-thread { display: none; }
 
@@ -900,7 +914,9 @@ body.conv-modal-open {
     background: transparent;
     color: var(--ink-primary);
 }
-.conv-sharepop__btn--quiet:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-sharepop__btn--quiet:hover { background: var(--ctrl-bg-hover); }
+}
 /* Stopping is the destructive choice: red outline and text, never a fill the
    eye could mistake for the safe action. --accent-red clears 4.5:1 on the card
    in both themes. */
@@ -909,7 +925,9 @@ body.conv-modal-open {
     background: transparent;
     color: var(--conv-danger);
 }
-.conv-sharepop__btn--danger:hover { background: color-mix(in srgb, var(--conv-danger) 10%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-sharepop__btn--danger:hover { background: color-mix(in srgb, var(--conv-danger) 10%, transparent); }
+}
 @media (pointer: coarse) {
     .conv-sharepop__btn { min-height: var(--hit-min); }
 }
@@ -1187,7 +1205,9 @@ body.conv-modal-open {
     text-decoration-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
     text-underline-offset: 3px;
 }
-.conv-answer a:hover { text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+    .conv-answer a:hover { text-decoration-color: currentColor; }
+}
 .conv-answer strong { color: var(--ink-heading); }
 
 .conv-turn__skel { height: 14px; width: 90%; }
@@ -1252,7 +1272,9 @@ body.conv-modal-open {
 /* A 44px-tall hit area without growing the row. */
 .conv-status__site::after { content: ''; position: absolute; inset: -14px -4px; }
 .conv-status__site svg { width: 12px; height: 12px; }
-.conv-status__site:hover { text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+    .conv-status__site:hover { text-decoration-color: currentColor; }
+}
 .conv-status__site:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 
 /* The status line opens into every step taken so far, like a model's visible
@@ -1281,7 +1303,9 @@ body.conv-modal-open {
     transition: transform var(--motion-dur-fast) var(--motion-ease-out),
         color var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-status__head:hover .conv-status__caret { color: var(--ink-primary); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-status__head:hover .conv-status__caret { color: var(--ink-primary); }
+}
 .conv-status__box[open] .conv-status__caret { transform: rotate(180deg); }
 .conv-steps {
     display: grid;
@@ -1310,7 +1334,9 @@ body.conv-modal-open {
     color: var(--ink-secondary);
     transition: color var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-thought .conv-status__head:hover .conv-thought__title { color: var(--ink-primary); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-thought .conv-status__head:hover .conv-thought__title { color: var(--ink-primary); }
+}
 
 /* The answer's opening as it is written; one skeleton line stays for the
    sources and details still to come. */
@@ -1342,7 +1368,9 @@ body.conv-modal-open {
     font-weight: 600;
     cursor: pointer;
 }
-.conv-turn__retry:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-turn__retry:hover { background: var(--ctrl-bg-hover); }
+}
 .conv-turn__retry:active { transform: scale(0.97); }
 
 /* Safety banner inside an answer turn: only the referral / breaker-paused
@@ -1495,9 +1523,11 @@ body.conv-modal-open {
     transition: color var(--motion-dur-fast) var(--motion-ease-out),
         text-decoration-color var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-cite a:hover {
-    color: var(--accent-primary);
-    text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+    .conv-cite a:hover {
+        color: var(--accent-primary);
+        text-decoration-color: currentColor;
+    }
 }
 .conv-cite__head,
 .conv-cite__links,
@@ -1517,7 +1547,9 @@ body.conv-modal-open {
     text-decoration: none;
     font-size: var(--text-xs);
 }
-.conv-cite .conv-cite__links a:hover { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) {
+    .conv-cite .conv-cite__links a:hover { text-decoration: underline; }
+}
 .conv-cite__excerpt {
     margin: 0;
     color: var(--ink-secondary);
@@ -1535,7 +1567,9 @@ body.conv-modal-open {
     transition: color var(--motion-dur-fast) var(--motion-ease-out);
 }
 .conv-cite__preview > summary::-webkit-details-marker { display: none; }
-.conv-cite__preview > summary:hover { color: var(--ink-primary); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-cite__preview > summary:hover { color: var(--ink-primary); }
+}
 .conv-cite__caret {
     width: 12px;
     height: 12px;
@@ -1629,9 +1663,11 @@ body.conv-modal-open {
         border-color var(--motion-dur-fast) var(--motion-ease-out),
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-mark:hover {
-    border-color: color-mix(in srgb, var(--accent-primary) 55%, transparent);
-    background: color-mix(in srgb, var(--accent-primary) 16%, var(--surface-1));
+@media (hover: hover) and (pointer: fine) {
+    .conv-mark:hover {
+        border-color: color-mix(in srgb, var(--accent-primary) 55%, transparent);
+        background: color-mix(in srgb, var(--accent-primary) 16%, var(--surface-1));
+    }
 }
 .conv-mark:active { transform: scale(0.94); }
 .conv-mark[aria-expanded="true"] {
@@ -1753,7 +1789,9 @@ body.conv-modal-open {
     transition: transform var(--motion-dur-fast) var(--conv-ease),
         background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-citepop__action:hover { background: var(--accent-primary-hover); border-color: var(--accent-primary-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-citepop__action:hover { background: var(--accent-primary-hover); border-color: var(--accent-primary-hover); }
+}
 .conv-citepop__action:active { transform: scale(0.97); }
 .conv-citepop__action:focus-visible {
     outline: 2px solid var(--accent-primary);
@@ -1764,9 +1802,11 @@ body.conv-modal-open {
     border-color: var(--conv-edge);
     color: var(--ink-primary);
 }
-.conv-citepop__action--quiet:hover {
-    background: color-mix(in srgb, var(--ink-primary) 7%, transparent);
-    border-color: var(--conv-edge);
+@media (hover: hover) and (pointer: fine) {
+    .conv-citepop__action--quiet:hover {
+        background: color-mix(in srgb, var(--ink-primary) 7%, transparent);
+        border-color: var(--conv-edge);
+    }
 }
 @media (pointer: coarse) {
     .conv-citepop__action { min-height: var(--hit-min); }
@@ -1792,7 +1832,9 @@ body.conv-modal-open {
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
-.conv-jump:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-jump:hover { background: var(--ctrl-bg-hover); }
+}
 .conv-jump:active { transform: scale(0.97); }
 
 /* ── Notice (errors, delete-undo) ────────────────────────────────── */
@@ -1886,8 +1928,10 @@ body.conv-modal-open {
     width: 32px;
     color: var(--ink-secondary);
 }
-.conv-toast__action:hover,
-.conv-toast__close:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-toast__action:hover,
+    .conv-toast__close:hover { background: var(--ctrl-bg-hover); }
+}
 /* A finger-sized target around the small controls. */
 .conv-toast__action::after,
 .conv-toast__close::after {
@@ -2008,13 +2052,17 @@ body.conv-modal-open {
 .conv-mic.hidden { display: none; }
 /* 44px hit area around the 36px disc. */
 .conv-mic::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; }
-.conv-mic:hover { background: var(--ctrl-bg-hover); color: var(--ink-primary); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-mic:hover { background: var(--ctrl-bg-hover); color: var(--ink-primary); }
+}
 .conv-mic:active { transform: scale(0.97); }
 .conv-mic[aria-pressed="true"] {
     background: var(--accent-primary);
     color: var(--conv-on-accent);
 }
-.conv-mic[aria-pressed="true"]:hover { background: var(--accent-primary-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-mic[aria-pressed="true"]:hover { background: var(--accent-primary-hover); }
+}
 .conv-mic[aria-pressed="true"]::before {
     content: "";
     position: absolute;
@@ -2170,7 +2218,9 @@ body.conv-modal-open {
         transform var(--motion-dur-fast) var(--conv-ease),
         background-color var(--motion-dur-fast) var(--conv-ease);
 }
-.conv-capdialog__btn:hover { background: var(--surface-2); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-capdialog__btn:hover { background: var(--surface-2); }
+}
 .conv-capdialog__btn:active { transform: scale(0.97); }
 .conv-capdialog__btn--primary {
     border-color: transparent;
@@ -2178,7 +2228,9 @@ body.conv-modal-open {
     color: var(--conv-on-accent);
     font-weight: 700;
 }
-.conv-capdialog__btn--primary:hover { background: var(--conv-send-bg); filter: brightness(1.06); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-capdialog__btn--primary:hover { background: var(--conv-send-bg); filter: brightness(1.06); }
+}
 .conv-capdialog__btn--quiet { border-color: transparent; color: var(--ink-secondary); }
 @media (max-width: 480px) {
     .conv-capdialog__actions { flex-direction: column; }
@@ -2251,7 +2303,9 @@ body.conv-modal-open {
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
         transform var(--motion-dur-fast) var(--conv-ease);
 }
-.conv-pip__open:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .conv-pip__open:hover { background: var(--ctrl-bg-hover); }
+}
 .conv-pip__open:active { transform: scale(0.97); }
 .conv-pip__text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .conv-pip__title {
@@ -2388,10 +2442,16 @@ body.theme-dark .topbar-ask-btn {
     opacity: 0;
     transition: opacity var(--motion-dur-fast) var(--motion-ease-out);
 }
-.topbar-ask-btn:hover .topbar-ask-btn__mark,
 .topbar-ask-btn[aria-expanded="true"] .topbar-ask-btn__mark { transform: scale(1.1) rotate(8deg); }
-.topbar-ask-btn:hover .topbar-ask-btn__mark-hover,
+
+@media (hover: hover) and (pointer: fine) {
+    .topbar-ask-btn:hover .topbar-ask-btn__mark { transform: scale(1.1) rotate(8deg); }
+}
 .topbar-ask-btn[aria-expanded="true"] .topbar-ask-btn__mark-hover { opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+    .topbar-ask-btn:hover .topbar-ask-btn__mark-hover { opacity: 1; }
+}
 .topbar-ask-btn:active { scale: 0.97; }
 
 /* ── Attention ring on the tip's anchor (Ask button / Search tab) ── */
@@ -2477,7 +2537,9 @@ body.theme-dark .topbar-ask-btn {
 }
 .ai-tip__try { border: 0; background: var(--conv-send-bg); color: var(--conv-on-accent); }
 .ai-tip__dismiss { border: 1px solid var(--ctrl-border); background: transparent; color: var(--ink-primary); }
-.ai-tip__dismiss:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .ai-tip__dismiss:hover { background: var(--ctrl-bg-hover); }
+}
 .ai-tip__try:active,
 .ai-tip__dismiss:active { transform: scale(0.97); }
 
@@ -2501,8 +2563,10 @@ body.theme-dark .topbar-ask-btn {
     pointer-events: none;
     transition: opacity var(--motion-dur-fast) var(--motion-ease-out);
 }
-:is(.conv-send, .conv-signin-follow__btn, .mobile-search-tray__ask, .ai-tip__try):hover:not(:disabled)::before {
-    opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+    :is(.conv-send, .conv-signin-follow__btn, .mobile-search-tray__ask, .ai-tip__try):hover:not(:disabled)::before {
+        opacity: 1;
+    }
 }
 
 /* ── Resize handles (desktop mini widget; conversation-mini.js) ───── */
@@ -2559,9 +2623,12 @@ body.theme-dark .topbar-ask-btn {
 .conv-panel[data-corner$="l"] .conv-resize--corner { --corner-flip-x: -1; }
 .conv-panel[data-corner^="t"] .conv-resize--corner { --corner-flip-y: -1; }
 :root[dir="rtl"] .conv-resize--corner { --corner-flip-dir: -1; }
-.conv-resize--corner:hover,
 .conv-resize--corner:focus-visible,
 .conv-panel.is-resizing .conv-resize--corner { color: var(--accent-primary); }
+
+@media (hover: hover) and (pointer: fine) {
+    .conv-resize--corner:hover { color: var(--accent-primary); }
+}
 .conv-resize--corner:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: -2px;

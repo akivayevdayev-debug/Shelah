@@ -1410,9 +1410,10 @@
                                  Rosh Chodesh. A Yom Tov still adjusts when the answer lands. -->
                             
 
-                            <button data-onclick="openCalendarModal" class="home-calendar-btn">
+                            <button type="button" data-onclick="openCalendarModal" class="home-calendar-btn">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16" fill="currentColor" class="home-calendar-btn__icon" aria-hidden="true"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Z"/></svg>
-                                <span data-en="Jewish Calendar" data-he="לוח השנה העברי" data-es="Calendario judío" data-ru="Еврейский календарь" data-fr="Calendrier juif" data-de="Jüdischer Kalender" data-ar="التقويم اليهودي">Jewish Calendar</span></button>
+                                <span data-en="Jewish Calendar" data-he="לוח השנה העברי" data-es="Calendario judío" data-ru="Еврейский календарь" data-fr="Calendrier juif" data-de="Jüdischer Kalender" data-ar="التقويم اليهودي">Jewish Calendar</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16" fill="currentColor" class="home-calendar-btn__caret" aria-hidden="true"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></svg></button>
                         </section>
 
                         <section class="home-today-section">
@@ -1661,7 +1662,7 @@
     <dialog id="calendarModal"
         class="hidden fixed inset-0 z-100 m-0 w-full h-full max-w-none max-h-none bg-slate-900/55 backdrop-blur-[3px] flex items-start justify-center px-4 pb-4 pt-14"
         aria-labelledby="calendarModalTitle">
-        <div class="bg-[#faf7f0] rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col relative border border-[#d7cebc]"
+        <div class="bg-[#faf7f0] rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col relative border border-[#d7cebc]"
             style="box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 4px 12px rgba(78,64,30,0.12);">
             <!-- Modal Header -->
             <div class="cal-modal-header flex items-center justify-between px-6 py-3 border-b border-[#d7cebc]">
@@ -1725,7 +1726,7 @@
     <div id="textsMenuModal"
         class="fixed inset-0 z-100 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4 hidden">
         <div
-            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col relative">
             <button data-onclick="closeTextsMenu" type="button" aria-label="Close"
                 class="absolute top-4 right-4 z-10 modal-close-icon-btn"><span class="contents" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></span></button>
 
@@ -1787,7 +1788,7 @@
     <dialog id="chapterGridModal" aria-labelledby="chapterGridTitle"
         class="hidden fixed inset-0 z-110 m-0 w-full h-full max-w-none max-h-none bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
         <div
-            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-4xl max-h-[88vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-4xl max-h-[88vh] overflow-hidden flex flex-col relative">
             <button id="closeChapterGridModalBtn" type="button"
                 class="absolute top-3 right-3 z-10 modal-close-icon-btn"
                 aria-label="Close chapter menu"><span class="contents" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></span></button>
@@ -2313,7 +2314,7 @@
     <div id="libraryCategoryModal"
         class="hidden fixed inset-0 z-108 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
         <div
-            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-3xl max-h-[88vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-3xl max-h-[88vh] overflow-hidden flex flex-col relative">
             <button id="closeLibraryCategoryBtn" type="button"
                 class="absolute top-3 right-3 z-10 modal-close-icon-btn"
                 aria-label="Close category browser"><span class="contents" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></span></button>
@@ -2330,7 +2331,7 @@
     <div id="devtoolsInspectorModal"
         class="hidden fixed inset-0 z-110 bg-slate-900/70 backdrop-blur-xs items-center justify-center p-4">
         <div
-            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col relative">
             <button id="closeDevtoolsInspectorBtn" type="button"
                 class="absolute top-4 right-4 z-10 modal-close-icon-btn" aria-label="Close"><span class="contents" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></span></button>
             <div class="bg-linear-to-r from-navy to-blue-900 text-white px-6 py-4 border-b">

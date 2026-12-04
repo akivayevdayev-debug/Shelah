@@ -1493,9 +1493,10 @@
                                  Rosh Chodesh. A Yom Tov still adjusts when the answer lands. -->
                             <script>(function(){try{var d=new Date(),w=d.getDay(),rc=false;try{var n=Number(new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric'}).format(d));rc=n===1||n===30;}catch(e){}var on=function(id,v){var el=document.getElementById(id);if(el&&v)el.classList.remove('hidden');};on('zRowCandles',w===5);on('zRowMusaf',w===6||rc);on('zRowHavdalah',w===6);}catch(e){}})()</script>
 
-                            <button data-onclick="openCalendarModal" class="home-calendar-btn">
+                            <button type="button" data-onclick="openCalendarModal" class="home-calendar-btn">
                                 {{ phosphor('calendar-blank', size=16, class='home-calendar-btn__icon') }}
-                                <span {{ lang_attrs('home.monthly_holiday_calendar') }}>{{ _('home.monthly_holiday_calendar') }}</span></button>
+                                <span {{ lang_attrs('home.monthly_holiday_calendar') }}>{{ _('home.monthly_holiday_calendar') }}</span>
+                                {{ phosphor('caret-right', size=16, class='home-calendar-btn__caret') }}</button>
                         </section>
 
                         <section class="home-today-section">
@@ -1726,7 +1727,7 @@
     <dialog id="calendarModal"
         class="hidden fixed inset-0 z-100 m-0 w-full h-full max-w-none max-h-none bg-slate-900/55 backdrop-blur-[3px] flex items-start justify-center px-4 pb-4 pt-14"
         aria-labelledby="calendarModalTitle">
-        <div class="bg-[#faf7f0] rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col relative border border-[#d7cebc]"
+        <div class="bg-[#faf7f0] rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col relative border border-[#d7cebc]"
             style="box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 4px 12px rgba(78,64,30,0.12);">
             <!-- Modal Header -->
             <div class="cal-modal-header flex items-center justify-between px-6 py-3 border-b border-[#d7cebc]">
@@ -1790,7 +1791,7 @@
     <div id="textsMenuModal"
         class="fixed inset-0 z-100 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4 hidden">
         <div
-            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col relative">
             <button data-onclick="closeTextsMenu" type="button" aria-label="Close"
                 class="absolute top-4 right-4 z-10 modal-close-icon-btn"><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
 
@@ -1852,7 +1853,7 @@
     <dialog id="chapterGridModal" aria-labelledby="chapterGridTitle"
         class="hidden fixed inset-0 z-110 m-0 w-full h-full max-w-none max-h-none bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
         <div
-            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-4xl max-h-[88vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-4xl max-h-[88vh] overflow-hidden flex flex-col relative">
             <button id="closeChapterGridModalBtn" type="button"
                 class="absolute top-3 right-3 z-10 modal-close-icon-btn"
                 aria-label="Close chapter menu"><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
@@ -2640,7 +2641,7 @@
     <div id="libraryCategoryModal"
         class="hidden fixed inset-0 z-108 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
         <div
-            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-3xl max-h-[88vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-3xl max-h-[88vh] overflow-hidden flex flex-col relative">
             <button id="closeLibraryCategoryBtn" type="button"
                 class="absolute top-3 right-3 z-10 modal-close-icon-btn"
                 aria-label="Close category browser"><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
@@ -2657,7 +2658,7 @@
     <div id="devtoolsInspectorModal"
         class="hidden fixed inset-0 z-110 bg-slate-900/70 backdrop-blur-xs items-center justify-center p-4">
         <div
-            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.18),0_1px_3px_rgba(0,0,0,0.08)] w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col relative">
+            class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col relative">
             <button id="closeDevtoolsInspectorBtn" type="button"
                 class="absolute top-4 right-4 z-10 modal-close-icon-btn" aria-label="Close"><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
             <div class="bg-linear-to-r from-navy to-blue-900 text-white px-6 py-4 border-b">

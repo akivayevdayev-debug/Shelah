@@ -12323,8 +12323,8 @@ function hasParenthetical(text) {
             const b = fmtFull.formatToParts(last);
             const year = (parts) => parts.find((p) => p.type === 'year')?.value;
             if (fmtFull.format(start) === fmtFull.format(last)) return fmtFull.format(start);
-            if (year(a) === year(b)) return `${fmtMonth.format(start)} – ${fmtFull.format(last)}`;
-            return `${fmtFull.format(start)} – ${fmtFull.format(last)}`;
+            if (year(a) === year(b)) return `${fmtMonth.format(start)} - ${fmtFull.format(last)}`;
+            return `${fmtFull.format(start)} - ${fmtFull.format(last)}`;
         }
 
         function ensureCalendarReady() {
