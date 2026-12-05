@@ -267,6 +267,7 @@
     --ctrl-text-strong:   #4c3924;
     --ctrl-filled-bg:     #46688d;
     --ctrl-filled-hover:  #3d5b7b;
+    --ctrl-filled-ink:    var(--ink-on-accent);  /* label on --ctrl-filled-bg: white, 5.9:1 */
 
     /* ── AI-specific tokens ─────────────────────────────────────────── */
     --ai-surface:         #f5efe5;
@@ -774,6 +775,9 @@ body.theme-dark {
     --ctrl-text-strong:   #b8b0a0;
     --ctrl-filled-bg:     #6888a8;
     --ctrl-filled-hover:  #789ab8;
+    /* Cream on this lighter blue was 3.1:1; the page's near-black clears 5.3:1
+       (the chat's Send disc uses the same pairing). */
+    --ctrl-filled-ink:    var(--surface-0);
 
     /* ── AI-specific ────────────────────────────────────────────────── */
     --ai-surface:         var(--surface-2);
@@ -1003,6 +1007,9 @@ body.theme-dark {
         --ctrl-text-strong:   #b8b0a0;
         --ctrl-filled-bg:     #6888a8;
         --ctrl-filled-hover:  #789ab8;
+        /* Cream on this lighter blue was 3.1:1; the page's near-black clears 5.3:1
+           (the chat's Send disc uses the same pairing). */
+        --ctrl-filled-ink:    var(--surface-0);
 
         --ai-surface:         #1e1d1b;
         --ai-border:          #2d2c2a;

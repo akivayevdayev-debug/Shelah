@@ -104,10 +104,12 @@
                 scale var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.admin-btn:hover:not(:disabled) {
-    background: var(--surface-pill);
-    border-color: var(--ctrl-border);
-    text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+    .admin-btn:hover:not(:disabled) {
+        background: var(--surface-pill);
+        border-color: var(--ctrl-border);
+        text-decoration: none;
+    }
 }
 
 .admin-btn:disabled {
@@ -121,10 +123,12 @@
     border-color: var(--ink-heading);
 }
 
-.admin-btn--primary:hover:not(:disabled) {
-    color: var(--surface-0);
-    background: var(--ink-primary);
-    border-color: var(--ink-primary);
+@media (hover: hover) and (pointer: fine) {
+    .admin-btn--primary:hover:not(:disabled) {
+        color: var(--surface-0);
+        background: var(--ink-primary);
+        border-color: var(--ink-primary);
+    }
 }
 
 .admin-btn svg {
@@ -165,8 +169,10 @@
     cursor: pointer;
 }
 
-.admin-link-btn:hover {
-    color: var(--accent-primary);
+@media (hover: hover) and (pointer: fine) {
+    .admin-link-btn:hover {
+        color: var(--accent-primary);
+    }
 }
 
 .admin-field {
@@ -295,8 +301,10 @@
     cursor: pointer;
 }
 
-.admin-seg-opt:hover {
-    background: var(--surface-1);
+@media (hover: hover) and (pointer: fine) {
+    .admin-seg-opt:hover {
+        background: var(--surface-1);
+    }
 }
 
 /* Selected = inverted fill (a lightness change, not only a hue change). */
@@ -852,8 +860,10 @@
     border-bottom: 0;
 }
 
-.admin-table tbody tr:hover td {
-    background: var(--surface-1);
+@media (hover: hover) and (pointer: fine) {
+    .admin-table tbody tr:hover td {
+        background: var(--surface-1);
+    }
 }
 
 .admin-cell-date {

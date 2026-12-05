@@ -96,9 +96,11 @@ body.theme-dark .source-card {
     border-color: var(--surface-border);
 }
 
-body.theme-dark .source-card:hover {
-    border-color: var(--gold, #e8c84a);
-    box-shadow: 0 4px 12px rgba(232, 200, 74, 0.08);
+@media (hover: hover) and (pointer: fine) {
+    body.theme-dark .source-card:hover {
+        border-color: var(--gold, #e8c84a);
+        box-shadow: 0 4px 12px rgba(232, 200, 74, 0.08);
+    }
 }
 
 body.theme-dark .source-card.featured {

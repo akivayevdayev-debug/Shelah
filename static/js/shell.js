@@ -13097,8 +13097,11 @@ function hasParenthetical(text) {
             return window.ShelahAskHistory?.isHistoryId(id) ? { history_id: id } : {};
         }
 
-        // The quiet "Add a comment" control that sits beside the thumbs: a reader
-        // can say something without rating (verdict "comment"), or add to a rating.
+        // How long "Add a comment" stays beside the thanks after a rating.
+        const FEEDBACK_COMMENT_WINDOW_MS = 10000;
+
+        // The quiet "Add a comment" control. It only appears once the reader has
+        // rated, beside the green thanks, for FEEDBACK_COMMENT_WINDOW_MS.
         function feedbackCommentButtonHtml() {
             return `<button type="button" class="answer-feedback-comment-btn" aria-expanded="false">
                 <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${_ANSWER_FEEDBACK_ICONS.comment}</svg>
@@ -13126,7 +13129,6 @@ function hasParenthetical(text) {
             container.innerHTML = `
                 <div class="answer-feedback" data-feedback-state="idle">
                     ${feedbackThumbsHtml()}
-                    ${feedbackCommentButtonHtml()}
                 </div>
             `;
             const root = container.querySelector('.answer-feedback');
@@ -13134,6 +13136,7 @@ function hasParenthetical(text) {
             let savedComment = '';
             let rowId = null; // the stored row, once the server has said which
             let ratingSaved = Promise.resolve({ ok: false, id: null });
+            let commentTimer = null;
 
             // { ok, id }: ok when the server took it. A rating is best-effort (a
             // reader is never told it was lost); a typed comment is not, so it
@@ -13194,34 +13197,85 @@ function hasParenthetical(text) {
                     if (refocus) toggle.focus();
                 }
                 if (root.dataset.feedbackState === 'commenting' && !rated) root.dataset.feedbackState = 'idle';
+                if (rated && root.dataset.feedbackState === 'done') startCommentWindow();
             }
 
             // The settled state: thanks, then "Edit feedback" once the row id is
             // known (or, without one, the comment control after a thumbs-up).
             // Focus that was inside the widget moves to the control left, so it
             // never drops to the page.
+            // Right after a rating (`withComment`) the thanks come with "Add a
+            // comment" for FEEDBACK_COMMENT_WINDOW_MS; after that, or after a
+            // comment was sent or declined, only "Edit feedback" stays (once the
+            // row id is known).
             function showThanks(withComment, message = t('shell.thank_you_for_your_feedback')) {
                 const hadFocus = root.contains(document.activeElement);
+                stopCommentWindow();
                 root.dataset.feedbackState = 'done';
-                const commentControl = withComment ? feedbackCommentButtonHtml() : '';
-                const control = rowId ? editButtonHtml() : commentControl;
+                const control = withComment ? feedbackCommentButtonHtml() : (rowId ? editButtonHtml() : '');
                 root.innerHTML = `<span class="answer-feedback-thanks" role="status">${message}</span>${control}`;
                 bindCommentButton();
                 bindEditButton();
+                if (withComment) startCommentWindow();
                 if (hadFocus) (root.querySelector('button') || root).focus?.();
             }
 
-            // The id came back after the thanks were drawn: offer Edit in place of
-            // the comment control without redrawing (and re-announcing) the thanks.
-            function offerEditWhenKnown() {
+            // :focus-visible / :hover can throw in engines that lack them (jsdom).
+            function safeMatches(el, selector) {
+                try { return el.matches(selector); } catch { return false; }
+            }
+
+            function stopCommentWindow() {
+                if (commentTimer !== null) clearTimeout(commentTimer);
+                commentTimer = null;
+            }
+
+            function startCommentWindow(ms = FEEDBACK_COMMENT_WINDOW_MS) {
+                stopCommentWindow();
+                commentTimer = setTimeout(endCommentWindow, ms);
+            }
+
+            // The window closed: "Add a comment" fades out (Edit takes its place
+            // once the row id is known). Not while the reader is on it or writing:
+            // it waits until they leave it, then gives them a moment more.
+            function endCommentWindow() {
+                commentTimer = null;
+                const toggle = commentButton();
+                if (!toggle || toggle.classList.contains('answer-feedback-edit')) return;
+                if (root.querySelector('.answer-feedback-comment-row')) return;
+                // A keyboard reader on it, or a pointer resting on it: wait.
+                if (safeMatches(toggle, ':focus-visible') || safeMatches(toggle, ':hover')) {
+                    const later = () => {
+                        toggle.removeEventListener('blur', later);
+                        toggle.removeEventListener('mouseleave', later);
+                        startCommentWindow(2000);
+                    };
+                    toggle.addEventListener('blur', later);
+                    toggle.addEventListener('mouseleave', later);
+                    return;
+                }
                 void ratingSaved.then(() => {
-                    if (!rowId || root.dataset.feedbackState !== 'done' || root.querySelector('.answer-feedback-edit')) return;
-                    const old = commentButton();
-                    const hadFocus = old && old === document.activeElement;
-                    old?.remove();
-                    root.insertAdjacentHTML('beforeend', editButtonHtml());
-                    bindEditButton();
-                    if (hadFocus) root.querySelector('.answer-feedback-edit').focus();
+                    if (!toggle.isConnected || root.querySelector('.answer-feedback-comment-row')) return;
+                    const swap = () => {
+                        if (!toggle.isConnected) return;
+                        const hadFocus = toggle === document.activeElement;
+                        toggle.remove();
+                        if (rowId && !root.querySelector('.answer-feedback-edit')) {
+                            root.insertAdjacentHTML('beforeend', editButtonHtml());
+                            bindEditButton();
+                        }
+                        // Never drop focus to the page: Edit, or else the thanks.
+                        if (hadFocus) {
+                            const thanks = root.querySelector('.answer-feedback-thanks');
+                            thanks?.setAttribute('tabindex', '-1');
+                            (root.querySelector('.answer-feedback-edit') || thanks)?.focus({ preventScroll: true });
+                        }
+                    };
+                    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                    if (still || typeof toggle.animate !== 'function') { swap(); return; }
+                    toggle.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.97)' }],
+                        { duration: 150, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' })
+                        .finished.then(swap, swap);
                 });
             }
 
@@ -13402,20 +13456,9 @@ function hasParenthetical(text) {
                         return result;
                     });
 
-                    const writing = root.querySelector('.answer-feedback-comment-row');
-                    if (verdict === 'not_helpful') {
-                        root.dataset.feedbackState = 'commenting';
-                        openCommentRow();
-                        // A reader who already opened the box has typed in it; keep focus there.
-                        if (!writing) root.querySelector('.answer-feedback-comment-row textarea').focus();
-                    } else if (writing) {
-                        // They are mid-comment: let them finish it.
-                        root.dataset.feedbackState = 'commenting';
-                        openCommentRow();
-                    } else {
-                        showThanks(true);
-                        offerEditWhenKnown();
-                    }
+                    // Either thumb: the green thanks, with "Add a comment" for a
+                    // few seconds (a thumbs-down's box asks what went wrong).
+                    showThanks(true);
                 });
             });
         }

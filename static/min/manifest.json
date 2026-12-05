@@ -3,36 +3,36 @@
   "esbuild": "0.28.2",
   "css": {
     "sources": {
-      "css/tokens.css": "sha256:97b54fc27287296bca0c6cb65b63288a4da59c76190d7da18f8c4a2ee28e351f",
-      "style.css": "sha256:ee8a35f6867622b620c935dd59a6a4dd8630b7c4af97f6958ef493b7472be85f",
+      "css/tokens.css": "sha256:bfb8ec04f2bd6679063934e10d3a5b5a575ec1e744b4d33f076e4d37176aa46e",
+      "style.css": "sha256:5d3964923932f4d4cd3cf338be0e99ba9fe452ba2e1b372a904b1c7e991bc53f",
       "css/typography.css": "sha256:000d5096d5c7322aff99d2fd1ef679d209f50c963a21f37fa38b28ed03ded543",
-      "css/reader.css": "sha256:caafa2917b7adec185830051727222599176d43437f5637f614fe088cffd7fc9",
-      "css/sidebar.css": "sha256:9815f2968ea78ce5d4ff89bed777d9dc32a3aae5ed66bb93947d5218ef9e9ba4",
-      "css/halacha.css": "sha256:d56991aac19afaa3175434312588862a5a63b32c46d7d07d2f70e23fd9e049bf",
+      "css/reader.css": "sha256:4acf909e234cd7516535b3f0b36e83b346928c33684f33a5122f687bea08d385",
+      "css/sidebar.css": "sha256:63b34523de954e374976d35ecffc77902d7beeb9af0afce3f787d9fc0a6b5124",
+      "css/halacha.css": "sha256:e37303edb46bb09db66973132b72d8356ecffbcb4a60ec860a5dba6780bcb42b",
       "css/prayer.css": "sha256:70cf28909030c0816176889df96729aca7618f9088de74d324f9c9a38812c78d",
-      "css/siddur.css": "sha256:4d0ddc250d44f5e67900752a1f4ecca8497aed39f06f5fe94bb955669adcc62a",
-      "css/ai.css": "sha256:c1cdfe5304b1828d7b1209752026d7c943783144c5650e6662127e4f90c2cf51",
-      "css/conversation.css": "sha256:8666baf710650507d90e1f07690bce84662753f1b4665544b7d443264b09843b",
-      "css/history.css": "sha256:8f6854b7ce357ab3a1a704687d2cf6a94e2d4140ce1ffd841ae6c12e47efb547",
-      "css/calendar.css": "sha256:07e195b9a74503b4dca1edf819252ebc4fb8308db7e4a4a17707106eaef8c657",
-      "css/calendar-detail.css": "sha256:bc1e8366430da81a76e4df08841b9150706b61c5086cb149805b72d36c96f2cb",
+      "css/siddur.css": "sha256:0a20f6f3ac2fa840d0cd91d557720185c45f4c13c44246b270fc37245ed14c22",
+      "css/ai.css": "sha256:81667828faa2440ebf33fed87e691a0ed2a77114f2bb5dc5887da64fdd6a7995",
+      "css/conversation.css": "sha256:3acd059355dc3f2e3dba323adbcc1aefed7d3ba42331307153516387c753e51e",
+      "css/history.css": "sha256:b0a7114b1820f51de0f1bb8f76f3a419645d252687cf417c7ce2ac4f8385aed0",
+      "css/calendar.css": "sha256:6ac76a16ba0f6f4222226b648d23faaee14b770924887bd3a4996ada8c8c9ab0",
+      "css/calendar-detail.css": "sha256:4d4708399f247879d08413188e17fa78fc3b5abd659f5986765aa34bc0c155a3",
       "css/loading.css": "sha256:a77745f67cd45511d26a3d55fe58b68b77270a49eb29147210986078585cac4f",
       "css/site-footer.css": "sha256:f74d90e9695cc250c6921b813e82697c44e37363a9faa36897c3ccdeceda9e40",
       "css/tailwind.css": "sha256:8c7d6900b2f4a150e7bc070b2f855d853c6cb63d9814e5f7b6646a5952d0b0d7"
     },
-    "sourcesHash": "cb6006517a385194f834cdf374cd28bffe3539f6c7bdd53c0fec2bb388e63884",
+    "sourcesHash": "c9408aceb7bcc5ded8b0259386fd2de81eae104bccfe7f75c340526048dc848e",
     "bundle": "css/app.css",
     "critical": {
       "home": {
         "file": "css/critical-home.css",
-        "sourcesHash": "cb6006517a385194f834cdf374cd28bffe3539f6c7bdd53c0fec2bb388e63884",
+        "sourcesHash": "c9408aceb7bcc5ded8b0259386fd2de81eae104bccfe7f75c340526048dc848e",
         "routes": [
           "/"
         ]
       },
       "text": {
         "file": "css/critical-text.css",
-        "sourcesHash": "cb6006517a385194f834cdf374cd28bffe3539f6c7bdd53c0fec2bb388e63884",
+        "sourcesHash": "c9408aceb7bcc5ded8b0259386fd2de81eae104bccfe7f75c340526048dc848e",
         "routes": [
           "/text/Genesis.1",
           "/text/Berakhot.2a"
@@ -40,7 +40,7 @@
       },
       "app": {
         "file": "css/critical-app.css",
-        "sourcesHash": "cb6006517a385194f834cdf374cd28bffe3539f6c7bdd53c0fec2bb388e63884",
+        "sourcesHash": "c9408aceb7bcc5ded8b0259386fd2de81eae104bccfe7f75c340526048dc848e",
         "routes": [
           "/?text=Genesis.1",
           "/prayer/Shacharit",
@@ -85,7 +85,7 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:f3a900a53490202931021251587630d02084ee9351c711d937ac655efb71319f"
+        "source": "sha256:252421c8852afa8e7b92ed1c5716812fc9435d45a83f4c8dad23c9d6457222c7"
       },
       "topbar_shared.js": {
         "source": "sha256:d453cdf7c5b48980298a2892b8091a1d0d7e518d184b728a5cd9dcc4f572a92d"
@@ -148,7 +148,7 @@
         "js/motion.js": "6a1ddb592c17",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
-        "js/shell.js": "6f64d25578ac",
+        "js/shell.js": "5dcbcca823a6",
         "js/topbar_shared.js": "03ccccc96047"
       },
       "unreached": []

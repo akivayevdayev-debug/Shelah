@@ -148,16 +148,28 @@ body.theme-dark {
     }
 }
 
-.fc .fc-button-primary:hover,
 .fc .fc-button-primary:focus:not(:focus-visible) {
     box-shadow: 0 2px 5px rgba(78, 64, 30, 0.15);
 }
 
-#calendarModal .fc .fc-button-primary:hover,
+@media (hover: hover) and (pointer: fine) {
+    .fc .fc-button-primary:hover {
+        box-shadow: 0 2px 5px rgba(78, 64, 30, 0.15);
+    }
+}
+
 #calendarModal .fc .fc-button-primary:focus:not(:focus-visible) {
     background: var(--cal-toolbar-btn-hover);
     border-color: #a09060;
     outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #calendarModal .fc .fc-button-primary:hover {
+        background: var(--cal-toolbar-btn-hover);
+        border-color: #a09060;
+        outline: none;
+    }
 }
 
 .fc .fc-button-primary:focus-visible {
@@ -203,8 +215,10 @@ body.theme-dark {
     cursor: pointer; /* tapping a day lists its events below the grid (see SELECTED DAY) */
 }
 
-.fc .fc-daygrid-day:hover {
-    background: var(--cal-cell-hover);
+@media (hover: hover) and (pointer: fine) {
+    .fc .fc-daygrid-day:hover {
+        background: var(--cal-cell-hover);
+    }
 }
 
 .fc .fc-daygrid-day.fc-day-today {
@@ -595,9 +609,11 @@ body.theme-dark #calendarModal button[aria-label="Close calendar"] {
     color: var(--control-text);
 }
 
-body.theme-dark #calendarModal button[aria-label="Close calendar"]:hover {
-    background: var(--control-bg-hover) !important;
-    color: var(--accent-cream, #f3eadd);
+@media (hover: hover) and (pointer: fine) {
+    body.theme-dark #calendarModal button[aria-label="Close calendar"]:hover {
+        background: var(--control-bg-hover) !important;
+        color: var(--accent-cream, #f3eadd);
+    }
 }
 
 /* Calendar content area */
@@ -683,7 +699,9 @@ html.rtl .fc .fc-daygrid-day {
     pointer-events: none;
     transition: opacity var(--motion-dur-fast) var(--motion-ease-out);
 }
-.fc-daygrid-event:hover::after { opacity: 0.14; }
+@media (hover: hover) and (pointer: fine) {
+    .fc-daygrid-event:hover::after { opacity: 0.14; }
+}
 .fc-daygrid-event:active { scale: 0.97; }
 
 /* Close: a full 44px target (the markup's w-8 h-8 was 32px) whose hover
@@ -696,7 +714,9 @@ html.rtl .fc .fc-daygrid-day {
         color var(--motion-dur-fast) var(--motion-ease-out),
         scale var(--motion-dur-fast) var(--motion-ease-out);
 }
-#calendarModal button[aria-label="Close calendar"]:hover { background-color: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    #calendarModal button[aria-label="Close calendar"]:hover { background-color: var(--ctrl-bg-hover); }
+}
 #calendarModal button[aria-label="Close calendar"]:active { scale: 0.97; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -769,10 +789,12 @@ html.rtl .fc .fc-daygrid-day {
     background: transparent;
     color: var(--ink-secondary);
 }
-#calendarModal button[aria-label="Close calendar"]:hover,
-:is([data-theme="dark"], body.theme-dark) #calendarModal button[aria-label="Close calendar"]:hover {
-    background: color-mix(in srgb, var(--ink-primary) 8%, transparent) !important;
-    color: var(--cal-ctrl-ink);
+@media (hover: hover) and (pointer: fine) {
+    #calendarModal button[aria-label="Close calendar"]:hover,
+    :is([data-theme="dark"], body.theme-dark) #calendarModal button[aria-label="Close calendar"]:hover {
+        background: color-mix(in srgb, var(--ink-primary) 8%, transparent) !important;
+        color: var(--cal-ctrl-ink);
+    }
 }
 #calendarModal button[aria-label="Close calendar"]:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 
@@ -992,7 +1014,9 @@ html.rtl .fc .fc-daygrid-day {
 #calendarModal .fc-event.cal-cat-modern { --cal-chip: var(--cal-event-modern); }
 #calendarModal .fc-event.cal-cat-fast { --cal-chip: var(--cal-event-fast); }
 #calendarModal .fc-daygrid-event::after { background: currentColor; }
-#calendarModal .fc-daygrid-event:hover::after { opacity: 0.08; }
+@media (hover: hover) and (pointer: fine) {
+    #calendarModal .fc-daygrid-event:hover::after { opacity: 0.08; }
+}
 #calendarModal .fc .fc-event .cal-event-icon { opacity: 0.85; }
 
 /* Phones: one compact row, no stacked toolbar; icon chips stay tinted. */

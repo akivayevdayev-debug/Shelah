@@ -2166,13 +2166,15 @@
                 <button type="button" class="answer-link-btn" data-state="idle"
                     aria-label="{{ _('home.aria_share_this_answer_publicly') }}" title="Share this answer publicly"
                     {{ aria_attrs('home.aria_share_this_answer_publicly') }}>
+                    {# Icon only, a ghost like the thumbs beside it. "Copied" is a
+                       tip laid beside the check, outside the layout, so the
+                       button never changes width. #}
                     <span class="answer-link-btn__face answer-link-btn__face--idle">
                         <span class="contents" aria-hidden="true">{{ phosphor('share-network', size=16) }}</span>
-                        <span {{ lang_attrs('home.share') }}>{{ _('home.share') }}</span>
                     </span>
                     <span class="answer-link-btn__face answer-link-btn__face--copied" aria-hidden="true">
                         <span class="contents" aria-hidden="true">{{ phosphor('check', size=16) }}</span>
-                        <span {{ lang_attrs('home.copied') }}>{{ _('home.copied') }}</span>
+                        <span class="answer-link-btn__tip" {{ lang_attrs('home.copied') }}>{{ _('home.copied') }}</span>
                     </span>
                 </button>
                 <!-- Public share state (static/js/answer-share.js): shown while

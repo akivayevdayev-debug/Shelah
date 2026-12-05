@@ -253,10 +253,12 @@
     transition: color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.src-ext-link:hover,
-.src-open-link:hover {
-    color: var(--ink, #002147);
-    text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+    .src-ext-link:hover,
+    .src-open-link:hover {
+        color: var(--ink, #002147);
+        text-decoration: underline;
+    }
 }
 
 /* The Phosphor arrow-up-right that marks a link that leaves the answer. */
@@ -320,9 +322,11 @@
     color: #7093b5;
 }
 
-:is([data-theme="dark"], body.theme-dark) .src-ext-link:hover,
-:is([data-theme="dark"], body.theme-dark) .src-open-link:hover {
-    color: var(--accent-cream);
+@media (hover: hover) and (pointer: fine) {
+    :is([data-theme="dark"], body.theme-dark) .src-ext-link:hover,
+    :is([data-theme="dark"], body.theme-dark) .src-open-link:hover {
+        color: var(--accent-cream);
+    }
 }
 
 /* ═══════════════════════════════════════════════════════ */
@@ -403,10 +407,12 @@
     transition: transform var(--motion-dur-fast) var(--motion-ease-out), scale var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-#popularTextsGrid button:hover {
-    /* The raised shadow is the ::after layer below; none here also keeps
-       the cards' own hover:shadow-sm utility off. */
-    box-shadow: none;
+@media (hover: hover) and (pointer: fine) {
+    #popularTextsGrid button:hover {
+        /* The raised shadow is the ::after layer below; none here also keeps
+           the cards' own hover:shadow-sm utility off. */
+        box-shadow: none;
+    }
 }
 
 /* The lift and its shadow layer are a mouse gesture (a tap on a touch screen
@@ -456,9 +462,11 @@
     transition: border-color var(--motion-dur-base) var(--motion-ease-out);
 }
 
-.border.border-slate-300.rounded-lg.bg-white:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-    border-color: #b9a787;
+@media (hover: hover) and (pointer: fine) {
+    .border.border-slate-300.rounded-lg.bg-white:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        border-color: #b9a787;
+    }
 }
 
 /* Respect reduced-motion preference */
@@ -538,8 +546,10 @@
     transition: opacity var(--motion-dur-base) var(--motion-ease-out), transform var(--motion-dur-base) var(--motion-ease-out);
 }
 
-.topbar-brand:hover {
-    opacity: 0.85;
+@media (hover: hover) and (pointer: fine) {
+    .topbar-brand:hover {
+        opacity: 0.85;
+    }
 }
 
 .topbar-brand:active {
@@ -908,8 +918,10 @@ body.search-loading .search-liftoff-underlay::before {
     transition: opacity var(--motion-dur-base) var(--motion-ease-out), transform var(--motion-dur-fast) var(--motion-ease-out), background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-#legalAcceptBtn:not(:disabled):hover {
-    box-shadow: 0 4px 12px rgba(31, 63, 99, 0.3);
+@media (hover: hover) and (pointer: fine) {
+    #legalAcceptBtn:not(:disabled):hover {
+        box-shadow: 0 4px 12px rgba(31, 63, 99, 0.3);
+    }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1114,8 +1126,10 @@ body.search-loading .search-liftoff-underlay::before {
     border-radius: var(--radius-full);
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: var(--ctrl-border);
+@media (hover: hover) and (pointer: fine) {
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: var(--ctrl-border);
+    }
 }
 
 /* ── Answer feedback widget ───────────────────────────────────────────── */
@@ -1159,9 +1173,11 @@ body.search-loading .search-liftoff-underlay::before {
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.answer-feedback-btn:hover {
-    background: var(--ctrl-bg-hover);
-    color: var(--ink-primary);
+@media (hover: hover) and (pointer: fine) {
+    .answer-feedback-btn:hover {
+        background: var(--ctrl-bg-hover);
+        color: var(--ink-primary);
+    }
 }
 
 .answer-feedback-btn:active {
@@ -1212,9 +1228,11 @@ body.search-loading .search-liftoff-underlay::before {
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.answer-feedback-comment-btn:hover {
-    background: var(--ctrl-bg-hover);
-    color: var(--ink-primary);
+@media (hover: hover) and (pointer: fine) {
+    .answer-feedback-comment-btn:hover {
+        background: var(--ctrl-bg-hover);
+        color: var(--ink-primary);
+    }
 }
 
 .answer-feedback-comment-btn:active {
@@ -1238,10 +1256,12 @@ body.search-loading .search-liftoff-underlay::before {
 }
 
 /* "Share" (copies a public link) on a stored answer (static/js/answer-link.js), in the
-   conversation panel's answer turn. Clicking flashes a green "Copied!" face
-   for ~1.6s; both faces share one grid cell so the swap never changes the
-   button's width, and the state is carried by the icon + label, not by
-   color alone. */
+   conversation panel's answer turn. An icon-only ghost like the thumbs beside
+   it (no border or fill at rest; the 44x44 box is hit area). Clicking copies
+   the link and swaps the icon for a green check with a small "Copied" tip;
+   both faces share one grid cell and the tip sits outside the layout, so the
+   button never changes width. The state is carried by the icon and the tip,
+   not by colour alone. */
 .answer-link {
     display: flex;
     flex-wrap: wrap;
@@ -1255,21 +1275,18 @@ body.search-loading .search-liftoff-underlay::before {
 
 .answer-link-btn {
     --link-copied-fg: #166534;
-    --link-copied-bg: #dcfce7;
-    --link-copied-border: #86efac;
+    position: relative;
     display: inline-grid;
-    align-items: center;
+    place-items: center;
+    min-width: 44px;
     min-height: 44px;
-    padding: var(--sp-2) var(--sp-4);
-    border: 1px solid var(--surface-border);
+    padding: var(--sp-1) var(--sp-2);
+    border: none;
     border-radius: var(--radius-md);
     background: transparent;
-    color: var(--ink-primary);
-    font-size: var(--text-sm);
-    font-weight: 600;
+    color: var(--ink-secondary);
     cursor: pointer;
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
-        border-color var(--motion-dur-fast) var(--motion-ease-out),
         color var(--motion-dur-fast) var(--motion-ease-out),
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
@@ -1278,15 +1295,11 @@ body.search-loading .search-liftoff-underlay::before {
 html.theme-dark .answer-link-btn,
 body.theme-dark .answer-link-btn {
     --link-copied-fg: var(--tw-dark-text-emerald);
-    --link-copied-bg: var(--tw-dark-bg-emerald);
-    --link-copied-border: var(--tw-dark-border-emerald);
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .answer-link-btn {
         --link-copied-fg: var(--tw-dark-text-emerald);
-        --link-copied-bg: var(--tw-dark-bg-emerald);
-        --link-copied-border: var(--tw-dark-border-emerald);
     }
 }
 
@@ -1302,12 +1315,12 @@ body.theme-dark .answer-link-btn {
 
 .answer-link-btn__face--copied {
     opacity: 0;
-    transform: translateY(6px) scale(0.92);
+    transform: translateY(4px) scale(0.97);
 }
 
 .answer-link-btn[data-state="copied"] .answer-link-btn__face--idle {
     opacity: 0;
-    transform: translateY(-6px) scale(0.92);
+    transform: translateY(-4px) scale(0.97);
 }
 
 .answer-link-btn[data-state="copied"] .answer-link-btn__face--copied {
@@ -1316,13 +1329,34 @@ body.theme-dark .answer-link-btn {
 }
 
 .answer-link-btn[data-state="copied"] {
-    border-color: var(--link-copied-border);
-    background: var(--link-copied-bg);
     color: var(--link-copied-fg);
 }
 
-.answer-link-btn:hover:not([data-state="copied"]) {
-    background: var(--ctrl-bg-hover);
+/* The dark theme greys every button icon (style.css); the check keeps the
+   button's green, the share mark its own ink. */
+#convAnswerLink .answer-link-btn svg,
+.answer-feedback .answer-feedback-btn[aria-pressed="true"] svg {
+    color: currentColor !important;
+}
+
+/* "Copied", beside the check: out of the layout so nothing shifts. */
+.answer-link-btn__tip {
+    position: absolute;
+    inset-inline-start: 100%;
+    top: 50%;
+    translate: 0 -50%;
+    margin-inline-start: calc(var(--sp-1) * -1);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .answer-link-btn:hover:not([data-state="copied"]) {
+        background: var(--ctrl-bg-hover);
+        color: var(--ink-primary);
+    }
 }
 
 .answer-link-btn:active {
@@ -1340,6 +1374,8 @@ body.theme-dark .answer-link-btn {
 
 .answer-link-btn svg {
     flex-shrink: 0;
+    width: 0.9375rem;
+    height: 0.9375rem;
 }
 
 /* An <output>: keep the bidi behaviour of the <span> it replaced. */
@@ -1444,8 +1480,10 @@ body.theme-dark .answer-link-btn {
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.answer-share-revoke:hover:not(:disabled) {
-    background: var(--ctrl-bg-hover);
+@media (hover: hover) and (pointer: fine) {
+    .answer-share-revoke:hover:not(:disabled) {
+        background: var(--ctrl-bg-hover);
+    }
 }
 
 .answer-share-revoke:focus-visible {
@@ -1508,8 +1546,10 @@ body.theme-dark .answer-link-btn {
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.answer-feedback-submit:hover {
-    background: var(--accent-primary-hover);
+@media (hover: hover) and (pointer: fine) {
+    .answer-feedback-submit:hover {
+        background: var(--accent-primary-hover);
+    }
 }
 
 .answer-feedback-submit:focus-visible {
@@ -1539,9 +1579,11 @@ body.theme-dark .answer-link-btn {
         color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.answer-feedback-secondary:hover {
-    background: var(--ctrl-bg-hover);
-    color: var(--ink-primary);
+@media (hover: hover) and (pointer: fine) {
+    .answer-feedback-secondary:hover {
+        background: var(--ctrl-bg-hover);
+        color: var(--ink-primary);
+    }
 }
 
 .answer-feedback-secondary:focus-visible {
@@ -1555,10 +1597,35 @@ body.theme-dark .answer-link-btn {
     cursor: default;
 }
 
+/* The thanks after a rating, in green (the Copied state's green: --accent-green
+   is too light on cream for text this small). It and the "Add a comment" that
+   rides beside it for a few seconds arrive with a short fade-and-settle;
+   shell.js fades the comment out again when its window closes. */
 .answer-feedback-thanks {
+    --feedback-thanks-fg: #166534;
     font-size: var(--text-xs);
-    color: var(--accent-green);
+    color: var(--feedback-thanks-fg);
     font-weight: 600;
+}
+
+:is([data-theme="dark"], body.theme-dark) .answer-feedback-thanks {
+    --feedback-thanks-fg: var(--accent-green);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .answer-feedback-thanks {
+        --feedback-thanks-fg: var(--accent-green);
+    }
+}
+
+.answer-feedback[data-feedback-state="done"] > :is(.answer-feedback-thanks, .answer-feedback-comment-btn) {
+    animation: conv-suggest-in 200ms var(--motion-ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .answer-feedback[data-feedback-state="done"] > :is(.answer-feedback-thanks, .answer-feedback-comment-btn) {
+        animation: none;
+    }
 }
 
 .answer-feedback-error {

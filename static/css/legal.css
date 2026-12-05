@@ -141,8 +141,10 @@ html.rtl .prose ol {
     transition: color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.prose a:hover {
-    color: var(--accent-primary-hover);
+@media (hover: hover) and (pointer: fine) {
+    .prose a:hover {
+        color: var(--accent-primary-hover);
+    }
 }
 
 .prose a:focus-visible,
@@ -302,9 +304,11 @@ html.rtl .prose ol {
                 border-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.legal-back-link:hover {
-    background: var(--surface-1);
-    text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+    .legal-back-link:hover {
+        background: var(--surface-1);
+        text-decoration: none;
+    }
 }
 
 .legal-back-link svg {
@@ -333,8 +337,10 @@ html.rtl .prose ol {
                 border-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.select-all-btn:hover {
-    background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+    .select-all-btn:hover {
+        background: var(--surface-2);
+    }
 }
 
 /* ── Table of contents (auto-built by legal_scripts.html) ──────────── */
@@ -396,9 +402,11 @@ html.rtl .prose ol {
                 color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.legal-toc-list a:hover {
-    background: var(--surface-2);
-    color: var(--ink-primary);
+@media (hover: hover) and (pointer: fine) {
+    .legal-toc-list a:hover {
+        background: var(--surface-2);
+        color: var(--ink-primary);
+    }
 }
 
 .legal-toc-list a.is-active {
@@ -539,10 +547,12 @@ body:not(.library-shell) #themeToggleBtn::before {
     height: max(44px, 100%);
 }
 
-body:not(.library-shell) #themeToggleBtn:hover {
-    background: var(--surface-1);
-    border-color: var(--surface-border) !important;
-    color: var(--ink-primary);
+@media (hover: hover) and (pointer: fine) {
+    body:not(.library-shell) #themeToggleBtn:hover {
+        background: var(--surface-1);
+        border-color: var(--surface-border) !important;
+        color: var(--ink-primary);
+    }
 }
 
 .lang-btn-active {
@@ -612,9 +622,11 @@ body:not(.library-shell) #themeToggleBtn:hover {
         border-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.prose .tanakh-chapters a:hover {
-    background: var(--surface-pill);
-    border-color: var(--accent-primary);
+@media (hover: hover) and (pointer: fine) {
+    .prose .tanakh-chapters a:hover {
+        background: var(--surface-pill);
+        border-color: var(--accent-primary);
+    }
 }
 
 .prose .tanakh-chapters a:focus-visible {

@@ -1419,22 +1419,22 @@ body.conv-modal-open {
     color: var(--ink-primary);
 }
 
-/* Feedback + Copy link under an answer. */
+/* Feedback + Share under an answer: one quiet row, the Share icon right after
+   the thumbs (the link's own children join this row via display: contents, so
+   its "Shared" line and manual-copy field still wrap onto lines of their own). */
 .conv-turn__actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--sp-2) var(--sp-4);
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--sp-1);
     margin-top: var(--sp-1);
 }
-.conv-turn__feedback { flex: 1 1 16rem; min-width: 0; }
+.conv-turn__feedback { flex: 0 1 auto; min-width: 0; }
 .conv-turn__feedback:empty { display: none; }
-.conv-turn__actions > .answer-link {
-    flex: 0 1 auto;
-    justify-content: flex-end;
-    margin-inline-start: auto;
-}
+.conv-turn__actions > .answer-link { display: contents; }
+.conv-turn__actions > .answer-link.hidden { display: none; }
+.conv-turn__actions .answer-share-state { justify-content: flex-start; }
 .conv-turn__actions .answer-feedback { margin: 0; }
 .conv-turn__actions:not(:has(.answer-feedback, .answer-link:not(.hidden))) { display: none; }
 
@@ -2027,6 +2027,10 @@ body.conv-modal-open {
     box-shadow: inset 0 0 0 1px var(--conv-edge);
     transform: none;
 }
+/* The arrow is the disc's own ink (on-accent when ready, secondary when off).
+   The dark theme greys every button icon (style.css), which left a grey arrow
+   on the filled disc once a question was typed. */
+#convSendBtn svg { color: currentColor !important; }
 
 /* Dictation (conversation-voice.js). Same 36px disc as Send, but quiet until
    it is listening: then it fills like Send and a ring pulses around it, and

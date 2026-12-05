@@ -2101,13 +2101,13 @@
                 <button type="button" class="answer-link-btn" data-state="idle"
                     aria-label="Share this answer publicly" title="Share this answer publicly"
                     data-aria-en="Share this answer publicly" data-aria-he="שתף את התשובה בציבור" data-aria-es="Compartir esta respuesta públicamente" data-aria-ru="Поделиться этим ответом публично" data-aria-fr="Partager cette réponse publiquement" data-aria-de="Diese Antwort öffentlich teilen" data-aria-ar="مشاركة هذه الإجابة علنًا">
+                    
                     <span class="answer-link-btn__face answer-link-btn__face--idle">
                         <span class="contents" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M176,156a43.78,43.78,0,0,0-29.09,11L106.1,140.8a44.07,44.07,0,0,0,0-25.6L146.91,89a43.83,43.83,0,1,0-13-20.17L93.09,95a44,44,0,1,0,0,65.94L133.9,187.2A44,44,0,1,0,176,156Zm0-120a20,20,0,1,1-20,20A20,20,0,0,1,176,36ZM64,148a20,20,0,1,1,20-20A20,20,0,0,1,64,148Zm112,72a20,20,0,1,1,20-20A20,20,0,0,1,176,220Z"/></svg></span>
-                        <span data-en="Share" data-he="שיתוף" data-es="Compartir" data-ru="Поделиться" data-fr="Partager" data-de="Teilen" data-ar="مشاركة">Share</span>
                     </span>
                     <span class="answer-link-btn__face answer-link-btn__face--copied" aria-hidden="true">
                         <span class="contents" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></span>
-                        <span data-en="Copied!" data-he="הועתק!" data-es="¡Copiado!" data-ru="Скопировано!" data-fr="Copié !" data-de="Kopiert!" data-ar="تم النسخ!">Copied!</span>
+                        <span class="answer-link-btn__tip" data-en="Copied!" data-he="הועתק!" data-es="¡Copiado!" data-ru="Скопировано!" data-fr="Copié !" data-de="Kopiert!" data-ar="تم النسخ!">Copied!</span>
                     </span>
                 </button>
                 <!-- Public share state (static/js/answer-share.js): shown while

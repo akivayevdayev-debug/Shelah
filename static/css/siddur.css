@@ -45,8 +45,10 @@
     text-underline-offset: 0.2em;
 }
 
-.siddur-toc-rite:hover {
-    text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+    .siddur-toc-rite:hover {
+        text-decoration-thickness: 2px;
+    }
 }
 
 .siddur-toc-rite:active {
@@ -95,8 +97,10 @@
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.siddur-toc-link:hover {
-    background: var(--control-bg-hover);
+@media (hover: hover) and (pointer: fine) {
+    .siddur-toc-link:hover {
+        background: var(--control-bg-hover);
+    }
 }
 
 .siddur-toc-link:focus-visible,
@@ -197,9 +201,11 @@
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.siddur-card:hover {
-    background: var(--control-bg-hover);
-    border-color: var(--control-border);
+@media (hover: hover) and (pointer: fine) {
+    .siddur-card:hover {
+        background: var(--control-bg-hover);
+        border-color: var(--control-border);
+    }
 }
 
 .siddur-card-he {
@@ -282,8 +288,10 @@
     display: none;
 }
 
-.siddur-chip:hover {
-    background: var(--control-bg-hover);
+@media (hover: hover) and (pointer: fine) {
+    .siddur-chip:hover {
+        background: var(--control-bg-hover);
+    }
 }
 
 /* Pressed: every tappable siddur control answers the press the same way. */
@@ -410,8 +418,10 @@
     margin-inline-end: calc(var(--space-sm) * -1);
 }
 
-.siddur-today-link:hover {
-    text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+    .siddur-today-link:hover {
+        text-decoration-thickness: 2px;
+    }
 }
 
 .siddur-today-link:active {
@@ -450,8 +460,10 @@
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.siddur-today-pages .siddur-today-link:hover {
-    background: var(--control-bg-hover);
+@media (hover: hover) and (pointer: fine) {
+    .siddur-today-pages .siddur-today-link:hover {
+        background: var(--control-bg-hover);
+    }
 }
 
 .siddur-today-empty,
@@ -498,8 +510,10 @@
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out), transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.siddur-section-chip:hover {
-    background: var(--control-bg-hover);
+@media (hover: hover) and (pointer: fine) {
+    .siddur-section-chip:hover {
+        background: var(--control-bg-hover);
+    }
 }
 
 /* The section being read: underline + weight, not color. */
@@ -690,8 +704,10 @@
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out), transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
-.siddur-next-link:hover {
-    background: var(--control-bg-hover);
+@media (hover: hover) and (pointer: fine) {
+    .siddur-next-link:hover {
+        background: var(--control-bg-hover);
+    }
 }
 
 .siddur-next-link[rel="next"] {

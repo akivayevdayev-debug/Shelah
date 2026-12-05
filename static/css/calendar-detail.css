@@ -191,7 +191,9 @@
    so positioning the wrapper did nothing and strict paint order (WebKit) drew the
    absolutely positioned disc over the unpositioned svg, hiding the X. */
 .cal-detail__close svg { position: relative; z-index: 1; }
-.cal-detail__close:hover::before { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .cal-detail__close:hover::before { background: var(--ctrl-bg-hover); }
+}
 .cal-detail__close:active::before { background: var(--surface-border); }
 .cal-detail__back {
     gap: var(--sp-1);
@@ -201,7 +203,9 @@
     font-weight: 500;
     transition: opacity var(--motion-dur-fast) var(--motion-ease-out);
 }
-.cal-detail__back:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+    .cal-detail__back:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
 .cal-detail__back:active { opacity: 0.55; }
 .cal-detail__back[hidden] { display: none; }
 [dir="rtl"] .cal-detail__back svg { transform: scaleX(-1); }
@@ -318,7 +322,9 @@
 }
 .cal-detail__ref + .cal-detail__ref { border-top: 1px solid var(--glass-hairline); }
 .cal-detail__ref-label { white-space: nowrap; }
-.cal-detail__ref:hover .cal-detail__ref-label { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+    .cal-detail__ref:hover .cal-detail__ref-label { text-decoration: underline; text-underline-offset: 3px; }
+}
 /* Background, not opacity: this is a full-width tappable row (see the
    comment above .cal-detail__row--refs), the same category as
    .cal-detail__item, which already presses with a background change. */
@@ -346,7 +352,9 @@
     -webkit-tap-highlight-color: transparent;
 }
 .cal-detail__item + .cal-detail__item { border-top: 1px solid var(--glass-hairline); }
-.cal-detail__item:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .cal-detail__item:hover { background: var(--ctrl-bg-hover); }
+}
 .cal-detail__item:active { background: var(--surface-border); }
 .cal-detail__item-title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; unicode-bidi: plaintext; }
 .cal-detail__item svg { flex: none; color: var(--ink-secondary); }
@@ -374,7 +382,9 @@
     text-decoration: none;
     transition: opacity var(--motion-dur-fast) var(--motion-ease-out);
 }
-.cal-detail__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+    .cal-detail__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
 .cal-detail__link:active { opacity: 0.6; }
 .cal-detail__credit { margin: 0; font-size: 0.75rem; line-height: 1.4; color: var(--ink-secondary); }
 .cal-detail__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
@@ -401,7 +411,9 @@
     border-radius: var(--radius-sm);
 }
 .cal-agenda-item.is-actionable { transition: background-color var(--motion-dur-fast) var(--motion-ease-out); }
-.cal-agenda-item.is-actionable:hover { background: var(--ctrl-bg-hover); }
+@media (hover: hover) and (pointer: fine) {
+    .cal-agenda-item.is-actionable:hover { background: var(--ctrl-bg-hover); }
+}
 
 @media (prefers-contrast: more) {
     .cal-detail__panel { border-color: var(--ink-secondary); }

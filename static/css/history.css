@@ -284,7 +284,7 @@ body.theme-dark {
 .history-btn--primary {
     border-color: transparent;
     background: var(--ctrl-filled-bg);
-    color: var(--ink-on-accent);
+    color: var(--ctrl-filled-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
