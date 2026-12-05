@@ -41,18 +41,28 @@
     min-height: 44px;
     font-weight: 600;
     color: var(--ink-heading);
-    text-decoration: underline;
+    /* Plain like the library rows around it; the underline appears only
+       under a pointer, as on the other sidebar links. */
+    text-decoration: none;
     text-underline-offset: 0.2em;
+    transition: color var(--motion-dur-fast) var(--motion-ease-out), scale var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .siddur-toc-rite:hover {
-        text-decoration-thickness: 2px;
+        text-decoration: underline;
     }
 }
 
 .siddur-toc-rite:active {
     color: var(--ink-primary);
+    scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .siddur-toc-rite:active {
+        scale: none;
+    }
 }
 
 .siddur-toc-occasion {
@@ -586,8 +596,14 @@
 .siddur-progress {
     margin: 0;
     flex: none;
+    /* Its own cell, set off by a hairline, so the chips fade out before it
+       instead of running into the numbers. */
+    padding-inline-start: var(--space-sm);
+    border-inline-start: 1px solid var(--surface-border);
     font-size: var(--text-sm);
+    line-height: 1.5;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     color: var(--text-muted);
 }
 

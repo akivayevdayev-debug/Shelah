@@ -461,9 +461,14 @@ test('commentators are grouped by author, best-known first, and a group fills in
     try {
         page.eval(`selectionCommentaryState.groupedCommentaries = groupCommentaryRefsByAuthor(['Ramban on Genesis 1:1', 'Rashi on Genesis 1:2', 'Rashi on Genesis 1:1'])`);
         page.eval('renderSelectionInsightsChooser()');
+        const rows = page.$$('#selectionInsightsBody .commentary-group');
+        assert.deepEqual(rows.map((row) => row.querySelector('span').textContent), ['Rashi', 'Ramban']);
+        // Two passages make a group to open; one passage is a single button.
+        assert.equal(rows[0].tagName, 'DETAILS');
+        assert.equal(rows[0].querySelector('summary span:last-child').textContent, '2');
+        assert.equal(rows[1].tagName, 'BUTTON');
+        assert.equal(decodeURIComponent(rows[1].getAttribute('data-onclick-arg')), 'Ramban on Genesis 1:1');
         const groups = page.$$('#selectionInsightsBody details');
-        assert.deepEqual(groups.map((group) => group.querySelector('summary span').textContent), ['Rashi', 'Ramban']);
-        assert.deepEqual(groups.map((group) => group.querySelector('summary span:last-child').textContent), ['2', '1']);
         assert.equal(groups[0].querySelector(':scope > div').childElementCount, 0, 'buttons are built on demand');
 
         page.window.__details = groups[0];
@@ -583,24 +588,25 @@ test('pressing or focusing a commentator loads its text at once; a failure there
     }
 });
 
-test('opening an author group fills it and loads the text of its first entry', async () => {
+test('a one-passage commentator loads on press; opening a group fills it and loads its first entry', async () => {
     const { page, group } = await openChooser({
         '/api/text/Rashi%20on%20Genesis%201%3A1': RASHI_1,
         '/api/text/Ramban%20on%20Genesis%201%3A1': COMMENTARY('Ramban on Genesis 1:1', [['1', 'ב', 'Ramban says']]),
     });
     try {
-        const second = page.$$('#selectionInsightsBody details')[1];
-        assert.equal(second.querySelector(':scope > div').childElementCount, 0);
-        second.open = true;
+        // Ramban links one passage: its row is a button, and pressing it
+        // loads that passage at once (no group to open first).
+        const single = page.$('#selectionInsightsBody .commentary-single');
+        assert.equal(single.dataset.commentaryRef, 'Ramban on Genesis 1:1');
+        single.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true }));
         await page.settle();
-        assert.equal(second.querySelectorAll('button').length, 1, 'the group was filled');
         assert.deepEqual(asked(page, '/api/text/'), ['/api/text/Ramban%20on%20Genesis%201%3A1?autotranslate=0']);
 
         page.takeCalls();
-        second.open = false;
+        group.open = true;
         await page.settle();
-        assert.deepEqual(page.calls, [], 'closing one loads nothing');
-        assert.equal(group.open, false);
+        assert.equal(group.querySelectorAll('button').length, 2, 'the Rashi group was filled');
+        assert.deepEqual(asked(page, '/api/text/'), ['/api/text/Rashi%20on%20Genesis%201%3A1?autotranslate=0']);
     } finally {
         page.close();
     }

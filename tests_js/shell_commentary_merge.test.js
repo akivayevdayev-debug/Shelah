@@ -136,11 +136,10 @@ test('the chooser draws one button per commentary', async () => {
     try {
         page.eval(`selectionCommentaryState.groupedCommentaries = groupCommentaryRefsByAuthor(extractCommentaryRefs(${JSON.stringify(LINKS)}))`);
         page.eval('renderSelectionInsightsChooser()');
-        const rashi = page.$$('#selectionInsightsBody details').find((group) => group.querySelector('summary span').textContent === 'Rashi');
-        assert.equal(rashi.querySelector('summary span:last-child').textContent, '1');
-        page.window.__details = rashi;
-        page.eval('fillCommentaryGroup(window.__details)');
-        assert.deepEqual([...rashi.querySelectorAll('button')].map((button) => button.dataset.commentaryRef), ['Rashi on Genesis 1:1']);
+        // Rashi links one passage here, so its row is that passage's button.
+        const rashi = page.$$('#selectionInsightsBody .commentary-single').find((row) => row.querySelector('span').textContent === 'Rashi');
+        assert.equal(rashi.dataset.commentaryRef, 'Rashi on Genesis 1:1');
+        assert.equal(rashi.getAttribute('data-onclick'), 'openCommentaryInline');
     } finally {
         page.close();
     }

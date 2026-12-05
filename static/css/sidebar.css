@@ -570,6 +570,7 @@ html.rtl .city-suggest-item[aria-selected="true"] {
    passages, and the library tree's headings. Scale only, so the row's own
    colour transitions are untouched; the same 0.97 as every other control. */
 .commentary-group > summary,
+.commentary-single,
 .commentary-ref-btn,
 .library-tree-summary {
     transition-property: color, background-color, border-color, scale;
@@ -577,6 +578,7 @@ html.rtl .city-suggest-item[aria-selected="true"] {
     transition-timing-function: var(--motion-ease-out);
 }
 .commentary-group > summary:active,
+.commentary-single:active,
 .commentary-ref-btn:active,
 .library-tree-summary:active {
     scale: 0.97;
@@ -588,9 +590,19 @@ html.rtl .city-suggest-item[aria-selected="true"] {
     padding: 0;
 }
 #selectionInsightsBody .commentary-group > summary {
+    gap: var(--sp-3);
     min-height: 2.75rem;
     padding-inline: var(--sp-3);
     border-radius: inherit;
+}
+/* One passage: the row is the button, same 44px line as a group's heading,
+   with a caret that points the way the text reads. */
+#selectionInsightsBody .commentary-single {
+    min-height: 2.75rem;
+    padding-inline: var(--sp-3);
+}
+html[dir="rtl"] .commentary-single__go {
+    scale: -1 1;
 }
 #selectionInsightsBody .commentary-group > div {
     margin-block-start: 0;
@@ -598,6 +610,7 @@ html.rtl .city-suggest-item[aria-selected="true"] {
 }
 @media (prefers-reduced-motion: reduce) {
     .commentary-group > summary:active,
+    .commentary-single:active,
     .commentary-ref-btn:active,
     .library-tree-summary:active {
         scale: none;

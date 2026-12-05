@@ -6078,7 +6078,15 @@ function hasParenthetical(text) {
             // A verse can link hundreds of passages (Genesis 1:1: ~700 in ~95
             // groups), so each group's buttons are built when it is opened.
             renderedCommentaryGroups = groupedCommentaries;
-            return groupedCommentaries.map((group, index) => `
+            // A commentator with one passage is the passage: one tap opens it.
+            return groupedCommentaries.map((group, index) => (group.refs.length === 1 ? `
+                    <button type="button" data-onclick="openCommentaryInline" data-onclick-arg="${encodeURIComponent(group.refs[0])}" data-onclick-encoding="uri"
+                        data-commentary-ref="${escapeHtml(group.refs[0])}" data-commentary-single="${index}"
+                        class="commentary-group commentary-single w-full rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-700 flex items-center justify-between gap-2 text-start">
+                        <span>${escapeHtml(group.author)}</span>
+                        <svg class="commentary-single__go h-3.5 w-3.5 shrink-0 text-slate-500" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>
+                    </button>
+                ` : `
                     <details class="commentary-group rounded-lg border border-slate-200 bg-slate-50 p-2" data-commentary-group="${index}">
                         <summary class="cursor-pointer text-sm font-semibold text-slate-700 flex items-center justify-between">
                             <span>${escapeHtml(group.author)}</span>
@@ -6086,7 +6094,7 @@ function hasParenthetical(text) {
                         </summary>
                         <div class="mt-2 space-y-1"></div>
                     </details>
-                `).join('');
+                `)).join('');
         }
 
         let renderedCommentaryGroups = [];
