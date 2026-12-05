@@ -74,7 +74,7 @@
         }
 
         function place() {
-            const position = win.computeFloatingMenuPosition?.(panel, button, { padding: 8, offset: 4, minWidth: 176, maxWidth: 240 });
+            const position = win.computeFloatingMenuPosition?.(panel, button, { padding: 12, offset: 4, minWidth: 176, maxWidth: 240, align: 'edge' });
             if (!position) return;
             panel.classList.add('is-floating-menu');
             panel.style.left = `${position.left}px`;

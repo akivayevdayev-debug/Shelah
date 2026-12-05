@@ -1,11 +1,13 @@
 // The two extras of the desktop mini widget (#convPanel[data-size="mini"]):
 //
-//   - History: the conversation list opens as a drawer on the widget's free
-//     side (the side away from its screen corner), laid over the chat inside
-//     the widget's own box. The widget never changes width or height for it,
-//     so closing the drawer leaves the exact layout it found. It slides a few
-//     pixels in and fades (transform and opacity only); a toggle mid-slide
-//     turns the same animation around. The full page keeps its permanent
+//   - History: the conversation list opens as a panel docked to the widget's
+//     free side (the side away from its screen corner), outside the box and
+//     the same height, so the chat stays in full view. Only when the window
+//     has no room on that side does it fall back to a drawer laid over the
+//     chat inside the box. The widget never changes width or height for it,
+//     so closing leaves the exact layout it found. It slides a few pixels out
+//     of the widget's edge and fades (transform and opacity only); a toggle
+//     mid-slide turns the same animation around. The full page keeps its permanent
 //     sidebar and the centred overlay keeps the history popover; only the mini
 //     widget uses this.
 //
@@ -26,8 +28,11 @@ const SIZE_KEY = "shelah.conv.miniSize";
 // The site's sheet curve (tokens.css --motion-ease-sheet): a quick start and a
 // long, soft landing, so the drawer glides in rather than snapping open.
 const REVEAL = Object.freeze({ duration: 380, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
-// How far the drawer travels in from the free edge.
+// How far the column travels as it comes out of (or in over) the widget.
 const SLIDE_PX = 24;
+// The docked column's gap from the widget, and the room it keeps from the
+// window's edge (--sp-2 each).
+const DOCK_GAP_PX = 8;
 
 function readSize() {
     try {
@@ -85,12 +90,30 @@ export function createMiniWidget({
         reveal?.cancel();
         reveal = null;
         delete panel.dataset.history;
+        delete panel.dataset.historyDock;
     }
 
-    // The drawer comes in from the widget's free side: the left when the
-    // widget sits on the right of the screen, and the other way round.
+    function docked() {
+        return panel.dataset.historyDock === "outside";
+    }
+
+    // Docked outside when the window has room for the column beside the
+    // widget's free side; else the drawer inside the box. Measured with the
+    // column already laid out (same frame, so nothing paints in between).
+    function chooseDock() {
+        panel.dataset.historyDock = "outside";
+        const box = panel.getBoundingClientRect();
+        const width = sidebar.getBoundingClientRect().width;
+        const room = anchor().right ? box.left : viewport().width - box.right;
+        if (!(width > 0) || room < width + 2 * DOCK_GAP_PX) panel.dataset.historyDock = "inside";
+    }
+
+    // Docked, the column comes out of the widget's edge; as a drawer, it comes
+    // in from the widget's free side. Either way it moves away from the
+    // widget's corner: leftward for a widget on the right, and the other way.
     function slideFrames() {
-        const offset = anchor().right ? -SLIDE_PX : SLIDE_PX;
+        const toward = anchor().right ? -SLIDE_PX : SLIDE_PX;
+        const offset = docked() ? -toward : toward;
         return [
             { opacity: 0, transform: `translateX(${offset}px)` },
             { opacity: 1, transform: "translateX(0)" },
@@ -121,8 +144,9 @@ export function createMiniWidget({
         const frames = slideFrames();
         if (!opening) frames.reverse();
         const animation = sidebar.animate(frames, { ...REVEAL, fill: "both" });
-        // The dimmed strip of chat beside the drawer fades with it.
-        const shade = fadeShade(opening);
+        // The dimmed strip of chat beside the drawer fades with it (a docked
+        // column covers nothing, so it has none).
+        const shade = docked() ? null : fadeShade(opening);
         animation.opening = opening;
         animation.shade = shade;
         reveal = animation;
@@ -136,7 +160,10 @@ export function createMiniWidget({
             if (reveal !== animation) return;
             reveal = null;
             animation.cancel();
-            if (!open) delete panel.dataset.history;
+            if (!open) {
+                delete panel.dataset.history;
+                delete panel.dataset.historyDock;
+            }
         };
     }
 
@@ -148,6 +175,7 @@ export function createMiniWidget({
         const header = main?.querySelector?.(".conv-header");
         panel.style.setProperty("--conv-mini-head", `${Math.round(header?.getBoundingClientRect().height || 0)}px`);
         panel.dataset.history = "open";
+        chooseDock();
         syncAria();
         if (canAnimate()) {
             slide(true);

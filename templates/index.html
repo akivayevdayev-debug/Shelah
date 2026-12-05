@@ -507,7 +507,7 @@
                             <p class="text-[11px] uppercase tracking-widest text-slate-500 font-bold" {{ lang_attrs('home.quick_settings') }}>{{ _('home.quick_settings') }}</p>
 
                             <button id="openAiSettingsBtn" type="button"
-                                class="w-full px-3 py-2 rounded-sm bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition font-semibold text-xs text-start">
+                                class="w-full px-3 py-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition font-semibold text-xs text-start">
                                 {{ phosphor('sparkle', size=14, class='h-3.5 w-3.5 shrink-0') }}
                                 <span class="flex-1">
                                     <span class="block" {{ lang_attrs('home.ai_settings') }}>{{ _('home.ai_settings') }}</span>
@@ -562,8 +562,9 @@
 
                             <div class="border-t border-slate-100 pt-2">
                                 <button id="themeToggleBtn" type="button"
-                                    class="w-full px-3 py-1.5 rounded-sm bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition font-semibold text-xs text-start"
+                                    class="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition font-semibold text-xs text-start"
                                     aria-live="polite">
+                                    {{ phosphor('moon', size=14, class='h-3.5 w-3.5 shrink-0') }}
                                     <span id="themeToggleLabel" {{ lang_attrs('home.appearance_light') }}>{{ _('home.appearance_light') }}</span>
                                 </button>
                             </div>
@@ -1649,7 +1650,7 @@
             <div class="flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-slate-200">
                 <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest" {{ lang_attrs('home.commentary') }}>{{ _('home.commentary') }}</h3>
                 <button id="closeRightSidebarBtn" type="button"
-                    class="px-2 py-1 text-xs border border-slate-300 rounded-sm bg-white hover:bg-slate-100 transition"
+                    class="px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white hover:bg-slate-100 transition"
                     {{ lang_attrs('home.close') }}>{{ _('home.close') }}</button>
             </div>
             <div class="hidden lg:flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
@@ -1659,8 +1660,8 @@
                     {{ lang_attrs('home.hide') }}>{{ _('home.hide') }}</button>
             </div>
 
-            <section id="selectionInsights" class="hidden mb-6 border border-slate-200 rounded-xl bg-white p-4">
-                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-widest" {{ lang_attrs('home.selected_passage_tools') }}>{{ _('home.selected_passage_tools') }}</h3>
+            <section id="selectionInsights" class="hidden mb-6">
+                <h3 class="text-sm font-semibold text-slate-800" {{ lang_attrs('home.selected_passage_tools') }}>{{ _('home.selected_passage_tools') }}</h3>
                 <output id="selectionInsightsHint" class="block text-xs text-slate-500 mt-2" aria-live="polite"
                     {{ lang_attrs('home.highlight_a_passage_to_load_linked') }}>{{ _('home.highlight_a_passage_to_load_linked') }}</output>
                 <output id="selectionInsightsBody" class="block mt-3 space-y-3" aria-live="polite"

@@ -4439,6 +4439,8 @@ function hasParenthetical(text) {
             positionFloatingMenu(settingsPanel, settingsMenuBtn, {
                 minWidth: 220,
                 maxWidth: 352,
+                align: 'edge',
+                offset: 4,
             });
         }
 
@@ -4451,6 +4453,8 @@ function hasParenthetical(text) {
             positionFloatingMenu(userProfileMenu, userProfileMenuBtn, {
                 minWidth: 112,
                 maxWidth: touch ? 148 : 116,
+                align: 'edge',
+                offset: 4,
             });
         }
 
@@ -6075,7 +6079,7 @@ function hasParenthetical(text) {
             // groups), so each group's buttons are built when it is opened.
             renderedCommentaryGroups = groupedCommentaries;
             return groupedCommentaries.map((group, index) => `
-                    <details class="rounded-sm border border-slate-200 bg-slate-50 p-2" data-commentary-group="${index}">
+                    <details class="commentary-group rounded-lg border border-slate-200 bg-slate-50 p-2" data-commentary-group="${index}">
                         <summary class="cursor-pointer text-sm font-semibold text-slate-700 flex items-center justify-between">
                             <span>${escapeHtml(group.author)}</span>
                             <span class="text-[11px] text-slate-500">${group.refs.length}</span>
@@ -6104,7 +6108,7 @@ function hasParenthetical(text) {
                     <button type="button" data-onclick="openCommentaryInline" data-onclick-arg="${encoded}" data-onclick-encoding="uri"
                         data-commentary-ref="${escapeHtml(ref)}"
                         dir="${refDir}"
-                        class="block w-full ${textAlignClass} px-3 py-2 rounded-sm border border-slate-200 bg-white hover:bg-slate-100 text-sm text-slate-700 transition">
+                        class="commentary-ref-btn block w-full ${textAlignClass} px-3 py-2 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-sm text-slate-700 transition">
                         ${escapeHtml(displayRef)}
                     </button>
                 `;
@@ -6169,10 +6173,10 @@ function hasParenthetical(text) {
 
             if (Array.isArray(groupedCommentaries) && groupedCommentaries.length) {
                 html += `
-                    <div class="rounded-lg border border-slate-200 bg-white px-3 py-3">
-                        <p class="text-[11px] uppercase tracking-widest text-slate-500 font-bold mb-2">${t('shell.linked_commentaries')}</p>
-                        <p class="text-xs text-slate-500 mb-2">${t('shell.choose_a_commentator_to_load_the')}</p>
-                        <div class="space-y-2">${renderCommentaryChooser(groupedCommentaries)}</div>
+                    <div class="commentary-list">
+                        <p class="text-sm font-semibold text-slate-700">${t('shell.linked_commentaries')}</p>
+                        <p class="text-xs text-slate-500 mt-1 mb-3">${t('shell.choose_a_commentator_to_load_the')}</p>
+                        <div class="space-y-1.5">${renderCommentaryChooser(groupedCommentaries)}</div>
                     </div>
                 `;
             }
@@ -12597,8 +12601,15 @@ function hasParenthetical(text) {
                 // Localize the holiday name shown in month-grid chips (backend sends English only).
                 // The label has its own span so phones can show the chip as its icon alone
                 // (calendar.css); the full name stays in the agenda, tooltip and accessible name.
+                // A counted Chanukah night ("Chanukah: 3 Candles") is cut to "Chanukah 3"
+                // in the chip, so the number survives the chip's ellipsis; the full
+                // title stays in the tooltip, the agenda and the day card.
                 eventContent: function (arg) {
-                    return { html: `<span class="cal-event-label">${escapeHtml(translateHolidayName(arg.event.title))}</span>` };
+                    const title = arg.event.title;
+                    const counted = /^(.+?):\s*(\d+)\s+Candles?$/i.exec(title);
+                    const night = counted && getCurrentLanguage() === 'he' ? hebrewNumber(counted[2]) : counted?.[2];
+                    const label = counted ? `${translateHolidayName(counted[1])} ${night}` : translateHolidayName(title);
+                    return { html: `<span class="cal-event-label">${escapeHtml(label)}</span>` };
                 },
                 // Chips are ellipsised on phones; the native tooltip gives the full name on hover.
                 eventDidMount: function (info) {

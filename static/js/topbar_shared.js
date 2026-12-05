@@ -185,7 +185,15 @@
         const triggerRect = triggerEl.getBoundingClientRect();
         const panelWidth = Math.min(maxWidth, Math.max(minWidth, viewportWidth - (padding * 2)));
 
-        const preferredLeft = Math.round(triggerRect.left + triggerRect.width / 2 - panelWidth / 2);
+        // align 'edge': the menu lines up with the trigger's own edge on the
+        // side the trigger sits (right edges flush for a button in the right
+        // half of the bar, left edges for one in the left half, so RTL
+        // mirrors itself). Default: centred under the trigger.
+        let preferredLeft = Math.round(triggerRect.left + triggerRect.width / 2 - panelWidth / 2);
+        if (opts.align === 'edge') {
+            const onRightHalf = triggerRect.left + triggerRect.width / 2 >= viewportWidth / 2;
+            preferredLeft = Math.round(onRightHalf ? triggerRect.left + triggerRect.width - panelWidth : triggerRect.left);
+        }
         const left = Math.max(padding, Math.min(preferredLeft, viewportWidth - panelWidth - padding));
 
         const topbarEl = document.querySelector('header[role="banner"]');

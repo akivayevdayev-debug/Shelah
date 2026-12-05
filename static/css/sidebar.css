@@ -565,3 +565,54 @@ html.rtl .city-suggest-item[aria-selected="true"] {
        remapped with !important and is 1.2:1 in the dark theme. */
     border-color: var(--conv-edge);
 }
+
+/* Press feedback on the sidebars' rows: a commentator group, one of its
+   passages, and the library tree's headings. Scale only, so the row's own
+   colour transitions are untouched; the same 0.97 as every other control. */
+.commentary-group > summary,
+.commentary-ref-btn,
+.library-tree-summary {
+    transition-property: color, background-color, border-color, scale;
+    transition-duration: var(--motion-dur-fast);
+    transition-timing-function: var(--motion-ease-out);
+}
+.commentary-group > summary:active,
+.commentary-ref-btn:active,
+.library-tree-summary:active {
+    scale: 0.97;
+}
+/* A commentator row: name and count on one 44px line (room for a finger,
+   no taller), the passages it opens tucked under it. The id outranks the
+   Tailwind p-2 the markup carries. */
+#selectionInsightsBody .commentary-group {
+    padding: 0;
+}
+#selectionInsightsBody .commentary-group > summary {
+    min-height: 2.75rem;
+    padding-inline: var(--sp-3);
+    border-radius: inherit;
+}
+#selectionInsightsBody .commentary-group > div {
+    margin-block-start: 0;
+    padding: 0 var(--sp-2) var(--sp-2);
+}
+@media (prefers-reduced-motion: reduce) {
+    .commentary-group > summary:active,
+    .commentary-ref-btn:active,
+    .library-tree-summary:active {
+        scale: none;
+    }
+}
+
+/* The sidebars' "Hide" links are 16px-tall text: an invisible frame around
+   each makes the press target 44px tall without moving the header. */
+#hideLeftSidebarBtn,
+#hideRightSidebarBtn {
+    position: relative;
+}
+#hideLeftSidebarBtn::after,
+#hideRightSidebarBtn::after {
+    content: '';
+    position: absolute;
+    inset: calc((2.75rem - 100%) / -2) calc(var(--sp-2) * -1);
+}

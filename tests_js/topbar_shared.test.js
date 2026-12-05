@@ -247,6 +247,23 @@ test('computeFloatingMenuPosition respects a custom offset from the topbar botto
     assert.equal(pos.top, 74);
 });
 
+test("computeFloatingMenuPosition align 'edge' lines the menu up with the trigger's edge on its own side", (t) => {
+    const topbar = createFakeElement({ isTopbar: true, rect: { bottom: 64 } });
+    const menu = createFakeElement();
+    withGlobals(t, { elements: [topbar], innerWidth: 1280, innerHeight: 800 });
+
+    // Right half of the bar: right edges flush.
+    const right = createFakeElement({ rect: { left: 1100, width: 40, bottom: 60 } });
+    const onRight = computeFloatingMenuPosition(menu, right, { minWidth: 160, maxWidth: 300, align: 'edge' });
+    assert.equal(onRight.left + onRight.width, 1140);
+    // Left half: left edges flush.
+    const left = createFakeElement({ rect: { left: 200, width: 40, bottom: 60 } });
+    assert.equal(computeFloatingMenuPosition(menu, left, { minWidth: 160, maxWidth: 300, align: 'edge' }).left, 200);
+    // Still kept inside the window.
+    const corner = createFakeElement({ rect: { left: 1270, width: 10, bottom: 60 } });
+    assert.equal(computeFloatingMenuPosition(menu, corner, { minWidth: 160, maxWidth: 300, align: 'edge' }).left, 1280 - 300 - 8);
+});
+
 test('the fake document/localStorage/window are removed again once a test has finished', () => {
     assert.equal(typeof globalThis.document === 'undefined' || globalThis.document.querySelector === undefined, true);
 });

@@ -172,18 +172,21 @@ test('an immediate close skips the slide even where animation is available', asy
     }
 });
 
-test('opening never animates or resizes the panel: the drawer slides in on transform and opacity only', async () => {
+test('opening never animates or resizes the panel: the docked column slides out on transform and opacity only', async () => {
     const w = await openWidget({ animate: true });
     try {
         const before = { w: cssVar(w, '--conv-mini-w'), h: cssVar(w, '--conv-mini-h'), style: w.panel.style.getPropertyValue('width') + w.panel.style.getPropertyValue('height') };
         w.widget.openHistory();
-        // The panel itself only fades its ::after shade (the strip of chat beside the drawer).
-        assert.deepEqual(w.animations.filter((a) => a.target === 'panel').map((a) => a.options.pseudoElement), ['::after']);
+        // Room on the free side: the column docks outside the box, so there is
+        // no shade over the chat and nothing on the panel animates.
+        assert.equal(w.panel.dataset.historyDock, 'outside');
+        assert.deepEqual(w.animations.filter((a) => a.target === 'panel'), []);
         const [slide] = w.animations;
         assert.equal(slide.target, 'sidebar');
-        // Bottom-right widget: the free side is the left, so it comes in from the left.
+        // Bottom-right widget: the column docks on its left and comes out of
+        // the widget's edge, moving leftward.
         assert.deepEqual(slide.frames, [
-            { opacity: 0, transform: 'translateX(-24px)' },
+            { opacity: 0, transform: 'translateX(24px)' },
             { opacity: 1, transform: 'translateX(0)' },
         ]);
         for (const frame of slide.frames) assert.deepEqual(Object.keys(frame).sort(), ['opacity', 'transform']);
@@ -195,16 +198,31 @@ test('opening never animates or resizes the panel: the drawer slides in on trans
         w.widget.closeHistory();
         w.animations.filter((a) => a.target === 'sidebar').at(-1).finish();
         assert.deepEqual({ w: cssVar(w, '--conv-mini-w'), h: cssVar(w, '--conv-mini-h'), style: w.panel.style.getPropertyValue('width') + w.panel.style.getPropertyValue('height') }, before);
+        assert.equal('historyDock' in w.panel.dataset, false);
     } finally {
         w.page.close();
     }
 });
 
-test('a widget on the left of the screen slides its drawer in from the right', async () => {
-    const w = await openWidget({ animate: true, corner: 'bl' });
+test('a widget on the left of the screen docks its column on the right', async () => {
+    const w = await openWidget({ animate: true, corner: 'bl', rects: { panel: { left: 24, top: 300, width: 340, height: 400 } } });
     try {
         w.widget.openHistory();
-        assert.deepEqual(w.animations[0].frames[0], { opacity: 0, transform: 'translateX(24px)' });
+        assert.equal(w.panel.dataset.historyDock, 'outside');
+        assert.deepEqual(w.animations[0].frames[0], { opacity: 0, transform: 'translateX(-24px)' });
+    } finally {
+        w.page.close();
+    }
+});
+
+test('with no room beside the widget, the column falls back to a drawer inside it, with the shade', async () => {
+    const w = await openWidget({ animate: true, rects: { panel: { left: 120, top: 300, width: 340, height: 400 } } });
+    try {
+        w.widget.openHistory();
+        assert.equal(w.panel.dataset.historyDock, 'inside');
+        assert.deepEqual(w.animations.filter((a) => a.target === 'panel').map((a) => a.options.pseudoElement), ['::after']);
+        // The drawer comes in from the widget's free (left) side.
+        assert.deepEqual(w.animations[0].frames[0], { opacity: 0, transform: 'translateX(-24px)' });
     } finally {
         w.page.close();
     }
@@ -219,7 +237,7 @@ test('closing slides back, and the panel drops its history mark only when the sl
         const closing = w.animations.filter((a) => a.target === 'sidebar').at(-1);
         assert.deepEqual(closing.frames, [
             { opacity: 1, transform: 'translateX(0)' },
-            { opacity: 0, transform: 'translateX(-24px)' },
+            { opacity: 0, transform: 'translateX(24px)' },
         ]);
         assert.equal(w.panel.dataset.history, 'open');
         assert.equal(w.historyBtn.getAttribute('aria-expanded'), 'false');

@@ -297,7 +297,7 @@ html.rtl .prose ol {
     text-decoration: none;
     padding: var(--sp-2) var(--sp-3);
     border: 1px solid var(--control-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background: var(--surface-0);
     min-height: 44px;
     transition: background var(--motion-dur-fast) var(--motion-ease-out),

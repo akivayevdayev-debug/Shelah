@@ -336,7 +336,7 @@
                             <p class="text-[11px] uppercase tracking-widest text-slate-500 font-bold" data-en="Quick Settings" data-he="הגדרות מהירות" data-es="Ajustes rápidos" data-ru="Быстрые настройки" data-fr="Réglages rapides" data-de="Schnelleinstellungen" data-ar="إعدادات سريعة">Quick Settings</p>
 
                             <button id="openAiSettingsBtn" type="button"
-                                class="w-full px-3 py-2 rounded-sm bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition font-semibold text-xs text-start">
+                                class="w-full px-3 py-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition font-semibold text-xs text-start">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="14" height="14" fill="currentColor" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"><path d="M128,20 Q128,128 236,128 Q128,128 128,236 Q128,128 20,128 Q128,128 128,20 Z"/></svg>
                                 <span class="flex-1">
                                     <span class="block" data-en="AI settings" data-he="הגדרות בינה מלאכותית" data-es="Ajustes de IA" data-ru="Настройки ИИ" data-fr="Paramètres de l&#39;IA" data-de="KI-Einstellungen" data-ar="إعدادات الذكاء الاصطناعي">AI settings</span>
@@ -391,8 +391,9 @@
 
                             <div class="border-t border-slate-100 pt-2">
                                 <button id="themeToggleBtn" type="button"
-                                    class="w-full px-3 py-1.5 rounded-sm bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition font-semibold text-xs text-start"
+                                    class="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition font-semibold text-xs text-start"
                                     aria-live="polite">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="14" height="14" fill="currentColor" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"><path d="M236.37,139.4a12,12,0,0,0-12-3A84.07,84.07,0,0,1,119.6,31.59a12,12,0,0,0-15-15A108.86,108.86,0,0,0,49.69,55.07,108,108,0,0,0,136,228a107.09,107.09,0,0,0,64.93-21.69,108.86,108.86,0,0,0,38.44-54.94A12,12,0,0,0,236.37,139.4Zm-49.88,47.74A84,84,0,0,1,68.86,69.51,84.93,84.93,0,0,1,92.27,48.29Q92,52.13,92,56A108.12,108.12,0,0,0,200,164q3.87,0,7.71-.27A84.79,84.79,0,0,1,186.49,187.14Z"/></svg>
                                     <span id="themeToggleLabel" data-en="Appearance: Light" data-he="מראה: בהיר" data-es="Apariencia: clara" data-ru="Оформление: светлое" data-fr="Apparence : clair" data-de="Darstellung: Hell" data-ar="المظهر: فاتح">Appearance: Light</span>
                                 </button>
                             </div>
@@ -1607,7 +1608,7 @@
             <div class="flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-slate-200">
                 <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest" data-en="Commentary" data-he="מפרשים" data-es="Comentario" data-ru="Комментарий" data-fr="Commentaire" data-de="Kommentar" data-ar="التفسير">Commentary</h3>
                 <button id="closeRightSidebarBtn" type="button"
-                    class="px-2 py-1 text-xs border border-slate-300 rounded-sm bg-white hover:bg-slate-100 transition"
+                    class="px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white hover:bg-slate-100 transition"
                     data-en="Close" data-he="סגור" data-es="Cerrar" data-ru="Закрыть" data-fr="Fermer" data-de="Schließen" data-ar="إغلاق">Close</button>
             </div>
             <div class="hidden lg:flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
@@ -1617,8 +1618,8 @@
                     data-en="Hide" data-he="הסתר" data-es="Ocultar" data-ru="Скрыть" data-fr="Masquer" data-de="Ausblenden" data-ar="إخفاء">Hide</button>
             </div>
 
-            <section id="selectionInsights" class="hidden mb-6 border border-slate-200 rounded-xl bg-white p-4">
-                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-widest" data-en="Selected Passage Tools" data-he="כלים לקטע שנבחר" data-es="Herramientas del pasaje seleccionado" data-ru="Инструменты для отрывка" data-fr="Outils du passage sélectionné" data-de="Werkzeuge für die gewählte Stelle" data-ar="أدوات المقطع المحدد">Selected Passage Tools</h3>
+            <section id="selectionInsights" class="hidden mb-6">
+                <h3 class="text-sm font-semibold text-slate-800" data-en="Selected Passage Tools" data-he="כלים לקטע שנבחר" data-es="Herramientas del pasaje seleccionado" data-ru="Инструменты для отрывка" data-fr="Outils du passage sélectionné" data-de="Werkzeuge für die gewählte Stelle" data-ar="أدوات المقطع المحدد">Selected Passage Tools</h3>
                 <output id="selectionInsightsHint" class="block text-xs text-slate-500 mt-2" aria-live="polite"
                     data-en="Highlight a passage to load linked commentaries. Highlight one word to see its meaning." data-he="סמן קטע כדי לטעון מפרשים מקושרים. סמן מילה אחת כדי לראות את פירושה." data-es="Resalta un pasaje para cargar los comentarios vinculados. Resalta una palabra para ver su significado." data-ru="Выделите отрывок, чтобы загрузить связанные комментарии. Выделите одно слово, чтобы увидеть его значение." data-fr="Surlignez un passage pour charger les commentaires liés. Surlignez un mot pour voir sa signification." data-de="Markiere eine Stelle, um verknüpfte Kommentare zu laden. Markiere ein Wort, um seine Bedeutung zu sehen." data-ar="حدّد مقطعًا لتحميل التفاسير المرتبطة. حدّد كلمة واحدة لترى معناها.">Highlight a passage to load linked commentaries. Highlight one word to see its meaning.</output>
                 <output id="selectionInsightsBody" class="block mt-3 space-y-3" aria-live="polite"

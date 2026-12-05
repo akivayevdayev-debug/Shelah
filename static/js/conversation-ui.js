@@ -1838,8 +1838,11 @@ function positionPop(trigger) {
     const height = pop.offsetHeight || 320;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const rtl = document.documentElement.dir === "rtl";
-    let left = rtl ? rect.left : rect.right - width;
+    // Hang the pop from the trigger's own edge on the side it sits: a button
+    // at the start of a header opens rightward from its left edge, one at the
+    // end opens leftward from its right edge (either script direction).
+    const onLeftHalf = rect.left + rect.width / 2 < vw / 2;
+    let left = onLeftHalf ? rect.left : rect.right - width;
     left = Math.min(Math.max(margin, left), vw - width - margin);
     let top = rect.bottom + margin;
     if (top + height > vh - margin) top = Math.max(margin, rect.top - height - margin);
@@ -1892,7 +1895,13 @@ function openHistoryPop(trigger) {
     els.pop.classList.add("hidden");
     show(els.pop, "popover", trigger);
     setTriggerExpanded(trigger, true);
+    const byPointer = performance.now() - lastPointerAt < 1000;
     requestAnimationFrame(() => {
+        if (byPointer) {
+            els.pop.setAttribute("tabindex", "-1");
+            els.pop.focus({ preventScroll: true });
+            return;
+        }
         const first = els.pop.querySelector("[aria-current='true'], .conv-list__item, .conv-pop__new");
         first?.focus({ preventScroll: true });
     });
@@ -1933,6 +1942,15 @@ async function openSettings(trigger = null) {
     }, 0);
 }
 
+// When the last press came from a pointer. A menu opened by mouse or finger
+// takes focus on its own box, so no focus ring lands on its first control (a
+// <select> shows one on any focus); opened from the keyboard, focus goes
+// straight to that control as before.
+let lastPointerAt = -Infinity;
+if (typeof document !== "undefined") {
+    document.addEventListener("pointerdown", () => { lastPointerAt = performance.now(); }, true);
+}
+
 function openMenu(trigger) {
     if (ui.menuOpen) {
         closeMenu();
@@ -1944,7 +1962,13 @@ function openMenu(trigger) {
     render();
     show(els.menu, "popover", trigger);
     els.menuBtn.setAttribute("aria-expanded", "true");
+    const byPointer = performance.now() - lastPointerAt < 1000;
     requestAnimationFrame(() => {
+        if (byPointer) {
+            els.menu.setAttribute("tabindex", "-1");
+            els.menu.focus({ preventScroll: true });
+            return;
+        }
         const first = els.menu.querySelector("select:not([disabled]), input:checked, button");
         first?.focus({ preventScroll: true });
     });

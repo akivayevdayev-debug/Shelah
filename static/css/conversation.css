@@ -246,6 +246,34 @@ body.conv-modal-open {
     border-inline-end: 0;
     border-inline-start: 1px solid var(--conv-hairline);
 }
+/* Docked (the usual case, conversation-mini.js picks it when the window has
+   room): the column sits outside the widget on its free side, the widget's
+   full height, a --sp-2 gap from its edge, so the chat stays in full view.
+   The panel lets it out (overflow: visible) and its main column keeps the
+   rounded clip instead. */
+.conv-panel[data-layout="desktop"][data-size="mini"][data-history-dock="outside"] {
+    overflow: visible;
+}
+.conv-panel[data-layout="desktop"][data-size="mini"][data-history-dock="outside"] .conv-main {
+    overflow: hidden;
+    border-radius: inherit;
+}
+.conv-panel[data-layout="desktop"][data-size="mini"][data-history="open"][data-history-dock="outside"] .conv-sidebar {
+    inset-block: -1px;
+    inset-inline-start: auto;
+    inset-inline-end: calc(100% + var(--sp-2));
+    width: var(--conv-hist-w);
+    border: 1px solid var(--conv-hairline);
+    border-radius: var(--radius-lg);
+    background: var(--conv-panel-bg);
+    box-shadow: var(--glass-shadow);
+}
+.conv-panel[data-layout="desktop"][data-size="mini"][data-corner$="l"][data-history="open"][data-history-dock="outside"] .conv-sidebar {
+    inset-inline-end: auto;
+    inset-inline-start: calc(100% + var(--sp-2));
+    border-inline-start: 1px solid var(--conv-hairline);
+}
+.conv-panel[data-layout="desktop"][data-size="mini"][data-history-dock="outside"]::after { content: none; }
 .conv-panel[data-size="mini"] .conv-sidebar__brand { display: none; }
 
 /* The homepage lockup (index.html #brandHomeBtn): the hebrew letter, the name
@@ -666,12 +694,15 @@ body.conv-modal-open {
     translate: -50% 0;
 }
 [dir="rtl"] .conv-panel[data-layout="desktop"][data-size="full"] .conv-menu { translate: 50% 0; }
+/* Three short section labels in one small card: sentence case in the
+   heading ink reads as structure; three tracked capital stacks read as noise. */
 .conv-menu .conv-eyebrow {
-    font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-heading);
 }
+.conv-menu:focus:not(:focus-visible),
+.conv-pop:focus:not(:focus-visible) { outline: none; }
 .conv-menu__note {
     margin: 0;
     padding-inline: var(--sp-2);
@@ -963,6 +994,9 @@ body.conv-modal-open {
     overscroll-behavior: contain;
     padding: var(--sp-4);
     scroll-padding-bottom: var(--sp-8);
+    /* Content scrolling out at the bottom fades into the composer instead of
+       being cut on a hard line; at rest only the bottom padding is masked. */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--sp-4)), transparent);
 }
 .conv-panel[data-size="full"] .conv-scroller {
     padding-inline: max(var(--sp-4), calc((100% - var(--conv-column)) / 2));
@@ -1173,7 +1207,7 @@ body.conv-modal-open {
        edge, with the sources below it, instead of floating right-anchored. */
     margin-inline-end: auto;
     color: var(--ink-primary);
-    line-height: 1.7;
+    line-height: 1.65;
     overflow-wrap: anywhere;
     font-family: var(--font-serif);
     font-size: var(--text-md);
@@ -1869,10 +1903,12 @@ body.conv-modal-open {
     /* Same column as the transcript and composer it sits between. */
     margin-inline: max(var(--sp-4), calc((100% - var(--conv-column)) / 2));
 }
+/* Information, not an alarm: a quiet status line in the secondary ink, so it
+   never reads as one more suggestion card above the composer. */
 .conv-notice[data-tone="info"] {
-    border-color: var(--conv-hairline);
-    background: var(--surface-2);
-    color: var(--ink-primary);
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-secondary);
 }
 .conv-notice .conv-link-btn { color: inherit; min-height: 32px; }
 
@@ -1963,6 +1999,23 @@ body.conv-modal-open {
     padding-inline: max(var(--sp-4), calc((100% - var(--conv-column)) / 2));
 }
 .conv-panel[data-size="mini"] .conv-composer-shell { padding: var(--sp-2) var(--sp-3); }
+
+/* Tablets get the phone's full-width sheet; the thread, notices and composer
+   keep a reading column centred in it instead of hugging the left edge. */
+@media (min-width: 768px) {
+    .conv-panel[data-layout="mobile"] {
+        --conv-column: 40rem;
+    }
+
+    .conv-panel[data-layout="mobile"] .conv-scroller,
+    .conv-panel[data-layout="mobile"] .conv-composer-shell {
+        padding-inline: max(var(--sp-4), calc((100% - var(--conv-column)) / 2));
+    }
+
+    .conv-panel[data-layout="mobile"] .conv-notice {
+        margin-inline: max(var(--sp-4), calc((100% - var(--conv-column)) / 2));
+    }
+}
 
 .conv-composer {
     position: relative;

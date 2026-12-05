@@ -1011,6 +1011,13 @@ button.topbar-user-menu-item:focus-visible {
     align-self: flex-start;
 }
 
+/* One line box for every script, so the Hebrew and Arabic rows (taller
+   ascenders in their own fonts) are the same height as the Latin ones. */
+.lang-menu-name,
+.lang-menu-gloss {
+    line-height: 1.25;
+}
+
 .lang-menu-gloss {
     font-size: 0.75rem;
     font-weight: 400;
@@ -1044,7 +1051,7 @@ button.topbar-user-menu-item:focus-visible {
 }
 
 .lang-menu-item:active {
-    scale: 0.98;
+    scale: 0.97;
 }
 
 /* The language on screen: an accent border and a tick (aria-checked says
@@ -1189,7 +1196,8 @@ button.topbar-user-menu-item:focus-visible {
     color: var(--control-text);
     cursor: pointer;
     text-align: start;
-    transition: background-color 180ms ease-out, border-color 180ms ease-out;
+    transition: background-color 180ms ease-out, border-color 180ms ease-out,
+        scale var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2034,11 +2042,19 @@ html[dir="rtl"] .search-kbd-btn {
     container-type: inline-size;
 }
 
+/* Tiles wide enough for a book's longest word at a readable size. */
+#libraryCategoryBody .chapter-grid-section-items {
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+
 #libraryCategoryBody .chapter-grid-item-number {
     font-size: clamp(0.625rem, 14cqw, 1rem);
     /* Multi-word names ("Kitzur Shulchan Arukh") wrap instead of clipping. */
     white-space: normal;
-    overflow-wrap: break-word;
+    /* Break between words only: "Deuteronomy" shrinks (14cqw above)
+       rather than splitting into "Deuteron-omy". */
+    overflow-wrap: normal;
+    hyphens: manual;
     text-wrap: balance;
     text-align: center;
     line-height: 1.15;
@@ -4124,7 +4140,10 @@ html.rtl .home-calendar-btn__caret {
         border-radius: 1rem 1rem 0 0;
         transform: translateY(106%);
         transition: transform var(--motion-dur-sheet-out) var(--motion-ease-sheet);
-        padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        /* The tab bar (its height measured into --mobile-tabs-height by
+           shell.js) floats over the sheet's last 56px: the list scrolls clear
+           of it, so its last row is never hidden behind the tabs. */
+        padding-bottom: calc(var(--mobile-tabs-height, 0px) + max(var(--sp-4), env(safe-area-inset-bottom)));
     }
 
     #rightSidebar.mobile-drawer-right.mobile-open {
@@ -4351,15 +4370,41 @@ html.rtl .home-calendar-btn__caret {
     }
 }
 
+/* The panel's one primary action: the same navy fill as the site's other
+   primary buttons (#analyticsConsentAccept), and the same AA-safe darker
+   navy in dark mode rather than the bright filled-control blue. */
 .library-shell #bookmarkCurrentBtn {
-    background-color: var(--control-strong-bg) !important;
-    border-color: var(--control-strong-bg) !important;
-    color: #f5f8fd !important;
+    background-color: var(--accent-primary) !important;
+    border-color: var(--accent-primary) !important;
+    color: var(--ink-on-accent) !important;
+}
+
+:is([data-theme="dark"], body.theme-dark) .library-shell #bookmarkCurrentBtn {
+    background-color: #3d5470 !important;
+    border-color: #3d5470 !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .library-shell #bookmarkCurrentBtn:hover {
-        background-color: var(--control-strong-bg-hover) !important;
+        background-color: var(--accent-primary-hover) !important;
+    }
+}
+
+:is([data-theme="dark"], body.theme-dark) .library-shell #bookmarkCurrentBtn:hover {
+    background-color: #4a6584 !important;
+}
+
+/* Every control in the quick settings menu gives under the finger, like the
+   top-bar buttons that open it. */
+#settingsPanel button:active:not(:disabled),
+#settingsPanel .minhag-option:active {
+    scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #settingsPanel button:active:not(:disabled),
+    #settingsPanel .minhag-option:active {
+        scale: none;
     }
 }
 
@@ -4376,8 +4421,7 @@ html.rtl .home-calendar-btn__caret {
 }
 
 .library-shell #settingsPanel,
-.library-shell #readerSettingsPanel,
-.library-shell #selectionInsights {
+.library-shell #readerSettingsPanel {
     background: var(--surface-elevated);
     border-color: var(--surface-border);
 }
@@ -5079,9 +5123,11 @@ html.theme-dark,
 }
 
 :is([data-theme="dark"], body.theme-dark) #mobileDrawerBackdrop {
-    background-color: color-mix(in srgb, var(--surface-base) 88%, transparent);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    /* Dim the page, and blur it a little, so it reads as behind the sheet
+       without going black (a fixed layer, so the blur stays cheap). */
+    background-color: color-mix(in srgb, var(--surface-base) 62%, transparent);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
 }
 
 /* Dark mode focus rings - warm gold/brown, matching the rest of the palette */
@@ -6008,8 +6054,6 @@ html[dir="rtl"] .mobile-drawer-right.mobile-open {
 
 /* selectionInsights body dark mode — word meaning and commentary chooser */
 :is([data-theme="dark"], body.theme-dark) #selectionInsights {
-    background: var(--surface-elevated);
-    border-color: var(--surface-border);
     color: var(--text-main);
 }
 
@@ -6256,7 +6300,10 @@ html.rtl #readerTopBar #readerLibraryTopBarBtn {
     left: var(--sp-4);
     right: var(--sp-4);
     bottom: var(--sp-4);
-    z-index: 200;
+    /* Over the page and its bars (conversation bar 95), under every dialog
+       (calendar 100, chapters 110, privacy 109, conversation scrim 210), so it
+       never covers a modal's own buttons. */
+    z-index: 99;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -6270,6 +6317,28 @@ html.rtl #readerTopBar #readerLibraryTopBarBtn {
     background: var(--surface-2);
     color: var(--ink-primary);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    transition: opacity var(--motion-dur-base) var(--motion-ease-out),
+        transform var(--motion-dur-base) var(--motion-ease-out);
+}
+
+/* It rises into place from its own edge when it first shows. */
+@starting-style {
+    #analyticsConsentBanner {
+        opacity: 0;
+        transform: translateY(0.5rem) scale(0.97);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #analyticsConsentBanner {
+        transition: opacity var(--motion-dur-fast) linear;
+    }
+
+    @starting-style {
+        #analyticsConsentBanner {
+            transform: none;
+        }
+    }
 }
 
 /* Phones and tablets: above the bottom tab bar (in flow at the bottom of
