@@ -331,8 +331,21 @@ export function citationExcerpt(citation, lang = "en") {
 export function mostlyHebrew(text) {
     const s = String(text || "");
     const hebrew = (s.match(/[\u05D0-\u05EA]/g) || []).length;
-    const latin = (s.match(/[A-Za-z]/g) || []).length;
-    return hebrew > 0 && hebrew >= latin;
+    // Every other letter counts against it: a Russian answer that names a
+    // Hebrew term is still Russian.
+    const others = (s.match(/\p{L}/gu) || []).length - hebrew;
+    return hebrew > 0 && hebrew >= others;
+}
+
+const RTL_SCRIPT = /[\p{Script=Hebrew}\p{Script=Arabic}]/u;
+
+// "rtl" when most letters are in a right-to-left script (a Hebrew or Arabic
+// answer), else "ltr". By the text as a whole, not its first letter: an
+// English or Arabic answer may open with a Hebrew term.
+export function textDirection(text) {
+    const letters = String(text || "").match(/\p{L}/gu) || [];
+    const rtl = letters.filter((letter) => RTL_SCRIPT.test(letter)).length;
+    return rtl > 0 && rtl >= letters.length - rtl ? "rtl" : "ltr";
 }
 
 // Change-detection key for a rendered transcript turn.

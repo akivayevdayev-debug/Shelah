@@ -26,6 +26,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from dotenv import load_dotenv
 from tenacity import retry, wait_random_exponential, stop_after_attempt, retry_if_exception
 
+from backend import answer_language as _answer_language
 from backend import ask_progress, hebrew_terms, web_lookup
 from backend.citation_markers import finalize_sources, note_head, place_markers, remap_markers, strip_markers
 from backend.cost_meter import record_llm_call
@@ -1501,6 +1502,49 @@ _MARKDOWN_LABELS = {
         "summary_header": "## Summary",
         "no_answer_text": "No synthesized answer available.",
     },
+    # The other site languages (backend/answer_language.py). Each sources_label
+    # is also in static/js/citation-markers.js SOURCES_LABELS, so the chat
+    # panel drops the list it shows as chips (tests/test_answer_language.py).
+    "es": {
+        "direct_header": "## Respuesta directa",
+        "status_label": "**Estado halájico:** Prohibido",
+        "steps_header": "## Qué hacer",
+        "sources_label": "**Fuentes**",
+        "summary_header": "## Resumen",
+        "no_answer_text": "No hay una respuesta disponible.",
+    },
+    "ru": {
+        "direct_header": "## Прямой ответ",
+        "status_label": "**Галахический статус:** Запрещено",
+        "steps_header": "## Что делать",
+        "sources_label": "**Источники**",
+        "summary_header": "## Итог",
+        "no_answer_text": "Готового ответа нет.",
+    },
+    "fr": {
+        "direct_header": "## Réponse directe",
+        "status_label": "**Statut halakhique :** Interdit",
+        "steps_header": "## Que faire",
+        "sources_label": "**Sources**",
+        "summary_header": "## Résumé",
+        "no_answer_text": "Aucune réponse disponible.",
+    },
+    "de": {
+        "direct_header": "## Direkte Antwort",
+        "status_label": "**Halachischer Status:** Verboten",
+        "steps_header": "## Was zu tun ist",
+        "sources_label": "**Quellen**",
+        "summary_header": "## Zusammenfassung",
+        "no_answer_text": "Keine Antwort verfügbar.",
+    },
+    "ar": {
+        "direct_header": "## إجابة مباشرة",
+        "status_label": "**الحكم الهلاخي:** محظور",
+        "steps_header": "## ما يجب فعله",
+        "sources_label": "**المصادر**",
+        "summary_header": "## خلاصة",
+        "no_answer_text": "لا تتوفر إجابة.",
+    },
 }
 
 
@@ -1511,7 +1555,7 @@ def _clean_text_list(values: Any) -> List[str]:
 
 
 def render_structured_markdown(structured: Dict[str, Any], answer_language: str = "en", is_simple: bool = False) -> str:
-    labels = _MARKDOWN_LABELS["he" if str(answer_language or "").strip().lower() == "he" else "en"]
+    labels = _MARKDOWN_LABELS[_answer_language.normalize(answer_language)]
     direct_header = labels["direct_header"]
     status_label = labels["status_label"]
     steps_header = labels["steps_header"]
@@ -2679,6 +2723,23 @@ def _community_lens_line(community_lens, answer_language="en") -> str:
     return f"{lens} {translit}" if translit else lens
 
 
+def _other_language_instruction(answer_language) -> str:
+    """build_prompt()'s instruction-3 bullet for an answer in a site language
+    other than English and Hebrew ("" for those two, whose bullets follow)."""
+    code = _answer_language.normalize(answer_language)
+    if code in ("en", "he"):
+        return ""
+    language = _answer_language.name(code)
+    return (
+        f"    - {language} is requested: write ruling, practical_steps and summary entirely in natural {language}, "
+        f"even though the QUESTION, the earlier turns or the sources are in English or Hebrew, and write the note "
+        f"after each source's em dash in {language} too. The first time a Hebrew or Aramaic term appears in ruling, "
+        f"summary or practical_steps, write it in Hebrew letters, then its transliteration and a few plain {language} "
+        f"words of meaning in one pair of parentheses, as part of the sentence; after that use the transliteration "
+        f"alone. The English-answer rules below do not apply.\n"
+    )
+
+
 def _format_instruction(simple: bool, study: bool, long_request: bool) -> str:
     """Instruction 17b of build_prompt(): the answer shape for this kind of question."""
     if simple:
@@ -2863,8 +2924,8 @@ PRIMARY SOURCES (SEFARIA SNIPPETS):
 INSTRUCTIONS:
 1. Response mode requested: {mode}
 2. Community lens: {_community_lens_line(community_lens, answer_language)}
-3. Answer language requested: {"Hebrew" if str(answer_language).strip().lower() == "he" else "English"}.
-    - If Hebrew is requested, write ruling, practical_steps, summary, and sources in natural Hebrew.
+3. Answer language requested: {_answer_language.name(answer_language)}.
+{_other_language_instruction(answer_language)}    - If Hebrew is requested, write ruling, practical_steps, summary, and sources in natural Hebrew.
     - If Hebrew is requested and source snippets include Hebrew, prefer Hebrew phrasing/citations over English.
     - If English is requested: the first time a Hebrew or Aramaic term appears in ruling, summary or practical_steps, write the term itself in Hebrew letters, then its English transliteration and a few plain words of meaning in one pair of parentheses: "מוקצה (muktzeh, an object you may not move on Shabbat)". The Hebrew letters come first and are required ("muktzeh (muktzeh, ...)" is wrong). Make it part of the sentence and never put it inside another parenthesis: "it counts as בישול (bishul, cooking)", not "cooking (בישול (bishul))". Blessings and prayers the same way: "בורא מיני מזונות (borei minei mezonot, who creates kinds of food)". After that use the transliteration alone. This is for terms and concepts, not for names of people or books, and never inside `sources`.
     - Whatever the language, keep each `sources` reference in its English Sefaria form before the em dash (the app links it to the text); only the note after the dash is translated.

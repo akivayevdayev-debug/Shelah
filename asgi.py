@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 import app as flask_app_module
+from backend import answer_language as _answer_language
 from backend import ask_pipeline, ask_progress, claude, common_answers, guest_cap, search, text_trust, web_lookup
 from backend.ask_payloads import (
     build_ai_answer_payload,
@@ -1037,9 +1038,7 @@ def _resolve_ask_async_request_params(payload):
     payload. Split out of ask_async() (SonarCloud python:S3776)."""
     mode = _sanitize_answer_mode(payload.mode)
     community_lens = str(payload.community or "All").strip() or "All"
-    answer_language = str(payload.language or "en").strip().lower()
-    if answer_language not in {"en", "he"}:
-        answer_language = "en"
+    answer_language = _answer_language.normalize(payload.language)
     canonical_lens = (
         "All"
         if community_lens.lower() == "all"

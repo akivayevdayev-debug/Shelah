@@ -77,6 +77,7 @@ import {
     conversationGroupLabel,
     turnSignature,
     mostlyHebrew,
+    textDirection,
 } from "./conversation-ui-helpers.js";
 
 const MOBILE_QUERY = "(max-width: 1023px)";
@@ -766,10 +767,11 @@ function answerBodyHtml(message, idPrefix) {
 }
 
 // The answer's direction comes from its language as a whole, not its first
-// letter: an English answer may open with a Hebrew term ("מוקצה (muktzeh)").
+// letter: an English answer may open with a Hebrew term ("מוקצה (muktzeh)"),
+// and an Arabic one is right-to-left without being Hebrew.
 function answerBox(message, body) {
     const he = mostlyHebrew(message.content);
-    return `<div class="conv-answer" dir="${he ? "rtl" : "ltr"}"${he ? ' data-script="he"' : ""}>${body}</div>`;
+    return `<div class="conv-answer" dir="${textDirection(message.content)}"${he ? ' data-script="he"' : ""}>${body}</div>`;
 }
 
 function answerHtml(content) {
@@ -848,9 +850,8 @@ function renderDraft(host, progress) {
     host.parentElement.dataset.drafting = text ? "true" : "false";
     if (text) {
         box.innerHTML = answerHtml(text);
-        const he = mostlyHebrew(text);
-        box.dir = he ? "rtl" : "ltr";
-        if (he) box.dataset.script = "he";
+        box.dir = textDirection(text);
+        if (mostlyHebrew(text)) box.dataset.script = "he";
         else delete box.dataset.script;
     }
 }

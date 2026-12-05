@@ -10724,7 +10724,8 @@ function hasParenthetical(text) {
                 const data = await panel.askFromSearch(question, {
                     mode: appState.prefs.mode,
                     community: window.ShelahState?.aiCommunityLens?.(appState.prefs.community) ?? appState.prefs.community,
-                    language: isHebrewMode() ? 'he' : 'en',
+                    // The answer comes back in the language on screen.
+                    language: getCurrentLanguage(),
                 }, { followUp, surface });
                 // Another question or answer replaced this one meanwhile.
                 if (!data) return;

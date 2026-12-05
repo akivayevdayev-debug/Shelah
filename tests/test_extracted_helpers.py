@@ -87,7 +87,8 @@ def test_render_structured_markdown_uses_hebrew_labels_only_for_he():
     structured = {"ruling": "מותר", "summary": "ס", "practical_steps": ["צעד"], "sources": ["מקור"]}
 
     hebrew = claude.render_structured_markdown(structured, answer_language=" HE ")
-    english = claude.render_structured_markdown(structured, answer_language="fr")
+    english = claude.render_structured_markdown(structured, answer_language="pt")
+    french = claude.render_structured_markdown(structured, answer_language="fr")
 
     assert "## תשובה ישירה" in hebrew
     assert "## מה לעשות" in hebrew
@@ -97,6 +98,8 @@ def test_render_structured_markdown_uses_hebrew_labels_only_for_he():
     assert "## Summary" in english
     assert "**Sources**" in english
     assert "תשובה ישירה" not in english
+    assert "## Réponse directe" in french
+    assert "תשובה ישירה" not in french
 
 
 def test_render_structured_markdown_empty_payload_uses_language_specific_fallback():

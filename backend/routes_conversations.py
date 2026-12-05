@@ -40,6 +40,7 @@ from flask import Blueprint, jsonify, request, g
 
 from backend.auth import require_clerk_auth
 from backend.device_identity import filter_owner, history_owners
+from backend import answer_language as _answer_language
 from backend import ask_progress, claude, common_answers, flask_progress_stream, text_trust, web_lookup
 from backend.ai_notes import record_ai_note
 from backend.cost_gates import (
@@ -1095,9 +1096,7 @@ def ask_in_conversation(conversation_id):
     if not is_retry and not question:
         return jsonify({"error": "No valid question provided"}), 400
     mode = _sanitize_answer_mode(payload.get("mode"))
-    answer_language = str(payload.get("language") or "en").strip().lower()
-    if answer_language not in {"en", "he"}:
-        answer_language = "en"
+    answer_language = _answer_language.normalize(payload.get("language"))
 
     web_search = web_lookup.coerce_preference(payload.get("web_search"))
 

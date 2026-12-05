@@ -122,7 +122,7 @@ Submit a halachic or Torah-study question and get back an answer drafted by the 
   "question": "string, the user's question (required)",
   "mode": "string, 'balanced' | 'practical' | 'sources' | 'strict' (optional, default 'balanced'; an unknown value falls back to 'balanced')",
   "community": "string, community lens such as 'Ashkenaz' or 'Sefardic' (optional, default 'All'; names and aliases are canonicalised)",
-  "language": "string, 'en' | 'he' (optional, default 'en')",
+  "language": "string, the page's language, 'en' | 'he' | 'es' | 'ru' | 'fr' | 'de' | 'ar' (optional, default 'en'; a region tag such as 'fr-FR' is dropped and anything else is 'en'). The answer is written in it; source references stay in their English Sefaria form so they still link and become chips (backend/answer_language.py)",
   "turnstile_token": "string, Cloudflare Turnstile response token (optional; only read once an anonymous caller has crossed the hourly threshold, see Rate limiting)",
   "history_ids": "array of strings, the history_id of each earlier answer in this signed-out conversation, oldest first (optional; see Guest limits; ignored for a signed-in caller)",
   "web_search": "boolean, optional; send false to forbid the AI's web lookup for this question (the reader's Web search switch). Omitted means allowed, subject to the server's AI_WEB_SEARCH switch"
@@ -257,7 +257,7 @@ The client (`static/js/citation-markers.js`, `citation-popover.js`) renders each
 ### `POST /api/conversations/<id>/ask`
 
 - **Rate-limit class:** `llm` (fails closed), carved out ahead of the `cheap` prefix by a route pattern, so a thread answer is metered exactly like `/ask`.
-- **Body:** `question` (required unless retrying), `mode`, `language`, and optionally `retry_of`.
+- **Body:** `question` (required unless retrying), `mode`, `language` (the page's language, as for `/ask`), and optionally `retry_of`.
 - The thread's prior complete turns go into the prompt. The community comes from the conversation row, never from the request body (the minhag lock).
 - `retry_of`: the id of a `status: "error"` assistant message in this thread. The failed turn is re-answered without writing a new user turn, the body's `question` is ignored, and the error row is then superseded so `GET` stops returning it. The `201` body gains `superseded_message_id`.
 - Streams like `POST /ask` when the client sends `Accept: application/x-ndjson` (the terminal line carries `status` and `body`).

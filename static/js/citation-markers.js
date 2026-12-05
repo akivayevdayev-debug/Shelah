@@ -147,8 +147,9 @@ export function placeMarkers(markdown) {
 // An answer's markdown without its trailing "Sources" block (the label line
 // and the bullet list under it, which the server renders last). Left whole when
 // anything else follows the list, so a stray "Sources" word mid-answer never
-// eats text.
-const SOURCES_LABELS = new Set(["sources", "מקורות"]);
+// eats text. One label per answer language: backend/claude.py _MARKDOWN_LABELS
+// sources_label (tests/test_answer_language.py keeps the two in step).
+const SOURCES_LABELS = new Set(["sources", "מקורות", "fuentes", "источники", "quellen", "المصادر"]);
 const LIST_ITEM = /^(?:[-*•]|\d+[.)])\s/;
 
 export function stripSourcesBlock(markdown) {

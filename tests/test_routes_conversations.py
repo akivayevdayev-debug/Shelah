@@ -842,6 +842,26 @@ class TestAskInConversation:
 
         assert response.status_code == 500
 
+    def test_site_language_reaches_the_answer(self, test_client, authed, monkeypatch):
+        client = _FakeSupabaseClient({
+            CONV_TABLE: _FakeQuery(data=[{"id": "conv-1", "minhag": None}]),
+            MSG_TABLE: _FakeQuery(insert_data=[
+                {"id": "msg-user-1", "role": "user", "content": "q", "status": "complete"},
+                {"id": "msg-assistant-1", "role": "assistant", "content": "a", "status": "complete"},
+            ]),
+        })
+        monkeypatch.setattr(routes_conversations_module, "_get_user_scoped_supabase_client", lambda: client)
+        seen = _patch_ai_pipeline(monkeypatch)
+
+        response = test_client.post(
+            "/api/conversations/conv-1/ask",
+            json={"question": "q", "language": "fr-FR"},
+            headers=AUTH_HEADERS,
+        )
+
+        assert response.status_code == 201
+        assert seen["answer_language"] == "fr"
+
     def test_invalid_language_falls_back_to_english(self, test_client, authed, monkeypatch):
         client = _FakeSupabaseClient({
             CONV_TABLE: _FakeQuery(data=[{"id": "conv-1", "minhag": None}]),
@@ -855,7 +875,7 @@ class TestAskInConversation:
 
         response = test_client.post(
             "/api/conversations/conv-1/ask",
-            json={"question": "q", "language": "fr"},
+            json={"question": "q", "language": "pt"},
             headers=AUTH_HEADERS,
         )
 

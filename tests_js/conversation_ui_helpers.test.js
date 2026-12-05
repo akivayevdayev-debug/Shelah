@@ -135,6 +135,23 @@ test('mostlyHebrew tells a Hebrew answer from an English one, with a few source 
     assert.equal(h.mostlyHebrew(undefined), false);
 });
 
+test('mostlyHebrew counts every other script against Hebrew, not only Latin', async () => {
+    const h = await load();
+    assert.equal(h.mostlyHebrew('Нельзя варить в шаббат: это בישול (bishul, варка).'), false);
+    assert.equal(h.mostlyHebrew('لا يجوز الطبخ في السبت: هذا בישול.'), false);
+});
+
+test('textDirection: Hebrew and Arabic answers are right-to-left, the rest left-to-right', async () => {
+    const h = await load();
+    assert.equal(h.textDirection('אסור לבשל בשבת'), 'rtl');
+    assert.equal(h.textDirection('מוקצה (muktzeh) لا يجوز تحريك هذا الشيء يوم السبت'), 'rtl');
+    assert.equal(h.textDirection('מוקצה (muktzeh, an object you may not move on Shabbat) stays put.'), 'ltr');
+    assert.equal(h.textDirection('Нельзя варить в шаббат: это בישול.'), 'ltr');
+    assert.equal(h.textDirection('Il est interdit de cuire le Shabbat.'), 'ltr');
+    assert.equal(h.textDirection(''), 'ltr');
+    assert.equal(h.textDirection(undefined), 'ltr');
+});
+
 // --- mini widget size ----------------------------------------------------------
 
 const DESKTOP = { width: 1440, height: 900 };

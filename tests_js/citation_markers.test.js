@@ -202,6 +202,14 @@ test('stripSourcesBlock removes the trailing label and its list, in English and 
     assert.equal(c.stripSourcesBlock('Short.\n\n## Sources\n\n1. A 1\n2) B 2'), 'Short.');
 });
 
+test('stripSourcesBlock knows the Sources label of every answer language', async () => {
+    const c = await load();
+    for (const label of ['Fuentes', 'Источники', 'Sources', 'Quellen', 'المصادر']) {
+        const md = `Prohibido.[1]\n\n**${label}**\n\n- Shabbat 73b — labors\n`;
+        assert.equal(c.stripSourcesBlock(md), 'Prohibido.[1]', label);
+    }
+});
+
 test('stripSourcesBlock leaves an answer alone unless the list is last', async () => {
     const c = await load();
     const noBlock = '## Direct Answer\n\nForbidden.';

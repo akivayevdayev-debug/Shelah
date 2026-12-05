@@ -85,7 +85,7 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:7f8462ef3b3591501b11df0d6aed029ca23d5b370a402d56529eb5b1351fed41"
+        "source": "sha256:4a729195865b428679f130582d19039fa69577a4b85c501768936d1c3518ae21"
       },
       "topbar_shared.js": {
         "source": "sha256:d453cdf7c5b48980298a2892b8091a1d0d7e518d184b728a5cd9dcc4f572a92d"
@@ -104,7 +104,7 @@
         "ask-history.js": "sha256:21dab3eba1b10f6e9095bfb25eb84471a5366bfa3d15c14ad12221df1015b922",
         "ask-progress.js": "sha256:c9a21e8fd12338e86cba44806b67e4dd0173243d562fda2088da73d0a495e492",
         "calendar-detail.js": "sha256:7887f422d7c4d578e31aeaed56dd043d78107536cc5f1cab18fe8f794cb141f0",
-        "citation-markers.js": "sha256:4a6039289400517dfa19bb0fff4aa4971c3e1191371ecd20b814f98e90693e6e",
+        "citation-markers.js": "sha256:f995d65f1bad7fa5055176ca1ae2c4820fcebac3a1a29f49b1b64cdbc91c0324",
         "citation-popover.js": "sha256:f75664f4b3a90721d426f3bbc4324eaf7abfcc6a9d0be5491719e9bec2791174",
         "commentary-preload.js": "sha256:3ebd68ac512e625f55f5522dd5cc283873b631d2794cee78cd60bf489a09442c",
         "common-answers.js": "sha256:00242fc1960216e13bec813d8d1052ae736feaa7c4619c46a3fbe20a41a96f6d",
@@ -113,8 +113,8 @@
         "conversation-mini.js": "sha256:1647deb441429f0027fc5da64655cc897b856714abc7a5b6ede80113e46be3ac",
         "conversation-share.js": "sha256:558e3e593caba8f29042c936d285ff8eb1564712f1d44255b92d651f3b0faa08",
         "conversation-store.js": "sha256:97256defebd702514d1bf26361c19b55d52bcf9cd166386ff7ca868baabac27f",
-        "conversation-ui-helpers.js": "sha256:b434561e83c765739dcf40192d22cdcc6467a90dbef7a51e5f9e92bf1a4be2ba",
-        "conversation-ui.js": "sha256:68be06ce750f55aa0eab16557794ab10b9cd57427c37beeb1f2e3778349e6a3f",
+        "conversation-ui-helpers.js": "sha256:91f482cb41baa36894785139e3bde858509f08ab1bb57e00f3895b33402cc77b",
+        "conversation-ui.js": "sha256:6c862a12e4e11343d318e2c2b7cb8848bbef27ade469a7d7a6bc31df5d3edfc3",
         "conversation-voice.js": "sha256:34f9ccb1fa67d5db791ff1c8bcabe61977d56a7354c4f60c35b19fdfefeedc94",
         "daily-suggestions.js": "sha256:9e1cd2117f0af7b8ba329ef23a4b4280f517ed8b956c3b9d4ced6e4423a0be71",
         "hebrew-keyboard.js": "sha256:46bd8efa9b55fba220ad3a3b018c937048527308130e98590d07fc1579c716db",
@@ -144,11 +144,11 @@
         "js/i18n.js": "38bab958c3cc",
         "js/language-menu.js": "daf666490723",
         "js/load-region.js": "cd7ccc80f956",
-        "js/main.js": "9d1358f19e14",
+        "js/main.js": "cf86adf993a9",
         "js/motion.js": "6a1ddb592c17",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
-        "js/shell.js": "f68cfbda3fbf",
+        "js/shell.js": "3fc50ab50f59",
         "js/topbar_shared.js": "03ccccc96047"
       },
       "unreached": []

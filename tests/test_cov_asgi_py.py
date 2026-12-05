@@ -393,9 +393,16 @@ def _params_payload(**kwargs):
 
 
 def test_request_params_unsupported_language_falls_back_to_english():
-    _, _, language = asgi._resolve_ask_async_request_params(_params_payload(language="fr"))
+    _, _, language = asgi._resolve_ask_async_request_params(_params_payload(language="pt"))
 
     assert language == "en"
+
+
+def test_request_params_keep_every_site_language():
+    for code in ("es", "ru", "fr", "de", "ar"):
+        _, _, language = asgi._resolve_ask_async_request_params(_params_payload(language=code))
+
+        assert language == code
 
 
 def test_request_params_language_is_trimmed_and_lowercased():
