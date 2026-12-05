@@ -1,41 +1,66 @@
-// Today's "questions to start with" for a signed-in reader (GET
-// /api/suggestions/daily, backend/daily_suggestions.py): drawn from what they
-// asked before, new each UTC day. The buttons keep their built-in questions
-// until an answer arrives, and get them back on sign-out or an empty answer.
+// The chat's four "questions to start with", from two sources:
 //
-// Asks at most once per reader, language and day: the reply is kept in
-// localStorage under the reader's id, so a reload or a second visit that day
-// costs no request at all.
+// - Seasonal (GET /api/suggestions/seasonal, backend/seasonal_question.py):
+//   one question about the holiday or fast coming this week, else this
+//   Shabbat's parashah. For everyone, guests included; it takes the first slot.
+// - Personal (GET /api/suggestions/daily, backend/daily_suggestions.py): drawn
+//   from what a signed-in reader asked before, new each UTC day. They fill the
+//   remaining slots (three beside a seasonal question, else all four).
+//
+// A slot neither source fills keeps its built-in question, and every slot gets
+// its built-in question back on sign-out or when the answers come back empty.
+// Each source is asked at most once per key (reader, language and day; for the
+// seasonal one the reader's local date and Israel setting) and the reply is
+// kept in localStorage, so a reload that day costs no request.
 
 const SAVED_LIST_NAME = "shelah.dailySuggest.v1";
+const SAVED_SEASONAL_NAME = "shelah.seasonalSuggest.v1";
+// static/js/siddur-day.js keeps the "I'm in Israel" choice here ("1" / "0").
+const ISRAEL_NAME = "shelah.siddur.il";
 const QUESTION_MAX = 110;
 
 export function utcDay(now = new Date()) {
     return now.toISOString().slice(0, 10);
 }
 
-function cleanItems(items) {
-    if (!Array.isArray(items)) return [];
-    return items
-        .filter((q) => typeof q === "string")
-        .map((q) => q.replace(/\s+/g, " ").trim())
-        .filter((q) => q && q.length <= QUESTION_MAX)
-        .slice(0, 4);
+/** The reader's own calendar day, YYYY-MM-DD: what "this week" means to them. */
+export function localDay(now = new Date()) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-function readStore(storage) {
+function cleanQuestion(q) {
+    if (typeof q !== "string") return "";
+    const text = q.replace(/\s+/g, " ").trim();
+    return text.length <= QUESTION_MAX ? text : "";
+}
+
+function cleanItems(items) {
+    if (!Array.isArray(items)) return [];
+    return items.map(cleanQuestion).filter(Boolean).slice(0, 4);
+}
+
+function readStore(storage, name) {
     try {
-        const parsed = JSON.parse(storage?.getItem(SAVED_LIST_NAME) || "null");
+        const parsed = JSON.parse(storage?.getItem(name) || "null");
         return parsed && typeof parsed === "object" ? parsed : null;
     } catch {
         return null;
     }
 }
 
-function writeStore(storage, value) {
+function writeStore(storage, name, value) {
     try {
-        storage?.setItem(SAVED_LIST_NAME, JSON.stringify(value));
+        storage?.setItem(name, JSON.stringify(value));
     } catch { /* private mode or full: ask again next time */ }
+}
+
+function readIsrael(storage) {
+    try {
+        return storage?.getItem(ISRAEL_NAME) === "1";
+    } catch {
+        return false;
+    }
 }
 
 export function createDailySuggestions({ list, fetchJson, storage, now = () => new Date() } = {}) {
@@ -45,63 +70,103 @@ export function createDailySuggestions({ list, fetchJson, storage, now = () => n
     // The built-in buttons, attributes and all (their per-language data-* text
     // is what the language switch reads), so they can be put back.
     const original = buttons().map((btn) => btn.cloneNode(true));
+    // What each source currently says, for the current key ("" = nothing).
+    const state = {
+        personal: { key: "", items: [], pending: "" },
+        seasonal: { key: "", item: "", pending: "" },
+    };
+    let lang = "en";
     let shownKey = "";
-    let pending = "";
 
-    function restore() {
-        if (shownKey === "") return;
-        buttons().forEach((btn, i) => original[i] && btn.replaceWith(original[i].cloneNode(true)));
-        list.classList.remove("conv-suggest--daily");
-        shownKey = "";
+    function slots() {
+        const seasonal = state.seasonal.item;
+        const personal = state.personal.items.slice(0, seasonal ? 3 : 4);
+        return seasonal ? [seasonal, ...personal] : personal;
     }
 
-    function show(items, lang, key) {
-        if (!items.length) {
-            restore();
-            return;
-        }
-        if (shownKey === key) return;
+    function render() {
+        const questions = slots();
+        const key = questions.length ? `${lang}\n${questions.join("\n")}` : "";
+        if (key === shownKey) return;
         buttons().forEach((btn, i) => {
-            const question = items[i];
-            if (!question) return;
+            const question = questions[i];
+            if (!question) {
+                if (original[i] && btn.hasAttribute("data-conv-suggest-filled")) btn.replaceWith(original[i].cloneNode(true));
+                return;
+            }
             for (const attr of Array.from(btn.attributes)) {
                 if (attr.name.startsWith("data-") && attr.name !== "data-conv-suggest") btn.removeAttribute(attr.name);
             }
+            btn.setAttribute("data-conv-suggest-filled", "");
+            if (i === 0 && state.seasonal.item) btn.setAttribute("data-conv-suggest-seasonal", "");
             btn.setAttribute("lang", lang);
             btn.textContent = question;
         });
         list.classList.remove("conv-suggest--daily");
-        // Reflow so the entrance plays again when a new day's set replaces one.
-        void list.offsetWidth;
-        list.classList.add("conv-suggest--daily");
+        if (key) {
+            // Reflow so the entrance plays again when a new set replaces one.
+            void list.offsetWidth;
+            list.classList.add("conv-suggest--daily");
+        }
         shownKey = key;
     }
 
-    function sync({ signedIn, userId, lang }) {
-        if (!signedIn || !userId) {
-            restore();
-            return;
-        }
-        const day = utcDay(now());
-        const key = `${userId}:${lang}:${day}`;
-        const saved = readStore(storage);
+    // Ask one source for `key` unless its answer is saved or on the way.
+    function load(source, key, storeName, url, pick) {
+        const entry = state[source];
+        if (entry.key === key) return;
+        const saved = readStore(storage, storeName);
         if (saved?.key === key) {
-            show(cleanItems(saved.items), lang, key);
+            Object.assign(entry, { key }, pick(saved));
             return;
         }
-        if (pending === key || typeof fetchJson !== "function") return;
-        pending = key;
+        // Until the answer arrives, the slot keeps whatever it shows now only
+        // if it was for this key; a stale answer is dropped.
+        Object.assign(entry, { key: "" }, pick({}));
+        if (entry.pending === key || typeof fetchJson !== "function") return;
+        entry.pending = key;
         Promise.resolve()
-            .then(() => fetchJson(`/api/suggestions/daily?lang=${encodeURIComponent(lang)}`))
+            .then(() => fetchJson(url))
             .then((payload) => {
-                const items = cleanItems(payload?.items);
-                writeStore(storage, { key, items });
-                if (pending === key) show(items, lang, key);
+                const value = pick(payload || {});
+                writeStore(storage, storeName, { key, ...value });
+                if (entry.pending === key) {
+                    Object.assign(entry, { key }, value);
+                    render();
+                }
             })
-            .catch(() => { /* the built-in suggestions stay */ })
+            .catch(() => { /* the built-in suggestion stays */ })
             .finally(() => {
-                if (pending === key) pending = "";
+                if (entry.pending === key) entry.pending = "";
             });
+    }
+
+    function sync({ signedIn, userId, lang: nextLang }) {
+        lang = nextLang || "en";
+        const enc = encodeURIComponent;
+
+        const date = localDay(now());
+        const israel = readIsrael(storage) ? 1 : 0;
+        load(
+            "seasonal",
+            `${lang}:${date}:${israel}`,
+            SAVED_SEASONAL_NAME,
+            `/api/suggestions/seasonal?date=${date}&il=${israel}&lang=${enc(lang)}`,
+            (data) => ({ item: cleanQuestion(data.item?.question ?? data.item) }),
+        );
+
+        if (signedIn && userId) {
+            load(
+                "personal",
+                `${userId}:${lang}:${utcDay(now())}`,
+                SAVED_LIST_NAME,
+                `/api/suggestions/daily?lang=${enc(lang)}`,
+                (data) => ({ items: cleanItems(data.items) }),
+            );
+        } else {
+            Object.assign(state.personal, { key: "", items: [], pending: "" });
+        }
+        render();
     }
 
     return { sync };

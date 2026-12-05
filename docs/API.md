@@ -286,6 +286,16 @@ Signed-in only (`401` otherwise). Today's four "questions to start with" for the
 
 At most one model call per reader, language and UTC day: the result is kept in Redis and in memory until midnight UTC, and the browser stores it for the day. `items` is empty (the page keeps its built-in suggestions) when the reader has asked nothing yet, Claude is down, the global cost breaker is tripped, or anything fails. `Cache-Control: private, no-store`.
 
+### `GET /api/suggestions/seasonal?date=<YYYY-MM-DD>&il=<0|1>&lang=<code>`
+
+Public. One question about the holiday or fast in progress or within the next seven days, otherwise this Shabbat's parashah, worked out locally with pyluach (no network or model call). `date` is the reader's local day (a date more than two days from the server's UTC day is replaced by it); `il=1` uses the Israel calendar. `backend/seasonal_question.py`, text in `locales/<code>/seasonal.json`, client `static/js/daily-suggestions.js` (it takes the first of the four suggestion slots, for guests and signed-in readers).
+
+```json
+{ "item": { "question": "How do we light Chanukah candles, and which blessings do we say?", "kind": "holiday", "key": "chanukah", "date": "2026-12-05" }, "day": "2026-12-04", "lang": "en", "il": false }
+```
+
+`item` is `null` when nothing seasonal applies (a festival Shabbat with no weekly portion). Dated cache tier (`public, s-maxage=3600`).
+
 ---
 
 ## Answer history and sharing

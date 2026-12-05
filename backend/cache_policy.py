@@ -69,6 +69,7 @@ _DATED_EXACT = {
     "/api/daily-study",    # date-only; verified location-independent (backend/data_service.py::get_daily_learning)
     "/api/holidays",       # location-independent on its primary + pyluach-fallback paths; last-resort branch opts out itself
     "/api/parasha",
+    "/api/suggestions/seasonal",  # a pure function of ?date=&il=&lang= (backend/seasonal_question.py)
 }
 
 # Corpus-derived / external-lookup content: changes only when the underlying

@@ -1,6 +1,9 @@
 """GET /api/suggestions/daily: today's "questions to start with" for a signed-in
 reader, drawn from what they asked before (backend/daily_suggestions.py).
 
+GET /api/suggestions/seasonal: one question for everyone about the holiday,
+fast or parashah at hand (backend/seasonal_question.py), public and cacheable.
+
 Reads only question lines: conversation titles (a thread's first question) and
 one-shot ask questions, newest first, a handful of each. An empty list means
 "keep the built-in suggestions" and is never an error the page shows.
@@ -8,9 +11,11 @@ one-shot ask questions, newest first, a handful of each. An empty list means
 
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta, timezone
+
 from flask import Blueprint, g, jsonify, request
 
-from backend import daily_suggestions
+from backend import daily_suggestions, seasonal_question
 from backend.auth import require_clerk_auth
 from backend.logging_setup import _capture_backend_error, hash_user_id
 
@@ -75,3 +80,29 @@ def daily():
     response = jsonify({"items": items, "day": daily_suggestions.today_utc(), "lang": lang})
     response.headers["Cache-Control"] = "private, no-store"
     return response
+
+
+# A reader's local date may run a day either side of the server's (UTC);
+# anything further off is not a real "today" and falls back to the server's.
+_SEASONAL_DATE_SLACK = timedelta(days=2)
+
+
+def _reader_day(raw) -> date:
+    server_day = datetime.now(timezone.utc).date()
+    try:
+        day = date.fromisoformat(str(raw or "").strip()[:10])
+    except ValueError:
+        return server_day
+    return day if abs(day - server_day) <= _SEASONAL_DATE_SLACK else server_day
+
+
+@routes_suggestions.route("/api/suggestions/seasonal", methods=["GET"])
+def seasonal():
+    """``?date=YYYY-MM-DD`` (the reader's local day), ``il=1`` in Israel,
+    ``lang``. ``item`` is null when nothing seasonal applies. A pure function
+    of the URL, so backend/cache_policy.py lets the CDN keep it for the hour."""
+    lang = daily_suggestions.normalize_language(request.args.get("lang"))
+    day = _reader_day(request.args.get("date"))
+    israel = request.args.get("il") == "1"
+    item = seasonal_question.question(day, lang, israel)
+    return jsonify({"item": item, "day": day.isoformat(), "lang": lang, "il": israel})
