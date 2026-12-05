@@ -233,5 +233,13 @@
   "aria_dismiss_conversation": "Dismiss conversation",
   "placeholder_ask_shelah_about_any_topic": "Ask Sh'elah about any topic, halachah, or custom...",
   "placeholder_e_g_jerusalem_new_york": "e.g. Jerusalem, New York...",
-  "placeholder_filter_topics_or_texts": "Filter topics or texts..."
+  "placeholder_filter_topics_or_texts": "Filter topics or texts...",
+  "aria_search_texts": "Search texts",
+  "aria_daily_pulse": "Daily pulse",
+  "powered_by_ai": "Powered by AI",
+  "aria_close_calendar": "Close calendar",
+  "tab_home": "Home",
+  "tab_search": "Search",
+  "tab_library": "Library",
+  "tab_daily": "Daily"
 }

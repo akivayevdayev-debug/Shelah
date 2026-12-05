@@ -135,7 +135,7 @@ html.rtl .prose ol {
 
 .prose a {
     overflow-wrap: anywhere; /* long repo URLs would push /licenses 14px wide at 320px */
-    color: var(--accent-primary);
+    color: var(--ink-link);
     text-decoration: underline;
     text-underline-offset: 2px;
     transition: color var(--motion-dur-fast) var(--motion-ease-out);
@@ -143,7 +143,7 @@ html.rtl .prose ol {
 
 @media (hover: hover) and (pointer: fine) {
     .prose a:hover {
-        color: var(--accent-primary-hover);
+        color: var(--ink-link-hover);
     }
 }
 
@@ -296,12 +296,13 @@ html.rtl .prose ol {
     color: var(--ink-heading);
     text-decoration: none;
     padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--surface-border);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius-sm);
     background: var(--surface-0);
     min-height: 44px;
     transition: background var(--motion-dur-fast) var(--motion-ease-out),
-                border-color var(--motion-dur-fast) var(--motion-ease-out);
+                border-color var(--motion-dur-fast) var(--motion-ease-out),
+                transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -313,6 +314,13 @@ html.rtl .prose ol {
 
 .legal-back-link svg {
     flex-shrink: 0;
+}
+
+/* It is drawn as a button, so no link underline: .prose a (more specific)
+   was adding one inside the border. */
+.prose a.legal-back-link,
+a.legal-back-link {
+    text-decoration: none;
 }
 
 /* "Back" points the way the page reads from, so the arrow turns around in RTL. */
@@ -328,13 +336,20 @@ html.rtl .prose ol {
     font-weight: 600;
     color: var(--ink-primary);
     background: var(--surface-1);
-    border: 1px solid var(--surface-border);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius-sm);
     padding: var(--sp-2) var(--sp-3);
     min-height: 44px;
     cursor: pointer;
     transition: background var(--motion-dur-fast) var(--motion-ease-out),
-                border-color var(--motion-dur-fast) var(--motion-ease-out);
+                border-color var(--motion-dur-fast) var(--motion-ease-out),
+                transform var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+/* Press: the same 0.97 the rest of the site's controls answer with. */
+.select-all-btn:active,
+.legal-back-link:active {
+    transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -410,7 +425,7 @@ html.rtl .prose ol {
 }
 
 .legal-toc-list a.is-active {
-    color: var(--accent-primary);
+    color: var(--ink-link);
     font-weight: 600;
     background: var(--surface-pill);
 }
@@ -515,6 +530,12 @@ html.rtl .prose ol {
     outline-offset: 2px;
 }
 
+/* Same 56px bar as the main app's pages, so moving between the app and
+   these pages doesn't make the header jump by 9px. */
+header.topbar {
+    min-height: 3.5rem;
+}
+
 /* style.css has an unscoped dark-mode rule — :is([data-theme="dark"],
    body.theme-dark) #themeToggleBtn — written for the main app's settings
    panel, where the button sits on a filled pill. It leaks onto this plain
@@ -595,9 +616,10 @@ body:not(.library-shell) #themeToggleBtn::before {
 ═══════════════════════════════════════════════════════════════════ */
 
 .prose ul.tanakh-chapters {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
     gap: var(--sp-2);
+    margin-inline: 0;
     padding: 0;
     list-style: none;
 }
@@ -607,19 +629,26 @@ body:not(.library-shell) #themeToggleBtn::before {
 }
 
 .prose .tanakh-chapters a {
-    display: inline-flex;
+    display: flex;
+    inline-size: 100%;
+    box-sizing: border-box;
     align-items: center;
     justify-content: center;
     min-width: 2.75rem;
     min-height: 2.75rem;
     padding: 0 var(--sp-2);
-    border: 1px solid var(--surface-border);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius-sm);
     background: var(--surface-1);
     text-decoration: none;
     font-variant-numeric: tabular-nums;
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
-        border-color var(--motion-dur-fast) var(--motion-ease-out);
+        border-color var(--motion-dur-fast) var(--motion-ease-out),
+        transform var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+.prose .tanakh-chapters a:active {
+    transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -198,7 +198,7 @@
 .cal-detail__back {
     gap: var(--sp-1);
     padding-inline: var(--sp-2);
-    color: var(--accent-primary);
+    color: var(--ink-link);
     font-size: var(--text-body-sm);
     font-weight: 500;
     transition: opacity var(--motion-dur-fast) var(--motion-ease-out);
@@ -312,7 +312,7 @@
     background: transparent;
     /* -hover, not the base blue: it is the lighter blue in dark mode, and on the
        group's --surface-pill the base is 4.34:1 there (this is 5.43:1). */
-    color: var(--accent-primary-hover);
+    color: var(--ink-link-hover);
     font: inherit;
     font-weight: 500;
     text-align: start;
@@ -376,7 +376,7 @@
     align-items: center;
     gap: var(--sp-1);
     min-height: var(--hit-min);
-    color: var(--accent-primary);
+    color: var(--ink-link);
     font-size: var(--text-body-sm);
     font-weight: 500;
     text-decoration: none;
@@ -392,7 +392,10 @@
 /* Agenda rows under the grid are now buttons that open the card. */
 .cal-agenda-item > .cal-agenda-btn {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
+    /* The row was the height of its text (21px); a full 44px row is easy to
+       hit with a thumb. */
+    min-block-size: var(--hit-min);
     gap: var(--sp-3);
     flex: 1 1 auto;
     min-width: 0;

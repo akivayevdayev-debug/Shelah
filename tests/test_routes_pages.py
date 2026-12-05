@@ -10,6 +10,7 @@ Covers:
   - GET /sitemap.xml -> application/xml, lists stable public routes
 """
 
+import re
 from pathlib import Path
 
 
@@ -89,8 +90,17 @@ class TestTanakhHub:
         """The drawn label is the chapter number; the book is in the link text
         (visually hidden) so "1" is "Genesis 1" to a screen reader or a crawler."""
         html = test_client.get("/tanakh").get_data(as_text=True)
-        assert '<a href="/text/Genesis.1"><span class="visually-hidden">Genesis </span>1</a>' in html
-        assert '<a href="/text/II_Chronicles.36"><span class="visually-hidden">II Chronicles </span>36</a>' in html
+        # The hidden book name carries every language's spelling (data-<lang>), so the
+        # language switch renames it too; the space between name and number stays.
+        for path, book, chapter in (("Genesis.1", "Genesis", 1), ("II_Chronicles.36", "II Chronicles", 36)):
+            match = re.search(
+                rf'<a href="/text/{path}"><span class="visually-hidden" ([^>]*)>{book}</span>'
+                rf'<span class="visually-hidden"> </span>{chapter}</a>',
+                html,
+            )
+            assert match, path
+            assert f'data-en="{book}"' in match.group(1)
+            assert 'data-he="' in match.group(1)
 
     def test_divisions_partition_the_books(self):
         from backend.routes_pages import _TANAKH_CHAPTERS, _TANAKH_DIVISIONS, _tanakh_hub_divisions

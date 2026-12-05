@@ -61,8 +61,22 @@ export function locate(toc, { service, section }) {
     return { occasion, service: entry, section: entry.sections.length === 1 ? entry.sections[0] : null, index, services };
 }
 
+// The siddur data names everything in Hebrew and English. Other languages
+// take their own spelling of an English title or gloss from the app's names
+// catalog (static/js/i18n.js); the app installs the lookup (siddur.js) and it
+// is the identity everywhere else (tests, English).
+let ownName = (english) => english;
+
+export function setNameLookup(lookup) {
+    ownName = typeof lookup === "function" ? lookup : (english) => english;
+}
+
+export function localName(english) {
+    return english ? ownName(english) || english : english;
+}
+
 function titleFor(entry, isHebrew) {
-    return isHebrew ? entry.title.he : entry.title.en;
+    return isHebrew ? entry.title.he : localName(entry.title.en);
 }
 
 function searchKey(text) {
@@ -97,7 +111,7 @@ export function findPage(toc, query) {
 
 // The label a view gets (tab title, Recent, bookmarks).
 export function viewLabel(toc, where, { t, isHebrew = false }) {
-    const rite = isHebrew ? toc.rite.title.he : toc.rite.title.en;
+    const rite = isHebrew ? toc.rite.title.he : localName(toc.rite.title.en);
     if (!where?.service) return t('siddur_reader.siddur_with_rite', { rite });
     const service = titleFor(where.service, isHebrew);
     if (where.section && where.service.sections.length > 1) return `${titleFor(where.section, isHebrew)} · ${service}`;
@@ -117,14 +131,14 @@ export function tocMarkup(toc, { t, escapeHtml, isHebrew = false, current = null
                 <span class="siddur-toc-alt" lang="${isHebrew ? "en" : "he"}" dir="${isHebrew ? "ltr" : "rtl"}">${escapeHtml(secondary)}</span>
             </a></li>`;
         }).join("");
-        const heading = escapeHtml(isHebrew ? occasion.title.he : occasion.title.en);
+        const heading = escapeHtml(isHebrew ? occasion.title.he : localName(occasion.title.en));
         if (compact) {
             const open = index === 0 || occasion.services.some((s) => s.slug === current);
             return `<details class="siddur-toc-group"${open ? " open" : ""}><summary class="siddur-toc-occasion">${heading}</summary><ul class="siddur-toc-list">${links}</ul></details>`;
         }
         return `<section class="siddur-toc-group"><h4 class="siddur-toc-occasion">${heading}</h4><ul class="siddur-toc-list">${links}</ul></section>`;
     }).join("");
-    const rite = escapeHtml(isHebrew ? toc.rite.title.he : toc.rite.title.en);
+    const rite = escapeHtml(isHebrew ? toc.rite.title.he : localName(toc.rite.title.en));
     return `<nav class="siddur-toc${compact ? " siddur-toc-compact" : ""}" aria-label="${escapeHtml(t('siddur_reader.siddur'))}">
         <a class="siddur-toc-rite" href="${sitePath(toc.rite.slug)}" data-siddur-path="${toc.rite.slug}">${rite}</a>
         ${groups}
@@ -144,15 +158,21 @@ function attributionMarkup(toc, { t, escapeHtml }) {
     }))}</footer>`;
 }
 
+// A transliterated name stays marked as English only while it is the English
+// spelling; another language's own spelling takes the page's language.
+function cardNameAttrs(english) {
+    return localName(english) === english ? ' lang="en" dir="ltr"' : "";
+}
+
 export function landingMarkup(toc, { t, escapeHtml, isHebrew = false }) {
     const occasions = toc.occasions.map((occasion) => `
         <section class="siddur-landing-group" aria-labelledby="siddur-occ-${occasion.slug}">
-            <h2 class="siddur-landing-occasion" id="siddur-occ-${occasion.slug}">${escapeHtml(isHebrew ? occasion.title.he : occasion.title.en)}</h2>
+            <h2 class="siddur-landing-occasion" id="siddur-occ-${occasion.slug}">${escapeHtml(isHebrew ? occasion.title.he : localName(occasion.title.en))}</h2>
             <ul class="siddur-landing-grid">${occasion.services.map((service) => `
                 <li><a class="siddur-card" href="${sitePath(toc.rite.slug, service.slug)}" data-siddur-path="${routeValue(toc.rite.slug, service.slug)}">
                     <span class="siddur-card-he" lang="he" dir="rtl">${escapeHtml(service.title.he)}</span>
-                    <span class="siddur-card-en" lang="en" dir="ltr">${escapeHtml(service.title.en)}</span>
-                    <span class="siddur-card-gloss">${escapeHtml(service.gloss || "")}</span>
+                    <span class="siddur-card-en"${cardNameAttrs(service.title.en)}>${escapeHtml(localName(service.title.en))}</span>
+                    <span class="siddur-card-gloss">${escapeHtml(localName(service.gloss || ""))}</span>
                 </a></li>`).join("")}
             </ul>
         </section>`).join("");
@@ -182,7 +202,7 @@ export function nusachNoticeMarkup(toc, minhag, { t, escapeHtml, isHebrew = fals
     const rite = toc.rite.title;
     return `<p class="siddur-nusach-notice" role="note" data-siddur-nusach-notice>${escapeHtml(t(
         "siddur_reader.ashkenaz_not_here_yet",
-        { rite: isHebrew ? rite.he : rite.en },
+        { rite: isHebrew ? rite.he : localName(rite.en) },
     ))}</p>`;
 }
 
@@ -191,19 +211,27 @@ export function nusachNoticeMarkup(toc, minhag, { t, escapeHtml, isHebrew = fals
 const LAYOUTS_WITH_ENGLISH = new Set(["bilingual", "bilingual-reverse", "interleaved", "english"]);
 
 // The Hebrew and English spans a line shows in `layout`.
-function lineBody(line, layout, applyHebrew) {
+// A heading's English is a title (in names.json), so it reads in the page's own
+// language; prayer text stays the English translation.
+function lineBody(line, layout, applyHebrew, ownTitle = "") {
     const he = line.he ? safeLineHtml(applyHebrew(line.he)) : "";
-    const en = line.en ? safeLineHtml(line.en) : "";
+    const en = ownTitle ? escapeTitle(ownTitle) : line.en ? safeLineHtml(line.en) : "";
+    const enLang = ownTitle ? (globalThis.document?.documentElement?.lang || "en") : "en";
     const heSpan = `<span class="siddur-he" lang="he" dir="rtl">${he}</span>`;
-    const enSpan = `<span class="siddur-en" lang="en" dir="ltr">${en}</span>`;
+    const enSpan = `<span class="siddur-en" lang="${enLang}" dir="${ownTitle ? "auto" : "ltr"}">${en}</span>`;
     if (layout === "english") return en ? enSpan : heSpan;
     let body = he ? heSpan : "";
     if (en && LAYOUTS_WITH_ENGLISH.has(layout)) body += enSpan;
     return body || enSpan;
 }
 
+function escapeTitle(text) {
+    return String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
 function lineMarkup(line, sectionSlug, { layout, applyHebrew, today, t, escapeHtml }) {
-    const body = lineBody(line, layout, applyHebrew);
+    const own = line.t === "heading" && line.en ? localName(line.en) : "";
+    const body = lineBody(line, layout, applyHebrew, own && own !== line.en ? own : "");
     const when = Array.isArray(line.when) ? line.when : [];
     const isToday = when.some((tag) => today.has(tag));
     const whenAttr = when.length ? ` data-when="${when.join(" ")}"` : "";
@@ -249,7 +277,7 @@ export function serviceMarkup(toc, where, payload, {
         const lines = data.lines.map((line) => lineMarkup(line, sec.slug, { layout, applyHebrew, today, t, escapeHtml })).join("");
         const title = multi ? `<h2 class="siddur-section-title" id="siddur-sec-${sec.slug}-title">
                 <span lang="he" dir="rtl">${escapeHtml(sec.title.he)}</span>
-                <span class="siddur-section-alt" lang="en" dir="ltr">${escapeHtml(sec.title.en)}</span>
+                <span class="siddur-section-alt"${cardNameAttrs(sec.title.en)}>${escapeHtml(localName(sec.title.en))}</span>
             </h2>` : "";
         const labelledBy = multi ? ` aria-labelledby="siddur-sec-${sec.slug}-title"` : "";
         return `<section class="siddur-section" id="siddur-sec-${sec.slug}" data-siddur-section-body="${sec.slug}"${labelledBy}>
@@ -271,9 +299,9 @@ export function serviceMarkup(toc, where, payload, {
             <nav class="siddur-breadcrumb" aria-label="${escapeHtml(t('siddur_reader.breadcrumb'))}">
                 <a href="${sitePath(rite)}" data-siddur-path="${rite}">${escapeHtml(t('siddur_reader.siddur'))}</a>
                 ${icon("caret-right", { size: 12, className: "siddur-breadcrumb-sep" })}
-                <span>${escapeHtml(isHebrew ? occasion.title.he : occasion.title.en)}</span>
+                <span>${escapeHtml(isHebrew ? occasion.title.he : localName(occasion.title.en))}</span>
             </nav>
-            <p class="siddur-service-gloss">${escapeHtml(isHebrew ? service.title.en : `${service.title.he} · ${service.gloss || ""}`)}</p>
+            <p class="siddur-service-gloss">${escapeHtml(isHebrew ? service.title.en : `${service.title.he} · ${localName(service.gloss || "")}`)}</p>
             <div class="siddur-service-actions">
                 <button type="button" class="siddur-chip" data-siddur-action="wake" aria-pressed="false" hidden>${escapeHtml(t('siddur_reader.keep_screen_on'))}</button>
                 <a class="siddur-chip siddur-continue" data-siddur-continue hidden href="#"></a>

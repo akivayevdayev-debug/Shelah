@@ -39,7 +39,7 @@
 </head>
 
 <body class="font-sans min-h-screen overflow-x-hidden flex flex-col">
-    <a href="#mainContent" class="skip-to-content">Skip to main content</a>
+    <a href="#mainContent" class="skip-to-content" {{ lang_attrs('common.skip_to_main_content') }}>{{ _('common.skip_to_main_content') }}</a>
 
     {% include 'components/legal_topbar.html' %}
 
@@ -60,12 +60,12 @@
 
             {% for division in divisions %}
             <section aria-labelledby="division-{{ loop.index }}">
-                <h2 id="division-{{ loop.index }}" data-en="{{ division.name_en }}" data-he="{{ division.name_he }}">{{ division.name_en }}</h2>
+                <h2 id="division-{{ loop.index }}" {{ name_attrs(division.name_en) }}>{{ division.name_en }}</h2>
                 {% for book in division.books %}
-                <h3 id="book-{{ division.name_en | lower }}-{{ loop.index }}">{{ book.name }}</h3>
+                <h3 id="book-{{ division.name_en | lower }}-{{ loop.index }}" {{ name_attrs(book.name) }}>{{ book.name }}</h3>
                 <ul class="tanakh-chapters" aria-labelledby="book-{{ division.name_en | lower }}-{{ loop.index }}">
                     {%- for chapter, path in book.chapters %}
-                    <li><a href="{{ path }}"><span class="visually-hidden">{{ book.name }} </span>{{ chapter }}</a></li>
+                    <li><a href="{{ path }}"><span class="visually-hidden" {{ name_attrs(book.name) }}>{{ book.name }}</span><span class="visually-hidden"> </span>{{ chapter }}</a></li>
                     {%- endfor %}
                 </ul>
                 {% endfor %}

@@ -296,6 +296,16 @@ Public. One question about the holiday or fast in progress or within the next se
 
 `item` is `null` when nothing seasonal applies (a festival Shabbat with no weekly portion). Dated cache tier (`public, s-maxage=3600`).
 
+### `GET /api/i18n/names?lang=<code>&v=<names_version>`
+
+Public. One language's own spellings of proper names (Tanakh books, parashot, holidays and Hebcal phrases, prayers and siddur contents, communities, commentators, Hebrew months), keyed by the English name, from `locales/<code>/names.json`. The language's own entries only: a name it lacks stays English. English answers an empty table. `v` is the page catalog's `names_version` (a fingerprint of every names file) and only changes the URL. `backend/routes_i18n.py`, client `static/js/i18n.js` (`loadNames`, `name`). Immutable cache tier.
+
+```json
+{ "lang": "fr", "version": "3f9c0a1b2c4d", "names": { "Genesis": "Genèse", "Parashat": "Paracha", "tpl_candles": "{count} bougies" } }
+```
+
+`tpl_*` keys are templates for counted Hebcal titles ("Chanukah: 3 Candles"), filled by the client.
+
 ---
 
 ## Answer history and sharing

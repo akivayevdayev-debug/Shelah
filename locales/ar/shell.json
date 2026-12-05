@@ -173,5 +173,10 @@
   "privacy_failed_categories": "(الفئات التي فشلت: {categories})",
   "privacy_signin_deletion_failed": "(فشل حذف تسجيل الدخول)",
   "privacy_deleting_account": "جارٍ حذف حسابك...",
-  "privacy_delete_incomplete": "لم يكتمل الحذف بالكامل: {message}. قد تبقى بعض البيانات — حاول مرة أخرى أو تواصل معنا عبر البريد الإلكتروني."
+  "privacy_delete_incomplete": "لم يكتمل الحذف بالكامل: {message}. قد تبقى بعض البيانات — حاول مرة أخرى أو تواصل معنا عبر البريد الإلكتروني.",
+  "calendar_today": "اليوم",
+  "calendar_previous_month": "الشهر السابق",
+  "calendar_next_month": "الشهر التالي",
+  "calendar_go_to_today": "الانتقال إلى اليوم",
+  "search_by_city": "البحث بالمدينة"
 }

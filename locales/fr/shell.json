@@ -173,5 +173,10 @@
   "privacy_failed_categories": "(catégories en échec : {categories})",
   "privacy_signin_deletion_failed": "(échec de la suppression de la connexion)",
   "privacy_deleting_account": "Suppression de votre compte...",
-  "privacy_delete_incomplete": "La suppression ne s'est pas terminée complètement : {message}. Certaines données peuvent subsister -- veuillez réessayer ou nous contacter par e-mail."
+  "privacy_delete_incomplete": "La suppression ne s'est pas terminée complètement : {message}. Certaines données peuvent subsister -- veuillez réessayer ou nous contacter par e-mail.",
+  "calendar_today": "Aujourd'hui",
+  "calendar_previous_month": "Mois précédent",
+  "calendar_next_month": "Mois suivant",
+  "calendar_go_to_today": "Aller à aujourd'hui",
+  "search_by_city": "Rechercher par ville"
 }

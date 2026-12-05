@@ -463,6 +463,26 @@ html.rtl .city-suggest-item[aria-selected="true"] {
     font-weight: 600;
     color: var(--ink-primary);
 }
+/* A slider's 44px box is mostly air around a 4px track: pull it up under its
+   label so the label and its track read as one control, not two rows. */
+.reader-settings__label > .reader-range-slider {
+    display: block;
+    margin-block: calc(var(--sp-2) * -1) calc(var(--sp-1) * -1);
+}
+/* The panel scrolls when its settings outgrow it: a soft fade at the bottom
+   edge says there is more below. It rides along at the bottom while
+   scrolling; at the end it sits in its own 24px, over nothing. */
+#readerSettingsPanel.reader-settings-dropdown::after {
+    content: "";
+    position: sticky;
+    inset-block-end: calc(var(--sp-3) * -1);
+    display: block;
+    block-size: var(--sp-6);
+    margin-block: 0 calc(var(--sp-3) * -1);
+    margin-inline: calc(var(--sp-3) * -1);
+    background: linear-gradient(to bottom, transparent, var(--surface-elevated));
+    pointer-events: none;
+}
 .reader-settings__hint {
     margin: 0;
     font-size: var(--text-xs);

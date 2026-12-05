@@ -82,6 +82,13 @@ function buildSiddurDeps() {
     return {
         t: (key, values) => window.t(key, values),
         isHebrewMode: () => window.isHebrewMode(),
+        // A siddur title or gloss in the language on screen (names catalog);
+        // English and Hebrew use the siddur's own two languages.
+        localName: (english) => {
+            const i18n = window.ShelahI18n;
+            const lang = i18n?.normalize(document.documentElement.getAttribute("lang"));
+            return !i18n || lang === "en" || lang === "he" ? english : i18n.localName(lang, english);
+        },
         escapeHtml: (text) => window.escapeHtml(text),
         applyHebrewDisplaySettings: (text) => window.applyHebrewDisplaySettings?.(text) ?? text,
         getPrefs: () => window.appState?.prefs || {},

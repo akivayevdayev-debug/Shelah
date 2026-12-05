@@ -230,6 +230,17 @@
     gap: var(--space-xs);
 }
 
+/* The reader's own title sits above this header; pull the two together so
+   title, breadcrumb and gloss read as one block (the reader's 40px + 16px
+   left the title floating). */
+#reader:has(#readerContent > .siddur-service) > header {
+    margin-block-end: var(--space-sm);
+}
+
+#reader:has(#readerContent > .siddur-service) #readerTitle {
+    margin-block-end: 0;
+}
+
 .siddur-breadcrumb {
     display: flex;
     flex-wrap: wrap;
@@ -386,10 +397,9 @@
 }
 
 .siddur-today-list > li {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: 0 var(--space-md);
     min-block-size: 44px;
     margin: 0;
@@ -456,8 +466,15 @@
     border: 1px solid var(--control-border);
     border-radius: var(--radius-full);
     background: var(--control-bg);
+    font-weight: inherit; /* a chip like its neighbours, not a bold link */
     text-decoration: none;
-    transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
+    transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
+        transform var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+.siddur-today-pages .siddur-today-link:active {
+    background: var(--control-bg-hover);
+    transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -494,7 +511,20 @@
     padding: 0;
     list-style: none;
     overflow-x: auto;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    /* A soft fade where the strip is clipped says "scroll" without a bar. */
+    padding-inline-end: var(--space-lg);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--space-lg)), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--space-lg)), transparent);
+}
+
+.siddur-sections-list:dir(rtl) {
+    mask-image: linear-gradient(to left, #000 calc(100% - var(--space-lg)), transparent);
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--space-lg)), transparent);
+}
+
+.siddur-sections-list::-webkit-scrollbar {
+    display: none;
 }
 
 .siddur-section-chip {
@@ -517,11 +547,43 @@
 }
 
 /* The section being read: underline + weight, not color. */
+/* The current section: a 2px bar that grows in under the label, and the
+   label in the heading ink. Not bold: a weight change re-measured every
+   label and nudged the whole strip each time scrolling moved the mark. The
+   bar (not color alone) carries the state. */
+.siddur-section-chip {
+    position: relative;
+}
+
+.siddur-section-chip::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--space-sm);
+    inset-block-end: 6px;
+    block-size: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition: transform var(--motion-dur-base, 200ms) var(--motion-ease-out),
+        opacity var(--motion-dur-fast) var(--motion-ease-out);
+    pointer-events: none;
+}
+
 .siddur-section-chip[aria-current="location"] {
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.3em;
+    color: var(--ink-heading);
+}
+
+.siddur-section-chip[aria-current="location"]::after {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .siddur-section-chip::after {
+        transition: opacity var(--motion-dur-fast) linear;
+        transform: none;
+    }
 }
 
 .siddur-progress {

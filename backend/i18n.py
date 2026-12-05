@@ -22,6 +22,15 @@ Templates get three helpers (see ``register``):
 * ``locales``: the switched-on languages, for a language menu.
 * ``i18n_client_catalog()``: the text the browser scripts look up
   (static/js/i18n.js), written into the page as a JSON data block.
+* ``name_attrs('Genesis')``: ``data-<code>`` attributes carrying a proper
+  name's own spelling in each language (book, parashah, holiday, prayer).
+
+Names (``locales/<code>/names.json``) are keyed by the English name itself,
+so data that arrives in English (Sefaria, Hebcal, the siddur contents) can
+be looked up as it is. They are too many to write into every page for every
+language, so the browser fetches one language's table when it is shown
+(GET /api/i18n/names, ``names_for``); the page carries only
+``names_version`` so a deploy that changes a name gets a fresh copy.
 
 Namespaces listed under ``client_namespaces`` in meta.json belong to the
 browser scripts; only those are sent to the page.
@@ -35,6 +44,7 @@ up in development and tests; in production it logs and renders nothing.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -50,6 +60,8 @@ logger = logging.getLogger(__name__)
 LOCALES_DIR = Path(__file__).resolve().parent.parent / "locales"
 
 _PLACEHOLDER = re.compile(r"\{(\w+)\}")
+
+NAMES_PREFIX = "names."
 
 
 @dataclass(frozen=True)
@@ -99,6 +111,23 @@ class Catalogs:
         """``key``'s own text in ``code`` only, with no fallback."""
         return self.strings.get(code, {}).get(key)
 
+    def names_for(self, code: str) -> dict[str, str]:
+        """``code``'s own spellings of the names (English name -> its
+        spelling), no fallback: a name missing here stays in English."""
+        return {
+            key[len(NAMES_PREFIX):]: text
+            for key, text in self.strings.get(code, {}).items()
+            if key.startswith(NAMES_PREFIX)
+        }
+
+    @property
+    def names_version(self) -> str:
+        """A short fingerprint of every language's names, for cache busting."""
+        digest = hashlib.sha256()
+        for code in sorted(self.enabled):
+            digest.update(json.dumps(self.names_for(code), sort_keys=True, ensure_ascii=False).encode())
+        return digest.hexdigest()[:12]
+
     def translate(self, code: str, key: str, **values: Any) -> str:
         for lang in self.chain(code):
             text = self.lookup(lang, key)
@@ -118,6 +147,7 @@ class Catalogs:
         return {
             "default": self.default,
             "strict": self.strict,
+            "names_version": self.names_version,
             "locales": [
                 {"code": code, "name": self.locales[code].name,
                  "dir": self.locales[code].dir, "fallback": self.locales[code].fallback}
@@ -214,6 +244,22 @@ def placeholder_attrs(key: str, **values: Any) -> Markup:
     return _language_data(key, "data-{code}-placeholder", values)
 
 
+def name_attrs(english: str) -> Markup:
+    """``data-en="Genesis" data-fr="Genèse" ...``: a proper name's spelling
+    in each switched-on language that has one, for the client-side switch.
+    A name no catalog knows gets only its English attribute."""
+    english = " ".join(str(english or "").split())
+    pair = Markup('{}="{}"')
+    parts = [pair.format("data-" + CATALOGS.default, english)]
+    for code in CATALOGS.enabled:
+        if code == CATALOGS.default:
+            continue
+        text = CATALOGS.lookup(code, NAMES_PREFIX + english)
+        if text is not None:
+            parts.append(pair.format("data-" + code, text))
+    return Markup(" ").join(parts)
+
+
 def register(app: Any) -> None:
     """Expose the template helpers on a Flask app's Jinja environment."""
 
@@ -227,6 +273,7 @@ def register(app: Any) -> None:
         lang_attrs=lang_attrs,
         aria_attrs=aria_attrs,
         placeholder_attrs=placeholder_attrs,
+        name_attrs=name_attrs,
         i18n_client_catalog=lambda with_strings=True: _CLIENT_CATALOG if with_strings else _LANGUAGE_LIST,
         i18n_head_languages=lambda: {code: CATALOGS.locales[code].dir for code in CATALOGS.enabled},
         locales=[CATALOGS.locales[code] for code in CATALOGS.enabled],

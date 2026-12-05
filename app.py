@@ -1908,6 +1908,7 @@ _BLUEPRINTS = [
     ("backend.routes_feedback", "routes_feedback"),
     ("backend.routes_common_answers", "routes_common_answers"),
     ("backend.routes_suggestions", "routes_suggestions"),
+    ("backend.routes_i18n", "routes_i18n"),
     ("backend.routes_webhooks", "routes_webhooks"),
 ]
 

@@ -11,7 +11,7 @@
 // flips it with the "after sunset" switch -- a guess from the clock would be
 // wrong somewhere every evening.
 
-import { sitePath, routeValue } from "./siddur-reader.js";
+import { sitePath, routeValue, localName } from "./siddur-reader.js";
 
 const ISRAEL_KEY = "shelah.siddur.il";
 
@@ -320,12 +320,12 @@ export function reminders(day, { kind = null, afterSunset = null, t }) {
 export function hebrewDateText(day, isHebrew) {
     const h = day?.hebrew;
     if (!h) return "";
-    return isHebrew ? h.he : `${h.day} ${h.monthName} ${h.year}`;
+    return isHebrew ? h.he : `${h.day} ${localName(h.monthName)} ${h.year}`;
 }
 
 // The Today card. `escapeHtml` escapes text; everything else is ours.
 function pageLink(page, isHebrew, escapeHtml, label = null) {
-    const title = isHebrew ? page.title.he : page.title.en;
+    const title = isHebrew ? page.title.he : localName(page.title.en);
     // A bare "Open" names nothing out of context: the label carries the page.
     const labelled = `${label}: ${title}`;
     const aria = label ? ` aria-label="${escapeHtml(labelled)}"` : "";

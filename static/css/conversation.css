@@ -541,7 +541,7 @@ body.conv-modal-open {
 .conv-icon-btn:active { transform: scale(0.97); }
 .conv-icon-btn[aria-expanded="true"] {
     background: var(--ctrl-bg-hover);
-    color: var(--accent-primary);
+    color: var(--ink-link);
 }
 
 :is(.conv-icon-btn, .conv-new-btn, .conv-pop__new, .conv-list__item, .conv-send,
@@ -841,7 +841,7 @@ body.conv-modal-open {
 .conv-panel:not([data-shared="true"]) .conv-needs-share { display: none; }
 .conv-share-wrap { position: relative; }
 .conv-share-btn { position: relative; }
-.conv-share-btn[data-shared="true"] { color: var(--accent-primary); }
+.conv-share-btn[data-shared="true"] { color: var(--ink-link); }
 .conv-share-btn[data-shared="true"]::after {
     content: "";
     position: absolute;
@@ -1000,12 +1000,14 @@ body.conv-modal-open {
 }
 
 /* Signed-out notice in the empty conversation: follow-ups need sign-in. */
+/* Icon beside the text, the Sign in link under it on the text's own edge:
+   the link pinned far right of a three-line paragraph read as unrelated. */
 .conv-signin-callout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--sp-1) var(--sp-2);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--sp-1) var(--sp-3);
+    width: min(100%, 34rem);
     padding: var(--sp-3) var(--sp-4);
     border: 1px solid var(--surface-border);
     border-radius: var(--radius-md);
@@ -1016,17 +1018,25 @@ body.conv-modal-open {
 .conv-signin-callout.hidden { display: none; }
 .conv-signin-callout__icon {
     display: inline-flex;
-    flex-shrink: 0;
-    color: var(--accent-primary);
+    /* Sits on the first line of text, not the middle of the paragraph. */
+    margin-block-start: 0.15em;
+    color: var(--ink-link);
 }
-.conv-signin-callout__text { flex: 1 1 16ch; }
+.conv-signin-callout__text { line-height: 1.45; }
+.conv-signin-callout > .conv-link-btn {
+    grid-column: 2;
+    justify-self: start;
+    /* Keep the 44px hit area but line the word up with the text above. */
+    margin-inline-start: calc(var(--sp-2) * -1);
+    margin-block: calc(var(--sp-2) * -1);
+}
 
 /* Places to start, under the empty conversation: quiet rows, not cards.
    Pressing one only fills the question box (conversation-ui.js). */
 .conv-suggest {
     list-style: none;
     display: grid;
-    gap: var(--sp-1);
+    gap: var(--sp-2);
     width: min(100%, 34rem);
     margin: var(--sp-4) 0 0;
     padding: 0;
@@ -1088,7 +1098,7 @@ body.conv-modal-open {
     padding: 0 var(--sp-2);
     border: 0;
     background: transparent;
-    color: var(--accent-primary);
+    color: var(--ink-link);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -1200,7 +1210,7 @@ body.conv-modal-open {
     font-style: italic;
 }
 .conv-answer a {
-    color: var(--accent-primary);
+    color: var(--ink-link);
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
     text-underline-offset: 3px;
@@ -1525,7 +1535,7 @@ body.conv-modal-open {
 }
 @media (hover: hover) and (pointer: fine) {
     .conv-cite a:hover {
-        color: var(--accent-primary);
+        color: var(--ink-link);
         text-decoration-color: currentColor;
     }
 }
@@ -1895,7 +1905,7 @@ body.conv-modal-open {
     text-align: start;
 }
 [dir="rtl"] .conv-toast { padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-1); }
-.conv-toast__icon { display: inline-flex; flex: none; color: var(--accent-primary); }
+.conv-toast__icon { display: inline-flex; flex: none; color: var(--ink-link); }
 .conv-toast__icon--warn { display: none; color: var(--ai-warning-text); }
 .conv-toast[data-tone="warn"] .conv-toast__icon--success { display: none; }
 .conv-toast[data-tone="warn"] .conv-toast__icon--warn { display: inline-flex; }
@@ -1919,7 +1929,7 @@ body.conv-modal-open {
 }
 .conv-toast__action {
     padding: 0 var(--sp-3);
-    color: var(--accent-primary);
+    color: var(--ink-link);
     font-size: var(--text-sm);
     font-weight: 700;
 }
@@ -2468,8 +2478,10 @@ body.theme-dark .topbar-ask-btn {
     border: 2px solid var(--accent-primary);
     pointer-events: none;
     /* Three pings draw the eye to the tip's anchor; a ring that never
-       stops is noise. */
-    animation: shelah-attention-ping 1.6s var(--motion-ease-out) 3;
+       stops is noise. `both` keeps the last (faded-out) frame: without it
+       the ring snapped back to a solid outline after the third ping and
+       stayed there for as long as the tip was open. */
+    animation: shelah-attention-ping 1.6s var(--motion-ease-out) 3 both;
 }
 .mobile-tab-btn.ai-attention::after { border-radius: 0.8rem; }
 
@@ -2525,8 +2537,10 @@ body.theme-dark .topbar-ask-btn {
 .ai-tip__actions {
     grid-column: 1 / -1;
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--sp-2);
+    margin-block-start: var(--sp-3);
 }
 .ai-tip__try,
 .ai-tip__dismiss {
@@ -2628,10 +2642,10 @@ body.theme-dark .topbar-ask-btn {
 .conv-panel[data-corner^="t"] .conv-resize--corner { --corner-flip-y: -1; }
 :root[dir="rtl"] .conv-resize--corner { --corner-flip-dir: -1; }
 .conv-resize--corner:focus-visible,
-.conv-panel.is-resizing .conv-resize--corner { color: var(--accent-primary); }
+.conv-panel.is-resizing .conv-resize--corner { color: var(--ink-link); }
 
 @media (hover: hover) and (pointer: fine) {
-    .conv-resize--corner:hover { color: var(--accent-primary); }
+    .conv-resize--corner:hover { color: var(--ink-link); }
 }
 .conv-resize--corner:focus-visible {
     outline: 2px solid var(--accent-primary);
@@ -2659,6 +2673,8 @@ body.theme-dark .topbar-ask-btn {
     .ai-tip * {
         transition-duration: 1ms !important;
     }
+    /* Reduced motion: no ping; a still, quieter outline marks the anchor. */
+    .ai-attention::after { opacity: 0.5; }
     .ai-attention::after,
     .conv-notice,
     .conv-cite::before,

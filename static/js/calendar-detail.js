@@ -32,35 +32,33 @@ const FADE_MS = 170;          // matches the CSS opacity transition on the panel
 
 const HEBCAL_HOSTS = new Set(['hebcal.com', 'www.hebcal.com']);
 
-const STR = {
-    en: {
-        close: 'Close', back: 'Back', date: 'Date',
-        begins: 'Begins', ends: 'Ends', torah: 'Torah', haftarah: 'Haftarah', maftir: 'Maftir',
-        sundown: 'Sundown', nightfall: 'Nightfall', dawn: 'Dawn',
+// Interface text from the calendar_detail catalogs (locales/<code>/
+// calendar_detail.json, read through static/js/i18n.js), in the shape the
+// views below use.
+function strings(lang) {
+    const tr = (key) => window.ShelahI18n.translate(lang, `calendar_detail.${key}`);
+    return {
+        close: tr('close'), back: tr('back'), date: tr('date'),
+        begins: tr('begins'), ends: tr('ends'), torah: tr('torah'), haftarah: tr('haftarah'), maftir: tr('maftir'),
+        sundown: tr('sundown'), nightfall: tr('nightfall'), dawn: tr('dawn'),
         // Names for a moment that has a clock time next to it.
-        at: { candles: 'Candle lighting', sunset: 'Sunset', havdalah: 'Havdalah', nightfall: 'Nightfall', dawn: 'Dawn' },
-        timesFor: 'Times for', candleLighting: 'Candle lighting', read: 'Read',
-        learn: 'Learn more on Hebcal', credit: 'Calendar data:', empty: 'No holidays or special days.',
-        kind: {
-            holiday: 'Holiday', minor: 'Minor holiday', fast: 'Fast day', shabbat: 'Shabbat',
-            specialShabbat: 'Special Shabbat', roshchodesh: 'Rosh Chodesh', modern: 'Modern holiday',
-            special: 'Special day', day: 'Day',
+        at: {
+            candles: tr('at_candles'), sunset: tr('at_sunset'), havdalah: tr('at_havdalah'),
+            nightfall: tr('at_nightfall'), dawn: tr('at_dawn'),
         },
-    },
-    he: {
-        close: 'סגור', back: 'חזרה', date: 'תאריך',
-        begins: 'מתחיל', ends: 'מסתיים', torah: 'תורה', haftarah: 'הפטרה', maftir: 'מפטיר',
-        sundown: 'בשקיעה', nightfall: 'בצאת הכוכבים', dawn: 'בעלות השחר',
-        at: { candles: 'הדלקת נרות', sunset: 'שקיעה', havdalah: 'הבדלה', nightfall: 'צאת הכוכבים', dawn: 'עלות השחר' },
-        timesFor: 'זמנים עבור', candleLighting: 'הדלקת נרות', read: 'קרא',
-        learn: 'למידע נוסף ב-Hebcal', credit: 'נתוני לוח שנה:', empty: 'אין חגים או ימים מיוחדים.',
+        timesFor: tr('times_for'), candleLighting: tr('candle_lighting'), read: tr('read'),
+        learn: tr('learn_more_on_hebcal'), credit: tr('calendar_data'), empty: tr('no_special_days'),
         kind: {
-            holiday: 'חג', minor: 'חג משני', fast: 'יום צום', shabbat: 'שבת',
-            specialShabbat: 'שבת מיוחדת', roshchodesh: 'ראש חודש', modern: 'יום מודרני',
-            special: 'יום מיוחד', day: 'יום',
+            holiday: tr('kind_holiday'), minor: tr('kind_minor'), fast: tr('kind_fast'), shabbat: tr('kind_shabbat'),
+            specialShabbat: tr('kind_special_shabbat'), roshchodesh: tr('kind_rosh_chodesh'), modern: tr('kind_modern'),
+            special: tr('kind_special'), day: tr('kind_day'),
         },
-    },
-};
+    };
+}
+
+// The Intl locale for a site language: the region-neutral code, except the
+// two the card always wrote with a region.
+const intlLocale = (lang) => ({ en: 'en-US', he: 'he-IL' }[lang] || lang || 'en-US');
 
 // Phosphor glyphs (regular weight) from the shared icon module.
 const CARET_RIGHT = phosphor('caret-right', { weight: 'regular' });
@@ -92,6 +90,11 @@ function h(tag, props = {}, ...kids) {
 
 // Leading emoji/symbols are chip decoration; the card sets the name in type.
 const cleanTitle = (title) => String(title || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+// An event's title as the reader sees it (the caller's translation, if any).
+const shownTitle = (ev) => {
+    const title = cleanTitle(ev.title);
+    return state.ctx?.titleName ? cleanTitle(state.ctx.titleName(title)) || title : title;
+};
 
 // Hebcal's `link` is third-party data rendered as an href: re-check it here as well
 // as on the server.
@@ -118,7 +121,7 @@ const state = {
     mode: 'popover',
     anchor: null,
     prevFocus: null,
-    ctx: null,         // { he, T, events, allEvents, dateKey, location, openText, bookName }
+    ctx: null,         // { he, lang, T, events, allEvents, dateKey, location, openText, bookName, titleName }
     view: null,        // 'day' | 'event'
     event: null,       // the event the 'event' view is showing
     y: 0,              // sheet translateY (px): the single source of truth for its position
@@ -208,13 +211,14 @@ function kindOf(ev) {
 
 // ── Content views ──────────────────────────────────────────────────────────
 
-function formats(he) {
-    const locale = he ? 'he-IL' : 'en-US';
+function formats(lang) {
+    const he = lang === 'he';
+    const locale = intlLocale(lang);
     const long = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     const short = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric' });
     let hebrew = null;
     try {
-        hebrew = new Intl.DateTimeFormat(he ? 'he-u-ca-hebrew' : 'en-u-ca-hebrew', { day: 'numeric', month: 'long', year: 'numeric' });
+        hebrew = new Intl.DateTimeFormat(`${lang || 'en'}-u-ca-hebrew`, { day: 'numeric', month: 'long', year: 'numeric' });
     } catch { /* engine without the Hebrew calendar */ }
     return {
         long: (key) => long.format(dateOf(key)),
@@ -320,7 +324,7 @@ function readingRow(label, text) {
     const { he, T, bookName } = state.ctx;
     const el = row(label,
         refs.map(({ book, range, ref }) => {
-            const name = he && bookName ? bookName(book) : book;
+            const name = bookName ? bookName(book) : book;
             // "22:26-23:44" -> "כ״ב:כ״ו-כ״ג:מ״ד" in the Hebrew UI, read right to left.
             const numeral = he && window.ShelahHebrewRef?.hebrewNumeral;
             const shown = numeral ? range.replace(/\d+/g, (n) => numeral(Number(n))) : range;
@@ -376,10 +380,10 @@ const timesOf = (key) => {
 };
 
 // A clock time in the LOCATION's timezone, with the zone named only when the viewer isn't in it.
-function clock(iso, tz, he) {
+function clock(iso, tz, lang) {
     const opts = { hour: 'numeric', minute: '2-digit', timeZone: tz || undefined };
     if (tz && tz !== Intl.DateTimeFormat().resolvedOptions().timeZone) opts.timeZoneName = 'short';
-    return new Intl.DateTimeFormat(he ? 'he-IL' : 'en-US', opts).format(new Date(iso));
+    return new Intl.DateTimeFormat(intlLocale(lang), opts).format(new Date(iso));
 }
 
 // What the evening / morning at `key` is measured by, if its time is known.
@@ -395,17 +399,17 @@ function momentAt(at, key) {
 
 // One Begins / Ends row: the clock time when it's known, otherwise the words.
 function boundaryRow(slot, label, part, eventKey, f) {
-    const { T, he } = state.ctx;
+    const { T, lang } = state.ctx;
     const m = momentAt(part.at, part.key);
     if (!m) return slotRow(slot, label, T[part.at], h('small', { text: f.short(part.key) }));
     const note = part.key === eventKey ? T.at[m.name] : `${T.at[m.name]} · ${f.short(part.key)}`;
-    return slotRow(slot, label, clock(m.iso, m.tz, he), h('small', { text: note }));
+    return slotRow(slot, label, clock(m.iso, m.tz, lang), h('small', { text: note }));
 }
 
 // Begins / Ends (and an eve's own candle lighting): a row per moment.
 function timeRows(ev, allEvents) {
-    const { T, he } = state.ctx;
-    const f = formats(he);
+    const { T, lang } = state.ctx;
+    const f = formats(lang);
     const rows = [];
     const span = observance(ev, allEvents);
     if (span) {
@@ -414,7 +418,7 @@ function timeRows(ev, allEvents) {
         }
     }
     const eve = isErev(ev) ? timesOf(ev.key)?.candles : null;
-    if (eve) rows.push(slotRow('candles', T.candleLighting, clock(eve, timesOf(ev.key).tz, he)));
+    if (eve) rows.push(slotRow('candles', T.candleLighting, clock(eve, timesOf(ev.key).tz, lang)));
     if (timeKeys(ev, allEvents).some((k) => timesOf(k))) rows.push(whereRow());
     return rows;
 }
@@ -436,8 +440,8 @@ function timezoneLabel(timezone, lang) {
 
 // "Times for Brooklyn, NY" -- which location the clock times above belong to.
 function whereRow() {
-    const { T, location, he } = state.ctx;
-    const place = location.label || timezoneLabel(location.timezone, he ? 'he' : 'en')
+    const { T, location, lang } = state.ctx;
+    const place = location.label || timezoneLabel(location.timezone, lang)
         || `${location.lat.toFixed(2)}, ${location.lon.toFixed(2)}`;
     const el = h('div', { class: 'cal-detail__row cal-detail__row--where' }, h('p', { class: 'cal-detail__where', text: `${T.timesFor} ${place}` }));
     el.dataset.slot = 'where';
@@ -474,14 +478,14 @@ async function upgradeToClockTimes(ev) {
 }
 
 function eventNodes(ev) {
-    const { he, allEvents } = state.ctx;
-    const f = formats(he);
+    const { lang, allEvents } = state.ctx;
+    const f = formats(lang);
     const d = ev.detail || {};
     const rows = [dateRow(ev, d, f), ...timeRows(ev, allEvents), ...readingRows(d.leyning)];
 
     const nodes = [
         h('div', { class: 'cal-detail__head' },
-            h('h2', { class: 'cal-detail__title', id: 'calDetailTitle', text: cleanTitle(ev.title) }),
+            h('h2', { class: 'cal-detail__title', id: 'calDetailTitle', text: shownTitle(ev) }),
             d.hebrew ? h('p', { class: 'cal-detail__hebrew', lang: 'he', text: d.hebrew }) : null,
             // What the day is comes first, as on Hebcal's own pages: the times below are
             // reference, and never push this out of the first screenful.
@@ -497,9 +501,12 @@ function eventNodes(ev) {
 // Hebcal's own hdate is English ("1 Tishrei 5787"), which an RTL row would reorder:
 // the Hebrew UI shows the Hebrew-calendar date in Hebrew instead.
 function dateRow(ev, d, f) {
-    const { T, he } = state.ctx;
-    const hdate = he ? (f.hebrew(ev.key) || d.hdate) : (d.hdate || f.hebrew(ev.key));
-    const dir = he && !f.hebrew(ev.key) ? 'ltr' : null;
+    const { T, lang } = state.ctx;
+    // Intl writes the Hebrew date in the reader's language; Hebcal's own
+    // line is English, so it only comes first for English.
+    const ownFirst = lang !== 'en';
+    const hdate = ownFirst ? (f.hebrew(ev.key) || d.hdate) : (d.hdate || f.hebrew(ev.key));
+    const dir = ownFirst && !f.hebrew(ev.key) ? 'ltr' : null;
     return row(T.date, f.long(ev.key), hdate ? h('small', { text: hdate, dir }) : null);
 }
 
@@ -528,20 +535,20 @@ function icon(svg) {
 }
 
 function dayNodes() {
-    const { T, he, events, dateKey } = state.ctx;
-    const f = formats(he);
+    const { T, lang, events, dateKey } = state.ctx;
+    const f = formats(lang);
     const list = events.length
         ? h('ul', { class: 'cal-detail__group' }, events.map((ev) => h('li', {},
             h('button', { type: 'button', class: 'cal-detail__item', onclick: () => showEvent(ev, { swap: true }) },
                 h('span', { class: `cal-detail__dot cal-cat-${ev.category || 'default'}`, 'aria-hidden': 'true' }),
-                h('span', { class: 'cal-detail__item-title', text: cleanTitle(ev.title) }),
+                h('span', { class: 'cal-detail__item-title', text: shownTitle(ev) }),
                 icon(CARET_RIGHT)))))
         : h('div', { class: 'cal-detail__group' }, h('p', { class: 'cal-detail__empty', text: T.empty }));
     return [
         h('div', { class: 'cal-detail__head' },
             h('h2', { class: 'cal-detail__title', id: 'calDetailTitle', text: f.short(dateKey) }),
             // The Hebrew-calendar date is in the UI language, so it must not claim `he`.
-            f.hebrew(dateKey) ? h('p', { class: 'cal-detail__hebrew', lang: he ? 'he' : 'en', text: f.hebrew(dateKey) }) : null),
+            f.hebrew(dateKey) ? h('p', { class: 'cal-detail__hebrew', lang, text: f.hebrew(dateKey) }) : null),
         list,
     ];
 }
@@ -554,7 +561,7 @@ function setChrome({ kind, cat, back }) {
         backBtn.replaceChildren();
         backBtn.insertAdjacentHTML('afterbegin', CARET_LEFT);
         backBtn.append(state.ctx.T.back);
-        backBtn.setAttribute('aria-label', `${state.ctx.T.back}: ${formats(state.ctx.he).short(state.ctx.dateKey)}`);
+        backBtn.setAttribute('aria-label', `${state.ctx.T.back}: ${formats(state.ctx.lang).short(state.ctx.dateKey)}`);
     }
 }
 
@@ -851,14 +858,15 @@ function attachDrag() {
  * @param {object[]} o.events     that day's events: { key, title, category, detail }
  * @param {object[]} o.allEvents  every loaded event (used to find a holiday's full span)
  * @param {object}  [o.event]     open straight to this event (an event chip was tapped)
- * @param {boolean} [o.he]        Hebrew UI
+ * @param {string}  [o.lang]      the site language on screen ('en', 'he', 'fr', ...)
+ * @param {(title: string) => string} [o.titleName]  an event title in that language
  * @param {{lat:number, lon:number, label?:string, timezone?:string}|null} [o.location]
  *        the zmanim location: with it the card shows clock times, without it just "Sundown" etc.
  * @param {(ref: string) => void} [o.openText]  open a reading ("Numbers 29:1-6") in the app's reader;
  *        without it the readings are plain text
- * @param {(book: string) => string} [o.bookName]  a book's name in Hebrew, for the Hebrew UI
+ * @param {(book: string) => string} [o.bookName]  a book's name in that language
  */
-function open({ anchor, dateKey, events = [], allEvents = events, event = null, he = false, location = null, openText = null, bookName = null }) {
+function open({ anchor, dateKey, events = [], allEvents = events, event = null, lang = 'en', location = null, openText = null, bookName = null, titleName = null }) {
     if (!bind()) return;
     if (state.open) { state.token += 1; finish(); }
     state.token += 1;
@@ -866,10 +874,11 @@ function open({ anchor, dateKey, events = [], allEvents = events, event = null, 
     state.mode = window.matchMedia(SHEET_QUERY).matches ? 'sheet' : 'popover';
     state.anchor = anchor;
     state.prevFocus = document.activeElement;
-    state.ctx = { he, T: STR[he ? 'he' : 'en'], events, allEvents, dateKey, location, openText, bookName };
+    const he = lang === 'he';
+    state.ctx = { he, lang, T: strings(lang), events, allEvents, dateKey, location, openText, bookName, titleName };
     dialog.dataset.mode = state.mode;
-    panel.dir = he ? 'rtl' : 'ltr';
-    panel.lang = he ? 'he' : 'en';
+    panel.dir = window.ShelahI18n.direction(lang);
+    panel.lang = lang;
     closeBtn.setAttribute('aria-label', state.ctx.T.close);
     panel.style.left = ''; panel.style.top = '';
 

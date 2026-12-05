@@ -17,6 +17,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadEsmModule } = require('./helpers/esm_harness');
+const { createTranslator } = require('../static/js/i18n.js');
+const { catalog } = require('./helpers/i18n');
 
 const MODULE_PATH = 'static/js/calendar-detail.js';
 const SHEET_QUERY = '(max-width: 767px)';
@@ -204,6 +206,7 @@ const shared = (async () => {
         addEventListener() {},
         matchMedia: (query) => ({ matches: query === SHEET_QUERY ? config.sheet : false, addEventListener() {} }),
         get ShelahHebrewRef() { return config.hebrewRef; },
+        ShelahI18n: createTranslator(catalog),
     };
     const fetch = async (url) => {
         fetchCalls.push(url);
@@ -346,9 +349,18 @@ test('a same-book continuation keeps the previous book; chapter-spanning ranges 
     ]);
 });
 
+test('another language takes its own words and the caller\'s book and title names', async () => {
+    const { api, scroll } = await loadCard();
+    openRoshHashana(api, { lang: 'fr', openText: () => {}, bookName: (book) => `${book}-fr`, titleName: (title) => `${title} (fr)` });
+
+    const read = createTranslator(catalog).translate('fr', 'calendar_detail.read');
+    assert.equal(scroll.querySelector('.cal-detail__ref').getAttribute('aria-label'), `${read}: Genesis-fr 21:1-34`);
+    assert.equal(scroll.querySelector('.cal-detail__title').textContent, 'Rosh Hashana 5787 (fr)');
+});
+
 test('the Hebrew UI names the book in Hebrew and writes the numbers as Hebrew numerals', async () => {
     const { api, scroll } = await loadCard({ hebrewRef: { hebrewNumeral: (n) => `[${n}]` } });
-    openRoshHashana(api, { he: true, openText: () => {}, bookName: (book) => `${book}-he` });
+    openRoshHashana(api, { lang: 'he', openText: () => {}, bookName: (book) => `${book}-he` });
 
     assert.equal(scroll.querySelector('.cal-detail__ref').getAttribute('aria-label'), 'קרא: Genesis-he [21]:[1]-[34]');
 });

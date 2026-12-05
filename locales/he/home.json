@@ -233,5 +233,13 @@
   "aria_dismiss_conversation": "סגור שיחה",
   "placeholder_ask_shelah_about_any_topic": "שאל את ש'אלה על כל נושא, הלכה או מנהג...",
   "placeholder_e_g_jerusalem_new_york": "לדוגמה: ירושלים, ניו יורק",
-  "placeholder_filter_topics_or_texts": "סנן נושאים או טקסטים..."
+  "placeholder_filter_topics_or_texts": "סנן נושאים או טקסטים...",
+  "aria_search_texts": "חיפוש טקסטים",
+  "aria_daily_pulse": "סקירה יומית",
+  "powered_by_ai": "מופעל בבינה מלאכותית",
+  "aria_close_calendar": "סגירת לוח השנה",
+  "tab_home": "בית",
+  "tab_search": "חיפוש",
+  "tab_library": "ספרייה",
+  "tab_daily": "יומי"
 }

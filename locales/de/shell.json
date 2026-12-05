@@ -173,5 +173,10 @@
   "privacy_failed_categories": "(fehlgeschlagene Kategorien: {categories})",
   "privacy_signin_deletion_failed": "(Löschen der Anmeldung fehlgeschlagen)",
   "privacy_deleting_account": "Dein Konto wird gelöscht …",
-  "privacy_delete_incomplete": "Das Löschen wurde nicht vollständig abgeschlossen: {message}. Es können noch Daten übrig sein – bitte versuch es noch einmal oder schreib uns eine E-Mail."
+  "privacy_delete_incomplete": "Das Löschen wurde nicht vollständig abgeschlossen: {message}. Es können noch Daten übrig sein – bitte versuch es noch einmal oder schreib uns eine E-Mail.",
+  "calendar_today": "Heute",
+  "calendar_previous_month": "Vorheriger Monat",
+  "calendar_next_month": "Nächster Monat",
+  "calendar_go_to_today": "Zu heute springen",
+  "search_by_city": "Nach Stadt suchen"
 }

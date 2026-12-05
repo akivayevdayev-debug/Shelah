@@ -45,6 +45,7 @@ export function createSiddur({ fetchImpl = globalThis.fetch, deps, storage = glo
 
     const t = (key, values) => deps.t(key, values);
     const isHebrew = () => Boolean(deps.isHebrewMode());
+    reader.setNameLookup(deps.localName);
 
     async function fetchJson(url) {
         const response = await fetchImpl(url);
@@ -177,7 +178,7 @@ export function createSiddur({ fetchImpl = globalThis.fetch, deps, storage = glo
         link.hidden = false;
         link.href = reader.sitePath(toc.rite.slug, where.service.slug, section.slug);
         link.dataset.siddurSection = section.slug;
-        link.textContent = t("siddur.continue_section", { section: isHebrew() ? section.title.he : section.title.en });
+        link.textContent = t("siddur.continue_section", { section: isHebrew() ? section.title.he : reader.localName(section.title.en) });
     }
 
     // Loads what the page `value` names ("<rite>[/<service>[/<section>]]")

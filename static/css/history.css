@@ -227,7 +227,7 @@ body.theme-dark {
 }
 
 .history-row-del:active {
-    transform: scale(0.94);
+    transform: scale(0.97);
 }
 
 .history-row-confirm {
@@ -386,7 +386,7 @@ body.theme-dark {
     border-radius: var(--radius-sm);
     font-size: var(--text-xs);
     font-weight: 600;
-    color: var(--accent-primary);
+    color: var(--ink-link);
     text-decoration: none;
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
 }

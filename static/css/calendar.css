@@ -987,7 +987,8 @@ html.rtl .fc .fc-daygrid-day {
     white-space: nowrap;
 }
 #calendarModal .cal-cell-hebrew:lang(he) { font-family: var(--font-hebrew); font-size: 0.8125rem; }
-#calendarModal .fc-day-other .cal-cell-hebrew { opacity: 0.75; }
+/* No extra fade on days outside the month: at 0.75 the 12px Hebrew date fell
+   to ~3:1. The cell itself already reads as out-of-month. */
 
 /* ── Event chips ─────────────────────────────────────────────────── */
 #calendarModal .fc-event {

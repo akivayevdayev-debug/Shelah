@@ -657,7 +657,8 @@ test('tapping a day picks it, writes it to the URL, and opens its card', async (
         assert.equal(opened.dateKey, '2026-10-10');
         assert.deepEqual(opened.events.map((item) => item.title), ['Parashat Bereshit']);
         assert.equal(opened.event, null);
-        assert.equal(opened.he, false);
+        assert.equal(opened.lang, 'en');
+        assert.equal(typeof opened.titleName, 'function');
         assert.equal(opened.location, null);
         assert.equal(typeof opened.openText, 'function');
         assert.equal(typeof opened.bookName, 'function');
@@ -696,7 +697,7 @@ test('the card shows the zmanim location when the panel has one, and Hebrew name
         call(page, 'openCalendarDetail', anchor, '2026-10-10');
         const [, opened] = page.detail.at(-1);
         assert.deepEqual(plain(opened.location), { lat: 31.7, lon: 35.2 });
-        assert.equal(opened.he, true);
+        assert.equal(opened.lang, 'he');
         assert.equal(opened.bookName('Genesis'), 'בראשית');
     } finally {
         page.close();

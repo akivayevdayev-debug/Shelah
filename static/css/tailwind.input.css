@@ -30,11 +30,17 @@
 @plugin "@tailwindcss/typography";
 
 /*
-  v4 only applies hover: styles on devices that can hover. The rest of the
-  app's CSS uses plain :hover, so keep that for hover: too instead of
-  changing how touch screens behave.
+  hover: utilities only fire with a mouse or trackpad, like the rest of the
+  app's CSS (every plain :hover rule sits in this same media query), so a tap
+  on a phone never leaves a button stuck in its hover colour.
 */
-@custom-variant hover (&:hover);
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
 
 @theme reference inline {
   --font-sans: "Hanken Grotesk", "Hanken Grotesk Fallback", system-ui, sans-serif;

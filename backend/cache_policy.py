@@ -45,6 +45,7 @@ _IMMUTABLE_EXACT = {
     "/api/library/leaf-refs",
     "/api/library/popular",
     "/api/texts-index",
+    "/api/i18n/names",  # a pure function of ?lang=&v= (v changes with every edit to a names catalog)
 }
 _IMMUTABLE_PREFIXES = (
     "/api/text/",        # by-ref text + /links + /graph (commentary/source graph)

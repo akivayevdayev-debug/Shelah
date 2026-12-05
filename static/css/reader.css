@@ -390,7 +390,7 @@ body.theme-dark .reader-haftarah-heading {
 }
 
 .community-link {
-    color: var(--accent-primary);
+    color: var(--ink-link);
     text-decoration: underline;
     text-underline-offset: 2px;
     transition: color var(--motion-dur-fast) var(--motion-ease-out);
@@ -398,7 +398,7 @@ body.theme-dark .reader-haftarah-heading {
 
 @media (hover: hover) and (pointer: fine) {
     .community-link:hover {
-        color: var(--accent-primary-hover);
+        color: var(--ink-link-hover);
     }
 }
 

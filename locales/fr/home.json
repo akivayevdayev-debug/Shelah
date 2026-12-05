@@ -233,5 +233,13 @@
   "aria_dismiss_conversation": "Ignorer la conversation",
   "placeholder_ask_shelah_about_any_topic": "Demandez à Sh'elah sur n'importe quel sujet, halakha ou coutume...",
   "placeholder_e_g_jerusalem_new_york": "p. ex. Jérusalem, New York...",
-  "placeholder_filter_topics_or_texts": "Filtrer les sujets ou les textes..."
+  "placeholder_filter_topics_or_texts": "Filtrer les sujets ou les textes...",
+  "aria_search_texts": "Rechercher dans les textes",
+  "aria_daily_pulse": "Le jour en bref",
+  "powered_by_ai": "Propulsé par l'IA",
+  "aria_close_calendar": "Fermer le calendrier",
+  "tab_home": "Accueil",
+  "tab_search": "Chercher",
+  "tab_library": "Textes",
+  "tab_daily": "Du jour"
 }

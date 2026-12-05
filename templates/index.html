@@ -357,7 +357,7 @@
 
 <body class="library-shell bg-slate-50 font-sans text-slate-900 h-screen overflow-hidden flex flex-col">
     <!-- Skip-to-content link (keyboard accessibility) -->
-    <a href="#mainContainer" class="skip-to-content">Skip to main content</a>
+    <a href="#mainContainer" class="skip-to-content" {{ lang_attrs('common.skip_to_main_content') }}>{{ _('common.skip_to_main_content') }}</a>
 
     <!-- Privacy-respecting analytics consent banner. Shown from the first frame;
          hidden by the head script (html[data-consent-set]) when a choice is
@@ -412,7 +412,7 @@
                     class="topbar-search-wrap relative z-40 order-3 w-full lg:order-0 lg:w-auto flex-1 max-w-4xl flex items-center justify-center gap-2 min-w-0">
                     <div class="w-full min-w-0">
                         <!-- Search Form -->
-                        <form id="searchForm" role="search" aria-label="Search texts" class="w-full relative min-w-0">
+                        <form id="searchForm" role="search" aria-label="{{ _('home.aria_search_texts') }}" {{ aria_attrs('home.aria_search_texts') }} class="w-full relative min-w-0">
                             <!-- Decorative loading halo: a gold-and-blue gradient that orbits
                                  the bar while body.search-loading is set (static/css/ai.css).
                                  Absolutely positioned with a negative z-index, so it never
@@ -431,7 +431,7 @@
                                      own transform without the two fighting over
                                      #searchIcon's own translateY(-50%) centering. -->
                                 <span class="search-icon-glass">{{ phosphor('magnifying-glass', size=20, class='h-5 w-5') }}</span>
-                                <span class="ai-hint-icon search-ai-sparkle" title="Powered by AI">{{ phosphor('sparkle', size=15, class='h-[15px] w-[15px]') }}</span>
+                                <span class="ai-hint-icon search-ai-sparkle" title="{{ _('home.powered_by_ai') }}" aria-label="{{ _('home.powered_by_ai') }}" {{ aria_attrs('home.powered_by_ai') }}>{{ phosphor('sparkle', size=15, class='h-[15px] w-[15px]') }}</span>
                             </div>
                             <!-- On-screen Hebrew/English keyboard (static/js/hebrew-keyboard.js):
                                  the button sits just inside the bar beside the search icon;
@@ -446,7 +446,7 @@
                                  Enter in #searchInput (see the form's 'submit' listener), but
                                  the form previously had no focusable/activatable submit
                                  element at all, which some assistive tech relies on. -->
-                            <button type="submit" class="sr-only">Search</button>
+                            <button type="submit" class="sr-only" {{ lang_attrs('home.search') }}>{{ _('home.search') }}</button>
 
                             <div id="hebrewKeyboard" class="hebrew-kbd hidden" role="group" aria-label="Hebrew keyboard"></div>
                             <div id="searchSuggestions" role="listbox" aria-label="Search suggestions"
@@ -1276,7 +1276,7 @@
                 <div class="home-main-layout grid grid-cols-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] gap-10">
                     <section>
                         <p class="home-section-label mb-5" {{ lang_attrs('home.library') }}>{{ _('home.library') }}</p>
-                        <div class="space-y-6">
+                        <div class="home-library-list space-y-6">
                             <button type="button" data-onclick="openLibraryCategory" data-onclick-arg="tanakh"
                                 class="home-library-link home-link-tanakh text-start w-full">
                                 <span class="home-library-title" {{ lang_attrs('home.tanakh') }}>{{ _('home.tanakh') }}</span>
@@ -1328,7 +1328,7 @@
                         </div>
                     </section>
 
-                    <aside id="dailyPulseColumn" class="space-y-8" aria-label="Daily pulse">
+                    <aside id="dailyPulseColumn" class="space-y-8" aria-label="{{ _('home.aria_daily_pulse') }}" {{ aria_attrs('home.aria_daily_pulse') }}>
                         <section class="home-today-section relative">
                             <h2 class="home-section-label flex justify-between items-center mb-3">
                                 <span {{ lang_attrs('home.zmanim') }}>{{ _('home.zmanim') }}</span>
@@ -1354,7 +1354,7 @@
                                 <p class="text-[11px] font-bold uppercase tracking-widest text-[#566175] mb-2"
                                     {{ lang_attrs('home.search_by_city') }}>{{ _('home.search_by_city') }}</p>
                                 <div class="flex gap-2">
-                                    <input id="citySearchInput" type="text" aria-label="Search by city" placeholder="{{ _('home.placeholder_e_g_jerusalem_new_york') }}"
+                                    <input id="citySearchInput" type="text" aria-label="{{ _('home.search_by_city') }}" {{ aria_attrs('home.search_by_city') }} placeholder="{{ _('home.placeholder_e_g_jerusalem_new_york') }}"
                                         role="combobox" aria-autocomplete="both" aria-expanded="false"
                                         aria-controls="citySuggestList" autocomplete="off" spellcheck="false"
                                         class="flex-1 text-sm px-3 py-1.5 rounded-lg border border-[#d7cebc] bg-white focus:outline-hidden focus:border-[#a09060] focus:ring-2 focus:ring-[#d9cdb8]/50"
@@ -1679,22 +1679,22 @@
              which would erase the icon if it sat on the button. -->
         <button type="button" class="mobile-tab-btn" data-mobile-tab="home">
             <span class="mobile-tab-btn__icon">{{ phosphor('house', size=20) }}</span>
-            <span class="mobile-tab-btn__label" {{ lang_attrs('home.home') }}>{{ _('home.home') }}</span>
+            <span class="mobile-tab-btn__label" {{ lang_attrs('home.tab_home') }}>{{ _('home.tab_home') }}</span>
         </button>
         <button type="button" class="mobile-tab-btn mobile-tab-btn-ai" data-mobile-tab="search">
             <span class="mobile-tab-btn__icon">
                 {{ phosphor('magnifying-glass', size=20) }}
-                <span class="ai-hint-icon mobile-tab-btn__ai" aria-hidden="true" title="Powered by AI">{{ phosphor('sparkle', size=10) }}</span>
+                <span class="ai-hint-icon mobile-tab-btn__ai" aria-hidden="true" title="{{ _('home.powered_by_ai') }}" {{ aria_attrs('home.powered_by_ai') }}>{{ phosphor('sparkle', size=10) }}</span>
             </span>
-            <span class="mobile-tab-btn__label" {{ lang_attrs('home.search') }}>{{ _('home.search') }}</span>
+            <span class="mobile-tab-btn__label" {{ lang_attrs('home.tab_search') }}>{{ _('home.tab_search') }}</span>
         </button>
         <button type="button" class="mobile-tab-btn" data-mobile-tab="library">
             <span class="mobile-tab-btn__icon">{{ phosphor('book-open', size=20) }}</span>
-            <span class="mobile-tab-btn__label" {{ lang_attrs('home.library') }}>{{ _('home.library') }}</span>
+            <span class="mobile-tab-btn__label" {{ lang_attrs('home.tab_library') }}>{{ _('home.tab_library') }}</span>
         </button>
         <button type="button" class="mobile-tab-btn" data-mobile-tab="daily">
             <span class="mobile-tab-btn__icon">{{ phosphor('sun', size=20) }}</span>
-            <span class="mobile-tab-btn__label" {{ lang_attrs('home.daily') }}>{{ _('home.daily') }}</span>
+            <span class="mobile-tab-btn__label" {{ lang_attrs('home.tab_daily') }}>{{ _('home.tab_daily') }}</span>
         </button>
     </nav>
 
@@ -1743,7 +1743,7 @@
                 <div class="flex items-center">
                     <button data-onclick="closeCalendarModal" type="button"
                         class="w-8 h-8 flex items-center justify-center rounded-full border border-[#c8b88a] bg-white/70 hover:bg-white text-[#566175] hover:text-[#1f3f63] transition"
-                        aria-label="Close calendar">
+                        aria-label="{{ _('home.aria_close_calendar') }}" {{ aria_attrs('home.aria_close_calendar') }}>
                         <span class="contents" aria-hidden="true">{{ phosphor('x', size=16) }}</span>
                     </button>
                 </div>

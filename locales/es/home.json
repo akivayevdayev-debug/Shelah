@@ -142,7 +142,7 @@
   "search_by_city": "Buscar por ciudad",
   "seder_moed": "Seder Moed",
   "seder_nashim": "Seder Nashim",
-  "seder_nezikin": "Seder Nezikin",
+  "seder_nezikin": "Seder Nezikín",
   "seder_zeraim": "Seder Zeraim",
   "sefardic": "Sefaradí",
   "selected_day": "Día seleccionado",
@@ -233,5 +233,13 @@
   "aria_dismiss_conversation": "Descartar conversación",
   "placeholder_ask_shelah_about_any_topic": "Pregúntale a Sh'elah sobre cualquier tema, halajá o costumbre...",
   "placeholder_e_g_jerusalem_new_york": "p. ej. Jerusalén, Nueva York...",
-  "placeholder_filter_topics_or_texts": "Filtrar temas o textos..."
+  "placeholder_filter_topics_or_texts": "Filtrar temas o textos...",
+  "aria_search_texts": "Buscar textos",
+  "aria_daily_pulse": "Pulso diario",
+  "powered_by_ai": "Con tecnología de IA",
+  "aria_close_calendar": "Cerrar calendario",
+  "tab_home": "Inicio",
+  "tab_search": "Buscar",
+  "tab_library": "Textos",
+  "tab_daily": "Diario"
 }

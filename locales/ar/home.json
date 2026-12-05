@@ -233,5 +233,13 @@
   "aria_dismiss_conversation": "تجاهل المحادثة",
   "placeholder_ask_shelah_about_any_topic": "اسأل Sh'elah عن أي موضوع أو هالاخا أو عُرف...",
   "placeholder_e_g_jerusalem_new_york": "مثال: القدس، نيويورك...",
-  "placeholder_filter_topics_or_texts": "تصفية المواضيع أو النصوص..."
+  "placeholder_filter_topics_or_texts": "تصفية المواضيع أو النصوص...",
+  "aria_search_texts": "البحث في النصوص",
+  "aria_daily_pulse": "نبض اليوم: أوقات الصلاة والدراسة اليومية",
+  "powered_by_ai": "مدعوم بالذكاء الاصطناعي",
+  "aria_close_calendar": "إغلاق التقويم",
+  "tab_home": "الرئيسية",
+  "tab_search": "بحث",
+  "tab_library": "المكتبة",
+  "tab_daily": "يومي"
 }

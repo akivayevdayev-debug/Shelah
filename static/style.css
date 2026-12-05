@@ -548,6 +548,15 @@ html {
     line-height: 1;
 }
 
+/* Desktop: the 10px tagline under the wordmark was below comfortable reading
+   size on a 56px bar; 11px reads. Phones keep 10px, where every pixel of the
+   bar's width is spoken for. (Two classes beat Tailwind's text-[10px].) */
+@media (min-width: 1024px) {
+    .topbar-brand .topbar-brand-subtitle {
+        font-size: 0.6875rem;
+    }
+}
+
 #userProfileMenuContainer {
     position: relative;
     z-index: 130;
@@ -1803,6 +1812,16 @@ html[dir="rtl"] .search-kbd-btn {
     padding-inline-start: 1.7rem;
 }
 
+/* Stacked layouts (Hebrew over English, or one language) keep a book-like
+   measure: about 68 characters of English at any text size, centered, so a
+   tablet's full width no longer gives 85-character lines. Side-by-side
+   keeps the full width it needs for two columns. */
+#reader .reader-interleaved-row,
+#reader .reader-single-row {
+    max-inline-size: calc(var(--reader-font-size) * 34);
+    margin-inline: auto;
+}
+
 #reader .reader-side-row .reader-text-he {
     padding-inline-end: 0.35rem;
 }
@@ -2721,9 +2740,11 @@ html.theme-dark::-webkit-scrollbar-thumb,
     }
 }
 
-.sidebar-show-tab:hover {
-    opacity: 1;
-    /* The raised shadow is a fading layer (ai.css, audit M-9). */
+@media (hover: hover) and (pointer: fine) {
+    .sidebar-show-tab:hover {
+        opacity: 1;
+        /* The raised shadow is a fading layer (ai.css, audit M-9). */
+    }
 }
 
 html.rtl #leftSidebar {
@@ -2818,6 +2839,12 @@ html.rtl #readerTopBar .reader-topbar-settings-label {
 #reader .source-en {
     font-size: var(--reader-font-size);
     line-height: var(--reader-line-height);
+}
+
+/* Latin text needs less leading than pointed Hebrew: at the shared 1.8 the
+   English read double-spaced beside it. The slider still moves both. */
+#reader .source-en {
+    line-height: calc(var(--reader-line-height) - 0.2);
 }
 
 #reader .source-he {
@@ -2924,9 +2951,14 @@ html.rtl #readerTopBar .reader-topbar-settings-label {
     opacity: 0.8;
 }
 
-.reader-topbar-library-track:hover,
 .reader-topbar-library-track:focus-visible {
     opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .reader-topbar-library-track:hover {
+        opacity: 1;
+    }
 }
 
 #readerPrevTopBarBtn {
@@ -2971,7 +3003,12 @@ html.rtl #readerTopBar .reader-topbar-settings-label {
     justify-content: center;
     padding: 0.25rem 0.4rem;
     cursor: pointer;
-    transition: none;
+    /* A quiet rounded wash on hover and a 0.97 press, like every other
+       control; the box keeps its 44px hit area. */
+    border-radius: var(--radius-md, 10px);
+    transition: transform var(--motion-dur-fast) var(--motion-ease-out),
+        background-color var(--motion-dur-fast) var(--motion-ease-out),
+        color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 .reader-topbar-icon-btn:focus-visible {
@@ -2983,14 +3020,14 @@ html.rtl #readerTopBar .reader-topbar-settings-label {
 /* Hover only where there is a real pointer: on touch it sticks after a tap. */
 @media (hover: hover) and (pointer: fine) {
     .reader-topbar-icon-btn:hover {
-        background: transparent;
+        background: color-mix(in srgb, var(--control-text-strong) 8%, transparent);
         border-color: transparent;
         color: var(--control-text-strong);
     }
 }
 
 .reader-topbar-icon-btn:active {
-    transform: none;
+    transform: scale(0.97);
 }
 
 .reader-topbar-icon-btn:focus-visible {
@@ -3413,6 +3450,23 @@ body.mobile-panel-open {
     }
 }
 
+/* Tablet (768-1279px): the home page is one column until xl, so the library
+   list sat in a 360px strip with the right half of the screen empty. Two
+   columns use the width; from xl the side column takes over again. */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+    .home-library-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--sp-6) var(--sp-8);
+    }
+
+    /* Out-ranks Tailwind's .space-y-6 child margins (loaded later), which
+       otherwise push every second-column entry down a row-gap. */
+    .home-main-layout .home-library-list.space-y-6 > * {
+        margin-block: 0;
+    }
+}
+
 /* ═══════════════════════════════════════════════════════════════════ */
 /* HOMEPAGE TYPOGRAPHY-ONLY REDESIGN */
 /* ═══════════════════════════════════════════════════════════════════ */
@@ -3662,7 +3716,7 @@ html.rtl .home-calendar-btn__caret {
 }
 
 #nextZmanBadge span span {
-    color: var(--accent-primary);
+    color: var(--ink-link);
 }
 
 .home-daily-link {
@@ -3843,7 +3897,10 @@ html.rtl .home-calendar-btn__caret {
         background: transparent;
         font-size: var(--text-xs);
         font-weight: 700;
-        letter-spacing: 0.08em;
+        /* Tracked a little less than other small caps: the tab labels are
+           short words in every language (home.tab_*), and wider tracking cut
+           the longer ones off on a 320px phone. */
+        letter-spacing: 0.03em;
         line-height: 1;
         text-transform: uppercase;
         color: #645a49;
@@ -3927,6 +3984,15 @@ html.rtl .home-calendar-btn__caret {
        loaded after this sheet, would win a single-class tie.) */
     @media (max-width: 359px) {
         .topbar-brand .topbar-brand-subtitle {
+            display: none;
+        }
+    }
+
+    /* Below 480px the other languages' longer labels ("Se connecter",
+       "Encyclopédie de la Torah") wrapped the controls onto a second row,
+       a 30px taller sticky bar. The subtitle goes first. */
+    @media (max-width: 479px) {
+        html:not([lang="en"]):not([lang="he"]) .topbar-brand .topbar-brand-subtitle {
             display: none;
         }
     }
@@ -4019,7 +4085,9 @@ html.rtl .home-calendar-btn__caret {
         width: auto;
         max-width: 24rem;
         margin-inline: auto;
-        max-height: min(70dvh, 32rem);
+        /* Tall enough on a phone to show the switches below the sliders
+           without scrolling, still clear of the bottom tab bar. */
+        max-height: min(76dvh, 40rem);
     }
 
     #mainContainer {
@@ -4840,12 +4908,12 @@ html.theme-dark,
    remaps above can't match, so they'd stay literal navy on the dark modal
    surface with poor contrast. */
 :is([data-theme="dark"], body.theme-dark) #legalModal a[class*="text-[#1f3f63]"] {
-    color: var(--accent-primary);
+    color: var(--ink-link);
 }
 
 @media (hover: hover) and (pointer: fine) {
     :is([data-theme="dark"], body.theme-dark) #legalModal a[class*="text-[#1f3f63]"]:hover {
-        color: var(--accent-primary-hover);
+        color: var(--ink-link-hover);
     }
 }
 
@@ -6306,7 +6374,7 @@ body.theme-dark #analyticsConsentAccept {
    `scale` property composes with any `transform` a control already has
    (centring translates, hover lifts), so pressing never knocks one out.
    Controls that tune their own :active (top-bar buttons, bottom tabs,
-   the reader's deliberately static icon row) keep theirs. */
+   the reader's icon row) keep theirs. */
 .library-shell :is(button, [role="button"], summary):where(:not(:disabled, [aria-disabled="true"], .reader-topbar-icon-btn, .topbar-flat-btn, .topbar-brand, .mobile-tab-btn, #topbarAskBtn, #legalAcceptBtn, .answer-feedback-btn)):where(:not(:is(#convPanel, #convPip, #mobileSearchTray, #aiDiscoveryTip) *)):active {
     scale: var(--press-scale, 0.97);
 }

@@ -173,5 +173,10 @@
   "privacy_failed_categories": "(categorías con error: {categories})",
   "privacy_signin_deletion_failed": "(falló la eliminación del inicio de sesión)",
   "privacy_deleting_account": "Eliminando tu cuenta...",
-  "privacy_delete_incomplete": "La eliminación no se completó del todo: {message}. Es posible que queden algunos datos — inténtalo de nuevo o escríbenos por correo."
+  "privacy_delete_incomplete": "La eliminación no se completó del todo: {message}. Es posible que queden algunos datos — inténtalo de nuevo o escríbenos por correo.",
+  "calendar_today": "Hoy",
+  "calendar_previous_month": "Mes anterior",
+  "calendar_next_month": "Mes siguiente",
+  "calendar_go_to_today": "Ir a hoy",
+  "search_by_city": "Buscar por ciudad"
 }

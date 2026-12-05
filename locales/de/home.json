@@ -14,7 +14,7 @@
   "anyone_with_the_link_can_still": "Jeder mit dem Link kann diesen Chat weiter lesen, bis du das Teilen beendest.",
   "appearance_light": "Darstellung: Hell",
   "arrow_keys_resize_the_chat_home": "Mit den Pfeiltasten änderst du die Größe des Chats. Pos1 stellt die Standardgröße wieder her.",
-  "arvit_maariv": "Arvit (Maariv)",
+  "arvit_maariv": "Arwit (Maariv)",
   "ashkenaz": "Aschkenas",
   "ashkenazi": "Aschkenasisch",
   "ask_a_question": "Frage stellen",
@@ -233,5 +233,13 @@
   "aria_dismiss_conversation": "Unterhaltung ausblenden",
   "placeholder_ask_shelah_about_any_topic": "Frag Sh'elah zu jedem Thema, jeder Halacha oder jedem Brauch …",
   "placeholder_e_g_jerusalem_new_york": "z. B. Jerusalem, New York …",
-  "placeholder_filter_topics_or_texts": "Themen oder Texte filtern …"
+  "placeholder_filter_topics_or_texts": "Themen oder Texte filtern …",
+  "aria_search_texts": "Texte durchsuchen",
+  "aria_daily_pulse": "Tagesimpuls",
+  "powered_by_ai": "Mit KI-Unterstützung",
+  "aria_close_calendar": "Kalender schließen",
+  "tab_home": "Start",
+  "tab_search": "Suchen",
+  "tab_library": "Texte",
+  "tab_daily": "Täglich"
 }

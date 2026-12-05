@@ -39,7 +39,7 @@
 
 <body class="font-sans min-h-screen overflow-x-hidden flex flex-col">
     <!-- Skip-to-content link (keyboard accessibility) -->
-    <a href="#mainContent" class="skip-to-content">Skip to main content</a>
+    <a href="#mainContent" class="skip-to-content" {{ lang_attrs('common.skip_to_main_content') }}>{{ _('common.skip_to_main_content') }}</a>
 
     <!-- TOP NAVIGATION BAR -->
     {% include 'components/legal_topbar.html' %}

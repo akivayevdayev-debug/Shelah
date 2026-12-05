@@ -161,6 +161,23 @@ test('serviceMarkup layouts: Hebrew only, English with a Hebrew fallback', async
     assert.match(english, /siddur-he" lang="he" dir="rtl">בקיץ:/);  // no English -> Hebrew
 });
 
+test('serviceMarkup: a heading reads in the page language; prayer text stays English', async () => {
+    const r = await reader();
+    r.setNameLookup((english) => ({ 'Morning Blessings': 'Bénédictions du matin' })[english]);
+    try {
+        const where = r.locate(TOC, { service: 'shacharit' });
+        const payload = { sections: [{ slug: 'amida', lines: [
+            { t: 'heading', he: 'ברכות השחר', en: 'Morning Blessings', n: 1 },
+            { t: 'prayer', he: 'שְׁמַע', en: 'Morning Blessings', n: 2 },
+        ] }] };
+        const html = r.serviceMarkup(TOC, where, payload, { layout: 'bilingual', t, escapeHtml });
+        assert.match(html, /<h3[^>]*><span class="siddur-he"[^>]*>ברכות השחר<\/span><span class="siddur-en" lang="[a-z]+" dir="auto">Bénédictions du matin<\/span><\/h3>/);
+        assert.match(html, /siddur-prayer[\s\S]*dir="ltr">Morning Blessings</);
+    } finally {
+        r.setNameLookup(null);
+    }
+});
+
 test('a one-section service has no picker; a middle service links both ways', async () => {
     const r = await reader();
     const where = r.locate(TOC, { service: 'mincha' });

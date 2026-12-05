@@ -233,5 +233,13 @@
   "aria_dismiss_conversation": "Убрать разговор",
   "placeholder_ask_shelah_about_any_topic": "Спросите Sh'elah о любой теме, галахе или обычае...",
   "placeholder_e_g_jerusalem_new_york": "Например, Иерусалим, Нью-Йорк...",
-  "placeholder_filter_topics_or_texts": "Фильтр тем или текстов..."
+  "placeholder_filter_topics_or_texts": "Фильтр тем или текстов...",
+  "aria_search_texts": "Поиск по текстам",
+  "aria_daily_pulse": "Пульс дня",
+  "powered_by_ai": "Работает на ИИ",
+  "aria_close_calendar": "Закрыть календарь",
+  "tab_home": "Главная",
+  "tab_search": "Поиск",
+  "tab_library": "Тексты",
+  "tab_daily": "Сегодня"
 }

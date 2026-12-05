@@ -1685,6 +1685,46 @@ function hasParenthetical(text) {
             'TEFILLAT HASHACHAR': 'תפילת השחר',
         };
 
+        // The language on screen when it is neither English nor Hebrew. English
+        // shows data as it arrives; Hebrew has the maps above. Every other
+        // language takes its names from locales/<code>/names.json, which
+        // static/js/i18n.js fetches when the language is shown.
+        function otherLanguage() {
+            const lang = getCurrentLanguage();
+            return lang === 'en' || lang === 'he' ? null : lang;
+        }
+
+        // `text`'s own spelling in the language on screen, or null.
+        function ownName(text, lang = otherLanguage()) {
+            return lang ? window.ShelahI18n.name(lang, text) : null;
+        }
+
+        function ownNameOr(text) {
+            const raw = String(text || '').replace(/\s+/g, ' ').trim();
+            return ownName(raw) || raw;
+        }
+
+        // A counted name template ("{count} candles"), filled, or null.
+        function ownTemplate(key, count) {
+            const tpl = ownName(key);
+            return tpl ? tpl.replaceAll('{count}', String(count)) : null;
+        }
+
+        // "Genesis 1:3" -> "Genèse 1:3": the book part of a reference in
+        // the language on screen; the numbers stay as they are.
+        function localizeReferenceOther(raw) {
+            const direct = ownName(raw);
+            if (direct) return direct;
+            for (const pattern of [TALMUD_REF_RE, CHAPTER_RANGE_REF_RE, CHAPTER_VERSE_REF_RE]) {
+                const match = pattern.exec(raw);
+                if (!match) continue;
+                const book = match[1];
+                const own = ownName(book) || ownName(normalizeChapterGridBookName(book));
+                return own ? `${own}${raw.slice(book.length)}` : raw;
+            }
+            return raw;
+        }
+
         function getHebrewStaticLabel(text) {
             const key = String(text || '').replace(/\s+/g, ' ').trim();
             if (!key) return null;
@@ -1694,7 +1734,7 @@ function hasParenthetical(text) {
         function translateStaticLabel(text) {
             const key = String(text || '').replace(/\s+/g, ' ').trim();
             if (!key) return key;
-            if (!isHebrewMode()) return key;
+            if (!isHebrewMode()) return ownNameOr(key);
             return getHebrewStaticLabel(key) || key;
         }
 
@@ -1759,7 +1799,8 @@ function hasParenthetical(text) {
 
         function localizeReferenceLabel(value) {
             const raw = String(value || '').replace(/\s+/g, ' ').trim();
-            if (!raw || !isHebrewMode()) return raw;
+            if (!raw) return raw;
+            if (!isHebrewMode()) return otherLanguage() ? localizeReferenceOther(raw) : raw;
 
             const direct = getHebrewStaticLabel(raw);
             if (direct) return direct;
@@ -1801,7 +1842,7 @@ function hasParenthetical(text) {
         function getPrayerDisplayName(name) {
             const raw = String(name || '').trim();
             if (!raw) return raw;
-            if (!isHebrewMode()) return raw;
+            if (!isHebrewMode()) return ownNameOr(raw);
 
             const direct = PRAYER_HE_MAP[raw] || getHebrewStaticLabel(raw);
             if (direct) return direct;
@@ -1815,7 +1856,8 @@ function hasParenthetical(text) {
 
         function localizeLooseHebrewPhrase(text) {
             const raw = String(text || '').replace(/\s+/g, ' ').trim();
-            if (!raw || !isHebrewMode()) return raw;
+            if (!raw) return raw;
+            if (!isHebrewMode()) return ownNameOr(raw);
 
             const direct = getHebrewStaticLabel(raw);
             if (direct) return direct;
@@ -1837,13 +1879,14 @@ function hasParenthetical(text) {
         function getCommunityDisplayName(name) {
             const raw = String(name || '').trim();
             if (!raw) return raw;
-            if (!isHebrewMode()) return raw;
+            if (!isHebrewMode()) return ownNameOr(raw);
             return COMMUNITY_HE_MAP[raw] || raw;
         }
 
         function getCommentaryAuthorDisplayName(name) {
             const raw = String(name || '').replace(/\s+/g, ' ').trim();
-            if (!raw || !isHebrewMode()) return raw;
+            if (!raw) return raw;
+            if (!isHebrewMode()) return ownNameOr(raw);
 
             const normalized = raw
                 .replaceAll(/[’']/g, "'")
@@ -1882,7 +1925,18 @@ function hasParenthetical(text) {
 
         function localizeCommentaryReferenceLabel(ref) {
             const raw = String(ref || '').replace(/\s+/g, ' ').trim();
-            if (!raw || !isHebrewMode()) return raw;
+            if (!raw) return raw;
+            if (!isHebrewMode()) {
+                if (!otherLanguage()) return raw;
+                const onMatch = COMMENTARY_ON_RE.exec(raw);
+                const tpl = onMatch && ownName('tpl_commentary_on');
+                if (tpl) {
+                    return tpl
+                        .replace('{author}', getCommentaryAuthorDisplayName(onMatch[1]))
+                        .replace('{target}', localizeReferenceOther(onMatch[2]));
+                }
+                return localizeReferenceOther(raw);
+            }
             const sefariaHeRef = commentaryRefMeta.get(raw)?.heRef;
             if (sefariaHeRef) return sefariaHeRef;
 
@@ -1961,14 +2015,35 @@ function hasParenthetical(text) {
                 return;
             }
 
-            dateEl.textContent = dateEl.dataset.en;
-            dateEl.setAttribute('dir', 'ltr');
+            dateEl.textContent = otherLanguage() ? localizeHebrewMonths(dateEl.dataset.en) : dateEl.dataset.en;
+            dateEl.setAttribute('dir', 'auto');
+        }
+
+        // "24 Kislev 5787" -> "24 кислева 5787": each English month name the
+        // header can carry, in the language on screen.
+        function localizeHebrewMonths(text) {
+            const monthMap = window.ShelahHebrewRef?.HEBREW_MONTHS || {};
+            let localized = String(text || '');
+            Object.keys(monthMap)
+                .sort((a, b) => b.length - a.length)
+                .forEach((monthEn) => {
+                    const own = ownName(monthEn);
+                    if (own) localized = localized.replace(new RegExp(String.raw`\b${monthEn}\b`, 'g'), own);
+                });
+            return localized;
         }
 
         function getShelfDisplayLabel(item) {
             const fallback = String(item?.label || item?.value || '').trim();
             if (!fallback) return fallback;
-            if (!isHebrewMode()) return fallback;
+            if (!isHebrewMode()) {
+                if (!otherLanguage()) return fallback;
+                const kind = String(item?.type || '').trim();
+                if (kind === 'prayer') return getPrayerDisplayName(fallback);
+                if (kind === 'community') return getCommunityDisplayName(fallback);
+                if (kind === 'text') return localizeCommentaryReferenceLabel(fallback);
+                return ownNameOr(fallback);
+            }
 
             const type = String(item?.type || '').trim();
             if (type === 'prayer') {
@@ -2006,13 +2081,20 @@ function hasParenthetical(text) {
 
                 const hebrewLabel = getHebrewStaticLabel(englishLabel)
                     || (lang === 'he' ? localizeLooseHebrewPhrase(englishLabel) : null);
-                if (!hebrewLabel || hebrewLabel === englishLabel) return;
+                const hasHebrew = Boolean(hebrewLabel) && hebrewLabel !== englishLabel;
+                // Another language's spelling, unless the page already
+                // carries one (lang_attrs / name_attrs).
+                const ownLabel = lang !== 'en' && lang !== 'he' && el.dataset[lang] === undefined
+                    ? window.ShelahI18n.name(lang, englishLabel)
+                    : null;
+                if (!hasHebrew && !ownLabel) return;
 
                 if (!el.dataset.en) {
                     el.dataset.en = englishLabel;
                 }
-                el.dataset.he = hebrewLabel;
-                el.textContent = lang === 'he' ? hebrewLabel : el.dataset.en;
+                if (hasHebrew) el.dataset.he = hebrewLabel;
+                if (ownLabel) el.dataset[lang] = ownLabel;
+                el.textContent = el.dataset[lang] || el.dataset.en;
             });
 
             if (settingsMenuBtn) {
@@ -2023,20 +2105,20 @@ function hasParenthetical(text) {
         }
 
         function translateCategoryToken(token) {
-            if (!isHebrewMode()) return token;
+            if (!isHebrewMode()) return ownNameOr(token);
             return CATEGORY_HE_MAP[token] || token;
         }
 
         function translateCategoryPath(path) {
             const text = String(path || '').trim();
-            if (!text || !isHebrewMode()) return text;
+            if (!text || (!isHebrewMode() && !otherLanguage())) return text;
             const parts = text.split(/[>›]/).map(part => part.trim()).filter(Boolean);
             if (!parts.length) return translateCategoryToken(text);
             return parts.map(translateCategoryToken).join(' › ');
         }
 
         function translateSuggestionSubtitle(subtitle, type) {
-            if (!isHebrewMode()) return subtitle || '';
+            if (!isHebrewMode()) return otherLanguage() ? (ownName(subtitle) || translateCategoryPath(subtitle || '')) : (subtitle || '');
 
             if (type === 'ask') return 'סינתזת בינה מלאכותית';
             if (type === 'community' && (!subtitle || subtitle.toLowerCase().includes('community'))) {
@@ -2150,22 +2232,75 @@ function hasParenthetical(text) {
             return result;
         }
 
+        // Every English phrase a Hebcal title is built from, longest first, as
+        // one alternation so a phrase is replaced once and its translation is
+        // never matched again.
+        let holidayPhraseRe = null;
+        function holidayPhrasePattern() {
+            if (holidayPhraseRe) return holidayPhraseRe;
+            const phrases = [...new Set([
+                ...Object.keys(HOLIDAY_HE_MAP), ...Object.keys(SPECIAL_SHABBAT_HE_MAP),
+                ...Object.keys(window.ShelahHebrewRef?.HEBREW_MONTHS || {}),
+                'Parashat HaShavua', 'Mevarchim Chodesh', 'Rosh Chodesh', 'Chol HaMoed', 'Shmini Atzeret',
+                'Pesach Sheni', 'Shushan Purim', 'Purim Katan', 'Rosh Hashana LaBehemot', 'Rosh Hashana',
+                "Tish'a B'Av", "Tu B'Av", "Ta'anit Bechorot", "Ta'anit Esther", "Asara B'Tevet", 'Tzom Gedaliah',
+                'Tzom Tammuz', "Yom HaAtzma'ut", 'Yom HaZikaron', 'Yom HaAliyah', 'Hoshana Raba', 'Leil Selichot',
+                'Chag HaBanot', 'Sigd', 'Erev', 'Shabbat Mevarchim', 'Shabbat Rosh Chodesh', 'Shabbat Chol HaMoed',
+                'Elul', 'Shevat', 'Nisan', 'Iyyar',
+            ])].sort((x, y) => y.length - x.length);
+            const escaped = phrases.map((phrase) => phrase.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`));
+            holidayPhraseRe = new RegExp(String.raw`(^|[^A-Za-z'])(${escaped.join('|')})(?![A-Za-z'])`, 'g');
+            return holidayPhraseRe;
+        }
+
+        function parashaNamesOther(names) {
+            const whole = ownName(names.trim());
+            if (whole) return whole;
+            return names.split('-').map((part) => ownName(part.trim()) || part.trim()).join('-');
+        }
+
+        // A Hebcal title ("Chanukah: 3 Candles", "Parashat Vayeshev",
+        // "Rosh Chodesh Tevet", "Sukkot III (CH''M)") in another language.
+        function holidayNameToOther(name) {
+            // A leading emoji (the calendar's category mark) stays in front.
+            const [, prefix, raw] = /^([^A-Za-z]*)([\s\S]*)$/.exec(String(name || '').trim().replaceAll('’', "'"));
+            if (!raw) return prefix;
+            const direct = ownName(raw);
+            if (direct) return `${prefix}${direct}`;
+
+            let result = raw.replace(/^Parashat\s+(.+)$/i, (_m, names) => `${ownName('Parashat') || 'Parashat'} ${parashaNamesOther(names)}`);
+            result = result
+                .replace(/\(CH'{1,2}M\)/gi, (m) => (ownName('Chol HaMoed') ? `(${ownName('Chol HaMoed')})` : m))
+                .replace(/:\s*1\s+Candle\b/i, (m) => (ownName('tpl_candle_first') ? `: ${ownName('tpl_candle_first')}` : m))
+                .replace(/:\s*(\d+)\s+Candles\b/i, (m, n) => (ownTemplate('tpl_candles', n) ? `: ${ownTemplate('tpl_candles', n)}` : m))
+                .replace(/:\s*(\d+)(?:st|nd|rd|th)\s+Day\b/i, (m, n) => (ownTemplate('tpl_day', n) ? `: ${ownTemplate('tpl_day', n)}` : m));
+            if (/^Parashat\s/i.test(raw)) return `${prefix}${result}`;
+            return prefix + result.replace(holidayPhrasePattern(), (whole, lead, phrase) => {
+                const own = ownName(phrase);
+                return own ? `${lead}${own}` : whole;
+            });
+        }
+
         function translateHolidayName(name) {
             const raw = String(name || '').trim();
-            if (!raw || !isHebrewMode()) return raw;
+            if (!raw) return raw;
+            if (!isHebrewMode()) return otherLanguage() ? holidayNameToOther(raw) : raw;
             return holidayNameToHebrew(raw);
         }
 
         function formatOmerLabel(meta) {
             if (!meta?.omer_day) return '--';
-            if (!isHebrewMode()) return meta.omer_label || `Day ${meta.omer_day} of 49`;
+            if (!isHebrewMode()) return ownTemplate('tpl_omer', meta.omer_day) || meta.omer_label || `Day ${meta.omer_day} of 49`;
             return `יום ${meta.omer_day} לעומר`;
         }
 
         function formatWeeklyShabbatLabel(meta) {
             const raw = String(meta?.weekly_shabbat_parasha || '').trim();
             if (!raw) return '--';
-            if (!isHebrewMode()) return `Shabbat ${raw}`;
+            if (!isHebrewMode()) {
+                const shabbat = ownName('Shabbat') || 'Shabbat';
+                return `${shabbat} ${otherLanguage() ? parashaNamesOther(raw.replace(/[–]/g, '-')) : raw}`;
+            }
             const parts = raw.split(/[-–]/).map((part) => part.trim()).filter(Boolean);
             const he = parts.length
                 ? parts.map((part) => PARASHA_HE_MAP[part] || part).join('-')
@@ -4755,7 +4890,7 @@ function hasParenthetical(text) {
             if (item.type !== 'verse') {
                 const subtitle = isHebrewMode()
                     ? (item.subtitle_he || translateSuggestionSubtitle(item.subtitle, item.type))
-                    : (item.subtitle || '');
+                    : translateSuggestionSubtitle(item.subtitle, item.type);
                 return `<div class="text-xs text-slate-500 truncate">${escapeHtml(subtitle)}</div>`;
             }
             // The verse itself, in its own language and direction, with
@@ -6046,7 +6181,7 @@ function hasParenthetical(text) {
         }
 
         function readingRefLabel(ref) {
-            return isHebrewMode() ? localizeReferenceLabel(ref) : String(ref || '');
+            return localizeReferenceLabel(ref);
         }
 
         // ── Commentary for the verse being read ──────────────────────────────
@@ -6827,7 +6962,7 @@ function hasParenthetical(text) {
         function haftarahHeadingMarkup(ref, heTitle) {
             const label = isHebrewMode()
                 ? (String(heTitle || '').trim() || localizeReferenceLabel(ref))
-                : String(ref || '').trim();
+                : localizeReferenceLabel(ref);
             return `${escapeHtml(t('shell.haftarah'))} — <bdi>${escapeHtml(label)}</bdi>`;
         }
 
@@ -7296,6 +7431,7 @@ function hasParenthetical(text) {
 
         function englishChunkTitle(chunk, { titleEn, titleHe }) {
             if (!titleEn) return null;
+            if (otherLanguage()) return localizeReferenceLabel(titleEn);
             // A Chumash chapter's header already names its parashah in
             // English, so it doesn't also need the Hebrew book name.
             if (getChunkParashaLabel(chunk)) return titleEn;
@@ -7317,7 +7453,7 @@ function hasParenthetical(text) {
                 return t('shell.text_section');
             }
 
-            return hebrew ? localizeReferenceLabel(ref) : ref;
+            return localizeReferenceLabel(ref);
         }
 
         // The reader header: exact place plus the weekly portion, e.g.
@@ -7329,7 +7465,7 @@ function hasParenthetical(text) {
         function getChunkDisplayRef(chunk = {}) {
             const ref = String(chunk?.ref || '').trim();
             if (!ref) return '';
-            return isHebrewMode() ? localizeReferenceLabel(ref) : ref;
+            return localizeReferenceLabel(ref);
         }
 
         function isLikelyDuplicateLabel(primary = '', secondary = '') {
@@ -7349,7 +7485,14 @@ function hasParenthetical(text) {
         function getChunkParashaLabel(chunk = {}) {
             const sectionRef = String(chunk?.ref || appState.currentView?.value || '').trim();
             if (!sectionRef || !hebrewRef) return '';
-            return hebrewRef.parashaLabel(sectionRef, isHebrewMode() ? 'he' : 'en');
+            if (isHebrewMode() || !otherLanguage()) return hebrewRef.parashaLabel(sectionRef, isHebrewMode() ? 'he' : 'en');
+            // "Parashat Naso" / "Parashot Bamidbar–Naso" with each word in
+            // the language on screen.
+            const english = hebrewRef.parashaLabel(sectionRef, 'en');
+            const match = /^(Parashat|Parashot)\s+(.+)$/.exec(english);
+            if (!match) return english;
+            const names = match[2].split('–').map((part) => ownNameOr(part)).join('–');
+            return `${ownName(match[1]) || match[1]} ${names}`;
         }
 
         // True when `routeRef` points inside `chunkRef` ("Genesis.1" or
@@ -8938,7 +9081,7 @@ function hasParenthetical(text) {
                     const ref = `${normalizedBook} ${chapterNum}`;
                     const nameEn = String(entry?.name || '').trim() || `${t('shell.chapter')} ${chapterNum}`;
                     const nameHe = PARASHA_HE_MAP[nameEn] || nameEn;
-                    const label = isHebrewMode() ? nameHe : nameEn;
+                    const label = isHebrewMode() ? nameHe : ownNameOr(nameEn);
                     // Where the portion actually starts ("4:21" / "ד׳:כ״א").
                     const startLang = isHebrewMode() ? 'he' : 'en';
                     const startLabel = hebrewRef
@@ -11184,10 +11327,8 @@ function hasParenthetical(text) {
 
         function textSidebarMarkup(data, requestedRef) {
             const categories = data.categories || [];
-            const sidebarReference = isHebrewMode()
-                ? localizeReferenceLabel(data.ref || requestedRef)
-                : String(data.ref || requestedRef || '');
-            const categoryPath = (isHebrewMode() ? categories.map(translateCategoryToken) : categories).join(' › ');
+            const sidebarReference = localizeReferenceLabel(data.ref || requestedRef);
+            const categoryPath = categories.map(translateCategoryToken).join(' › ');
             return `
                 <div class="text-xs space-y-2">
                     <div><span class="font-bold text-slate-700">${t('shell.reference')}</span> <span class="text-slate-500">${escapeHtml(sidebarReference)}</span></div>
@@ -11433,12 +11574,17 @@ function hasParenthetical(text) {
                     const ref = escapeHtml(item.ref || '');
                     const titleEn = escapeHtml(item.title || '');
                     const titleHe = escapeHtml(item.title_he || item.title || '');
-                    const label = isHebrewMode() ? labelHe : labelEn;
-                    const title = isHebrewMode() ? (item.title_he || item.title) : item.title;
+                    const label = isHebrewMode() ? labelHe : ownNameOr(labelEn);
+                    const title = isHebrewMode() ? (item.title_he || item.title) : localizeReferenceLabel(item.title);
+                    // The language on screen's own spelling, when it isn't
+                    // English or Hebrew, so a later language swap keeps it.
+                    const other = otherLanguage();
+                    const ownLabelAttr = other ? ` data-${other}="${escapeHtml(label)}"` : '';
+                    const ownTitleAttr = other ? ` data-${other}="${escapeHtml(title)}"` : '';
                     return `
                         <div class="home-daily-entry">
-                            <span class="home-daily-label" data-en="${escapeHtml(labelEn)}" data-he="${escapeHtml(labelHe)}">${escapeHtml(label)}</span>
-                            <button type="button" data-daily-ref="${ref}" data-en="${titleEn}" data-he="${titleHe}"
+                            <span class="home-daily-label" data-en="${escapeHtml(labelEn)}" data-he="${escapeHtml(labelHe)}"${ownLabelAttr}>${escapeHtml(label)}</span>
+                            <button type="button" data-daily-ref="${ref}" data-en="${titleEn}" data-he="${titleHe}"${ownTitleAttr}
                                 class="daily-study-link home-daily-link">${escapeHtml(title)}</button>
                         </div>`;
                 }).filter(Boolean).join('');
@@ -11644,19 +11790,19 @@ function hasParenthetical(text) {
         }
 
         function localizeReaderButtonLabels(lang) {
-            const hebrew = lang === 'he';
+            const say = (key) => window.ShelahI18n.translate(lang, key);
             const labelled = [
-                [readerSettingsBtn, 'הגדרות קריאה', 'Reader Settings'],
-                [readerPrevTopBarBtn, 'קטע קודם', 'Previous Section'],
-                [readerNextTopBarBtn, 'קטע הבא', 'Next Section'],
-                [readerCommentaryTopBarBtn, 'מפרשים', 'Commentary'],
-                [document.getElementById('citySearchBtn'), 'חפש לפי עיר', 'Search by city'],
+                [readerSettingsBtn, 'shell.reader_settings'],
+                [readerPrevTopBarBtn, 'shell.previous_section'],
+                [readerNextTopBarBtn, 'shell.next_section'],
+                [readerCommentaryTopBarBtn, 'shell.commentary'],
+                [document.getElementById('citySearchBtn'), 'shell.search_by_city'],
             ];
-            for (const [button, he, en] of labelled) {
-                if (button) setControlLabel(button, hebrew ? he : en);
+            for (const [button, key] of labelled) {
+                if (button) setControlLabel(button, say(key));
             }
             if (readerSettingsBtn && readerSettingsBtnLabel) {
-                readerSettingsBtnLabel.textContent = hebrew ? 'הגדרות קריאה' : 'Reader Settings';
+                readerSettingsBtnLabel.textContent = say('shell.reader_settings');
             }
         }
 
@@ -11779,7 +11925,20 @@ function hasParenthetical(text) {
 
             refreshSelectionInsightsForLanguage();
             refreshReaderContentForLanguage(lang);
+
+            // Names (books, parashot, holidays, prayers) for a language other
+            // than English come in their own request; the 'shelah:names'
+            // listener below redraws once they are here.
+            void window.ShelahI18n.loadNames?.(lang);
         }
+
+        // A language's names arrived: draw the page again in it, if it is
+        // still the one on screen.
+        document.addEventListener('shelah:names', (event) => {
+            const lang = event.detail?.lang;
+            if (!lang || lang !== displayedLanguage) return;
+            toggleLanguage(lang, { auto: true, fromRoute: languageFromRoute });
+        });
 
         // Load saved language preference on page load
         const storedLang = localStorage.getItem('preferredLanguage');
@@ -12057,12 +12216,14 @@ function hasParenthetical(text) {
                 events,
                 allEvents: holidaysCalendar.getEvents().map(calendarPlainEvent),
                 event: tapped,
-                he: isHebrewMode(),
+                lang: getCurrentLanguage(),
+                // Hebcal's English titles, in the language on screen.
+                titleName: translateHolidayName,
                 // Where the zmanim panel is set, so the card can show real clock times.
                 location: window.ShelahModules?.getZmanimLocation?.() ?? null,
                 // Tapping a reading (Torah / Haftarah / Maftir) opens that text in the reader.
                 openText: openCalendarText,
-                bookName: getHebrewBookDisplayName,
+                bookName: (book) => (isHebrewMode() ? getHebrewBookDisplayName(book) : ownNameOr(book)),
             });
         }
 
@@ -12082,8 +12243,8 @@ function hasParenthetical(text) {
 
             const [y, m, d] = calendarSelectedKey.split('-').map(Number);
             const date = new Date(y, m - 1, d);
-            const he = isHebrewMode();
-            heading.textContent = new Intl.DateTimeFormat(he ? 'he-IL' : 'en-US', {
+            const intlLocale = { en: 'en-US', he: 'he-IL' }[getCurrentLanguage()] || getCurrentLanguage();
+            heading.textContent = new Intl.DateTimeFormat(intlLocale, {
                 weekday: 'long', month: 'long', day: 'numeric',
             }).format(date);
             try {
@@ -12226,13 +12387,13 @@ function hasParenthetical(text) {
         };
 
         function calendarLanguageOptions() {
-            const he = isHebrewMode();
+            const lang = getCurrentLanguage();
             return {
-                direction: he ? 'rtl' : 'ltr',
-                todayText: he ? 'היום' : 'Today',
-                prevHint: he ? 'החודש הקודם' : 'Previous month',
-                nextHint: he ? 'החודש הבא' : 'Next month',
-                todayHint: he ? 'עבור להיום' : 'Go to today',
+                direction: window.ShelahI18n.direction(lang),
+                todayText: t('shell.calendar_today'),
+                prevHint: t('shell.calendar_previous_month'),
+                nextHint: t('shell.calendar_next_month'),
+                todayHint: t('shell.calendar_go_to_today'),
             };
         }
 

@@ -124,12 +124,17 @@
     }
 
     // ===== LANGUAGE FUNCTIONS =====
+    // A link's ?lang= sets this page load's language without saving it, the
+    // same rule the app pages follow (shell.js); otherwise the saved choice.
+    let displayedLanguage = '';
+
     function getCurrentLanguage() {
-        return siteLanguage(localStorage.getItem('preferredLanguage'));
+        return displayedLanguage || siteLanguage(localStorage.getItem('preferredLanguage'));
     }
 
     function toggleLanguage(lang, options = {}) {
         lang = applyLanguagePreference(lang, options, LANGUAGE_MANUAL_KEY);
+        displayedLanguage = lang;
         applyHtmlLanguage(lang);
 
         // Update language button styles
@@ -311,8 +316,12 @@
         updateThemeToggleUi();
 
         // Load language preference
-        const savedLang = localStorage.getItem('preferredLanguage') || 'en';
-        toggleLanguage(savedLang, { auto: true });
+        const routeLang = new URLSearchParams(window.location.search).get('lang');
+        if (routeLang) {
+            toggleLanguage(routeLang, { auto: true, persist: false });
+        } else {
+            toggleLanguage(localStorage.getItem('preferredLanguage') || 'en', { auto: true });
+        }
 
         // Theme toggle button
         const themeToggleBtn = document.getElementById('themeToggleBtn');

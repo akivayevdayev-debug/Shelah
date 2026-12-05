@@ -567,7 +567,7 @@
 }
 
 .topbar-flat-btn:active {
-    transform: scale(0.94);
+    transform: scale(0.97);
 }
 
 /* The flat top-bar buttons draw smaller than the 44px touch minimum (the
@@ -889,12 +889,17 @@ body.search-loading .search-liftoff-underlay::before {
 }
 
 /* ── Reader topbar ───────────────────────────────────────── */
+/* The prev/next, settings and commentary buttons get the site's feedback: a
+   rounded wash on hover (fine pointers) and a 0.97 dip while pressed. They
+   used to be static, which read as dead on touch. */
 .reader-topbar-icon-btn {
-    transition: none;
+    transition: transform var(--motion-dur-fast) var(--motion-ease-out),
+        background-color var(--motion-dur-fast) var(--motion-ease-out),
+        color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 .reader-topbar-icon-btn:active {
-    transform: none;
+    transform: scale(0.97);
 }
 
 /* ── Home grid ───────────────────────────────────────────── */
@@ -1093,7 +1098,7 @@ body.search-loading .search-liftoff-underlay::before {
 }
 
 #readerContent.prose a {
-    color: var(--accent-primary);
+    color: var(--ink-link);
     text-decoration: underline;
     text-underline-offset: 2px;
 }
@@ -1193,7 +1198,7 @@ body.search-loading .search-liftoff-underlay::before {
 
 .answer-feedback-btn[aria-pressed="true"] {
     background: var(--surface-2);
-    color: var(--accent-primary);
+    color: var(--ink-link);
 }
 
 .answer-feedback-btn:disabled {
@@ -1246,7 +1251,7 @@ body.search-loading .search-liftoff-underlay::before {
 }
 
 .answer-feedback-comment-btn[aria-expanded="true"] {
-    color: var(--accent-primary);
+    color: var(--ink-link);
 }
 
 .answer-feedback-comment-btn svg {

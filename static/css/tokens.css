@@ -218,7 +218,7 @@
     --surface-2:          #fff9f1;   /* elevated cards */
     --surface-3:          #f6f1e7;   /* topbar */
     --surface-pill:       #f1ede4;   /* chips, tags */
-    --surface-border:     #d7cebc;   /* dividers */
+    --surface-border:     #bfb39c;   /* dividers / card edges: ~1.9:1 on the page (was #d7cebc, 1.46:1, read as mush) */
     --surface-scrim:      rgba(0, 0, 0, 0.35);   /* modal backdrop */
 
     /* ── Ink / text ─────────────────────────────────────────────────── */
@@ -230,6 +230,10 @@
     /* ── Accent palette (semantic) ──────────────────────────────────── */
     --accent-primary:     #1f3f63;   /* deep blue — primary CTA */
     --accent-primary-hover: #18355a;
+    /* Accent used as text (links, active icons). Same as the accent in light;
+       its own lighter value in dark, where #6888a8 sat at 3.8-4.3:1. */
+    --ink-link:           var(--accent-primary);
+    --ink-link-hover:     var(--accent-primary-hover);
     --accent-gold:        #d4af37;   /* 1.97:1 on --surface-0 in light mode — icons/borders/accents only, NEVER body/label text here without a darker variant; see docs/ACCESSIBILITY_AUDIT.md */
     --accent-gold-light:  #f0d980;
     --accent-purple:      #7c3aed;
@@ -250,7 +254,7 @@
     /* ── Controls ───────────────────────────────────────────────────── */
     --ctrl-bg:            #f4f0e7;
     --ctrl-bg-hover:      #ece5d8;
-    --ctrl-border:        #d6d2c7;
+    --ctrl-border:        #8f8678;   /* control outlines: 3:1 on the page (WCAG 1.4.11); was #d6d2c7 at 1.32:1 */
     /* Was #2f4a67 / #223e5a -- a cool navy that read as a stray "blue"
        tint on icon-only controls like #settingsMenuBtn/#langMenuBtn
        (design pass, 2026-09-13). The dark-theme block's own
@@ -710,7 +714,7 @@ body.theme-dark {
                                          sidebar panel's own lighter gradient stop */
     --surface-3:          #151412;   /* topbar */
     --surface-pill:       #22211f;   /* chips, tags */
-    --surface-border:     #2d2c2a;   /* dark dividers */
+    --surface-border:     #423f3c;   /* dark dividers / card edges: ~1.8:1 (was #2d2c2a, 1.40:1) */
     --surface-scrim:      rgba(0, 0, 0, 0.72);
 
     /* ── Ink / text ─────────────────────────────────────────────────── */
@@ -736,6 +740,9 @@ body.theme-dark {
     /* ── Accent palette — muted warm tones on near-black bg ─────────── */
     --accent-primary:     #6888a8;
     --accent-primary-hover: #789ab8;
+    /* ~5.6:1 on --surface-0, over 5:1 on raised dark surfaces. */
+    --ink-link:           #8ba8c4;
+    --ink-link-hover:     #a6bed6;
     /* Was #b89028 -- a saturated mustard/brass that read as a harsh, out-
        of-place "yellow" against the rest of the muted dark palette
        (design pass, 2026-09-13), most visible on the large solid
@@ -763,7 +770,7 @@ body.theme-dark {
     /* ── Controls ───────────────────────────────────────────────────── */
     --ctrl-bg:            #22211f;
     --ctrl-bg-hover:      #2c2b29;
-    --ctrl-border:        #363533;
+    --ctrl-border:        #6a665f;   /* 3.3:1 on the dark page, 3:1 on raised surfaces (was #363533, 1.53:1) */
     /* Lightened from #888070 2026-08-20 for the same reason as
        --ink-secondary above: the dark-theme
        pa11y-ci run caught the topbar language button at 4.10:1 against
@@ -975,7 +982,7 @@ body.theme-dark {
         --surface-2:          #1e1d1b;
         --surface-3:          #151412;
         --surface-pill:       #22211f;
-        --surface-border:     #2d2c2a;
+        --surface-border:     #423f3c;
         --surface-scrim:      rgba(0, 0, 0, 0.72);
 
         --ink-primary:        #c0bab0;
@@ -986,6 +993,8 @@ body.theme-dark {
 
         --accent-primary:     #6888a8;
         --accent-primary-hover: #789ab8;
+        --ink-link:           #8ba8c4;
+        --ink-link-hover:     #a6bed6;
         /* Keep in sync with the explicit dark-theme block above (~L331) --
            same creamier, lower-saturation gold swap. */
         --accent-gold:        #c9ac5e;
@@ -1000,7 +1009,7 @@ body.theme-dark {
 
         --ctrl-bg:            #22211f;
         --ctrl-bg-hover:      #2c2b29;
-        --ctrl-border:        #363533;
+        --ctrl-border:        #6a665f;
         /* Keep in sync with --ctrl-text in the [data-theme="dark"] block
            above -- see that block's comment (pa11y-ci contrast fix). */
         --ctrl-text:          #999181;
@@ -1045,7 +1054,7 @@ body.theme-dark {
         --accent-cream:     #ddd5c8;
         --control-bg:       #22211f;
         --control-bg-hover: #2c2b29;
-        --control-border:   #363533;
+        --control-border:   #6a665f;
         --control-text:     #999181;
         --control-accent:   #c9ac5e;
         --control-text-strong: #b8b0a0;

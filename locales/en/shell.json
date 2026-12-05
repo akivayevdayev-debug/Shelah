@@ -173,5 +173,10 @@
   "privacy_failed_categories": "(failed categories: {categories})",
   "privacy_signin_deletion_failed": "(sign-in deletion failed)",
   "privacy_deleting_account": "Deleting your account...",
-  "privacy_delete_incomplete": "Deletion did not fully complete: {message}. Some data may still remain -- please try again or contact us by email."
+  "privacy_delete_incomplete": "Deletion did not fully complete: {message}. Some data may still remain -- please try again or contact us by email.",
+  "calendar_today": "Today",
+  "calendar_previous_month": "Previous month",
+  "calendar_next_month": "Next month",
+  "calendar_go_to_today": "Go to today",
+  "search_by_city": "Search by city"
 }

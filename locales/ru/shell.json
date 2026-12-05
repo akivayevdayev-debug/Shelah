@@ -173,5 +173,10 @@
   "privacy_failed_categories": "(не удалось включить: {categories})",
   "privacy_signin_deletion_failed": "(не удалось удалить вход)",
   "privacy_deleting_account": "Удаление аккаунта...",
-  "privacy_delete_incomplete": "Удаление завершено не полностью: {message}. Часть данных могла остаться — попробуйте ещё раз или напишите нам по электронной почте."
+  "privacy_delete_incomplete": "Удаление завершено не полностью: {message}. Часть данных могла остаться — попробуйте ещё раз или напишите нам по электронной почте.",
+  "calendar_today": "Сегодня",
+  "calendar_previous_month": "Предыдущий месяц",
+  "calendar_next_month": "Следующий месяц",
+  "calendar_go_to_today": "Перейти к сегодняшнему дню",
+  "search_by_city": "Искать по городу"
 }

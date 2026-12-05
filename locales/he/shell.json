@@ -173,5 +173,10 @@
   "privacy_failed_categories": "(קטגוריות שנכשלו: {categories})",
   "privacy_signin_deletion_failed": "(מחיקת ההתחברות נכשלה)",
   "privacy_deleting_account": "מוחק את החשבון...",
-  "privacy_delete_incomplete": "המחיקה לא הושלמה במלואה: {message}. חלק מהנתונים עשויים עדיין להתקיים -- נסה שוב או צור קשר בדוא\"ל."
+  "privacy_delete_incomplete": "המחיקה לא הושלמה במלואה: {message}. חלק מהנתונים עשויים עדיין להתקיים -- נסה שוב או צור קשר בדוא\"ל.",
+  "calendar_today": "היום",
+  "calendar_previous_month": "החודש הקודם",
+  "calendar_next_month": "החודש הבא",
+  "calendar_go_to_today": "עבור להיום",
+  "search_by_city": "חפש לפי עיר"
 }

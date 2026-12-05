@@ -15,6 +15,19 @@
  *                                        language the site shows"
  *   chain(lang)                          lang, then the languages that fill its gaps,
  *                                        ending with the default
+ *   loadNames(lang)                      fetch lang's proper names (GET /api/i18n/names);
+ *                                        a promise, resolved once, then the
+ *                                        'shelah:names' event fires on document
+ *   name(lang, english)                  lang's own spelling of a name ("Genesis" ->
+ *                                        "Genèse"), or null when it has none or the
+ *                                        table hasn't arrived
+ *   localName(lang, english)             the same, with the English name as fallback
+ *
+ * Names (books, parashot, holidays, prayers) are keyed by the English name, so
+ * text that arrives in English from Sefaria, Hebcal or the siddur data can be
+ * looked up as it is. They are not in the page block: each language's table is
+ * fetched when that language is shown, and the one stored as the visitor's
+ * choice is asked for as soon as this file runs.
  *
  * Counted text: when 'ns.key' itself is absent and the values carry a numeric
  * `count`, the text comes from 'ns.key.one' / '.two' / '.few' / '.many' /
@@ -106,8 +119,57 @@
             return byCode.has(code) ? code : fallbackLang;
         }
 
+        // Proper names: lang -> { English: own spelling }. Tests pass them in
+        // the catalog (`names`); the page fetches them (loadNames).
+        const nameTables = new Map(Object.entries(source.names || {}));
+        const nameRequests = new Map();
+
+        function nameKey(english) {
+            return String(english ?? '').replace(/\s+/g, ' ').trim();
+        }
+
+        function name(lang, english) {
+            const key = nameKey(english);
+            if (!key) return null;
+            const table = nameTables.get(lang);
+            const text = table && Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
+            return typeof text === 'string' && text ? text : null;
+        }
+
+        function localName(lang, english) {
+            return name(lang, english) || nameKey(english);
+        }
+
+        function loadNames(lang) {
+            if (!byCode.has(lang) || lang === fallbackLang) return Promise.resolve(false);
+            if (nameTables.has(lang)) return Promise.resolve(true);
+            if (nameRequests.has(lang)) return nameRequests.get(lang);
+            const doc = root.document;
+            if (typeof root.fetch !== 'function') return Promise.resolve(false);
+            const url = `/api/i18n/names?lang=${encodeURIComponent(lang)}&v=${encodeURIComponent(source.names_version || '')}`;
+            const request = root.fetch(url, { credentials: 'same-origin' })
+                .then((response) => (response.ok ? response.json() : null))
+                .then((body) => {
+                    if (!body || typeof body.names !== 'object') throw new Error('no names');
+                    nameTables.set(lang, body.names);
+                    doc?.dispatchEvent?.(new root.CustomEvent('shelah:names', { detail: { lang } }));
+                    return true;
+                })
+                .catch(() => {
+                    // Names stay English; a later switch to this language asks again.
+                    nameRequests.delete(lang);
+                    return false;
+                });
+            nameRequests.set(lang, request);
+            return request;
+        }
+
         return Object.freeze({
             translate,
+            name,
+            localName,
+            loadNames,
+            hasNames: (lang) => lang === fallbackLang || nameTables.has(lang),
             direction,
             normalize,
             chain: (lang) => chain(lang).slice(),
@@ -124,6 +186,14 @@
     if (typeof module === 'object' && module.exports) {
         module.exports = { createTranslator };
     } else {
-        root.ShelahI18n = createTranslator(readPageCatalog(root.document));
+        const translator = createTranslator(readPageCatalog(root.document));
+        root.ShelahI18n = translator;
+        // Ask early for the language this visit will most likely show: a
+        // link's ?lang=, else the saved choice.
+        try {
+            const wanted = new URLSearchParams(root.location.search).get('lang')
+                || root.localStorage.getItem('preferredLanguage');
+            if (wanted) translator.loadNames(translator.normalize(wanted));
+        } catch { /* storage blocked: the switch asks later */ }
     }
 })(typeof window === 'undefined' ? globalThis : window);
