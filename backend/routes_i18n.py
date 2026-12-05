@@ -16,7 +16,7 @@ from backend import i18n
 routes_i18n = Blueprint("i18n", __name__)
 
 
-@routes_i18n.route("/api/i18n/names")
+@routes_i18n.route("/api/i18n/names", methods=["GET"])
 def get_names():
     code = i18n.CATALOGS.normalize(request.args.get("lang"))
     return jsonify({

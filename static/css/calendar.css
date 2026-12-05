@@ -59,20 +59,10 @@ body.theme-dark {
     font-family: var(--font-sans);
 }
 
-/* The theme spaces the toolbar from the grid with a 20px gap; the toolbar's
-   own margin below already does that. */
-#calendarModal .fc {
-    gap: 0;
-}
-
 /* The v7 theme sets its own tight line-heights, font sizes and margins on
    these parts; these put back the v6 metrics the rest of this file assumes
-   (1.5 line-height, chip text at the chip's size, a 1px gap above a chip). */
-#calendarModal .fc .fc-toolbar-title {
-    width: 100%;
-    line-height: 1.5;
-}
-
+   (1.5 line-height, chip text at the chip's size, a 1px gap above a chip).
+   The toolbar title's own metrics are in the Toolbar section below. */
 #calendarModal .fc .fc-button,
 #calendarModal .fc .fc-daygrid-day-number {
     line-height: 1.5;
@@ -90,10 +80,13 @@ body.theme-dark {
 
 /* v7 draws the prev/next chevrons as stroked SVGs (v6 used an icon font).
    The site's dark theme fills every svg, which turned them into solid
-   triangles; they keep the button's own text colour. */
+   triangles; they keep the button's own text colour. The theme draws
+   them at 20px; 0.95rem matches the toolbar text. */
 .fc .fc-button svg {
     fill: none;
     color: inherit;
+    width: 0.95rem;
+    height: 0.95rem;
 }
 
 #calendarModal .fc .fc-event-main {
@@ -107,12 +100,6 @@ body.theme-dark {
     align-items: center;
     padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--cal-border);
-}
-
-/* Scoped by the modal's id, like the button, today and day-number rules
-   below, so the theme's own toolbar spacing never wins. */
-#calendarModal .fc .fc-toolbar {
-    margin-bottom: 0.75rem;
 }
 
 .fc .fc-toolbar-title {
@@ -158,12 +145,6 @@ body.theme-dark {
     }
 }
 
-#calendarModal .fc .fc-button-primary:focus:not(:focus-visible) {
-    background: var(--cal-toolbar-btn-hover);
-    border-color: #a09060;
-    outline: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
     #calendarModal .fc .fc-button-primary:hover {
         background: var(--cal-toolbar-btn-hover);
@@ -175,12 +156,6 @@ body.theme-dark {
 .fc .fc-button-primary:focus-visible {
     outline-offset: 2px;
     box-shadow: 0 2px 5px rgba(78, 64, 30, 0.15);
-}
-
-#calendarModal .fc .fc-button-primary:focus-visible {
-    background: var(--cal-toolbar-btn-hover);
-    border-color: #a09060;
-    outline: 2px solid rgba(176, 154, 116, 0.65);
 }
 
 .fc .fc-button-primary:not(:disabled):active,
@@ -200,12 +175,6 @@ body.theme-dark {
     min-width: 2rem;
     min-height: 2rem;
     padding: 0.34rem 0.52rem;
-}
-
-/* The theme draws the chevrons as 20px SVGs. */
-.fc .fc-button svg {
-    width: 0.95rem;
-    height: 0.95rem;
 }
 
 /* Day grid cells */
@@ -799,6 +768,7 @@ html.rtl .fc .fc-daygrid-day {
 #calendarModal button[aria-label="Close calendar"]:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 
 /* ── Toolbar ─────────────────────────────────────────────────────── */
+/* Scoped by the modal's id so the theme's own toolbar spacing never wins. */
 #calendarModal .fc .fc-toolbar {
     flex-direction: row;
     align-items: center;
@@ -814,6 +784,7 @@ html.rtl .fc .fc-daygrid-day {
     flex: none;
 }
 #calendarModal .fc .fc-toolbar-title {
+    width: 100%;
     margin: 0;
     font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
     line-height: 1.2;
@@ -878,8 +849,15 @@ html.rtl .fc .fc-daygrid-day {
     box-shadow: var(--cal-ctrl-press);
     scale: 0.97;
 }
-#calendarModal .fc .fc-button-primary:focus:not(:focus-visible) { outline: none; box-shadow: var(--cal-ctrl-lift); }
+#calendarModal .fc .fc-button-primary:focus:not(:focus-visible) {
+    background: var(--cal-toolbar-btn-hover);
+    border-color: #a09060;
+    outline: none;
+    box-shadow: var(--cal-ctrl-lift);
+}
 #calendarModal .fc .fc-button-primary:focus-visible {
+    background: var(--cal-toolbar-btn-hover);
+    border-color: #a09060;
     position: relative;
     z-index: 1;
     outline: 2px solid var(--control-accent);
@@ -907,7 +885,10 @@ html.rtl .fc .fc-daygrid-day {
     overflow: hidden;
     background: var(--cal-cell-bg);
 }
+/* The theme spaces the toolbar from the grid with a 20px gap; the toolbar's
+   own margin already does that. */
 #calendarModal .fc {
+    gap: 0;
     --fc-classic-border: var(--cal-line);
     --fc-classic-strong-border: var(--cal-line);
 }

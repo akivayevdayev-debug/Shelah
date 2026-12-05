@@ -2994,7 +2994,6 @@ html.rtl #readerTopBar .reader-topbar-settings-label {
     border: none;
     background: transparent;
     color: var(--control-text);
-    border-radius: 0;
     font-size: 1.1rem;
     font-weight: 500;
     line-height: 1;

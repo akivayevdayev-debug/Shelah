@@ -520,7 +520,7 @@ a.legal-back-link {
    page relative to the main app (they share these class names, and this
    file loads after style.css, so its plain, non-!important padding/
    font-size/min-height won). style.css's shared .topbar-flat-btn rule
-   (and each element's own Tailwind px-*/py-*/text-xs classes for
+   (and each element's own Tailwind px-, py- and text-xs classes for
    .topbar-user-menu-item, which style.css leaves alone) is the only
    sizing source now, so legal pages render these at the same size as the
    main app's topbar. */
@@ -547,6 +547,8 @@ body:not(.library-shell) #themeToggleBtn {
     background: transparent;
     border-color: transparent !important;
     color: var(--ink-primary);
+    /* Anchors the ::before hit area below. */
+    position: relative;
 }
 
 /* .topbar-flat-btn's shared padding renders this icon-only button at
@@ -555,10 +557,6 @@ body:not(.library-shell) #themeToggleBtn {
    language-pill siblings it sits beside, so extend the *hit area* only,
    via an invisible ::before centered on the button, rather than resizing
    the button itself. */
-body:not(.library-shell) #themeToggleBtn {
-    position: relative;
-}
-
 body:not(.library-shell) #themeToggleBtn::before {
     content: "";
     position: absolute;

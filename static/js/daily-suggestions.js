@@ -91,21 +91,21 @@ export function createDailySuggestions({ list, fetchJson, storage, now = () => n
         buttons().forEach((btn, i) => {
             const question = questions[i];
             if (!question) {
-                if (original[i] && btn.hasAttribute("data-conv-suggest-filled")) btn.replaceWith(original[i].cloneNode(true));
+                if (original[i] && "convSuggestFilled" in btn.dataset) btn.replaceWith(original[i].cloneNode(true));
                 return;
             }
             for (const attr of Array.from(btn.attributes)) {
                 if (attr.name.startsWith("data-") && attr.name !== "data-conv-suggest") btn.removeAttribute(attr.name);
             }
-            btn.setAttribute("data-conv-suggest-filled", "");
-            if (i === 0 && state.seasonal.item) btn.setAttribute("data-conv-suggest-seasonal", "");
+            btn.dataset.convSuggestFilled = "";
+            if (i === 0 && state.seasonal.item) btn.dataset.convSuggestSeasonal = "";
             btn.setAttribute("lang", lang);
             btn.textContent = question;
         });
         list.classList.remove("conv-suggest--daily");
         if (key) {
             // Reflow so the entrance plays again when a new set replaces one.
-            void list.offsetWidth;
+            list.getBoundingClientRect();
             list.classList.add("conv-suggest--daily");
         }
         shownKey = key;

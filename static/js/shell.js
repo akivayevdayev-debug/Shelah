@@ -2249,7 +2249,7 @@ function hasParenthetical(text) {
                 'Elul', 'Shevat', 'Nisan', 'Iyyar',
             ])].sort((x, y) => y.length - x.length);
             const escaped = phrases.map((phrase) => phrase.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`));
-            holidayPhraseRe = new RegExp(String.raw`(^|[^A-Za-z'])(${escaped.join('|')})(?![A-Za-z'])`, 'g');
+            holidayPhraseRe = new RegExp(`(^|[^A-Za-z'])(${escaped.join('|')})(?![A-Za-z'])`, 'g');
             return holidayPhraseRe;
         }
 
@@ -2263,12 +2263,18 @@ function hasParenthetical(text) {
         // "Rosh Chodesh Tevet", "Sukkot III (CH''M)") in another language.
         function holidayNameToOther(name) {
             // A leading emoji (the calendar's category mark) stays in front.
-            const [, prefix, raw] = /^([^A-Za-z]*)([\s\S]*)$/.exec(String(name || '').trim().replaceAll('’', "'"));
+            const text = String(name || '').trim().replaceAll('’', "'");
+            const firstLetter = text.search(/[A-Za-z]/);
+            const prefix = firstLetter < 0 ? text : text.slice(0, firstLetter);
+            const raw = firstLetter < 0 ? '' : text.slice(firstLetter);
             if (!raw) return prefix;
             const direct = ownName(raw);
             if (direct) return `${prefix}${direct}`;
 
-            let result = raw.replace(/^Parashat\s+(.+)$/i, (_m, names) => `${ownName('Parashat') || 'Parashat'} ${parashaNamesOther(names)}`);
+            const parashat = /^Parashat\s+/i.exec(raw);
+            let result = parashat
+                ? `${ownName('Parashat') || 'Parashat'} ${parashaNamesOther(raw.slice(parashat[0].length))}`
+                : raw;
             result = result
                 .replace(/\(CH'{1,2}M\)/gi, (m) => (ownName('Chol HaMoed') ? `(${ownName('Chol HaMoed')})` : m))
                 .replace(/:\s*1\s+Candle\b/i, (m) => (ownName('tpl_candle_first') ? `: ${ownName('tpl_candle_first')}` : m))
@@ -2299,7 +2305,7 @@ function hasParenthetical(text) {
             if (!raw) return '--';
             if (!isHebrewMode()) {
                 const shabbat = ownName('Shabbat') || 'Shabbat';
-                return `${shabbat} ${otherLanguage() ? parashaNamesOther(raw.replace(/[–]/g, '-')) : raw}`;
+                return `${shabbat} ${otherLanguage() ? parashaNamesOther(raw.replaceAll('–', '-')) : raw}`;
             }
             const parts = raw.split(/[-–]/).map((part) => part.trim()).filter(Boolean);
             const he = parts.length
@@ -7489,9 +7495,9 @@ function hasParenthetical(text) {
             // "Parashat Naso" / "Parashot Bamidbar–Naso" with each word in
             // the language on screen.
             const english = hebrewRef.parashaLabel(sectionRef, 'en');
-            const match = /^(Parashat|Parashot)\s+(.+)$/.exec(english);
+            const match = /^(Parashat|Parashot)\s+/.exec(english);
             if (!match) return english;
-            const names = match[2].split('–').map((part) => ownNameOr(part)).join('–');
+            const names = english.slice(match[0].length).split('–').map((part) => ownNameOr(part)).join('–');
             return `${ownName(match[1]) || match[1]} ${names}`;
         }
 
@@ -12544,8 +12550,8 @@ function hasParenthetical(text) {
                         new Date(Date.UTC(shownYear, shownMonth, 1)),
                     );
                     if (titleEl) {
-                        if (span) titleEl.setAttribute('data-hebrew-span', span);
-                        else titleEl.removeAttribute('data-hebrew-span');
+                        if (span) titleEl.dataset.hebrewSpan = span;
+                        else delete titleEl.dataset.hebrewSpan;
                     }
                     markCalendarDayKinds();
                     // Near a year boundary, warm the neighbouring year so paging
@@ -13373,7 +13379,9 @@ function hasParenthetical(text) {
                 const hadFocus = root.contains(document.activeElement);
                 stopCommentWindow();
                 root.dataset.feedbackState = 'done';
-                const control = withComment ? feedbackCommentButtonHtml() : (rowId ? editButtonHtml() : '');
+                let control = '';
+                if (withComment) control = feedbackCommentButtonHtml();
+                else if (rowId) control = editButtonHtml();
                 root.innerHTML = `<span class="answer-feedback-thanks" role="status">${message}</span>${control}`;
                 bindCommentButton();
                 bindEditButton();

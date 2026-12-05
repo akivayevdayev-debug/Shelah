@@ -528,6 +528,7 @@
 }
 
 .siddur-section-chip {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -551,10 +552,6 @@
    label in the heading ink. Not bold: a weight change re-measured every
    label and nudged the whole strip each time scrolling moved the mark. The
    bar (not color alone) carries the state. */
-.siddur-section-chip {
-    position: relative;
-}
-
 .siddur-section-chip::after {
     content: "";
     position: absolute;

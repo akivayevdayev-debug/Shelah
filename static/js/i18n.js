@@ -49,10 +49,15 @@
 
     const PLACEHOLDER = /\{(\w+)\}/g;
 
+    // A proper name's lookup key: the English with its spacing normalized.
+    function nameKey(english) {
+        return String(english ?? '').replace(/\s+/g, ' ').trim();
+    }
+
     function fill(text, values) {
         if (!values) return text;
         return text.replace(PLACEHOLDER, (whole, name) => (
-            Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : whole
+            Object.hasOwn(values, name) ? String(values[name]) : whole
         ));
     }
 
@@ -124,15 +129,11 @@
         const nameTables = new Map(Object.entries(source.names || {}));
         const nameRequests = new Map();
 
-        function nameKey(english) {
-            return String(english ?? '').replace(/\s+/g, ' ').trim();
-        }
-
         function name(lang, english) {
             const key = nameKey(english);
             if (!key) return null;
             const table = nameTables.get(lang);
-            const text = table && Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
+            const text = table && Object.hasOwn(table, key) ? table[key] : null;
             return typeof text === 'string' && text ? text : null;
         }
 

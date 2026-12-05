@@ -215,7 +215,9 @@ const LAYOUTS_WITH_ENGLISH = new Set(["bilingual", "bilingual-reverse", "interle
 // language; prayer text stays the English translation.
 function lineBody(line, layout, applyHebrew, ownTitle = "") {
     const he = line.he ? safeLineHtml(applyHebrew(line.he)) : "";
-    const en = ownTitle ? escapeTitle(ownTitle) : line.en ? safeLineHtml(line.en) : "";
+    let en = "";
+    if (ownTitle) en = escapeTitle(ownTitle);
+    else if (line.en) en = safeLineHtml(line.en);
     const enLang = ownTitle ? (globalThis.document?.documentElement?.lang || "en") : "en";
     const heSpan = `<span class="siddur-he" lang="he" dir="rtl">${he}</span>`;
     const enSpan = `<span class="siddur-en" lang="${enLang}" dir="${ownTitle ? "auto" : "ltr"}">${en}</span>`;
@@ -226,7 +228,7 @@ function lineBody(line, layout, applyHebrew, ownTitle = "") {
 }
 
 function escapeTitle(text) {
-    return String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    return String(text).replace(/[&<>"']/g, (c) => `&#${c.codePointAt(0)};`);
 }
 
 function lineMarkup(line, sectionSlug, { layout, applyHebrew, today, t, escapeHtml }) {

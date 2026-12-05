@@ -30,17 +30,11 @@
 @plugin "@tailwindcss/typography";
 
 /*
-  hover: utilities only fire with a mouse or trackpad, like the rest of the
-  app's CSS (every plain :hover rule sits in this same media query), so a tap
-  on a phone never leaves a button stuck in its hover colour.
+  hover: utilities use Tailwind 4's own variant, which already sits in
+  @media (hover: hover): a tap on a phone never leaves a button stuck in its
+  hover colour, matching the app's plain :hover rules. (No custom variant: a
+  nested `&:hover` here is a "missing scoping root" to CSS linters.)
 */
-@custom-variant hover {
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      @slot;
-    }
-  }
-}
 
 @theme reference inline {
   --font-sans: "Hanken Grotesk", "Hanken Grotesk Fallback", system-ui, sans-serif;
