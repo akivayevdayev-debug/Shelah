@@ -781,6 +781,55 @@ class TestAskInConversation:
         assert "couldn't find a Jewish angle" in stored["content"]
         assert client.table(CIT_TABLE).insert_calls == []
 
+    def test_greeting_gets_a_short_reply_before_any_retrieval(self, test_client, authed, monkeypatch):
+        """"Shalom" in a thread: the small-talk reply in the page's language,
+        stored as a complete turn with no citations, and no retrieval or model."""
+        from backend import small_talk
+
+        client = _FakeSupabaseClient({
+            CONV_TABLE: _FakeQuery(data=[{"id": "conv-1", "minhag": None}]),
+            MSG_TABLE: _FakeQuery(insert_data=[
+                {"id": "msg-user-1", "role": "user", "content": "Shalom!", "status": "complete"},
+                {"id": "msg-assistant-1", "role": "assistant", "content": "x", "status": "complete"},
+            ]),
+        })
+        monkeypatch.setattr(routes_conversations_module, "_get_user_scoped_supabase_client", lambda: client)
+
+        def _must_not_run(*a, **k):
+            raise AssertionError("retrieval and the model must not run for a greeting")
+
+        monkeypatch.setattr(routes_conversations_module, "get_engine", _must_not_run)
+        monkeypatch.setattr(routes_conversations_module, "_collect_ask_question_context", _must_not_run)
+        monkeypatch.setattr(routes_conversations_module, "_dispatch_ask_ai_synthesis_call", _must_not_run)
+
+        response = test_client.post(
+            "/api/conversations/conv-1/ask", json={"question": "Shalom!", "language": "ru"}, headers=AUTH_HEADERS
+        )
+
+        assert response.status_code == 201
+        stored = client.table(MSG_TABLE).insert_calls[-1][0][0]
+        assert stored["status"] == "complete"
+        assert stored["content"] == small_talk.reply("shalom", "ru")
+        assert client.table(CIT_TABLE).insert_calls == []
+
+    def test_question_about_shalom_is_answered_normally(self, test_client, authed, monkeypatch):
+        client = _FakeSupabaseClient({
+            CONV_TABLE: _FakeQuery(data=[{"id": "conv-1", "minhag": None}]),
+            MSG_TABLE: _FakeQuery(insert_data=[
+                {"id": "msg-user-1", "role": "user", "content": "q", "status": "complete"},
+                {"id": "msg-assistant-1", "role": "assistant", "content": "a", "status": "complete"},
+            ]),
+        })
+        monkeypatch.setattr(routes_conversations_module, "_get_user_scoped_supabase_client", lambda: client)
+        seen = _patch_ai_pipeline(monkeypatch)
+
+        response = test_client.post(
+            "/api/conversations/conv-1/ask", json={"question": "What is shalom used for?"}, headers=AUTH_HEADERS
+        )
+
+        assert response.status_code == 201
+        assert seen["answer_language"] == "en"
+
     def test_synthesis_exception_stores_error_placeholder_message(self, test_client, authed, monkeypatch):
         client = _FakeSupabaseClient({
             CONV_TABLE: _FakeQuery(data=[{"id": "conv-1", "minhag": None}]),

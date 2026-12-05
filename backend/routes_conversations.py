@@ -41,6 +41,7 @@ from flask import Blueprint, jsonify, request, g
 from backend.auth import require_clerk_auth
 from backend.device_identity import filter_owner, history_owners
 from backend import answer_language as _answer_language
+from backend import small_talk
 from backend import ask_progress, claude, common_answers, flask_progress_stream, text_trust, web_lookup
 from backend.ai_notes import record_ai_note
 from backend.cost_gates import (
@@ -698,7 +699,9 @@ def _synthesize_and_store_assistant_reply(
         ctx = None
         common = common_scope = None
         asker = common_answers.asker_id(user_id, None)
-        result = claude.off_topic_block_result(
+        # "Hello", "shalom", "thanks": a short reply in the page's language
+        # (backend/small_talk.py), else the off-topic refusal, else None.
+        result = small_talk.result(question, answer_language) or claude.off_topic_block_result(
             question, answer_language, in_thread=bool(conversation_history))
         if result is None and not conversation_history:
             # A first question another reader already asked is answered at once.
@@ -726,7 +729,7 @@ def _synthesize_and_store_assistant_reply(
         if isinstance(common, dict):
             answer_text = str(common.get("answer") or "")
             citations = list(common.get("citations") or [])
-        elif result_error.startswith("security_blocked"):
+        elif result_error.startswith("security_blocked") or result_error == small_talk.ERROR_TAG:
             answer_text = str(result.get("answer") or "").strip() or (
                 "Request blocked by security policy. Please submit a direct halakhic question."
             )

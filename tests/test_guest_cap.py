@@ -337,7 +337,7 @@ class TestAskRoute:
     async def test_another_devices_answers_are_not_shown_to_the_model(self, fastapi_client, history, model):
         history.extend([_row(1, owner=OTHER, answer="Someone else's.")])
 
-        response = await _post(fastapi_client, {"question": "Hello?", "history_ids": _ids(history)})
+        response = await _post(fastapi_client, {"question": "Can I cook on Shabbat?", "history_ids": _ids(history)})
 
         assert response.status_code == 200
         assert "conversation_history" not in model[-1]

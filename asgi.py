@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 
 import app as flask_app_module
 from backend import answer_language as _answer_language
+from backend import small_talk
 from backend import ask_pipeline, ask_progress, claude, common_answers, guest_cap, search, text_trust, web_lookup
 from backend.ask_payloads import (
     build_ai_answer_payload,
@@ -559,6 +560,7 @@ def _ask_async_breaker_paused_payload(mode, canonical_lens, answer_language, ctx
 
 async def _security_blocked_ask_async_payload(
     result, mode, canonical_lens, answer_language, user_id, question_was_sanitized, question, ctx,
+    fallback=True,
 ):
     """The "security_blocked" branch of ask_async()'s AI-synthesis stage.
     The transport-parity suite checks it returns the same top-level and meta
@@ -572,6 +574,9 @@ async def _security_blocked_ask_async_payload(
     what is actually a non-answer, and (c) called _store_user_memory_summary
     on the blocked text, feeding it back into future prompts as if it were a
     genuine past answer. Wrong on a route this safety-critical.
+
+    A small-talk reply (backend/small_talk.py) goes out the same way, for the
+    same reasons, with ``fallback=False``: it is a non-answer, not a fallback.
     """
     structured_payload = result.get("structured")
     if not isinstance(structured_payload, dict):
@@ -583,7 +588,8 @@ async def _security_blocked_ask_async_payload(
         blocked_answer = "Request blocked by security policy. Please submit a direct halakhic question."
 
     flask_app_module.DEVTOOLS_STATS["answers_total"] += 1
-    flask_app_module.DEVTOOLS_STATS["fallback_answers"] += 1
+    if fallback:
+        flask_app_module.DEVTOOLS_STATS["fallback_answers"] += 1
 
     # Defensibility logging. Deliberately does NOT call
     # _store_user_memory_summary (see the docstring).
@@ -618,7 +624,7 @@ async def _security_blocked_ask_async_payload(
             "memory_count": len(ctx["user_memory_summaries"]),
             "identity_aware": bool(user_id),
             "generated_at": int(time.time()),
-            "fallback": True,
+            "fallback": fallback,
             "structured": False,
             "is_prohibited": bool((structured_payload or {}).get("is_prohibited", False)),
             "input_sanitized": question_was_sanitized,
@@ -1314,6 +1320,16 @@ async def _ask_async_impl(
         prayer_result = _ask_async_prayer_result(question, mode, canonical_lens)
         if prayer_result is not None:
             return _attach_guest_usage(guest, prayer_result)
+
+        # "Hello", "shalom", "thanks": a short reply in the page's language,
+        # with no source search, sources or model call (backend/small_talk.py).
+        greeting = small_talk.result(question, answer_language)
+        if greeting is not None:
+            return _attach_guest_usage(guest, await _security_blocked_ask_async_payload(
+                greeting, mode, canonical_lens, answer_language, user_id,
+                question_was_sanitized, question,
+                {"knowledge_rows": [], "user_memory_summaries": []}, fallback=False,
+            ))
 
         off_topic_result = claude.off_topic_block_result(
             question, answer_language, in_thread=guest is not None and bool(guest.rows))
