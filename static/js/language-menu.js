@@ -166,6 +166,13 @@
                 close();
             }
         });
+        // Fetch a language's names as its row is pressed, so they are usually
+        // here by the time the click switches to it (topbar_shared.js
+        // chooseLanguage waits for them).
+        panel.addEventListener('pointerdown', (event) => {
+            const lang = event.target.closest?.('[role="menuitemradio"]')?.dataset.lang;
+            if (lang) win.ShelahI18n?.loadNames?.(lang);
+        });
         // After actions.js has run chooseLanguage for the item.
         panel.addEventListener('click', (event) => {
             if (event.target.closest?.('[role="menuitemradio"]')) close({ returnFocus: true });

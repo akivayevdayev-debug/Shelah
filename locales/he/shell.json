@@ -159,6 +159,8 @@
   "parasha_starts_at": "מתחילה ב{start}",
   "book_sections_title": "בחר פרק: {book}",
   "select_chapter_to_open": "בחר פרק לפתיחה מהירה",
+  "select_daf_or_section_to_open": "בחר דף או קטע לפתיחה מהירה",
+  "select_section_to_open": "בחר קטע לפתיחה מהירה",
   "section_number": "קטע {n}",
   "segment_sections_title": "בחר קטע: {title}",
   "daf_label": "דף {daf}",

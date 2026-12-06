@@ -1021,7 +1021,7 @@ function hasParenthetical(text) {
 
             const numberSpan = document.createElement('span');
             numberSpan.className = 'chapter-grid-item-number';
-            numberSpan.textContent = isHe ? (item.labelHe || item.label) : item.label;
+            numberSpan.textContent = isHe ? (item.labelHe || item.label) : ownNameOr(item.label);
             btn.appendChild(numberSpan);
             if (!item.useRefGrid) {
                 const typeSpan = document.createElement('span');
@@ -1056,9 +1056,14 @@ function hasParenthetical(text) {
                 .map(({ item }) => item);
         }
 
-        function openLibraryCategory(key) {
+        // The category on screen, so a language switch (or its names
+        // arriving) can relabel the open window in place.
+        let openLibraryCategoryKey = null;
+
+        function openLibraryCategory(key, { relabel = false } = {}) {
             const cat = HOME_LIBRARY_CATEGORIES[key];
             if (!cat) return;
+            openLibraryCategoryKey = key;
             const modal = document.getElementById('libraryCategoryModal');
             const titleEl = document.getElementById('libraryCategoryTitle');
             const subtitleEl = document.getElementById('libraryCategorySubtitle');
@@ -1066,7 +1071,7 @@ function hasParenthetical(text) {
             if (!modal || !titleEl || !bodyEl) return;
 
             const isHe = isHebrewMode();
-            titleEl.textContent = isHe ? cat.titleHe : cat.title;
+            titleEl.textContent = isHe ? cat.titleHe : ownNameOr(cat.title);
             if (subtitleEl) subtitleEl.textContent = t('shell.select_text_to_read');
 
             bodyEl.innerHTML = '';
@@ -1076,7 +1081,7 @@ function hasParenthetical(text) {
 
                 const secTitle = document.createElement('p');
                 secTitle.className = 'chapter-grid-group-label mb-2';
-                secTitle.textContent = isHe ? (sec.titleHe || sec.title) : sec.title;
+                secTitle.textContent = isHe ? (sec.titleHe || sec.title) : ownNameOr(sec.title);
                 secDiv.appendChild(secTitle);
 
                 const grid = document.createElement('div');
@@ -1088,14 +1093,22 @@ function hasParenthetical(text) {
                 bodyEl.appendChild(secDiv);
             });
 
+            if (relabel) return;
             modal.classList.add('flex');
-            presentEl(modal, modalMotion(modal));
+            presentEl(modal, pickerMotion(modal));
         }
 
         function closeLibraryCategory() {
             const modal = document.getElementById('libraryCategoryModal');
             if (!modal) return;
-            dismissEl(modal, { ...modalMotion(modal), onHidden: () => modal.classList.remove('flex') });
+            openLibraryCategoryKey = null;
+            dismissEl(modal, { ...pickerMotion(modal), onHidden: () => modal.classList.remove('flex') });
+        }
+
+        // A language switch, or its names arriving: relabel an open library
+        // category in the language now on screen, without replaying its entrance.
+        function relabelOpenLibraryCategory() {
+            if (openLibraryCategoryKey) openLibraryCategory(openLibraryCategoryKey, { relabel: true });
         }
 
         function normalizeChapterGridBookName(bookName) {
@@ -3845,11 +3858,17 @@ function hasParenthetical(text) {
             return { preset: 'window', card };
         }
 
-        // The chapter picker rises from the bottom edge as a sheet on phones
-        // (style.css docks its card there); elsewhere it opens like a window.
-        function chapterGridMotion(modal) {
-            const phone = globalThis.matchMedia?.('(max-width: 1023px)').matches;
-            return phone ? { ...modalMotion(modal), preset: 'sheet' } : modalMotion(modal);
+        // The pickers (chapter grid, library category) rise from the bottom
+        // edge as a sheet on phones and on tablets held upright (style.css
+        // docks their cards there under the same query); an iPad held
+        // sideways and desktops keep the centred window.
+        const PICKER_SHEET_QUERY = '(max-width: 1023px)';
+        function pickerIsSheet() {
+            return Boolean(globalThis.matchMedia?.(PICKER_SHEET_QUERY).matches);
+        }
+
+        function pickerMotion(modal) {
+            return pickerIsSheet() ? { ...modalMotion(modal), preset: 'sheet' } : modalMotion(modal);
         }
 
         // The drawers slide by their CSS classes: the closed offset differs by
@@ -8950,7 +8969,7 @@ function hasParenthetical(text) {
             // out of the top layer at once). The render code re-sets the grid's
             // layout classes on every open, so clearing them can wait as well.
             dismissEl(chapterGridModal, {
-                ...chapterGridMotion(chapterGridModal),
+                ...pickerMotion(chapterGridModal),
                 onHidden: afterChapterGridHidden,
             });
         }
@@ -8961,20 +8980,19 @@ function hasParenthetical(text) {
             if (chapterGridModal.open) chapterGridModal.close();
         }
 
-        // Phones: the chapter sheet follows a drag on its header (handle, title
-        // and subtitle alike) and a pull-down from the top of its list. Let go
-        // far or fast enough and it leaves the way it came, at the finger's
-        // speed; otherwise it springs back. Same feel as the calendar sheet
-        // (calendar-detail.js).
-        (function wireChapterSheetDrag() {
-            const card = chapterGridModal?.querySelector(':scope > div');
+        // Sheets (phones, upright tablets): a picker follows a drag on its
+        // header (handle, title and subtitle alike) and a pull-down from the
+        // top of its list. Let go far or fast enough and it leaves the way it
+        // came, at the finger's speed; otherwise it springs back. Same feel as
+        // the calendar sheet (calendar-detail.js).
+        function wireSheetDrag(sheetModal, { isOpen, onGone }) {
+            const card = sheetModal?.querySelector(':scope > div');
             const grip = card?.querySelector('.chapter-grid-header');
             const list = card?.querySelector('.overflow-y-auto');
             if (!card || !grip || !list) return;
             const HYSTERESIS = 6;
             const DECELERATION = 0.998;
             const spring = (d, b = 0) => window.ShelahMotion?.appleSpring?.(d, b) ?? { stiffness: 300, damping: 34, mass: 1 };
-            const isPhone = () => Boolean(globalThis.matchMedia?.('(max-width: 1023px)').matches);
             let y = 0;
             let drag = null;
             let motion = null;
@@ -8984,14 +9002,14 @@ function hasParenthetical(text) {
                 y = value;
                 card.style.transform = value ? `translateY(${value}px)` : '';
                 const shown = Math.round(100 * Math.min(Math.max(1 - Math.max(value, 0) / (card.offsetHeight || 1), 0), 1));
-                chapterGridModal.style.backgroundColor = value > 0 && scrim ? `color-mix(in srgb, ${scrim} ${shown}%, transparent)` : '';
+                sheetModal.style.backgroundColor = value > 0 && scrim ? `color-mix(in srgb, ${scrim} ${shown}%, transparent)` : '';
             };
             const stop = () => { motion?.stop?.(); motion = null; };
 
             const begin = (pointY) => {
-                if (!isPhone() || !chapterGridModal.open || chapterGridModal.classList.contains('is-hiding')) return false;
+                if (!pickerIsSheet() || !isOpen() || sheetModal.classList.contains('is-hiding')) return false;
                 stop();
-                if (!y) scrim = getComputedStyle(chapterGridModal).backgroundColor;
+                if (!y) scrim = getComputedStyle(sheetModal).backgroundColor;
                 drag = { y0: pointY, base: y, active: false, samples: [{ t: performance.now(), y: pointY }] };
                 return true;
             };
@@ -9023,8 +9041,8 @@ function hasParenthetical(text) {
                 const done = () => {
                     motion = null;
                     if (!leave) { setY(0); return; }
-                    chapterGridModal.classList.add('hidden');
-                    afterChapterGridHidden();
+                    sheetModal.classList.add('hidden');
+                    onGone();
                     setY(0);
                 };
                 motion = window.ShelahMotion?.springValue?.(y, leave ? height : 0, leave ? spring(0.34) : spring(0.4, 0.12), {
@@ -9055,7 +9073,20 @@ function hasParenthetical(text) {
             }, { passive: false });
             list.addEventListener('touchend', end);
             list.addEventListener('touchcancel', end);
-        })();
+        }
+
+        wireSheetDrag(chapterGridModal, {
+            isOpen: () => Boolean(chapterGridModal?.open),
+            onGone: afterChapterGridHidden,
+        });
+        const libraryCategorySheet = document.getElementById('libraryCategoryModal');
+        wireSheetDrag(libraryCategorySheet, {
+            isOpen: () => !libraryCategorySheet.classList.contains('hidden'),
+            onGone: () => {
+                libraryCategorySheet.classList.remove('flex');
+                openLibraryCategoryKey = null;
+            },
+        });
 
         // <dialog> closes on Escape natively; keep that path routed through
         // closeChapterGrid() (not the raw native close) so the class cleanup
@@ -9074,7 +9105,7 @@ function hasParenthetical(text) {
             chapterGridModal.classList.remove('hidden');
             chapterGridModal.classList.add('flex');
             if (!chapterGridModal.open) chapterGridModal.showModal();
-            if (!wasOpen) presentEl(chapterGridModal, { ...chapterGridMotion(chapterGridModal), replay: true });
+            if (!wasOpen) presentEl(chapterGridModal, { ...pickerMotion(chapterGridModal), replay: true });
         }
 
         function renderChapterGridParashaStrip(bookName) {
@@ -9131,6 +9162,20 @@ function hasParenthetical(text) {
             chapterGridParashaStrip.classList.remove('hidden');
         }
 
+        // How to redraw the chapter grid on screen in a new language (set by
+        // whichever opened it; an open <dialog> redraws without replaying).
+        let relabelChapterGrid = null;
+
+        function relabelOpenChapterGrid() {
+            if (chapterGridModal?.open && !chapterGridModal.classList.contains('is-hiding')) relabelChapterGrid?.();
+        }
+
+        // A book or work's name for a picker title, in the language on screen.
+        function pickerTitleName(title) {
+            if (isHebrewMode()) return getHebrewBookDisplayName(title);
+            return localizeReferenceOther(title);
+        }
+
         function openChapterGrid(book, chapterCount) {
             if (!chapterGridModal || !chapterGridItems) return;
 
@@ -9138,8 +9183,9 @@ function hasParenthetical(text) {
             const safeCount = Number(chapterCount || 0);
             if (!safeBook || !Number.isFinite(safeCount) || safeCount < 1) return;
 
+            relabelChapterGrid = () => openChapterGrid(book, chapterCount);
             if (chapterGridTitle) {
-                chapterGridTitle.textContent = t('shell.book_sections_title', { book: safeBook });
+                chapterGridTitle.textContent = t('shell.book_sections_title', { book: pickerTitleName(safeBook) });
             }
             if (chapterGridSubtitle) {
                 chapterGridSubtitle.textContent = t('shell.select_chapter_to_open');
@@ -9308,6 +9354,7 @@ function hasParenthetical(text) {
                 return;
             }
 
+            relabelChapterGrid = () => openReferenceGrid(indexTitle, refs, sections);
             setReferenceGridHeading(safeTitle, talmudMode);
 
             if (chapterGridParashaStrip) {
@@ -9328,13 +9375,10 @@ function hasParenthetical(text) {
 
         function setReferenceGridHeading(safeTitle, talmudMode) {
             if (chapterGridTitle) {
-                chapterGridTitle.textContent = t('shell.segment_sections_title', { title: safeTitle });
+                chapterGridTitle.textContent = t('shell.segment_sections_title', { title: pickerTitleName(safeTitle) });
             }
             if (chapterGridSubtitle) {
-                let subtitle;
-                if (isHebrewMode()) subtitle = talmudMode ? 'בחר דף או קטע לפתיחה מהירה' : 'בחר קטע לפתיחה מהירה';
-                else subtitle = talmudMode ? 'Select a daf or section to open' : 'Select a section to open';
-                chapterGridSubtitle.textContent = subtitle;
+                chapterGridSubtitle.textContent = t(talmudMode ? 'shell.select_daf_or_section_to_open' : 'shell.select_section_to_open');
             }
         }
 
@@ -11843,7 +11887,9 @@ function hasParenthetical(text) {
             }
 
             refreshHebrewDateDisplay(lang);
-            syncHebrewDateMobilePosition();
+            // Measured at the next frame, once, instead of forcing a layout
+            // in the middle of the relabel (it was most of a switch's cost).
+            requestAnimationFrame(syncHebrewDateMobilePosition);
 
             renderPersonalShelf();
             updateBookmarkButton();
@@ -11940,6 +11986,8 @@ function hasParenthetical(text) {
                 populateCommunitiesListHTML(textsCache.communitiesList);
             }
             renderLibraryIndexViews({ modal: textsMenuIsOpen() });
+            relabelOpenLibraryCategory();
+            relabelOpenChapterGrid();
             void populatePopularTexts();
 
             refreshSelectionInsightsForLanguage();

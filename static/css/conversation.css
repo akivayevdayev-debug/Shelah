@@ -88,6 +88,16 @@ body.theme-dark {
     -webkit-backdrop-filter: blur(2px);
 }
 
+/* Touch screens: a flat scrim. Re-blurring the whole page behind it on every
+   frame of its fade (and of the sheet sliding over it) is what dropped
+   phones to a few frames a second. */
+@media (pointer: coarse) {
+    .conv-scrim {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
 body.conv-modal-open {
     overflow: hidden;
 }
@@ -2797,4 +2807,30 @@ body.theme-dark .topbar-ask-btn {
     background: var(--surface-1);
     color: var(--ink-heading);
     font: inherit;
+}
+
+/* Touch screens: the loading halos (the search bar's .search-liftoff-underlay,
+   ai.css, and the panel's .conv-halo) blur the turning layer itself
+   instead of their clipping parent. Blurred on the parent, every turned
+   frame had to be re-blurred, which phones did at a few frames a second;
+   blurred on the turning layer, the GPU turns one cached picture. A
+   feathered mask on the parent stands in for the soft outer edge that the
+   parent's blur used to give. */
+@media (pointer: coarse) {
+    :is(.search-liftoff-underlay, .conv-halo) {
+        filter: none;
+        -webkit-mask-image:
+            linear-gradient(to right, transparent, #000 var(--sp-3), #000 calc(100% - var(--sp-3)), transparent),
+            linear-gradient(transparent, #000 var(--sp-2), #000 calc(100% - var(--sp-2)), transparent);
+        -webkit-mask-composite: source-in;
+        mask-image:
+            linear-gradient(to right, transparent, #000 var(--sp-3), #000 calc(100% - var(--sp-3)), transparent),
+            linear-gradient(transparent, #000 var(--sp-2), #000 calc(100% - var(--sp-2)), transparent);
+        mask-composite: intersect;
+    }
+
+    :is(.search-liftoff-underlay, .conv-halo)::before {
+        filter: blur(8px);
+        will-change: transform;
+    }
 }

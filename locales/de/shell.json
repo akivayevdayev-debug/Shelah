@@ -159,6 +159,8 @@
   "parasha_starts_at": "Beginnt um {start}",
   "book_sections_title": "Abschnitte: {book}",
   "select_chapter_to_open": "Kapitel zum Öffnen wählen",
+  "select_daf_or_section_to_open": "Daf oder Abschnitt zum Öffnen wählen",
+  "select_section_to_open": "Abschnitt zum Öffnen wählen",
   "section_number": "Abschnitt {n}",
   "segment_sections_title": "Abschnitte: {title}",
   "daf_label": "Daf {daf}",

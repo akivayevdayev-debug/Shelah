@@ -162,3 +162,25 @@ test('ShelahMotion, when loaded, opens the menu with the popover preset', () => 
     button.click();
     assert.equal(seen, 'popover');
 });
+
+test('pressing a language row prefetches that language\'s names', () => {
+    const { window, item } = setup();
+    const asked = [];
+    window.ShelahI18n = { loadNames: (lang) => asked.push(lang) };
+    item('es').dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    item('he').querySelector('.lang-menu-name').dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    assert.deepEqual(asked, ['es', 'he']);
+});
+
+test('pressing the panel outside a language row prefetches nothing', () => {
+    const { window, panel } = setup();
+    const asked = [];
+    window.ShelahI18n = { loadNames: (lang) => asked.push(lang) };
+    panel.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    assert.deepEqual(asked, []);
+});
+
+test('pressing a language row without an i18n layer does nothing', () => {
+    const { window, item } = setup();
+    assert.doesNotThrow(() => item('es').dispatchEvent(new window.Event('pointerdown', { bubbles: true })));
+});

@@ -301,10 +301,18 @@
         transition.finished.then(done, done);
     }
 
+    // How long a switch waits for its language's names (books, prayers,
+    // holidays) before relabelling without them; they redraw on arrival.
+    const NAMES_WAIT_MS = 600;
+
     // A language the visitor picks crosses over like a theme change instead
     // of the text and the page direction jumping at once. The page's own
     // toggleLanguage() does the work; picking the language already shown
-    // just runs it, with nothing to fade.
+    // just runs it, with nothing to fade. The language's names come first
+    // (usually prefetched when the row was pressed), so the page relabels
+    // once, fully translated, instead of once in English names and again
+    // when they land -- that second pass, with no crossfade, was the jank.
+    // The wait also lets the menu's own close play out on a free thread.
     function chooseLanguage(lang) {
         const toggle = root.toggleLanguage;
         if (typeof toggle !== 'function') return;
@@ -313,7 +321,19 @@
             toggle(lang);
             return;
         }
-        withThemeFade(() => toggle(lang));
+        const names = root.ShelahI18n?.loadNames?.(lang);
+        if (!names || typeof names.then !== 'function') {
+            withThemeFade(() => toggle(lang));
+            return;
+        }
+        let ran = false;
+        const run = () => {
+            if (ran) return;
+            ran = true;
+            withThemeFade(() => toggle(lang));
+        };
+        names.then(run, run);
+        setTimeout(run, NAMES_WAIT_MS);
     }
 
     // Glass that stutters. Phones keep the frosted bars unless they report

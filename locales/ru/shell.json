@@ -159,6 +159,8 @@
   "parasha_starts_at": "Начало: {start}",
   "book_sections_title": "{book}: разделы",
   "select_chapter_to_open": "Выберите главу, чтобы открыть",
+  "select_daf_or_section_to_open": "Выберите лист или раздел, чтобы открыть",
+  "select_section_to_open": "Выберите раздел, чтобы открыть",
   "section_number": "Раздел {n}",
   "segment_sections_title": "{title}: разделы",
   "daf_label": "Даф {daf}",

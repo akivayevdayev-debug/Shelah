@@ -948,16 +948,16 @@ button.topbar-user-menu-item:focus-visible {
     }
 }
 
-/* The panel and its rows copy the quick settings menu (#settingsPanel and
-   its #openAiSettingsBtn row): same surface, corners, padding, label and
-   bordered rows, so the two topbar menus read as one family. */
+/* The panel shares the quick settings menu's surface, corners and label
+   (#settingsPanel), so the two topbar menus read as one family; its rows
+   are a plain list of choices on the warm paper, not boxed buttons. */
 .lang-menu-panel {
     position: fixed;
     z-index: 999;
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
-    padding: 0.625rem;
+    gap: 2px;
+    padding: var(--sp-2);
     background: var(--surface-2);
     border: 1px solid var(--surface-border);
     border-radius: 0.75rem;
@@ -970,6 +970,7 @@ button.topbar-user-menu-item:focus-visible {
 
 .lang-menu-label {
     margin: 0;
+    padding: var(--sp-1) var(--sp-2) var(--sp-2);
     font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.5;
@@ -984,18 +985,18 @@ button.topbar-user-menu-item:focus-visible {
     justify-content: space-between;
     gap: var(--sp-2);
     width: 100%;
-    padding: 0.42rem 0.62rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.6rem;
-    background: #f1f5f9;
-    color: #334155;
-    font-size: 0.75rem;
+    min-height: 2.5rem;
+    padding: var(--sp-1) var(--sp-2);
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--ink-heading);
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.3;
     text-align: start;
     cursor: pointer;
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
-        border-color var(--motion-dur-fast) var(--motion-ease-out),
         scale var(--motion-dur-fast) var(--motion-ease-out);
 }
 
@@ -1021,7 +1022,7 @@ button.topbar-user-menu-item:focus-visible {
 .lang-menu-gloss {
     font-size: 0.75rem;
     font-weight: 400;
-    color: #475569;
+    color: var(--ink-secondary);
 }
 
 .lang-menu-gloss[hidden] {
@@ -1042,22 +1043,22 @@ button.topbar-user-menu-item:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
     .lang-menu-item:hover {
-        background: #e2e8f0;
+        background: var(--control-bg-hover);
     }
 }
 
 .lang-menu-item:focus-visible {
-    background: #e2e8f0;
+    background: var(--control-bg-hover);
 }
 
 .lang-menu-item:active {
     scale: 0.97;
 }
 
-/* The language on screen: an accent border and a tick (aria-checked says
-   it to screen readers), so colour is never the only cue. */
+/* The language on screen: a tinted row and a tick (aria-checked says it
+   to screen readers), so colour is never the only cue. */
 .lang-menu-item[aria-checked="true"] {
-    border-color: var(--control-accent);
+    background: var(--control-bg);
 }
 
 .lang-menu-tick {
@@ -1084,27 +1085,7 @@ button.topbar-user-menu-item:focus-visible {
 }
 
 :is([data-theme="dark"], body.theme-dark) .lang-menu-item {
-    background: rgb(168 162 158 / 0.16);
-    border-color: rgb(168 162 158 / 0.6);
     color: var(--accent-cream);
-}
-
-:is([data-theme="dark"], body.theme-dark) .lang-menu-gloss {
-    color: var(--accent-cream);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) .lang-menu-item:hover {
-        background: var(--control-bg-hover);
-    }
-}
-
-:is([data-theme="dark"], body.theme-dark) .lang-menu-item:focus-visible {
-    background: var(--control-bg-hover);
-}
-
-:is([data-theme="dark"], body.theme-dark) .lang-menu-item[aria-checked="true"] {
-    border-color: var(--accent-gold);
 }
 
 /* !important: the dark theme greys every button icon with !important
@@ -5123,11 +5104,10 @@ html.theme-dark,
 }
 
 :is([data-theme="dark"], body.theme-dark) #mobileDrawerBackdrop {
-    /* Dim the page, and blur it a little, so it reads as behind the sheet
-       without going black (a fixed layer, so the blur stays cheap). */
-    background-color: color-mix(in srgb, var(--surface-base) 62%, transparent);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
+    /* Dim the page so it reads as behind the drawer without going black.
+       No blur: re-blurring the page behind a fading full-screen layer cost
+       phones most of their frames while the drawer slid. */
+    background-color: color-mix(in srgb, var(--surface-base) 68%, transparent);
 }
 
 /* Dark mode focus rings - warm gold/brown, matching the rest of the palette */
@@ -6730,22 +6710,33 @@ body.theme-dark #analyticsConsentAccept {
     }
 }
 
-/* Phones: the picker is a bottom sheet with a grab handle. */
+/* Touch tablets: the picker scrims are flat too (phones already are, ai.css),
+   so a sheet sliding up doesn't re-blur the whole page every frame. */
+@media (pointer: coarse) {
+    :is(#chapterGridModal, #libraryCategoryModal) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* Phones and upright tablets: the pickers (chapter grid, library category)
+   are bottom sheets with a grab handle; an iPad held sideways (1024px and
+   up) keeps the centred window. shell.js PICKER_SHEET_QUERY matches this. */
 @media (max-width: 1023px) {
-    #chapterGridModal {
+    :is(#chapterGridModal, #libraryCategoryModal) {
         align-items: flex-end;
         padding: 0;
     }
 
-    #chapterGridModal > div {
+    :is(#chapterGridModal, #libraryCategoryModal) > div {
         max-width: none;
         border-radius: var(--sp-6) var(--sp-6) 0 0;
         padding-bottom: env(safe-area-inset-bottom);
     }
 
-    /* The header is the grab area (shell.js wireChapterSheetDrag): the
-       handle sits inside its tinted band, and the whole band drags. */
-    #chapterGridModal .chapter-grid-header {
+    /* The header is the grab area (shell.js wireSheetDrag): the handle
+       sits inside its tinted band, and the whole band drags. */
+    :is(#chapterGridModal, #libraryCategoryModal) .chapter-grid-header {
         position: relative;
         padding-top: var(--sp-6);
         touch-action: none;
@@ -6753,7 +6744,7 @@ body.theme-dark #analyticsConsentAccept {
         user-select: none;
     }
 
-    #chapterGridModal .chapter-grid-header::before {
+    :is(#chapterGridModal, #libraryCategoryModal) .chapter-grid-header::before {
         content: "";
         position: absolute;
         top: var(--sp-2);
@@ -6778,7 +6769,7 @@ body.theme-dark #analyticsConsentAccept {
 
 @media (max-width: 1023px) {
     /* Centred on the title line (header padding 24px + half its 28px line). */
-    #chapterGridModal #closeChapterGridModalBtn {
+    :is(#closeChapterGridModalBtn, #closeLibraryCategoryBtn) {
         top: calc(var(--sp-6) + 14px - var(--hit-min) / 2);
         right: var(--sp-2);
         display: grid;
@@ -6788,7 +6779,7 @@ body.theme-dark #analyticsConsentAccept {
         border-radius: 999px;
     }
 
-    html.rtl #chapterGridModal #closeChapterGridModalBtn {
+    html.rtl :is(#closeChapterGridModalBtn, #closeLibraryCategoryBtn) {
         right: auto;
         left: var(--sp-2);
     }

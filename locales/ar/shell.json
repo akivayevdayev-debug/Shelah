@@ -159,6 +159,8 @@
   "parasha_starts_at": "يبدأ في {start}",
   "book_sections_title": "أقسام {book}",
   "select_chapter_to_open": "اختر فصلًا لفتحه",
+  "select_daf_or_section_to_open": "اختر صفحة أو قسمًا لفتحه",
+  "select_section_to_open": "اختر قسمًا لفتحه",
   "section_number": "القسم {n}",
   "segment_sections_title": "أقسام {title}",
   "daf_label": "ورقة دَف {daf}",

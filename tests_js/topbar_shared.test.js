@@ -437,6 +437,101 @@ test('chooseLanguage starts no crossfade for the language already shown', (t) =>
     assert.equal(doc.started.length, 0);
 });
 
+function withI18n(t, i18n) {
+    const saved = globalThis.ShelahI18n;
+    globalThis.ShelahI18n = i18n;
+    t.after(() => { globalThis.ShelahI18n = saved; });
+}
+
+function chooseWithNames(t, loadNames) {
+    const doc = fakeThemeDocument();
+    doc.attrs.set('lang', 'en');
+    withThemeDocument(t, doc);
+    const seen = [];
+    withToggle(t, (lang) => seen.push(lang));
+    withI18n(t, { loadNames });
+    return { doc, seen };
+}
+
+test('chooseLanguage waits for the names before the crossfade starts', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    let resolve;
+    const asked = [];
+    const { doc, seen } = chooseWithNames(t, (lang) => {
+        asked.push(lang);
+        return new Promise((r) => { resolve = r; });
+    });
+    chooseLanguage('es');
+    assert.deepEqual(asked, ['es']);
+    assert.equal(doc.started.length, 0, 'no crossfade while names are loading');
+    resolve(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(doc.started.length, 1);
+    doc.started[0].update();
+    assert.deepEqual(seen, ['es']);
+});
+
+test('chooseLanguage stops waiting for slow names after 600 ms', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { doc, seen } = chooseWithNames(t, () => new Promise(() => {}));
+    chooseLanguage('es');
+    t.mock.timers.tick(599);
+    assert.equal(doc.started.length, 0);
+    t.mock.timers.tick(1);
+    assert.equal(doc.started.length, 1);
+    doc.started[0].update();
+    assert.deepEqual(seen, ['es']);
+});
+
+test('chooseLanguage switches once when the names arrive after the timeout', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    let resolve;
+    const { doc } = chooseWithNames(t, () => new Promise((r) => { resolve = r; }));
+    chooseLanguage('es');
+    t.mock.timers.tick(600);
+    resolve(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(doc.started.length, 1);
+});
+
+test('chooseLanguage switches once when the names arrive before the timeout', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { doc } = chooseWithNames(t, () => Promise.resolve(true));
+    chooseLanguage('es');
+    await Promise.resolve();
+    await Promise.resolve();
+    t.mock.timers.tick(600);
+    assert.equal(doc.started.length, 1);
+});
+
+test('chooseLanguage switches when the names request fails', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { doc } = chooseWithNames(t, () => Promise.reject(new Error('offline')));
+    chooseLanguage('es');
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(doc.started.length, 1);
+});
+
+test('chooseLanguage does not wait when loadNames returns no promise', (t) => {
+    const { doc, seen } = chooseWithNames(t, () => undefined);
+    chooseLanguage('es');
+    assert.equal(doc.started.length, 1);
+    doc.started[0].update();
+    assert.deepEqual(seen, ['es']);
+});
+
+test('chooseLanguage does not ask for names when the language is already shown', (t) => {
+    const asked = [];
+    const { doc } = chooseWithNames(t, (lang) => { asked.push(lang); });
+    doc.attrs.set('lang', 'es');
+    chooseLanguage('es');
+    assert.deepEqual(asked, []);
+    assert.equal(doc.started.length, 0);
+});
+
 // ── swapLanguageText on real markup (links, <strong>, icons kept) ─────────
 
 const { JSDOM } = require('jsdom');

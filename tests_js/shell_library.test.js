@@ -425,3 +425,32 @@ test('the library tree reads in Hebrew and says when the index could not be load
         hebrew.close();
     }
 });
+
+// --- translated names -----------------------------------------------------
+
+test('the library category window shows book names in the language on screen and relabels on a switch', async () => {
+    const es = require('../locales/es/names.json');
+    const page = await open({ '/api/i18n/names': { names: es } });
+    try {
+        page.eval(`displayedLanguage = 'en'`);
+        page.eval(`openLibraryCategory('tanakh')`);
+        const labels = () => [...page.$('#libraryCategoryBody').querySelectorAll('.chapter-grid-item-number')].map((n) => n.textContent.trim());
+        assert.ok(labels().includes('Genesis'));
+        assert.equal(page.$('#libraryCategoryTitle').textContent, 'Tanakh');
+
+        await page.eval(`window.ShelahI18n.loadNames('es')`);
+        page.eval(`toggleLanguage('es', { auto: true })`);
+        await page.settle(2);
+        assert.ok(labels().includes(es.Genesis), `Genesis shown as ${es.Genesis}`);
+        assert.ok(!labels().includes('Genesis'));
+        assert.equal(page.$('#libraryCategoryTitle').textContent, es.Tanakh);
+
+        page.eval(`toggleLanguage('en', { auto: true })`);
+        await page.settle(2);
+        assert.ok(labels().includes('Genesis'));
+        assert.equal(page.$('#libraryCategoryTitle').textContent, 'Tanakh');
+        assert.deepEqual(page.errors, []);
+    } finally {
+        page.close();
+    }
+});
