@@ -89,7 +89,7 @@ export function communityName(minhag, lang = "en", options = []) {
     const value = String(minhag || "").trim();
     if (!value || value.toLowerCase() === "all") return text(lang, "conversation.all_communities");
     const match = options.find((o) => o.value === value);
-    return (lang === "he" && match?.he) || value;
+    return (lang !== "en" && (match?.labels?.[lang] || (lang === "he" && match?.he))) || value;
 }
 
 // "Answers in this conversation follow Sefardic practice."

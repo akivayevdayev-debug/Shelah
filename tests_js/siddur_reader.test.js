@@ -112,7 +112,20 @@ test('tocMarkup: grouped links, the current service marked, compact groups', asy
     // The first group and the one holding the current service start open.
     assert.equal((compact.match(/<details class="siddur-toc-group" open>/g) || []).length, 2);
     assert.match(compact, /<summary class="siddur-toc-occasion">ברכות<\/summary>/);
-    assert.match(compact, /siddur-toc-alt" lang="en" dir="ltr">Birkat Hamazon/);
+    // A Hebrew page names each service once, in Hebrew: no English line under it.
+    assert.doesNotMatch(compact, /siddur-toc-alt/);
+    assert.doesNotMatch(compact, /Birkat Hamazon/);
+});
+
+test('landingMarkup in Hebrew: no English name, the gloss in Hebrew from the catalog', async () => {
+    const r = await reader();
+    r.setHebrewNameLookup((english) => (english === 'On waking' ? 'בהשכמה' : ''));
+    const withGloss = { ...TOC, occasions: [{ ...TOC.occasions[0], services: [{ ...TOC.occasions[0].services[0], gloss: 'On waking' }] }] };
+    const html = r.landingMarkup(withGloss, { t, escapeHtml, isHebrew: true });
+    assert.doesNotMatch(html, /siddur-card-en/);
+    assert.match(html, /siddur-card-gloss">בהשכמה</);
+    assert.doesNotMatch(html, /On waking/);
+    r.setHebrewNameLookup(null);
 });
 
 test('landingMarkup: a card per service, a Today slot, attribution', async () => {

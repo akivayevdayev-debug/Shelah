@@ -9,8 +9,11 @@ og:url and canonical instead.
 
 The values are a pure function of the URL (never of cookies or the session):
 the shell is sent ``Cache-Control: public`` and a CDN may hand one response
-to every visitor of that URL. English only for the same reason; the client
-localizes ``document.title`` after load (syncDocumentTitle in index.html).
+to every visitor of that URL. The one input besides the path is the link's own
+``?lang=`` (the query string is part of the URL a CDN keys on), which picks the
+language of the title and description; with no ``?lang=`` they are English and
+the client localizes ``document.title`` after load (syncDocumentTitle in
+index.html). The texts live in locales/<code>/page_meta.json.
 
 Private views (one person's answers, their history, a shared answer) get no
 canonical at all -- the route sends ``X-Robots-Tag: noindex`` and a canonical
@@ -20,7 +23,9 @@ beside it would be a mixed signal.
 import re
 from urllib.parse import quote
 
-from backend import siddur_data
+from flask import has_request_context, request
+
+from backend import i18n, siddur_data
 
 SITE_BASE_URL = "https://shelah.org"
 SITE_NAME = "Sh'elah"
@@ -30,14 +35,38 @@ SITE_TITLE = "Sh'elah - Torah Encyclopedia"
 _TITLE_SEPARATOR = " · "
 # The JSON-LD key that names a node's schema.org type.
 _LD_TYPE = "@type"
-_HOME_DESCRIPTION = (
-    "AI-powered Torah encyclopedia — search halacha, Talmud, Tanakh, and "
-    "Jewish law with source citations and community-aware answers."
-)
-_HOME_OG_DESCRIPTION = (
-    "AI-powered Torah encyclopedia with source citations from Sefaria, "
-    "halachic rulings, and community customs."
-)
+
+_NAMES = i18n.NAMES_PREFIX
+
+
+def page_language():
+    """The language this request's <head> is written in: the link's ``?lang=``
+    when it names a switched-on language, else English. No request (the
+    sitemap) is English."""
+    if not has_request_context():
+        return i18n.CATALOGS.default
+    return i18n.CATALOGS.normalize(request.args.get("lang"))
+
+
+def _t(key, **values):
+    return i18n.translate(page_language(), key if "." in key else f"page_meta.{key}", **values)
+
+
+def _own_ref(ref):
+    """``ref`` with its book in the page's language ("Genesis 2" ->
+    "Genèse 2"); a book no catalog knows stays as it is."""
+    lang = page_language()
+    if lang == i18n.CATALOGS.default:
+        return ref
+    whole = i18n.CATALOGS.lookup(lang, _NAMES + ref)
+    if whole:
+        return whole
+    match = _REF_SECTIONS_RE.match(ref)
+    if not match:
+        return ref
+    book = i18n.CATALOGS.lookup(lang, _NAMES + match.group(1))
+    return f"{book} {match.group(2)}" if book else ref
+
 
 # The query forms of the private views (router.js rewrites them to their
 # paths on load, but a crawler reads the response it was sent), and the
@@ -87,13 +116,21 @@ def _slug_value(raw):
     return _path_value(raw).replace("+", " ")
 
 
+def _own_name(name):
+    """``name`` spelled in the page's language when a catalog has it."""
+    lang = page_language()
+    if lang == i18n.CATALOGS.default:
+        return name
+    return i18n.CATALOGS.lookup(lang, _NAMES + name) or name
+
+
 def _meta(title=None, description=None, canonical_path="/", og_path=None):
-    full_title = f"{title}{_TITLE_SEPARATOR}{SITE_NAME}" if title else SITE_TITLE
+    full_title = f"{title}{_TITLE_SEPARATOR}{_t('site_name')}" if title else _t("site_title")
     og_path = og_path if og_path is not None else (canonical_path or "/")
     return {
         "title": full_title,
-        "description": description or _HOME_DESCRIPTION,
-        "og_description": description or _HOME_OG_DESCRIPTION,
+        "description": description or _t("home_description"),
+        "og_description": description or _t("home_og_description"),
         "url": f"{SITE_BASE_URL}{og_path}",
         "canonical": f"{SITE_BASE_URL}{canonical_path}" if canonical_path else None,
     }
@@ -138,8 +175,8 @@ def text_meta(raw_slug):
     if not ref:
         return home_meta()
     return _meta(
-        title=ref,
-        description=f"Read {ref} with sources and commentary on {SITE_NAME}, the AI-powered Torah encyclopedia.",
+        title=_own_ref(ref),
+        description=_t("text_description", ref=_own_ref(ref)),
         canonical_path=text_path(ref),
     )
 
@@ -188,8 +225,8 @@ def prayer_meta(raw_slug):
     if not name:
         return home_meta()
     return _meta(
-        title=name,
-        description=f"{name}: prayer text on {SITE_NAME}, the AI-powered Torah encyclopedia.",
+        title=_own_name(name),
+        description=_t("prayer_description", name=_own_name(name)),
         canonical_path=prayer_path(name),
     )
 
@@ -199,8 +236,8 @@ def community_meta(raw_slug):
     if not name:
         return home_meta()
     return _meta(
-        title=f"{name} Community Customs",  # the label the app gives the view
-        description=f"The {name} community's customs and practice on {SITE_NAME}, the AI-powered Torah encyclopedia.",
+        title=_t("shell.community_customs_title", name=_own_name(name)),  # the label the app gives the view
+        description=_t("community_description", name=_own_name(name)),
         canonical_path=community_path(name),
     )
 
@@ -210,8 +247,8 @@ def calendar_meta(day):
     if not _DATE_RE.match(day):
         return home_meta()
     return _meta(
-        title=f"Jewish calendar {day}",
-        description=f"Holidays, zmanim and the Hebrew date for {day} on {SITE_NAME}.",
+        title=_t("calendar_title", day=day),
+        description=_t("calendar_description", day=day),
         canonical_path=f"/calendar/{day}",
     )
 
@@ -240,20 +277,23 @@ def siddur_meta(rite, service=None, section=None):
     path = siddur_data.siddur_path(rite, service, section)
     if not service:
         return _meta(
-            title=f"Siddur · {rite_name}",
-            description=f"The complete {rite_name} siddur on {SITE_NAME}: weekday, Shabbat and festival prayers "
-                        "in liturgical order, with what changes today.",
+            title=_t("siddur_reader.siddur_with_rite", rite=_own_name(rite_name)),
+            description=_t("siddur_description", rite=_own_name(rite_name)),
             canonical_path=path,
         )
     entry, sec = siddur_data.find(rite, service, section)
-    name = entry["title"]["en"]
-    title = f"{sec['title']['en']} · {name}" if section else name
-    return _meta(
-        title=title,
-        description=f"{title} ({entry['title']['he']}), {entry.get('gloss', '')}: the {rite_name} siddur on "
-                    f"{SITE_NAME}, in Hebrew with English where translated.",
-        canonical_path=path,
-    )
+    name = _own_name(entry["title"]["en"])
+    title = f"{_own_name(sec['title']['en'])} · {name}" if section else name
+    if page_language() == i18n.CATALOGS.default:
+        # English also carries the Hebrew name and the (English-only) gloss.
+        gloss = f", {entry['gloss']}" if entry.get("gloss") else ""
+        description = (
+            f"{title} ({entry['title']['he']}){gloss}: the {rite_name} siddur on "
+            f"{SITE_NAME}, in Hebrew with English where translated."
+        )
+    else:
+        description = _t("service_description", title=title, rite=_own_name(rite_name))
+    return _meta(title=title, description=description, canonical_path=path)
 
 
 def legacy_query_redirect_path(args):

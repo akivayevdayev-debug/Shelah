@@ -12,8 +12,12 @@ export const ASK_SURFACE = Object.freeze({
     LEGACY: "legacy",
 });
 
-// Hint for a signed-out user.
-export const SIGN_IN_HINT = "Sign in to save your conversations.";
+// Hint for a signed-out user, in the language on screen.
+export function signInHint() {
+    const i18n = window.ShelahI18n;
+    const lang = document.documentElement.lang || "en";
+    return i18n ? i18n.translate(i18n.normalize ? i18n.normalize(lang) : lang, "conversation.sign_in_to_keep_a_list") : "";
+}
 
 // Same test templates/index.html uses before its signed-in-only fetches
 // (loadPrefsFromServerIfSignedIn, the ask-history loaders): Clerk configured
@@ -30,4 +34,4 @@ export function chooseAskSurface({ signedIn = isSignedIn() } = {}) {
     return signedIn ? ASK_SURFACE.CONVERSATION : ASK_SURFACE.LEGACY;
 }
 
-window.ShelahConversationEntry = { isSignedIn, chooseAskSurface, ASK_SURFACE, SIGN_IN_HINT };
+window.ShelahConversationEntry = { isSignedIn, chooseAskSurface, ASK_SURFACE, signInHint };

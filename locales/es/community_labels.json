@@ -1,0 +1,11 @@
+{
+  "disputed_hint": "Los rabinos y las fuentes difieren en esto.",
+  "disputed_label": "Discutido",
+  "disputed_note": "Los rabinos difieren en esto. Cada rabino da su propia respuesta, así que consulta a tu propio rabino.",
+  "needs_review_hint": "Con pocas fuentes; aún sin confirmar por una segunda fuente.",
+  "needs_review_label": "Pendiente de revisión",
+  "needs_review_note": "Esto se apoya en pocas fuentes. Consulta a tu propio rabino antes de basarte en ello.",
+  "regional_hint": "Se aplica solo en algunos lugares o subgrupos.",
+  "regional_label": "Regional",
+  "regional_note": "Esta no es la costumbre en todas partes. Pregunta a tu propio rabino qué costumbre te corresponde."
+}

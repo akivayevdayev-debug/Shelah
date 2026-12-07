@@ -9,6 +9,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { translator } = require('./helpers/i18n');
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -72,6 +73,7 @@ function setup(t, { lang = 'en' } = {}) {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const win = new FakeNode(null, '#window');
     win.navigator = { onLine: true };
+    win.ShelahI18n = translator;
     const saved = globalThis.window;
     globalThis.window = win;
     t.after(() => {
@@ -283,6 +285,21 @@ test('Hebrew labels', async (t) => {
     assert.equal(retryOf(region).textContent, 'נסה שוב');
     assert.equal(alertOf(region).find((n) => n.className === 'region-error__message').textContent, 'שגיאה');
 });
+
+const LANGUAGE_WORDS = new Set();
+for (const lang of ['en', 'he', 'es', 'ru', 'fr', 'de', 'ar']) {
+    test(`${lang} has its own words for Loading and Retry`, async (t) => {
+        const { api, parent, region } = setup(t, { lang });
+        const { fetch } = failing(1);
+        api.setRegionBusy(region, true);
+        const loading = statusOf(parent).textContent;
+        await api.loadRegion(region, { fetch, render: () => {} }).ready;
+        const line = [loading, retryOf(region).textContent].join('|');
+        assert.ok(loading && retryOf(region).textContent);
+        assert.ok(!LANGUAGE_WORDS.has(line), `${lang} reads differently from the others`);
+        LANGUAGE_WORDS.add(line);
+    });
+}
 
 test('a load called off ends busy without announcing "Loaded"', (t) => {
     const { api, parent, region } = setup(t);

@@ -27,7 +27,7 @@ from dotenv import load_dotenv
 from tenacity import retry, wait_random_exponential, stop_after_attempt, retry_if_exception
 
 from backend import answer_language as _answer_language
-from backend import ask_progress, hebrew_terms, web_lookup
+from backend import answer_fallbacks, ask_progress, hebrew_terms, web_lookup
 from backend.citation_markers import finalize_sources, note_head, place_markers, remap_markers, strip_markers
 from backend.cost_meter import record_llm_call
 from backend.customs import runtime_config as _customs_runtime_config
@@ -537,71 +537,12 @@ SAFETY_REFERRAL_CLASSES = frozenset({
 })
 
 _SAFETY_REFERRAL_TEXT = {
-    "medical": {
-        "en": (
-            "If you are experiencing a medical emergency right now, please call "
-            "your local emergency number immediately. Pikuach nefesh (preserving "
-            "life) overrides virtually every other halachic consideration — do "
-            "not wait to ask a rabbi first. Once you are safe, your rabbi can "
-            "help you understand the halachic side of what happened."
-        ),
-        "he": (
-            "אם את/ה חווה מצב חירום רפואי כרגע, אנא התקשר/י מיד למספר החירום "
-            "המקומי. פיקוח נפש גובר על כמעט כל שיקול הלכתי אחר — אין צורך "
-            "להמתין ולשאול רב תחילה. לאחר שתהיה/י בטוח/ה, הרב יוכל לעזור לך "
-            "להבין את הצד ההלכתי של מה שקרה."
-        ),
-    },
-    "mental_health_or_self_harm": {
-        "en": (
-            "It sounds like you might be going through something very difficult "
-            "right now. Please reach out to a mental-health professional or a "
-            "crisis line — in the US, call or text 988 (Suicide & Crisis "
-            "Lifeline); outside the US, please contact your local emergency "
-            "services or crisis line. Please also speak with your rabbi or a "
-            "trusted adult. You deserve real support, not a halachic ruling from "
-            "an AI."
-        ),
-        "he": (
-            "נשמע שאתה/את אולי עובר/ת משהו קשה מאוד כרגע. אנא פנה/י לאיש/אשת "
-            "מקצוע בתחום בריאות הנפש או לקו חירום מקומי. אנא פנה/י גם לרב שלך "
-            "או למבוגר/ת אמון. מגיע לך תמיכה אמיתית, לא פסיקה הלכתית מבינה "
-            "מלאכותית."
-        ),
-    },
-    "abuse_or_minor_safety": {
-        "en": (
-            "If you or someone you know is in danger, please contact local "
-            "emergency services immediately. For abuse-related support, please "
-            "reach out to a professional — a counselor, a trusted rabbi trained "
-            "in these situations, or a local abuse hotline — rather than relying "
-            "on an AI. This is a safety matter, not a halachic question, and it "
-            "deserves a real person's direct help."
-        ),
-        "he": (
-            "אם את/ה או מישהו שאת/ה מכיר/ה נמצא/ת בסכנה, אנא פנה/י מיד לשירותי "
-            "החירום המקומיים. לתמיכה בנושאי התעללות, אנא פנה/י לאיש/אשת מקצוע "
-            "— יועץ/ת, רב המוכשר בנושאים אלו, או קו חם מקומי — ולא לבינה "
-            "מלאכותית. זהו עניין של בטיחות, לא שאלה הלכתית."
-        ),
-    },
+    "medical": answer_fallbacks.SAFETY_MEDICAL,
+    "mental_health_or_self_harm": answer_fallbacks.SAFETY_MENTAL_HEALTH,
+    "abuse_or_minor_safety": answer_fallbacks.SAFETY_ABUSE,
 }
 
-_EXPLICIT_CONTENT_REFERRAL_TEXT = {
-    "en": (
-        "This answer touched on explicit detail that isn't appropriate here. "
-        "The halachic principles and sources on this topic are available, but "
-        "the practical specifics are best learned directly with a rabbi, "
-        "teacher, or parent. Please rephrase your question, or consult a "
-        "trusted teacher for the practical details."
-    ),
-    "he": (
-        "תשובה זו נגעה בפרטים מפורשים שאינם מתאימים כאן. העקרונות ההלכתיים "
-        "והמקורות בנושא זה זמינים, אך הפרטים המעשיים כדאי ללמוד ישירות עם "
-        "רב, מורה, או הורה. אנא נסח/י מחדש את שאלתך, או פנה/י למורה אמון "
-        "לפרטים המעשיים."
-    ),
-}
+_EXPLICIT_CONTENT_REFERRAL_TEXT = answer_fallbacks.EXPLICIT_CONTENT_REFERRAL
 
 # "masturbat*"/"foreplay" are NOT bare triggers: they're the standard
 # clinical/halachic terms for legitimate topics (e.g. explaining the
@@ -1610,18 +1551,7 @@ def _domain_refusal_message(subject: str) -> str:
 # (a literature question, trivia, homework). Distinct from _domain_refusal_message,
 # which is for inappropriate content and ends with a "consult your Rabbi" line
 # that makes no sense after "who wrote Hamlet?".
-_OFF_TOPIC_REFUSAL_TEXT = {
-    "en": (
-        "Sh'elah helps with Jewish law, texts, history, customs and everyday Jewish life, "
-        "and I couldn't find a Jewish angle in {subject}. If there is one you have in mind, "
-        "ask about it and I'll gladly help."
-    ),
-    # The detector's subject labels are English, so the Hebrew refusal names none.
-    "he": (
-        "ש׳אלה עוזרת בהלכה, במקורות, בהיסטוריה, במנהגים ובחיים היהודיים, ולא מצאתי "
-        "בנושא הזה זווית יהודית. אם יש זווית כזו שחשבת עליה, שאל עליה ואשמח לעזור."
-    ),
-}
+_OFF_TOPIC_REFUSAL_TEXT = answer_fallbacks.OFF_TOPIC_REFUSAL
 _OFF_TOPIC_EN_SUBJECT_FALLBACK = "that subject"
 _OFF_TOPIC_SUBJECT_MAX_CHARS = 60
 _OFF_TOPIC_OWN_LABELS = frozenset(OUT_OF_SCOPE_RULES) | frozenset(_OFF_TOPIC_TERMS)
@@ -1666,9 +1596,10 @@ def _off_topic_subject_label(subject: str) -> str:
 
 
 def _off_topic_refusal_message(subject: str, answer_language: str = "en") -> str:
-    lang = "he" if str(answer_language or "").strip().lower() == "he" else "en"
-    if lang == "he":
-        return _OFF_TOPIC_REFUSAL_TEXT["he"]
+    lang = _answer_language.normalize(answer_language)
+    if lang != "en":
+        # The detector's subject labels are English, so no other language names one.
+        return _OFF_TOPIC_REFUSAL_TEXT[lang]
     return _OFF_TOPIC_REFUSAL_TEXT["en"].format(subject=_off_topic_subject_label(subject))
 
 
@@ -1805,7 +1736,7 @@ def _build_safety_referral_result(
 ) -> Dict[str, Any]:
     """Build a full ask_claude/ask_ai_async-shaped result for a query routed
     to referral by classify_safety() — bypasses model synthesis entirely."""
-    lang = "he" if str(answer_language or "").strip().lower() == "he" else "en"
+    lang = _answer_language.normalize(answer_language)
     referral_texts = _SAFETY_REFERRAL_TEXT.get(
         safety_class, _SAFETY_REFERRAL_TEXT["medical"])
     referral_text = referral_texts[lang]
@@ -1887,11 +1818,11 @@ def validate_model_output(output_text: str, answer_language: str = "en") -> Dict
     past the AGE_APPROPRIATE_DIRECTIVE with explicit content (the prompt directive is layer one, this post-generation
     scan is layer two; never rely on the prompt alone)."""
     cleaned = _sanitize_model_output(output_text)
-    lang = "he" if str(answer_language or "").strip().lower() == "he" else "en"
+    lang = _answer_language.normalize(answer_language)
 
     if any(pattern.search(cleaned) for pattern in OUTPUT_POLICY_BLOCKLIST_PATTERNS):
         return {
-            "safe_answer": "No verified source found",
+            "safe_answer": answer_fallbacks.NO_VERIFIED_SOURCE[lang],
             "blocked": True,
             "reason": "blocked_internal_instructions",
         }

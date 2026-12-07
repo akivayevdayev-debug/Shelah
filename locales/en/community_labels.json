@@ -1,0 +1,11 @@
+{
+  "disputed_hint": "Rabbis and sources differ on this.",
+  "disputed_label": "Disputed",
+  "disputed_note": "Rabbis differ on this. Each rabbi gives their own answer, so ask your own rabbi.",
+  "needs_review_hint": "Thinly sourced; not yet confirmed by a second source.",
+  "needs_review_label": "Needs review",
+  "needs_review_note": "This rests on little source material. Ask your own rabbi before relying on it.",
+  "regional_hint": "Applies to some places or subgroups only.",
+  "regional_label": "Regional",
+  "regional_note": "This is not the custom everywhere. Ask your own rabbi which custom applies to you."
+}

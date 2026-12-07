@@ -62,17 +62,24 @@ test('chooseAskSurface defaults to the live sign-in state', async () => {
     assert.equal(entry.chooseAskSurface(), 'legacy');
 });
 
-test('SIGN_IN_HINT is short plain copy', async () => {
-    const { entry } = await loadEntry();
-    assert.equal(typeof entry.SIGN_IN_HINT, 'string');
-    assert.match(entry.SIGN_IN_HINT, /sign in/i);
-    assert.ok(entry.SIGN_IN_HINT.length <= 60);
+test('signInHint is short plain copy in the language on screen', async () => {
+    const { translator } = require('./helpers/i18n');
+    const { entry } = await loadEntry({ ShelahI18n: translator });
+    globalThis.document = { documentElement: { lang: 'en' } };
+    try {
+        assert.match(entry.signInHint(), /sign in/i);
+        assert.ok(entry.signInHint().length <= 60);
+        globalThis.document.documentElement.lang = 'ar';
+        assert.match(entry.signInHint(), /[\u0600-\u06FF]/);
+    } finally {
+        delete globalThis.document;
+    }
 });
 
 test('exposed on window.ShelahConversationEntry like window.ShelahRouter', async () => {
     const { entry, window } = await loadEntry();
     assert.equal(window.ShelahConversationEntry.chooseAskSurface, entry.chooseAskSurface);
     assert.equal(window.ShelahConversationEntry.isSignedIn, entry.isSignedIn);
-    assert.equal(window.ShelahConversationEntry.SIGN_IN_HINT, entry.SIGN_IN_HINT);
+    assert.equal(window.ShelahConversationEntry.signInHint, entry.signInHint);
     assert.equal(window.ShelahConversationEntry.ASK_SURFACE, entry.ASK_SURFACE);
 });

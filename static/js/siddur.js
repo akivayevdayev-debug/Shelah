@@ -46,6 +46,7 @@ export function createSiddur({ fetchImpl = globalThis.fetch, deps, storage = glo
     const t = (key, values) => deps.t(key, values);
     const isHebrew = () => Boolean(deps.isHebrewMode());
     reader.setNameLookup(deps.localName);
+    reader.setHebrewNameLookup((english) => win?.ShelahI18n?.name?.('he', english) || '');
 
     async function fetchJson(url) {
         const response = await fetchImpl(url);

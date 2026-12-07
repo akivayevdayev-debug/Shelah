@@ -154,21 +154,43 @@ def help_page():
     )
 
 
+def _read_json(*parts):
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), *parts)
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _glossary_entries():
+    """The glossary with each definition's translations attached.
+
+    static/data/glossary.json is generated (scripts/generate_glossary_json.py)
+    and holds the English definitions; the other languages' are kept beside
+    it in glossary_i18n.json, keyed by the English term, so a regeneration
+    never drops them. A term with no translation (or a language missing for
+    it) shows the English one."""
+    try:
+        entries = _read_json("static", "data", "glossary.json")
+    except (OSError, ValueError):
+        return []
+    try:
+        translations = _read_json("static", "data", "glossary_i18n.json")
+    except (OSError, ValueError):
+        translations = {}
+    if not isinstance(entries, list):
+        return []
+    for entry in entries:
+        found = translations.get(entry.get("term_en")) if isinstance(translations, dict) else None
+        entry["definitions"] = {
+            code: text for code, text in (found or {}).items() if code != "en" and isinstance(text, str) and text
+        }
+    return entries
+
+
 @routes_pages.route("/glossary", methods=["GET"])
 def glossary():
-    entries = []
-    try:
-        data_path = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-            "static", "data", "glossary.json",
-        )
-        with open(data_path, "r", encoding="utf-8") as f:
-            entries = json.load(f)
-    except (OSError, ValueError):
-        entries = []
     return render_template(
         "glossary.html",
-        glossary_entries=entries,
+        glossary_entries=_glossary_entries(),
         clerk_publishable_key=CLERK_PUBLISHABLE_KEY,
         clerk_enforce_auth=CLERK_ENFORCE_AUTH,
     )

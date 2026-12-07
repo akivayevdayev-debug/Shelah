@@ -40,6 +40,7 @@ from flask import Blueprint, jsonify, request, g
 
 from backend.auth import require_clerk_auth
 from backend.device_identity import filter_owner, history_owners
+from backend import answer_fallbacks
 from backend import answer_language as _answer_language
 from backend import small_talk
 from backend import ask_progress, claude, common_answers, flask_progress_stream, text_trust, web_lookup
@@ -98,7 +99,6 @@ _CITED_SOURCE_RE = re.compile(r"^(.*?)\s[–—]\s(.*)$", re.S)
 _MAX_SEED_CITATIONS = 10
 # Earlier user questions a follow-up's source retrieval draws on.
 _MAX_RETRIEVAL_CONTEXT_QUESTIONS = 3
-_AI_PAUSED_MESSAGE = "AI answers are paused for today. Please try again after midnight UTC."
 
 
 def _now_iso():
@@ -790,7 +790,7 @@ def _seconds_until_next_utc_midnight(now=None):
     return max(1, math.ceil((next_midnight - now).total_seconds()))
 
 
-def _enforce_conversation_cost_gates(user_id):
+def _enforce_conversation_cost_gates(user_id, answer_language=None):
     """Same two cost gates asgi.py's /ask applies (_enforce_ask_async_budget
     and _resolve_ask_async_breaker_response), for the conversation ask
     route. Returns a Flask error response to send as-is, or None to proceed.
@@ -819,13 +819,13 @@ def _enforce_conversation_cost_gates(user_id):
     gates = evaluate_cost_gates_sync(user_id, client_ip)
 
     if gates["tripped"]:
-        response = jsonify({"error": _AI_PAUSED_MESSAGE, "code": "ai_paused"})
+        response = jsonify({"error": answer_fallbacks.pick(answer_fallbacks.AI_PAUSED_TODAY, answer_language), "code": "ai_paused"})
         response.headers["Retry-After"] = str(_seconds_until_next_utc_midnight())
         return response, 503
 
     budget = gates["budget"]
     if not budget["allowed"]:
-        return jsonify({"error": budget_exhausted_message(budget), "code": "daily_budget_exhausted"}), 402
+        return jsonify({"error": budget_exhausted_message(budget, answer_language), "code": "daily_budget_exhausted"}), 402
 
     # user_id is always set here (signed-in only route), so the client key
     # bound alongside it is "" -- spend is keyed by user_id, not IP.
@@ -979,7 +979,7 @@ def _run_conversation_ask(supabase, conversation_id, user_id, question, retry_of
             question = claude.sanitize_user_query(user_message.get("content", ""))
             history_before = user_message.get("created_at")
 
-        gate_response = _enforce_conversation_cost_gates(user_id)
+        gate_response = _enforce_conversation_cost_gates(user_id, answer_language)
         if gate_response:
             return gate_response
 

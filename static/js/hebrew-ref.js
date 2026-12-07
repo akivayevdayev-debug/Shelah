@@ -60,6 +60,7 @@
         Tevet: 'טבת',
         Shevat: 'שבט',
         Shvat: 'שבט',
+        "Sh'vat": 'שבט',
         Adar: 'אדר',
         'Adar 1': 'אדר א׳',
         'Adar I': 'אדר א׳',

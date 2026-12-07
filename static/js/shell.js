@@ -543,7 +543,7 @@ function hasParenthetical(text) {
         const ANSWER_FORBIDDEN_TAGS = ['img', 'picture', 'source', 'video', 'audio', 'form', 'input', 'textarea', 'button', 'select', 'style', 'link', 'meta', 'iframe', 'object', 'embed', 'svg', 'math'];
 
         function renderAnswerMarkdown(answerText) {
-            const raw = normalizeMarkdownSpacing(String(answerText || 'No synthesis available.'));
+            const raw = normalizeMarkdownSpacing(String(answerText || t('shell.no_synthesis_available')));
             // Markdown is rendered only when the sanitizer loaded too; without
             // DOMPurify (CDN blocked or down) the answer falls through to the
             // escaped plain-text branch, never to unsanitized HTML.
@@ -1286,6 +1286,12 @@ function hasParenthetical(text) {
             return getCurrentLanguage() === 'he';
         }
 
+        // A right-to-left interface language (he, ar): direction and alignment
+        // of boxes, as opposed to isHebrewMode()'s Hebrew-specific content.
+        function isRtlMode() {
+            return window.ShelahI18n.direction(getCurrentLanguage()) === 'rtl';
+        }
+
         function containsHebrewLetters(text = '') {
             return /[\u05D0-\u05EA]/.test(String(text || ''));
         }
@@ -1295,6 +1301,13 @@ function hasParenthetical(text) {
         // lookup; { count } picks the plural form.
         function t(key, values) {
             return window.ShelahI18n.translate(getCurrentLanguage(), key, values);
+        }
+
+        // What to tell the reader about a failed request: the text its error
+        // names (userMessageKey), else a general one. An error's own message is
+        // English and for the log, never for the screen.
+        function errorTail(error) {
+            return t(error?.userMessageKey || 'conversation.something_went_wrong_please_try_again');
         }
 
         const THEME_PREFERENCE_OPTIONS = ['light', 'dark', 'system'];
@@ -1751,7 +1764,7 @@ function hasParenthetical(text) {
                 const tail = ownBookName(book.slice(space + 1));
                 return head && tail ? `${head} ${tail}` : null;
             }
-            return null;
+            return ownCommentaryTitle(book);
         }
 
         // "Genesis 1:3" -> "Genèse 1:3": the book part of a reference in
@@ -1927,10 +1940,24 @@ function hasParenthetical(text) {
             return COMMUNITY_HE_MAP[raw] || raw;
         }
 
+        // "Bartenura on Torah" in the language on screen, from the pieces when
+        // the whole title has no entry of its own; null when a piece is
+        // missing (a half-translated title mixes scripts, so it stays whole).
+        function ownCommentaryTitle(raw) {
+            const direct = ownName(raw);
+            if (direct) return direct;
+            const on = /^(.+?)\s+on\s+(?:the\s+)?(\S.*)$/i.exec(raw);
+            const tpl = on && ownName('tpl_commentary_on');
+            if (!tpl) return null;
+            const author = ownName(on[1]);
+            const target = ownName(on[2]) || ownBookName(on[2]);
+            return author && target ? tpl.replace('{author}', author).replace('{target}', target) : null;
+        }
+
         function getCommentaryAuthorDisplayName(name) {
             const raw = String(name || '').replace(/\s+/g, ' ').trim();
             if (!raw) return raw;
-            if (!isHebrewMode()) return ownNameOr(raw);
+            if (!isHebrewMode()) return otherLanguage() ? (ownCommentaryTitle(raw) || raw) : raw;
 
             const normalized = raw
                 .replaceAll(/[’']/g, "'")
@@ -2068,10 +2095,10 @@ function hasParenthetical(text) {
         function localizeHebrewMonths(text) {
             const monthMap = window.ShelahHebrewRef?.HEBREW_MONTHS || {};
             let localized = String(text || '');
-            Object.keys(monthMap)
+            [...Object.keys(monthMap), ...Object.keys(HEBREW_MONTH_ALIASES)]
                 .sort((a, b) => b.length - a.length)
                 .forEach((monthEn) => {
-                    const own = ownName(monthEn);
+                    const own = ownMonthName(monthEn);
                     if (own) localized = localized.replace(new RegExp(String.raw`\b${monthEn}\b`, 'g'), own);
                 });
             return localized;
@@ -2295,7 +2322,7 @@ function hasParenthetical(text) {
                 "Tish'a B'Av", "Tu B'Av", "Ta'anit Bechorot", "Ta'anit Esther", "Asara B'Tevet", 'Tzom Gedaliah',
                 'Tzom Tammuz', "Yom HaAtzma'ut", 'Yom HaZikaron', 'Yom HaAliyah', 'Hoshana Raba', 'Leil Selichot',
                 'Chag HaBanot', 'Sigd', 'Erev', 'Shabbat Mevarchim', 'Shabbat Rosh Chodesh', 'Shabbat Chol HaMoed',
-                'Elul', 'Shevat', 'Nisan', 'Iyyar',
+                'Elul', 'Shevat', 'Nisan', 'Iyyar', ...Object.keys(HEBREW_MONTH_ALIASES),
             ])].sort((x, y) => y.length - x.length);
             const escaped = phrases.map((phrase) => phrase.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`));
             holidayPhraseRe = new RegExp(`(^|[^A-Za-z'])(${escaped.join('|')})(?![A-Za-z'])`, 'g');
@@ -2306,6 +2333,18 @@ function hasParenthetical(text) {
             const whole = ownName(names.trim());
             if (whole) return whole;
             return names.split('-').map((part) => ownName(part.trim()) || part.trim()).join('-');
+        }
+
+        // Other spellings of a Hebrew month (Hebcal's "Sh'vat", pyluach's
+        // "Teves", Intl's "Heshvan") -> the spelling names.json is keyed by.
+        const HEBREW_MONTH_ALIASES = {
+            "Sh'vat": 'Shevat', Shvat: 'Shevat', Teves: 'Tevet', Tishri: 'Tishrei', Heshvan: 'Cheshvan',
+            Nissan: 'Nisan', Iyar: 'Iyyar', Tamuz: 'Tammuz', 'Adar 1': 'Adar I', 'Adar 2': 'Adar II',
+        };
+
+        // A month's own spelling in the language on screen, or null.
+        function ownMonthName(month) {
+            return ownName(month) || ownName(HEBREW_MONTH_ALIASES[month] || '');
         }
 
         // A Hebcal title ("Chanukah: 3 Candles", "Parashat Vayeshev",
@@ -2331,7 +2370,7 @@ function hasParenthetical(text) {
                 .replace(/:\s*(\d+)(?:st|nd|rd|th)\s+Day\b/i, (m, n) => (ownTemplate('tpl_day', n) ? `: ${ownTemplate('tpl_day', n)}` : m));
             if (/^Parashat\s/i.test(raw)) return `${prefix}${result}`;
             return prefix + result.replace(holidayPhrasePattern(), (whole, lead, phrase) => {
-                const own = ownName(phrase);
+                const own = ownMonthName(phrase);
                 return own ? `${lead}${own}` : whole;
             });
         }
@@ -2365,10 +2404,8 @@ function hasParenthetical(text) {
 
         function translateShabbatWarning(message) {
             const raw = String(message || '').trim();
-            if (!raw || !isHebrewMode()) return raw;
-            if (raw.includes('Shabbat is approaching')) {
-                return 'השבת מתקרבת. נותרו פחות מ-18 דקות לשקיעה.';
-            }
+            if (!raw || getCurrentLanguage() === 'en') return raw;
+            if (raw.includes('Shabbat is approaching')) return t('shell.shabbat_is_approaching');
             return raw;
         }
 
@@ -2896,6 +2933,7 @@ function hasParenthetical(text) {
 
                 await window.Clerk.load({
                     publishableKey,
+                    localization: await window.ShelahClerkLocalization?.load(),
                     appearance: window.ShelahClerkAppearance?.(),
                     // Clerk 6 ships its sign-in UI as @clerk/ui (loaded before
                     // clerk-js by ShelahLibs); without it every modal throws.
@@ -3024,9 +3062,9 @@ function hasParenthetical(text) {
         }
 
         const AUTH_DIALOG_NAMES = {
-            signin: ['Sign in', 'התחברות'],
-            signup: ['Sign up', 'הרשמה'],
-            profile: ['Account', 'חשבון'],
+            signin: 'shell.auth_dialog_sign_in',
+            signup: 'shell.auth_dialog_sign_up',
+            profile: 'shell.auth_dialog_account',
         };
 
         // Clerk's modal is a role="dialog" with no name, so a screen reader
@@ -3043,8 +3081,7 @@ function hasParenthetical(text) {
                 if (dialog.getAttribute('aria-labelledby') !== title.id) dialog.setAttribute('aria-labelledby', title.id);
                 return;
             }
-            const [en, he] = AUTH_DIALOG_NAMES[kind] || AUTH_DIALOG_NAMES.signin;
-            const name = isHebrewMode() ? he : en;
+            const name = t(AUTH_DIALOG_NAMES[kind] || AUTH_DIALOG_NAMES.signin);
             if (dialog.getAttribute('aria-label') !== name) dialog.setAttribute('aria-label', name);
         }
 
@@ -3133,6 +3170,7 @@ function hasParenthetical(text) {
             // meantime sees this modal as open instead of opening another.
             watchAuthModal(page, kind);
             try {
+                await window.ShelahClerkLocalization?.apply(window.Clerk);
                 if (kind === 'signin' || kind === 'signup') {
                     // Back to the page under the overlay after a sign-in, in place
                     // or through a redirect (OAuth). A /profile that asked for a
@@ -3549,7 +3587,7 @@ function hasParenthetical(text) {
                         <button type="button"
                             class="ask-history-del opacity-0 group-hover:opacity-100 shrink-0"
                             data-id="${id}"
-                            aria-label="Delete"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="${PHOSPHOR_PATHS['x']}"/></svg></button>
+                            aria-label="${escapeHtml(t('shell.delete'))}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="${PHOSPHOR_PATHS['x']}"/></svg></button>
                     </div>`;
             }).join('');
 
@@ -4791,7 +4829,7 @@ function hasParenthetical(text) {
         }
 
         function importShelfFromPrompt() {
-            const raw = window.prompt("Paste shelf JSON or shelf URL/code:", "");
+            const raw = window.prompt(t('shell.paste_shelf_json_or_url'), "");
             if (!raw) return;
 
             const shelf = parseShelfImportInput(raw);
@@ -4910,7 +4948,7 @@ function hasParenthetical(text) {
 
                 appendDevtoolsLog(`citation-exported-${format}`);
             } catch (error) {
-                window.alert(`${t('shell.could_not_export_chapter')} ${error.message || error}`);
+                window.alert(`${t('shell.could_not_export_chapter')} ${errorTail(error)}`);
             }
         }
 
@@ -4980,8 +5018,8 @@ function hasParenthetical(text) {
 
         function suggestionOptionHtml(item, index, typeLabels) {
             const isActive = index === appState.activeSuggestionIndex;
-            const itemAlignClass = isHebrewMode() ? 'text-end' : 'text-start';
-            const itemDir = isHebrewMode() ? 'rtl' : 'ltr';
+            const itemAlignClass = isRtlMode() ? 'text-end' : 'text-start';
+            const itemDir = isRtlMode() ? 'rtl' : 'ltr';
             const displayLabel = suggestionDisplayLabel(item, typeLabels);
             const subtitleHtml = suggestionSubtitleHtml(item);
 
@@ -5018,7 +5056,7 @@ function hasParenthetical(text) {
             const heading = close
                 ? t('shell.close_matches')
                 : t('shell.verses');
-            const align = isHebrewMode() ? 'text-end' : 'text-start';
+            const align = isRtlMode() ? 'text-end' : 'text-start';
             return `
                 <div role="group" aria-labelledby="searchVerseHeading" class="suggestion-group">
                     <div id="searchVerseHeading" role="presentation" class="suggestion-group-heading ${align} px-4">${escapeHtml(heading)}</div>
@@ -5459,7 +5497,7 @@ function hasParenthetical(text) {
                     window.alert(t('shell.study_note_saved'));
                 }
             } catch (error) {
-                window.alert(`${t('shell.could_not_save_study_note')} ${error.message || error}`);
+                window.alert(`${t('shell.could_not_save_study_note')} ${errorTail(error)}`);
             } finally {
                 setSemanticBookmarkBusy(false);
             }
@@ -5475,7 +5513,7 @@ function hasParenthetical(text) {
 
             const current = appState.currentView;
             const currentKey = current ? `${current.type}:${current.value}` : '';
-            const alignClass = isHebrewMode() ? 'text-end' : 'text-start';
+            const alignClass = isRtlMode() ? 'text-end' : 'text-start';
 
             return items.map((item) => {
                 const itemKey = `${item.type}:${item.value}`;
@@ -6173,8 +6211,8 @@ function hasParenthetical(text) {
             return group.refs.map((ref) => {
                 const encoded = encodeURIComponent(ref);
                 const displayRef = localizeCommentaryReferenceLabel(ref);
-                const textAlignClass = isHebrewMode() ? 'text-end' : 'text-start';
-                const refDir = isHebrewMode() ? 'rtl' : 'ltr';
+                const textAlignClass = isRtlMode() ? 'text-end' : 'text-start';
+                const refDir = isRtlMode() ? 'rtl' : 'ltr';
                 return `
                     <button type="button" data-onclick="openCommentaryInline" data-onclick-arg="${encoded}" data-onclick-encoding="uri"
                         data-commentary-ref="${escapeHtml(ref)}"
@@ -7062,7 +7100,7 @@ function hasParenthetical(text) {
             if (infiniteReaderState.nextRef) {
                 const label = haftarahIsNext()
                     ? haftarahHeadingMarkup(infiniteReaderState.haftarah.ref, infiniteReaderState.haftarah.heTitle)
-                    : escapeHtml(infiniteReaderState.nextRef);
+                    : escapeHtml(localizeCommentaryReferenceLabel(infiniteReaderState.nextRef));
                 return `<div id="infiniteReaderStatus" class="mt-3 text-center font-serif text-sm text-slate-600"><span class="underline underline-offset-4 decoration-slate-300">${label}</span></div>`;
             }
             return `<div id="infiniteReaderStatus" class="mt-3 text-xs text-slate-400 italic">${t('shell.end_of_available_sections')}</div>`;
@@ -7500,6 +7538,9 @@ function hasParenthetical(text) {
             if (/\d/.test(chunkRef)) {
                 const located = localizeReferenceLabel(chunkRef);
                 if (located && !/[A-Za-z]/.test(located)) return located;
+                // "Rashi on Genesis 1": the commentator and the work apart.
+                const commentary = localizeCommentaryReferenceLabel(chunkRef);
+                if (commentary && !/[A-Za-z]/.test(commentary)) return commentary;
                 // Book name unknown to the local maps ("Shulchan Arukh,
                 // Orach Chayim 345"): Sefaria's heTitle + the section.
                 const tail = /\s(\d+[ab]?(?:[:.]\d+)*(?:-\d+[ab]?(?:[:.]\d+)*)?)$/i.exec(chunkRef)?.[1];
@@ -7512,7 +7553,7 @@ function hasParenthetical(text) {
 
         function englishChunkTitle(chunk, { titleEn, titleHe }) {
             if (!titleEn) return null;
-            if (otherLanguage()) return localizeReferenceLabel(titleEn);
+            if (otherLanguage()) return localizeCommentaryReferenceLabel(titleEn);
             // A Chumash chapter's header already names its parashah in
             // English, so it doesn't also need the Hebrew book name.
             if (getChunkParashaLabel(chunk)) return titleEn;
@@ -8849,7 +8890,7 @@ function hasParenthetical(text) {
                 const encodedRef = encodeURIComponent(ref);
                 const encodedTitle = encodeURIComponent(labels.en || labels.display || ref);
                 const textClass = depth <= 1 ? 'text-slate-700' : 'text-slate-600';
-                const alignClass = isHebrewMode() ? 'text-end' : 'text-start';
+                const alignClass = isRtlMode() ? 'text-end' : 'text-start';
                 const leafDisplay = isHebrewMode()
                     ? (labels.display || labels.en || labels.he || ref)
                     : withHebrewBookName(labels.display || labels.en || labels.he || ref);
@@ -9744,7 +9785,7 @@ function hasParenthetical(text) {
         // Fetch prayer preview and Sefaria full text in parallel.
         async function fetchPrayerData(prayerName) {
             const [staticResp, sefariaResp] = await Promise.all([
-                regionFetch(`/api/prayer/${encodeURIComponent(prayerName)}`),
+                regionFetch(`/api/prayer/${encodeURIComponent(prayerName)}?lang=${encodeURIComponent(getCurrentLanguage())}`),
                 regionFetch(`/api/siddur/full/${encodeURIComponent(prayerName)}`)
             ]);
             let prayerData;
@@ -10196,7 +10237,7 @@ function hasParenthetical(text) {
         // A "weigh this" chip for entries the research marked disputed, regional
         // or thinly sourced. Words, not colour alone; well-attested shows none.
         function communityConfidenceChip(confidence) {
-            const info = window.ShelahCommunityLabels?.confidence(confidence, isHebrewMode() ? 'he' : 'en');
+            const info = window.ShelahCommunityLabels?.confidence(confidence, getCurrentLanguage());
             if (!info) return '';
             return `<span class="community-confidence" data-confidence="${escapeHtml(info.key)}" title="${escapeHtml(info.hint)}">${escapeHtml(info.label)}</span>`;
         }
@@ -10204,7 +10245,7 @@ function hasParenthetical(text) {
         // The line under a disputed, regional or thinly sourced entry: rabbis rule
         // differently, so the reader asks their own. Nothing for well-attested.
         function communityRabbiNote(confidence) {
-            const info = window.ShelahCommunityLabels?.confidence(confidence, isHebrewMode() ? 'he' : 'en');
+            const info = window.ShelahCommunityLabels?.confidence(confidence, getCurrentLanguage());
             if (!info) return '';
             return `<p class="community-rabbi-note" data-confidence="${escapeHtml(info.key)}" dir="auto">${escapeHtml(info.note)}</p>`;
         }
@@ -11409,7 +11450,7 @@ function hasParenthetical(text) {
             if (errType === 'cors_blocked') {
                 return t('shell.cannot_connect_to_sefaria_from_this');
             }
-            return `${t('shell.could_not_load_text')} ${errStr}`;
+            return t('shell.error_loading_text');
         }
 
         function clearReaderAfterLoadFailure() {
@@ -11520,7 +11561,7 @@ function hasParenthetical(text) {
             applySidebarVisibility();
             const fallbackMessage = t('shell.error_loading_text');
             const runtimeMessage = String(err?.message || '').trim();
-            const displayMessage = runtimeMessage ? `${fallbackMessage} ${runtimeMessage}` : fallbackMessage;
+            const displayMessage = err ? `${fallbackMessage} ${errorTail(err)}` : fallbackMessage;
             renderReaderLoadError(displayMessage, ref, options);
             clearReaderAfterLoadFailure();
             logReliability('text-load-runtime-error', { ref: normalizedRequestRef || String(ref || ''), message: runtimeMessage || 'unknown' });
@@ -11594,10 +11635,9 @@ function hasParenthetical(text) {
             const titleEn = payload.titleEn || (heTitle ? `${enTitle} · ${heTitle}` : enTitle);
             const titleHe = payload.titleHe || heTitle || enTitle;
             const titleOther = heTitle ? `${shownName} · ${heTitle}` : shownName;
-            let openTip;
-            if (isHebrewMode()) openTip = `פתח ${heTitle || enTitle}`;
-            else if (other) openTip = t('shell.open_named', { name: heTitle ? `${shownName} (${heTitle})` : shownName });
-            else openTip = heTitle ? `Open ${enTitle} (${heTitle})` : `Open ${enTitle}`;
+            let tipName = heTitle ? `${shownName} (${heTitle})` : shownName;
+            if (isHebrewMode()) tipName = heTitle || enTitle;
+            const openTip = t('shell.open_named', { name: tipName });
 
             const applyToElement = (linkEl) => {
                 if (!linkEl) return;
@@ -11667,16 +11707,19 @@ function hasParenthetical(text) {
             list.innerHTML = `<p class="text-sm text-slate-500 italic" data-en="No active schedule fetched." data-he="לא נמצאה תוכנית לימוד יומית פעילה.">${escapeHtml(t('shell.no_active_schedule_fetched'))}</p>`;
         }
 
+        // Labels are names.json entries (every language, Hebrew included).
         const DAILY_STUDY_ENTRIES = [
-            { key: 'daf_yomi', labelEn: 'Daf Yomi', labelHe: 'דף יומי' },
-            { key: 'mishnah_yomi', labelEn: 'Mishnah Yomi', labelHe: 'משנה יומית' },
-            { key: 'rambam', labelEn: 'Daily Rambam', labelHe: 'רמב״ם יומי' },
+            { key: 'daf_yomi', labelEn: 'Daf Yomi' },
+            { key: 'mishnah_yomi', labelEn: 'Mishnah Yomi' },
+            { key: 'rambam', labelEn: 'Daily Rambam' },
+            { key: 'rambam_3', labelEn: 'Daily Rambam (3 Chapters)' },
         ];
 
         function renderDailyStudyRows(list, daily) {
-            const rowsHtml = DAILY_STUDY_ENTRIES.map(({ key, labelEn, labelHe }) => {
+            const rowsHtml = DAILY_STUDY_ENTRIES.map(({ key, labelEn }) => {
                 const item = daily?.[key];
                 if (!item?.title) return '';
+                const labelHe = ownName(labelEn, 'he') || labelEn;
                 const ref = escapeHtml(item.ref || '');
                 const titleEn = escapeHtml(item.title || '');
                 const titleHe = escapeHtml(item.title_he || item.title || '');
@@ -11763,7 +11806,7 @@ function hasParenthetical(text) {
 
                 await afterStyles(() => {});
                 let html = '';
-                const alignClass = isHebrewMode() ? 'text-end' : 'text-start';
+                const alignClass = isRtlMode() ? 'text-end' : 'text-start';
                 const colors = {
                     'Tanakh': '#004e5f', 'Mishnah': '#5a99b7',
                     'Talmud': '#a08a4a', 'Halakhah': '#802f3e'
@@ -11784,7 +11827,7 @@ function hasParenthetical(text) {
                         }
                         html += `
                         <button data-onclick="readText" data-onclick-arg="${encodedRef}" data-onclick-encoding="uri"
-                            dir="${isHebrewMode() ? 'rtl' : 'ltr'}"
+                            dir="${isRtlMode() ? 'rtl' : 'ltr'}"
                             class="${alignClass} p-3 rounded-sm border border-[#ddd4c3] hover:border-[${color}] hover:shadow-xs transition group bg-[#fffaf1]">
                             <div class="font-hebrew text-lg text-slate-700 group-hover:text-[${color}]">${escapeHtml(hebrewHeading)}</div>
                             <div class="text-xs font-serif text-slate-800 mt-1">${escapeHtml(title)}</div>
@@ -12539,6 +12582,13 @@ function hasParenthetical(text) {
             const lang = getCurrentLanguage();
             return {
                 direction: window.ShelahI18n.direction(lang),
+                // The global build carries no locale files, but a bare code
+                // makes its dates (the visually hidden day labels, weekday
+                // names) go through Intl in the language on screen; its own
+                // words ("Week 49") are set below.
+                locale: lang,
+                weekTextLong: t('shell.calendar_week'),
+                weekTextShort: t('shell.calendar_week_short'),
                 todayText: t('shell.calendar_today'),
                 prevHint: t('shell.calendar_previous_month'),
                 nextHint: t('shell.calendar_next_month'),
@@ -12614,10 +12664,30 @@ function hasParenthetical(text) {
             }
         }
 
+        // A Hebrew-calendar date as text: the month in the spelling the rest
+        // of the site uses (names.json, as the header's date does, not Intl's
+        // own transliteration) and no era ("AM", or "ص" in Arabic, which reads
+        // as "morning").
+        function hebrewDateParts(fmt, date) {
+            let englishMonth = null;
+            if (otherLanguage()) {
+                try {
+                    englishMonth = new Intl.DateTimeFormat('en-u-ca-hebrew', { timeZone: 'UTC', month: 'long' }).format(date);
+                } catch { /* engine without the Hebrew calendar */ }
+            }
+            return fmt.formatToParts(date)
+                .filter((part) => part.type !== 'era')
+                .map((part) => (part.type === 'month' && englishMonth ? { ...part, value: ownMonthName(englishMonth) || part.value } : part));
+        }
+
+        function hebrewDateText(fmt, date) {
+            return hebrewDateParts(fmt, date).map((part) => part.value).join('').replace(/\s+/g, ' ').trim();
+        }
+
         function calendarCellHebrew(date) {
             const fmt = calendarHebrewFormatter({ day: 'numeric', month: 'short' });
             if (!fmt) return '';
-            const parts = fmt.formatToParts(date);
+            const parts = hebrewDateParts(fmt, date);
             const day = parts.find((p) => p.type === 'day')?.value || '';
             // The 1st of a Hebrew month names the month; other days show the day only.
             if (day === '1' || day === 'א׳') return parts.filter((p) => p.type === 'day' || p.type === 'month').map((p) => p.value).join(' ');
@@ -12632,9 +12702,10 @@ function hasParenthetical(text) {
             const a = fmtFull.formatToParts(start);
             const b = fmtFull.formatToParts(last);
             const year = (parts) => parts.find((p) => p.type === 'year')?.value;
-            if (fmtFull.format(start) === fmtFull.format(last)) return fmtFull.format(start);
-            if (year(a) === year(b)) return `${fmtMonth.format(start)} - ${fmtFull.format(last)}`;
-            return `${fmtFull.format(start)} - ${fmtFull.format(last)}`;
+            const full = (date) => hebrewDateText(fmtFull, date);
+            if (full(start) === full(last)) return full(start);
+            if (year(a) === year(b)) return `${hebrewDateText(fmtMonth, start)} - ${full(last)}`;
+            return `${full(start)} - ${full(last)}`;
         }
 
         function ensureCalendarReady() {
@@ -12959,7 +13030,7 @@ function hasParenthetical(text) {
             submitBtn.disabled = true;
 
             try {
-                const url = `/api/geocode?q=${encodeURIComponent(city)}&lang=${isHebrewMode() ? 'he' : 'en'}`;
+                const url = `/api/geocode?q=${encodeURIComponent(city)}&lang=${getCurrentLanguage()}`;
                 const res = await fetch(url);
                 const payload = await res.json();
                 const results = payload?.results;
@@ -13113,7 +13184,7 @@ function hasParenthetical(text) {
             const controller = typeof AbortController === 'function' ? new AbortController() : null;
             citySuggest.abort = controller;
             try {
-                const url = `/api/geocode/suggest?q=${encodeURIComponent(typed.trim())}&lang=${isHebrewMode() ? 'he' : 'en'}`;
+                const url = `/api/geocode/suggest?q=${encodeURIComponent(typed.trim())}&lang=${getCurrentLanguage()}`;
                 const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
                 const payload = res.ok ? await res.json() : null;
                 if (serial !== citySuggest.serial) return;

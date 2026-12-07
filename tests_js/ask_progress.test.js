@@ -10,9 +10,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadEsmModule } = require('./helpers/esm_harness');
+const { translator } = require('./helpers/i18n');
 
 async function load() {
-    const mod = await loadEsmModule('static/js/ask-progress.js', {});
+    const mod = await loadEsmModule('static/js/ask-progress.js', { window: { ShelahI18n: translator } });
     return mod.namespace;
 }
 
@@ -497,4 +498,34 @@ test('a draft that is not text changes nothing', async () => {
 test('the details step has words in both languages', async () => {
     const ns = await load();
     assert.equal(ns.detailLabel({ kind: 'step', step: 'details' }, 'he'), 'מוסיפים מקורות ופרטים');
+});
+
+test('every label reads in every site language, none left as the English', async () => {
+    const ns = await load();
+    const tools = [
+        'search_judaic_texts', 'get_text_by_ref', 'search_responsa_external', 'get_zmanim', 'get_hebrew_date',
+        'get_parasha', 'get_omer', 'get_holidays', 'get_daily_study', 'web_search', 'lookup_word_meaning',
+        'translate_text', 'get_commentaries', 'search_community_customs', 'get_community_profile', 'browse_library',
+        'search_library', 'get_prayer_text', 'get_daily_zmanim_summary', 'convert_measurements',
+        'calculate_hebrew_date_math', 'format_source_citation',
+    ];
+    for (const lang of ['he', 'es', 'ru', 'fr', 'de', 'ar']) {
+        const own = (text, what) => {
+            assert.ok(text, `${lang} ${what}`);
+            assert.notEqual(text, ns.activeLabel(null, 'en'), `${lang} ${what}`);
+        };
+        own(ns.activeLabel(null, lang), 'waiting');
+        for (const id of ns.STAGE_IDS) own(ns.activeLabel(id, lang), id);
+        for (const tool of tools) own(ns.detailLabel(toolOf(tool), lang), tool);
+        for (const step of ['long', 'retry', 'second_model', 'second_look', 'details']) {
+            own(ns.detailLabel({ kind: 'step', step }, lang), step);
+        }
+        for (const topic of ['shabbat', 'zmanim', 'omer', 'parasha', 'holiday']) {
+            own(ns.detailLabel({ kind: 'times', topic }, lang), topic);
+        }
+        own(ns.detailLabel({ kind: 'community', community: 'X' }, lang), 'community');
+        assert.ok(ns.detailLabel(refsOf(['Berakhot 2a', 'Shabbat 31a'], 5), lang).includes('Shabbat 31a'), `${lang} refs`);
+    }
+    assert.match(ns.activeLabel('sources', 'ar'), /[\u0600-\u06FF]/);
+    assert.match(ns.activeLabel('sources', 'ru'), /[\u0400-\u04FF]/);
 });

@@ -1,11 +1,13 @@
 {
   "accessibility": "Accessibilité",
   "ai_disclosure": "Déclaration d'IA",
-  "privacy_policy": "Politique de confidentialité",
+  "privacy_policy": "Confidentialité",
   "profile": "Profil",
   "shelah": "Sh'elah",
   "sign_in": "Se connecter",
   "sign_out": "Se déconnecter",
+  "switch_to_dark_mode": "Passer en mode sombre",
+  "switch_to_light_mode": "Passer en mode clair",
   "terms_of_service": "Conditions d'utilisation",
   "torah_encyclopedia": "Encyclopédie de la Torah"
 }

@@ -5,11 +5,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Every chapter of the Tanakh, book by book: the Torah, Prophets and Writings, each chapter in Hebrew and English side by side on Sh'elah.">
+    <meta name="description" content="{{ _('page_meta.tanakh_description') }}" {{ aria_attrs('page_meta.tanakh_description') }}>
     <meta name="theme-color" content="#f3ede0" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
     {% include 'components/theme_bootstrap.html' %}
-    <title>Tanakh chapters – Sh'elah</title>
+    <title {{ lang_attrs('page_meta.tanakh_title') }}>{{ _('page_meta.tanakh_title') }}</title>
     <link rel="canonical" href="https://shelah.org/tanakh">
     <script type="application/ld+json">
     {

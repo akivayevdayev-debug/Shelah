@@ -294,6 +294,24 @@ _MAX_REFS = 7  # Max 7 refs to balance coverage and token cost
 MAX_REFS = _MAX_REFS  # the same cap, for callers that add searched refs (backend/source_search.py)
 
 
+# Sefaria's calendar titles, lower-cased, mapped to the get_daily_study() row
+# they feed. The titles are matched whole: "Daily Rambam (3 Chapters)" is its
+# own schedule and must not replace the one-chapter "Daily Rambam", and
+# Sefaria calls the Mishnah schedule "Daily Mishnah".
+_DAILY_STUDY_TITLES = {
+    "daily rambam": "rambam",
+    "daily rambam (1 chapter)": "rambam",
+    "daily rambam (3 chapters)": "rambam_3",
+    "daf yomi": "daf_yomi",
+    "daily mishnah": "mishnah_yomi",
+    "mishnah yomi": "mishnah_yomi",
+}
+
+
+def _daily_study_key(title):
+    return _DAILY_STUDY_TITLES.get(" ".join(str(title or "").split()).lower())
+
+
 def get_daily_study():
     """Fetch daily study schedule from Sefaria"""
     cached = _DAILY_STUDY_CACHE.get(_DAILY_STUDY_CACHE_KEY)
@@ -313,30 +331,20 @@ def get_daily_study():
         info = {
             "hebrew_date": hebrew_date,
             "rambam": None,
+            "rambam_3": None,
             "daf_yomi": None,
             "mishnah_yomi": None
         }
 
         for item in data.get("calendar_items", []):
-            title = item.get("title", {}).get("en", "")
-            if "Daily Rambam" in title:
-                info["rambam"] = {
-                    "title": item.get("displayValue", {}).get("en", ""),
-                    "title_he": item.get("displayValue", {}).get("he", ""),
-                    "ref": item.get("ref", "")
-                }
-            elif "Daf Yomi" in title:
-                info["daf_yomi"] = {
-                    "title": item.get("displayValue", {}).get("en", ""),
-                    "title_he": item.get("displayValue", {}).get("he", ""),
-                    "ref": item.get("ref", "")
-                }
-            elif "Mishnah Yomi" in title:
-                info["mishnah_yomi"] = {
-                    "title": item.get("displayValue", {}).get("en", ""),
-                    "title_he": item.get("displayValue", {}).get("he", ""),
-                    "ref": item.get("ref", "")
-                }
+            key = _daily_study_key(item.get("title", {}).get("en", ""))
+            if key is None or info.get(key):
+                continue  # not a row we show, or the first entry for it already won
+            info[key] = {
+                "title": item.get("displayValue", {}).get("en", ""),
+                "title_he": item.get("displayValue", {}).get("he", ""),
+                "ref": item.get("ref", ""),
+            }
 
         _DAILY_STUDY_CACHE.set(_DAILY_STUDY_CACHE_KEY, info)
         return info
@@ -354,6 +362,7 @@ def get_daily_study():
             "hebrew_date": hebrew_date,
             "holiday": holiday,
             "rambam": None,
+            "rambam_3": None,
             "daf_yomi": None,
             "mishnah_yomi": None,
             "offline": True

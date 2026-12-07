@@ -5,11 +5,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="About Sh'elah: a solo-built Torah library, community-aware customs, and a halachic AI assistant that cites primary sources and always points you back to your rabbi.">
+    <meta name="description" content="{{ _('page_meta.about_description') }}" {{ aria_attrs('page_meta.about_description') }}>
     <meta name="theme-color" content="#f3ede0" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
     {% include 'components/theme_bootstrap.html' %}
-    <title>About – Sh'elah</title>
+    <title {{ lang_attrs('page_meta.about_title') }}>{{ _('page_meta.about_title') }}</title>
     <link rel="canonical" href="https://shelah.org/about">
     <script type="application/ld+json">
     {

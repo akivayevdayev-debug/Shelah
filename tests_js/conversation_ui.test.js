@@ -1342,7 +1342,7 @@ test('switching the page to Hebrew relabels the panel and the controls', async (
         page.document.documentElement.dir = 'rtl';
         await page.flush();
         assert.match(page.$('#convInput').placeholder, /שאל שאלה/);
-        assert.match(page.text('#convTitle'), /שאל את ש׳אלה/);
+        assert.match(page.text('#convTitle'), /שאל את שאלה/);
         const labelled = page.$('[data-aria-he]');
         assert.ok(labelled, 'the page marks its Hebrew labels');
         assert.equal(labelled.getAttribute('aria-label'), labelled.dataset.ariaHe);

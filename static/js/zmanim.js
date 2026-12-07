@@ -276,8 +276,10 @@ export function setZmanimLocationLabel(label, timezone) {
     labelEl.style.removeProperty('height');
     labelEl.innerText = normalizedLabel || timezoneLabel(fallbackTimezone)
         || window.ShelahI18n.translate(document.documentElement?.lang || 'en', 'zmanim.local_time_zone');
-    if (fallbackTimezone && fallbackTimezone !== normalizedLabel) {
-        labelEl.setAttribute('title', fallbackTimezone);
+    // The zone by its readable name (the raw id "America/New_York" is not for readers).
+    const zoneName = fallbackTimezone ? timezoneLabel(fallbackTimezone) : '';
+    if (zoneName && zoneName !== normalizedLabel) {
+        labelEl.setAttribute('title', zoneName);
     } else {
         labelEl.removeAttribute('title');
     }

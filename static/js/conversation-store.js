@@ -215,10 +215,16 @@ function isServerId(id) {
     return Boolean(id) && !String(id).startsWith(LOCAL_ID_PREFIX);
 }
 
+function genericErrorText() {
+    const i18n = typeof window === "undefined" ? null : window.ShelahI18n;
+    const lang = (typeof document === "undefined" ? "" : document.documentElement.lang) || "en";
+    return i18n ? i18n.translate(i18n.normalize ? i18n.normalize(lang) : lang, "shell.region_error_generic") : "";
+}
+
 function errorInfo(error) {
     return {
         code: error?.code || ERROR_CODES.NETWORK,
-        message: String(error?.message || "Something went wrong"),
+        message: String(error?.message || genericErrorText()),
         retryAfter: error?.retryAfter ?? null,
     };
 }

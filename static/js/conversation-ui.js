@@ -205,7 +205,7 @@ function clerkConfigured() {
 function communityOptions() {
     const list = document.getElementById("communityOptions");
     if (!list) return [];
-    return [...list.content.querySelectorAll("option")].map((o) => ({ value: o.value, en: o.dataset.en || o.value, he: o.dataset.he || o.value }));
+    return [...list.content.querySelectorAll("option")].map((o) => ({ value: o.value, en: o.dataset.en || o.value, he: o.dataset.he || o.value, labels: { ...o.dataset } }));
 }
 
 // The "Web search" switch in the chat menu; on unless the reader turned it off.
@@ -560,12 +560,20 @@ function render() {
     syncAiRoute(minhag);
 }
 
+// The option's text in the UI language (data-<code> from the template), then the
+// languages that fill its gaps, ending with English.
+function communityOptionLabel(option, l) {
+    const order = window.ShelahI18n?.chain?.(l) || [l, "en"];
+    const code = order.find((c) => option.labels?.[c]);
+    return (code && option.labels[code]) || option.en;
+}
+
 function syncMinhagSelect(options, value, l) {
     const select = els.minhagSelect;
     const key = `${l}:${options.length}`;
     if (select.dataset.key !== key) {
         select.innerHTML = options
-            .map((o) => `<option value="${escapeText(o.value)}">${escapeText(l === "he" ? o.he : o.en)}</option>`)
+            .map((o) => `<option value="${escapeText(o.value)}">${escapeText(communityOptionLabel(o, l))}</option>`)
             .join("");
         select.dataset.key = key;
     }

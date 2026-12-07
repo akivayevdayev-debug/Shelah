@@ -3,7 +3,7 @@
 <header role="banner"
     class="topbar sticky top-0 z-200 bg-white text-slate-800 py-1.5 px-2 lg:py-1.5 lg:px-3 shadow-xs border-b flex flex-wrap lg:flex-nowrap justify-between items-center shrink-0 gap-1.5 lg:gap-2">
     <button type="button" id="brandHomeBtn" class="topbar-brand flex items-center gap-1.5 shrink-0"
-        aria-label="Go to home" data-onclick="goHome">
+        aria-label="{{ _('home.aria_go_to_home') }}" {{ aria_attrs('home.aria_go_to_home') }} data-onclick="goHome">
         <span class="text-navy font-hebrew topbar-brand-icon font-semibold leading-tight">
             ש
         </span>
@@ -21,17 +21,23 @@
              icon-only light/dark toggle instead of a labeled "Appearance"
              button. -->
         <button id="themeToggleBtn" type="button" class="topbar-flat-btn text-[#7a6a52]" aria-live="polite"
-            title="Switch to dark mode">
+            title="{{ _('legal_topbar.switch_to_dark_mode') }}" aria-label="{{ _('legal_topbar.switch_to_dark_mode') }}">
             {{ phosphor('moon', size=16, class='h-4 w-4', id='themeToggleMoonIcon') }}
             {{ phosphor('sun', size=16, class='hidden h-4 w-4', id='themeToggleSunIcon') }}
         </button>
+        {#- The button's two labels and the "Signed in" stand-in, in the language on screen:
+            the language switch (topbar_shared.js) rewrites these hidden spans, and the page
+            script (components/legal_scripts.html) copies the one that applies. -#}
+        <span id="themeLabelDark" hidden {{ lang_attrs('legal_topbar.switch_to_dark_mode') }}>{{ _('legal_topbar.switch_to_dark_mode') }}</span>
+        <span id="themeLabelLight" hidden {{ lang_attrs('legal_topbar.switch_to_light_mode') }}>{{ _('legal_topbar.switch_to_light_mode') }}</span>
+        <span id="signedInLabel" hidden {{ lang_attrs('shell.signed_in') }}>{{ _('shell.signed_in') }}</span>
 
         <div id="authControls" class="hidden items-center gap-1.5 mr-1">
             <div id="userProfileMenuContainer" class="hidden relative shrink-0">
                 <button id="userProfileMenuBtn" type="button" aria-expanded="false" aria-haspopup="true"
                     class="topbar-user-menu-btn topbar-flat-btn text-xs text-[#334155] inline-flex items-center gap-1.5"
-                    title="Open profile menu">
-                    <span id="userProfileMenuLabel" class="max-w-[130px] truncate">Signed in</span>
+                    title="{{ _('home.aria_open_profile_menu') }}" {{ aria_attrs('home.aria_open_profile_menu') }}>
+                    <span id="userProfileMenuLabel" class="max-w-[130px] truncate" data-placeholder="1">{{ _('shell.signed_in') }}</span>
                     {{ phosphor('caret-down', size=14, class='h-3.5 w-3.5') }}
                 </button>
 

@@ -30,25 +30,19 @@ export const NDJSON_TYPE = "application/x-ndjson";
 // ignores it answers with plain JSON, which both clients still handle.
 export const ACCEPT_PROGRESS = `${NDJSON_TYPE}, application/json;q=0.5`;
 
-// [English, Hebrew] per step. `active` reads as what is happening now; `done`
-// is the short noun shown once that step has finished. "thinking" has no
-// `done`: it ends with the answer itself.
+// Catalog keys (locales/<code>/ask_progress.json) per step. `active` reads as
+// what is happening now; `done` is the short noun shown once that step has
+// finished. "thinking" has no `done`: it ends with the answer itself.
 const STAGES = Object.freeze({
-    sources: { active: ["Searching the sources", "מחפשים במקורות"], done: ["Sources", "מקורות"] },
-    commentary: {
-        active: ["Checking Halachipedia and other references", "בודקים בהלכיפדיה ובמקורות נוספים"],
-        done: ["References", "מקורות נוספים"],
-    },
-    customs: { active: ["Checking community customs", "בודקים מנהגי קהילות"], done: ["Customs", "מנהגים"] },
-    times: {
-        active: ["Looking up today's zmanim and dates", "בודקים זמנים ותאריכים להיום"],
-        done: ["Zmanim and dates", "זמנים ותאריכים"],
-    },
-    thinking: { active: ["Thinking it through", "חושבים על התשובה"], done: null },
+    sources: { active: "ask_progress.stage_sources_active", done: "ask_progress.stage_sources_done" },
+    commentary: { active: "ask_progress.stage_commentary_active", done: "ask_progress.stage_commentary_done" },
+    customs: { active: "ask_progress.stage_customs_active", done: "ask_progress.stage_customs_done" },
+    times: { active: "ask_progress.stage_times_active", done: "ask_progress.stage_times_done" },
+    thinking: { active: "ask_progress.stage_thinking_active", done: null },
 });
 
 // Before the first event arrives (the request is still being accepted).
-export const WAITING_LABEL = Object.freeze(["Getting started", "מתחילים"]);
+export const WAITING_LABEL = "ask_progress.waiting";
 
 // Which running step names the status line when several run at once: the
 // ones that usually take longest first, so the line changes only when that
@@ -197,55 +191,60 @@ export function viewKey(view) {
     return `${view.active || ""}|${view.detail ? JSON.stringify(view.detail) : ""}`;
 }
 
-const isHebrew = (lang) => String(lang || "").toLowerCase().startsWith("he");
+// The text for a catalog key in `lang`; "" when the page has no translator.
+function tr(lang, key, values) {
+    const i18n = typeof window === "undefined" ? null : window.ShelahI18n;
+    return i18n ? i18n.translate(i18n.normalize ? i18n.normalize(lang) : lang, key, values) : "";
+}
 
-function pick(pair, lang) {
-    return isHebrew(lang) ? pair[1] : pair[0];
+// The language on screen, for the errors that carry no `lang` argument.
+function pageLang() {
+    return typeof document === "undefined" ? "en" : document.documentElement.lang || "en";
 }
 
 // What each kind of time question is looking up. Shabbat names the two moments
 // the lookup really returns (sunset and nightfall), not a halachic start/end.
 const TIMES_TOPICS = Object.freeze({
-    shabbat: ["Checking sunset and nightfall for Shabbat times", "בודקים שקיעה וצאת הכוכבים לזמני שבת"],
-    zmanim: ["Checking today's zmanim", "בודקים את זמני היום"],
-    omer: ["Checking today's Omer count", "בודקים את ספירת העומר להיום"],
-    parasha: ["Checking this week's Torah portion", "בודקים את פרשת השבוע"],
-    holiday: ["Checking the Hebrew date and coming holidays", "בודקים את התאריך העברי והחגים הקרובים"],
+    shabbat: "ask_progress.topic_shabbat",
+    zmanim: "ask_progress.topic_zmanim",
+    omer: "ask_progress.topic_omer",
+    parasha: "ask_progress.topic_parasha",
+    holiday: "ask_progress.topic_holiday",
 });
 
-// [English, Hebrew] per AI tool; get_text_by_ref names the reference it opens.
+// Catalog key per AI tool; get_text_by_ref names the reference it opens.
 const TOOL_LABELS = Object.freeze({
-    search_judaic_texts: ["Searching Sefaria for sources", "מחפשים מקורות בספריא"],
-    search_responsa_external: ["Searching Halachipedia and HebrewBooks", "מחפשים בהלכיפדיה ובהיברובוקס"],
+    search_judaic_texts: "ask_progress.tool_search_judaic_texts",
+    search_responsa_external: "ask_progress.tool_search_responsa_external",
     get_zmanim: TIMES_TOPICS.zmanim,
     get_daily_zmanim_summary: TIMES_TOPICS.zmanim,
-    get_hebrew_date: ["Checking the Hebrew date", "בודקים את התאריך העברי"],
-    calculate_hebrew_date_math: ["Calculating a Hebrew date", "מחשבים תאריך עברי"],
+    get_hebrew_date: "ask_progress.tool_get_hebrew_date",
+    calculate_hebrew_date_math: "ask_progress.tool_calculate_hebrew_date_math",
     get_parasha: TIMES_TOPICS.parasha,
     get_omer: TIMES_TOPICS.omer,
-    get_holidays: ["Checking the coming holidays", "בודקים את החגים הקרובים"],
-    get_daily_study: ["Checking the daily study schedule", "בודקים את לוח הלימוד היומי"],
-    web_search: ["Searching trusted sites", "מחפשים באתרים מהימנים"],
-    lookup_word_meaning: ["Looking up a word", "בודקים משמעות של מילה"],
-    translate_text: ["Translating a passage", "מתרגמים קטע"],
-    get_commentaries: ["Looking up commentaries", "מחפשים פרשנים"],
-    search_community_customs: ["Checking community customs", "בודקים מנהגי קהילות"],
-    get_community_profile: ["Checking a community's profile", "בודקים פרטי קהילה"],
-    browse_library: ["Browsing the library", "מעיינים בספרייה"],
-    search_library: ["Browsing the library", "מעיינים בספרייה"],
-    get_prayer_text: ["Opening the prayer text", "פותחים את נוסח התפילה"],
-    convert_measurements: ["Converting measurements", "ממירים מידות"],
-    format_source_citation: ["Preparing the citation", "מכינים את הציטוט"],
+    get_holidays: "ask_progress.tool_get_holidays",
+    get_daily_study: "ask_progress.tool_get_daily_study",
+    web_search: "ask_progress.tool_web_search",
+    lookup_word_meaning: "ask_progress.tool_lookup_word_meaning",
+    translate_text: "ask_progress.tool_translate_text",
+    get_commentaries: "ask_progress.tool_get_commentaries",
+    search_community_customs: "ask_progress.stage_customs_active",
+    get_community_profile: "ask_progress.tool_get_community_profile",
+    browse_library: "ask_progress.tool_browse_library",
+    search_library: "ask_progress.tool_browse_library",
+    get_prayer_text: "ask_progress.tool_get_prayer_text",
+    convert_measurements: "ask_progress.tool_convert_measurements",
+    format_source_citation: "ask_progress.tool_format_source_citation",
 });
 
 // What the model call itself is doing when it is not just thinking: why an
 // answer takes longer than the usual few seconds.
 const STEP_LABELS = Object.freeze({
-    long: ["Writing a long, detailed answer", "כותבים תשובה ארוכה ומפורטת"],
-    retry: ["The first model is busy, trying again", "המודל הראשון עמוס, מנסים שוב"],
-    second_model: ["Asking a second model", "פונים למודל נוסף"],
-    second_look: ["Taking a second look", "בודקים שוב"],
-    details: ["Adding the sources and details", "מוסיפים מקורות ופרטים"],
+    long: "ask_progress.step_long",
+    retry: "ask_progress.step_retry",
+    second_model: "ask_progress.step_second_model",
+    second_look: "ask_progress.step_second_look",
+    details: "ask_progress.step_details",
 });
 
 function refsLabel(detail, lang, names) {
@@ -253,31 +252,35 @@ function refsLabel(detail, lang, names) {
     if (!shown.length) return "";
     const refs = shown.map((r) => (names.ref ? names.ref(r) : r));
     const more = Math.max(0, (Number(detail.count) || shown.length) - shown.length);
-    if (isHebrew(lang)) {
-        const extraHe = more ? ` ועוד ${more}` : "";
-        return `קוראים ${refs.join(", ")}${extraHe}`;
+    if (more) return tr(lang, "ask_progress.reading_refs_more", { refs: refs.join(", "), count: more });
+    return tr(lang, "ask_progress.reading_refs", { refs: joinList(refs, lang) });
+}
+
+// "A, B and C" in the language on screen.
+function joinList(items, lang) {
+    if (items.length < 2) return items.join("");
+    try {
+        return new Intl.ListFormat(lang, { style: "long", type: "conjunction" }).format(items);
+    } catch {
+        return items.join(", ");
     }
-    const list = refs.length > 1 && !more ? `${refs.slice(0, -1).join(", ")} and ${refs.at(-1)}` : refs.join(", ");
-    const extraEn = more ? ` and ${more} more` : "";
-    return `Reading ${list}${extraEn}`;
 }
 
 function toolLabel(detail, lang, names) {
     const ref = typeof detail.ref === "string" ? detail.ref.trim() : "";
     if (detail.tool === "get_text_by_ref") {
-        if (!ref) return isHebrew(lang) ? "קוראים מקור" : "Reading a source";
+        if (!ref) return tr(lang, "ask_progress.reading_source");
         const shown = names.ref ? names.ref(ref) : ref;
-        return isHebrew(lang) ? `קוראים ${shown}` : `Reading ${shown}`;
+        return tr(lang, "ask_progress.reading_refs", { refs: shown });
     }
-    const pair = Object.hasOwn(TOOL_LABELS, detail.tool) ? TOOL_LABELS[detail.tool] : null;
-    return pair ? pick(pair, lang) : "";
+    return Object.hasOwn(TOOL_LABELS, detail.tool) ? tr(lang, TOOL_LABELS[detail.tool]) : "";
 }
 
 function communityLabel(detail, lang, names) {
     const raw = typeof detail.community === "string" ? detail.community.trim() : "";
     if (!raw) return "";
     const name = names.community ? names.community(raw) : raw;
-    return isHebrew(lang) ? `בודקים מנהגי ${name}` : `Checking ${name} customs`;
+    return tr(lang, "ask_progress.community_checking", { name });
 }
 
 // The line for a detail, or "" when this module has no words for it (the
@@ -286,23 +289,23 @@ function communityLabel(detail, lang, names) {
 export function detailLabel(detail, lang, names = {}) {
     if (!detail || typeof detail !== "object") return "";
     switch (detail.kind) {
-        case "times": return Object.hasOwn(TIMES_TOPICS, detail.topic) ? pick(TIMES_TOPICS[detail.topic], lang) : "";
+        case "times": return Object.hasOwn(TIMES_TOPICS, detail.topic) ? tr(lang, TIMES_TOPICS[detail.topic]) : "";
         case "refs": return refsLabel(detail, lang, names);
         case "community": return communityLabel(detail, lang, names);
         case "tool": return toolLabel(detail, lang, names);
-        case "step": return Object.hasOwn(STEP_LABELS, detail.step) ? pick(STEP_LABELS[detail.step], lang) : "";
+        case "step": return Object.hasOwn(STEP_LABELS, detail.step) ? tr(lang, STEP_LABELS[detail.step]) : "";
         default: return "";
     }
 }
 
 export function activeLabel(stageId, lang, detail = null, names = {}) {
     return detailLabel(detail, lang, names)
-        || pick(stageId && STAGES[stageId] ? STAGES[stageId].active : WAITING_LABEL, lang);
+        || tr(lang, stageId && STAGES[stageId] ? STAGES[stageId].active : WAITING_LABEL);
 }
 
 export function doneLabel(stageId, lang) {
     const pair = STAGES[stageId]?.done;
-    return pair ? pick(pair, lang) : "";
+    return pair ? tr(lang, pair) : "";
 }
 
 // Reads an NDJSON ask response to its terminal event, reporting every
@@ -360,7 +363,7 @@ export async function readProgressStream(response, onEvent, { timeoutMs = 60000 
     }
 
     if (terminal) return terminal;
-    const error = new Error(timedOut ? "The answer took too long." : "The answer was interrupted.");
+    const error = new Error(tr(pageLang(), timedOut ? "ask_progress.err_too_long" : "ask_progress.err_interrupted"));
     error.interrupted = true;
     throw error;
 }

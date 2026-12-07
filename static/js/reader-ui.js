@@ -141,10 +141,22 @@ export async function loadSemanticBookmarks() {
     }
 }
 
+// Interface text in the language on screen (locales/<code>/shell.json).
+function say(key) {
+    const i18n = window.ShelahI18n;
+    return i18n ? i18n.translate(i18n.normalize(document.documentElement.lang), `shell.${key}`) : key;
+}
+
+// An error the reader can be told about: `userMessageKey` names the shell
+// catalog text for it, and `message` stays English for the client-error log.
+function userError(message, userMessageKey) {
+    return Object.assign(new Error(message), { userMessageKey });
+}
+
 export async function saveSemanticBookmark(noteText = "") {
     const { ref, label, segmentText } = readCurrentSemanticContext();
     if (!ref && !segmentText) {
-        throw new Error("Open a text or select content before saving a study note.");
+        throw userError("Open a text or select content before saving a study note.", "open_a_text_and_optionally_highlight");
     }
 
     const payload = {
@@ -158,7 +170,7 @@ export async function saveSemanticBookmark(noteText = "") {
         "Content-Type": "application/json",
     });
     if (!hasAuthorizationHeader(headers)) {
-        throw new Error("Authentication required. Please sign in first.");
+        throw userError("Authentication required. Please sign in first.", "please_sign_in_to_save_study");
     }
 
     const response = await fetch(SEMANTIC_BOOKMARKS_ENDPOINT, {
@@ -169,7 +181,7 @@ export async function saveSemanticBookmark(noteText = "") {
 
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) {
-        throw new Error("Authentication required. Please sign in first.");
+        throw userError("Authentication required. Please sign in first.", "please_sign_in_to_save_study");
     }
 
     if (!response.ok || !data?.ok) {
@@ -197,11 +209,11 @@ export function installSemanticBookmarking() {
     button.addEventListener("click", async () => {
         try {
             await saveSemanticBookmark("");
-            pulseButton(button, "Saved", "bg-emerald-700");
+            pulseButton(button, say("saved"), "bg-emerald-700");
             button.classList.add("text-white");
             window.setTimeout(() => button.classList.remove("text-white"), 1200);
         } catch (error) {
-            pulseButton(button, "Retry", "bg-rose-700");
+            pulseButton(button, say("retry"), "bg-rose-700");
             button.classList.add("text-white");
             window.setTimeout(() => button.classList.remove("text-white"), 1200);
             await postClientError({

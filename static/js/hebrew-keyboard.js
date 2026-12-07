@@ -110,7 +110,7 @@ const HEBREW_MARKS = [
     { text: "״", label: "keyboard.gershayim" },
 ];
 
-const pageLanguage = (doc) => (doc.documentElement.getAttribute("lang") === "he" ? "he" : "en");
+const pageLanguage = (doc) => doc.documentElement.getAttribute("lang") || "en";
 const isLatinLetter = (ch) => /^[a-z]$/i.test(ch);
 const isHebrewChar = (ch) => /[֐-׿]/.test(ch);
 
@@ -202,7 +202,7 @@ export function installHebrewKeyboard({
     let lastShiftAt = 0;
     let open = false;
     let resizeObserver = null;
-    const t = (key, values) => i18n.translate(pageLanguage(doc), key, values);
+    const t = (key, values) => i18n.translate(i18n.normalize ? i18n.normalize(pageLanguage(doc)) : pageLanguage(doc), key, values);
     const coarsePointer = () => Boolean(win.matchMedia?.("(pointer: coarse)").matches);
 
     function currentMode() {
@@ -237,9 +237,9 @@ export function installHebrewKeyboard({
             case "enter":
                 return `<button type="button" class="${wide} kbd-enter" data-key="enter" aria-label="${escapeHtml(t('keyboard.search'))}"><span aria-hidden="true">⏎</span></button>`;
             case "shift":
-                return `<button type="button" class="${wide} kbd-shift" data-key="shift" aria-label="Shift" aria-pressed="${shift || caps ? "true" : "false"}"><span aria-hidden="true">⇧</span></button>`;
+                return `<button type="button" class="${wide} kbd-shift" data-key="shift" aria-label="${escapeHtml(t('keyboard.shift'))}" aria-pressed="${shift || caps ? "true" : "false"}"><span aria-hidden="true">⇧</span></button>`;
             case "caps":
-                return `<button type="button" class="${wide} kbd-caps" data-key="caps" aria-pressed="${caps ? "true" : "false"}">Caps</button>`;
+                return `<button type="button" class="${wide} kbd-caps" data-key="caps" aria-pressed="${caps ? "true" : "false"}">${escapeHtml(t('keyboard.caps'))}</button>`;
             case "toggle":
                 return toggleKey(wide);
             case "layer":

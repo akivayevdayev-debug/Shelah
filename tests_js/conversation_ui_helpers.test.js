@@ -53,6 +53,11 @@ test('lock line names the community, localized, and handles All', async () => {
     assert.match(h.lockLine(null, 'en'), /all communities/);
     assert.match(h.lockLine('ALL', 'en'), /all communities/);
     assert.equal(h.communityName('Syrian', 'he', options), 'Syrian'); // unknown option: raw value
+    const wide = [{ value: 'Sefardic', en: 'Sefardic', he: 'ספרדי', labels: { en: 'Sefardic', ar: 'سفاردي', ru: 'Сефардская' } }];
+    assert.equal(h.communityName('Sefardic', 'ar', wide), 'سفاردي');
+    assert.equal(h.communityName('Sefardic', 'ru', wide), 'Сефардская');
+    assert.equal(h.communityName('Sefardic', 'fr', wide), 'Sefardic', 'no text for the language: the value');
+    assert.equal(h.communityName('Sefardic', 'en', wide), 'Sefardic');
 });
 
 test('noticeFor maps store error codes to user-facing notices', async () => {

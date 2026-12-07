@@ -85,12 +85,35 @@
         if (moonIcon) moonIcon.classList.toggle('hidden', isDark);
         if (sunIcon) sunIcon.classList.toggle('hidden', !isDark);
 
-        const locale = lang === 'he' ? 'he' : 'en';
-        const label = isDark
-            ? (locale === 'he' ? 'עבור למצב בהיר' : 'Switch to light mode')
-            : (locale === 'he' ? 'עבור למצב כהה' : 'Switch to dark mode');
+        // The labels are hidden spans in the top bar that the language switch
+        // keeps in the language on screen (components/legal_topbar.html).
+        const label = (document.getElementById(isDark ? 'themeLabelLight' : 'themeLabelDark')?.textContent || '').trim()
+            || (isDark ? 'Switch to light mode' : 'Switch to dark mode');
         themeToggleBtn.setAttribute('aria-label', label);
         themeToggleBtn.title = label;
+    }
+
+    // Accessible names, tooltips and meta descriptions the templates carry per
+    // language as data-aria-<code> (the aria_attrs helper). The app pages get
+    // this from the conversation script; these pages have no other.
+    function applyLocalizedAttributes(lang) {
+        const order = window.ShelahI18n?.chain ? window.ShelahI18n.chain(lang) : [lang, 'en'];
+        const key = (code) => `aria${code.charAt(0).toUpperCase()}${code.slice(1)}`;
+        document.querySelectorAll('[data-aria-en]').forEach((el) => {
+            const code = order.find((c) => el.dataset[key(c)]);
+            const text = code && el.dataset[key(code)];
+            if (!text) return;
+            if (el.tagName === 'META') {
+                el.setAttribute('content', text);
+                return;
+            }
+            el.setAttribute('aria-label', text);
+            if (el.hasAttribute('title')) el.title = text;
+        });
+        // The "Signed in" stand-in shown until a name or email replaces it.
+        const signedIn = document.getElementById('userProfileMenuLabel');
+        const stand = (document.getElementById('signedInLabel')?.textContent || '').trim();
+        if (signedIn && stand && signedIn.dataset.placeholder === '1') signedIn.textContent = stand;
     }
 
     // The icon-only topbar button is a direct binary toggle (no "System"
@@ -145,7 +168,9 @@
             }
         });
 
+        applyLocalizedAttributes(lang);
         updateThemeToggleUi(lang);
+        if (window.Clerk?.loaded) window.ShelahClerkLocalization?.apply?.(window.Clerk);
     }
 
     // ===== NAVIGATION FUNCTIONS =====
@@ -239,7 +264,10 @@
                 signInBtn?.classList.add('hidden');
                 userProfileMenuContainer?.classList.remove('hidden');
                 if (userProfileMenuLabel) {
-                    userProfileMenuLabel.textContent = user.firstName || user.emailAddresses?.[0]?.emailAddress || 'User';
+                    const name = user.firstName || user.emailAddresses?.[0]?.emailAddress || '';
+                    // No name: the localized "Signed in" (kept current by applyLocalizedAttributes).
+                    userProfileMenuLabel.dataset.placeholder = name ? '' : '1';
+                    userProfileMenuLabel.textContent = name || (document.getElementById('signedInLabel')?.textContent || '').trim() || 'Signed in';
                 }
             } else {
                 signInBtn?.classList.remove('hidden');
@@ -249,12 +277,18 @@
         }
 
         if (window.Clerk) {
-            window.Clerk.load({
+            const l10n = window.ShelahClerkLocalization;
+            // Clerk's own words in the language on screen (clerk-appearance.js); absent or
+            // English leaves Clerk's default.
+            Promise.resolve(l10n ? l10n.load().catch(() => undefined) : undefined).then((localization) => window.Clerk.load({
                 appearance: window.ShelahClerkAppearance?.(),
+                ...(localization ? { localization } : {}),
                 ui: window.__internal_ClerkUICtor ? { ClerkUI: window.__internal_ClerkUICtor } : undefined,
-            }).then(() => {
+            })).then(() => {
                 refreshAuthUi();
                 window.Clerk.addListener(refreshAuthUi);
+                // A language picked on this page is applied before the next Clerk window opens.
+                l10n?.apply?.(window.Clerk);
             });
         }
 

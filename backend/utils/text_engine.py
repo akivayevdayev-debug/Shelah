@@ -156,10 +156,17 @@ def _build_ai_answer_prefix_blocks(include_web_warning, source_attribution_note,
     attribution = str(source_attribution_note or "").strip()
     if attribution:
         prefix_blocks.append(attribution)
-    elif body.lower() != "no verified source found" and RABBI_FINAL_RULING_FOOTER not in body:
+    elif not _is_no_verified_source(body) and RABBI_FINAL_RULING_FOOTER not in body:
         prefix_blocks.append(RABBI_FINAL_RULING_FOOTER)
 
     return prefix_blocks
+
+
+def _is_no_verified_source(text) -> bool:
+    """True for the "no verified source found" line, in any answer language."""
+    from backend import answer_fallbacks
+    cleaned = str(text or "").strip().lower()
+    return any(cleaned == known.lower() for known in answer_fallbacks.NO_VERIFIED_SOURCE.values())
 
 
 def _normalize_ai_answer(answer_text, include_web_warning=False, source_attribution_note="", allow_empty_fallback=True):
@@ -299,7 +306,7 @@ def _format_ui_answer(answer_text):
         return ""
 
     has_headers = any(line.startswith("##") for line in lines)
-    if not has_headers and str(answer_text or "").strip().lower() != "no verified source found":
+    if not has_headers and not _is_no_verified_source(answer_text):
         lines = ["## Ruling", "", lines[0]] + lines[1:]
         lines = _collapse_markdown_spacing(lines)
 

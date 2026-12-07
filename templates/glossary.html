@@ -5,11 +5,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Glossary of halachic terms used across Sh'elah — kezayit, muktzeh, eruv, and more, defined the same way the AI assistant itself defines them.">
+    <meta name="description" content="{{ _('page_meta.glossary_description') }}" {{ aria_attrs('page_meta.glossary_description') }}>
     <meta name="theme-color" content="#f3ede0" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
     {% include 'components/theme_bootstrap.html' %}
-    <title>Glossary – Sh'elah</title>
+    <title {{ lang_attrs('page_meta.glossary_title') }}>{{ _('page_meta.glossary_title') }}</title>
     <link rel="canonical" href="https://shelah.org/glossary">
     <script type="application/ld+json">
     {
@@ -64,14 +64,15 @@
                         <span data-en="{{ entry.term_en }}" data-he="{{ entry.term_he }}">{{ entry.term_en }}</span>
                         <span class="font-hebrew text-slate-400 text-sm">&nbsp;· {{ entry.term_he }}</span>
                     </dt>
-                    <dd>{{ entry.definition }}</dd>
+                    <dd data-en="{{ entry.definition }}"{% for code, text in entry.definitions.items() %} data-{{ code }}="{{ text }}"{% endfor %}>{{ entry.definition }}</dd>
                 </div>
                 {% endfor %}
             </dl>
 
             {% if not glossary_entries %}
             <p class="text-sm" style="color: var(--ink-secondary);">
-                Glossary data is unavailable right now. See <a href="/help">Help</a> for other resources.
+                <span {{ lang_attrs('glossary.glossary_data_is_unavailable_right_now') }}>{{ _('glossary.glossary_data_is_unavailable_right_now') }}</span>
+                <a href="/help" {{ lang_attrs('glossary.see_help_for_other_resources') }}>{{ _('glossary.see_help_for_other_resources') }}</a>
             </p>
             {% endif %}
         </article>

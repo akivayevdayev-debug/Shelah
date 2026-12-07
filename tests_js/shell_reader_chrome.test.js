@@ -486,7 +486,7 @@ test('a text that fails to load says why, shows the reader, and logs the failure
         assert.deepEqual(logOf(page), [
             ['hideReaderSkeleton', { loaded: false }],
             ['applySidebarVisibility'],
-            ['renderReaderLoadError', 'Error loading text. Network down', 'Genesis 1', { fromRoute: true }],
+            ['renderReaderLoadError', 'Error loading text. Something went wrong. Please try again.', 'Genesis 1', { fromRoute: true }],
             ['clearReaderAfterLoadFailure'],
             ['logReliability', 'text-load-runtime-error', { ref: 'Genesis 1', message: 'Network down' }],
         ]);

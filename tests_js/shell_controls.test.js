@@ -403,8 +403,8 @@ test('a study note is posted with the open passage and the result is reported', 
         [{ status: 200, body: { item: { ai_summary: 'About creation' } } }, /Study note saved\. Summary: About creation/],
         [{ status: 200, body: { summary_error: 'quota' } }, /AI summary is currently unavailable/],
         [{ status: 200, body: {} }, /^Study note saved\.$/],
-        [{ status: 500, body: { error: 'database down' } }, /Could not save study note: database down/],
-        [{ status: 500, body: {} }, /HTTP 500/],
+        [{ status: 500, body: { error: 'database down' } }, /Could not save study note: Something went wrong\. Please try again\./],
+        [{ status: 500, body: {} }, /Could not save study note: Something went wrong\. Please try again\./],
     ];
     for (const [response, expected] of results) {
         const page = await openText({ fetch: { '/api/bookmarks/semantic': response } });
@@ -475,7 +475,7 @@ test('an export that fails, or has nothing to export, says so', async () => {
     const page = await openText({ fetch: { '/api/export/chapter': { status: 500, body: { error: 'renderer down' } } } });
     try {
         await page.eval(`exportCurrentCitation()`);
-        assert.match(page.dialogs.alerts.at(-1), /Could not export chapter: renderer down/);
+        assert.match(page.dialogs.alerts.at(-1), /Could not export chapter: Something went wrong\. Please try again\./);
     } finally {
         page.close();
     }

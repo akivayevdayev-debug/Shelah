@@ -167,14 +167,25 @@ def _place(feature: dict[str, Any]) -> list[dict[str, Any]]:
              "timezone": _timezone(lat, lon), "kind": "place", "country_code": code}]
 
 
+# Languages the site speaks. Photon names places in en, de and fr; Open-Meteo
+# in all of them but is the second choice (it lists fewer places).
+SITE_LANGS = ("en", "he", "es", "ru", "fr", "de", "ar")
+_PHOTON_LANGS = ("en", "de", "fr")
+
+
+def site_lang(value: Any) -> str:
+    """A site language from a request's ?lang=, English for anything else."""
+    return value if value in SITE_LANGS else "en"
+
+
 def _photon(query: str, lang: str) -> list[dict[str, Any]] | None:
     """Photon's features for `query`; None on failure."""
     if not health.is_healthy("photon"):
         return None
     params: list[tuple[str, str]] = [("q", query), ("limit", str(_FETCH))]
     params += [("layer", layer) for layer in _LAYERS]
-    if lang == "en":
-        params.append(("lang", "en"))  # Photon has no Hebrew names; "he" gets each place's local name
+    if lang in _PHOTON_LANGS:
+        params.append(("lang", lang))  # Photon names places in en/de/fr only; "he" gets the local name
     try:
         resp = requests.get(PHOTON_URL, params=params, headers={"User-Agent": _USER_AGENT}, timeout=_TIMEOUT_SECONDS)
         if not resp.ok:
@@ -256,13 +267,26 @@ def _dedupe(places: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+def _look_up(query: str, lang: str) -> list[dict[str, Any]] | None:
+    """Places in `lang`: Photon where it names places in that language (or the
+    local name, for Hebrew), else Open-Meteo, which does; None when both fail."""
+    if lang in ("es", "ru", "ar"):
+        found = _open_meteo(query, lang)
+        if found is not None:
+            return found
+        features = _photon(query, "en")
+        return _photon_places(features) if features is not None else None
+    features = _photon(query, lang)
+    return _photon_places(features) if features is not None else _open_meteo(query, lang)
+
+
 def suggest(query: str, lang: str = "en") -> list[dict[str, Any]]:
     """Up to MAX_SUGGESTIONS places for what was typed so far (see the module
     docstring); [] for a query shorter than MIN_QUERY_CHARS. Never raises."""
     query = " ".join(str(query or "").split())[:_MAX_QUERY_CHARS]
     if len(query) < MIN_QUERY_CHARS:
         return []
-    lang = "he" if lang == "he" else "en"
+    lang = lang if lang in SITE_LANGS else "en"
     key = (_folded(query), lang)
     now = time.monotonic()
     with _cache_lock:
@@ -270,8 +294,7 @@ def suggest(query: str, lang: str = "en") -> list[dict[str, Any]]:
         if cached and now - cached[0] < _CACHE_TTL_SECONDS:
             return [dict(place) for place in cached[1]]
 
-    features = _photon(query, lang)
-    found = _photon_places(features) if features is not None else _open_meteo(query, lang)
+    found = _look_up(query, lang)
     places = found or []
     # A country with several zones lists them all, even past the usual cap.
     zones = sum(1 for place in places if place["kind"] == "zone")

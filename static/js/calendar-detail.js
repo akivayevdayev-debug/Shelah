@@ -212,7 +212,6 @@ function kindOf(ev) {
 // ── Content views ──────────────────────────────────────────────────────────
 
 function formats(lang) {
-    const he = lang === 'he';
     const locale = intlLocale(lang);
     const long = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     const short = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -223,19 +222,39 @@ function formats(lang) {
     return {
         long: (key) => long.format(dateOf(key)),
         short: (key) => short.format(dateOf(key)),
-        hebrew: (key) => (hebrew ? hebrewDate(hebrew, dateOf(key), he) : ''),
+        hebrew: (key) => (hebrew ? hebrewDate(hebrew, dateOf(key), lang) : ''),
     };
 }
 
 // In Hebrew, day and year in gematria ("י״ד בתשרי תשפ״ז") via
 // static/js/hebrew-ref.js (a classic script loaded before this module).
-function hebrewDate(formatter, date, he) {
+function hebrewDate(formatter, date, lang) {
+    const he = lang === 'he';
     const numeral = window.ShelahHebrewRef?.hebrewNumeral;
-    if (!he || !numeral) return formatter.format(date);
+    // The month in the spelling the header's date uses (names.json), not
+    // Intl's own transliteration: the two read differently in Arabic.
+    let ownMonth = null;
+    if (!he && lang !== 'en') {
+        try {
+            const month = new Intl.DateTimeFormat('en-u-ca-hebrew', { month: 'long', timeZone: formatter.resolvedOptions().timeZone })
+                .format(date);
+            ownMonth = window.ShelahI18n.name(lang, month) || window.ShelahI18n.name(lang, MONTH_ALIASES[month] || '');
+        } catch { /* keep Intl's spelling */ }
+    }
+    // No era: "AM" (or "ص" in Arabic, which reads as "morning") adds nothing to a date.
     return formatter.formatToParts(date)
-        .map((part) => (part.type === 'day' || part.type === 'year' ? numeral(Number(part.value)) : part.value))
-        .join('');
+        .filter((part) => part.type !== 'era')
+        .map((part) => {
+            if (he && numeral && (part.type === 'day' || part.type === 'year')) return numeral(Number(part.value));
+            return part.type === 'month' && ownMonth ? ownMonth : part.value;
+        })
+        .join('')
+        .replace(/\s+/g, ' ')
+        .trim();
 }
+
+// Intl's English month names that names.json spells another way.
+const MONTH_ALIASES = { Tishri: 'Tishrei', Heshvan: 'Cheshvan', Iyar: 'Iyyar', Tamuz: 'Tammuz', 'Adar I': 'Adar I', 'Adar II': 'Adar II' };
 
 const row = (label, ...value) => h('div', { class: 'cal-detail__row' }, h('dt', { text: label }), h('dd', {}, ...value));
 
@@ -489,7 +508,9 @@ function eventNodes(ev) {
             d.hebrew ? h('p', { class: 'cal-detail__hebrew', lang: 'he', text: d.hebrew }) : null,
             // What the day is comes first, as on Hebcal's own pages: the times below are
             // reference, and never push this out of the first screenful.
-            d.memo ? h('p', { class: 'cal-detail__about', text: d.memo }) : null),
+            // Hebcal's description is English only: shown to English readers, left out
+            // rather than shown as a block of English in another language.
+            d.memo && lang === 'en' ? h('p', { class: 'cal-detail__about', text: d.memo }) : null),
         h('dl', { class: 'cal-detail__group' }, rows),
     ];
 

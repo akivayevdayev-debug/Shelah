@@ -1,0 +1,11 @@
+{
+  "disputed_hint": "Rabbiner und Quellen sind sich hier uneins.",
+  "disputed_label": "Umstritten",
+  "disputed_note": "Rabbiner sind sich in diesem Punkt uneins. Jeder gibt seine eigene Antwort, also frag deinen eigenen Rabbiner.",
+  "needs_review_hint": "Dünne Quellenlage; noch nicht durch eine zweite Quelle bestätigt.",
+  "needs_review_label": "Muss geprüft werden",
+  "needs_review_note": "Das stützt sich auf wenig Quellenmaterial. Frag deinen eigenen Rabbiner, bevor du dich darauf verlässt.",
+  "regional_hint": "Gilt nur an manchen Orten oder in Untergruppen.",
+  "regional_label": "Regional",
+  "regional_note": "Das ist nicht überall Brauch. Frag deinen eigenen Rabbiner, welcher Brauch für dich gilt."
+}

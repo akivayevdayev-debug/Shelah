@@ -15,6 +15,18 @@
  * fallbacks for a token that is missing or not a plain #rrggbb.
  *
  * Public API: window.ShelahClerkAppearance() -> appearance object for Clerk.
+ *
+ * Clerk's own words (sign-in, sign-up, profile) come from `localization`, not
+ * `appearance`. window.ShelahClerkLocalization:
+ *   load(lang?)   -> Promise of that language's Clerk text object (fetched once from
+ *                    /static/data/clerk-l10n/<lang>.json, made by
+ *                    scripts/build_clerk_localization.mjs), or undefined for English
+ *                    (Clerk's default), an unknown language, or a failed fetch.
+ *   apply(clerk)  -> Promise; pushes the current language's text onto a loaded Clerk
+ *                    so the next modal it opens speaks it. Await it before
+ *                    openSignIn / openSignUp / openUserProfile (a language switch is
+ *                    picked up the next time one opens), and pass `await load()` as
+ *                    `localization` to Clerk.load().
  */
 (function () {
     'use strict';
@@ -124,4 +136,43 @@
     }
 
     window.ShelahClerkAppearance = build;
+
+    // UI languages Clerk has a bundle for (English is Clerk's default).
+    const CLERK_LANGS = Object.freeze(['he', 'es', 'ru', 'fr', 'de', 'ar']);
+    const bundles = new Map();
+
+    function uiLanguage() {
+        const raw = typeof window.getCurrentLanguage === 'function'
+            ? window.getCurrentLanguage()
+            : document.documentElement.lang;
+        const code = String(raw || 'en').toLowerCase().split('-')[0];
+        return window.ShelahI18n?.normalize ? window.ShelahI18n.normalize(code) : code;
+    }
+
+    function load(lang = uiLanguage()) {
+        if (!CLERK_LANGS.includes(lang)) return Promise.resolve(undefined);
+        if (!bundles.has(lang)) {
+            bundles.set(lang, fetch(`/static/data/clerk-l10n/${lang}.json`)
+                .then((response) => (response.ok ? response.json() : undefined))
+                .catch(() => undefined)
+                .then((bundle) => {
+                    if (!bundle) bundles.delete(lang);
+                    return bundle;
+                }));
+        }
+        return bundles.get(lang);
+    }
+
+    async function apply(clerk) {
+        if (typeof clerk?.__internal_updateProps !== 'function') return;
+        // English too: switching back from another language must clear its text.
+        const localization = (await load()) || {};
+        try {
+            await clerk.__internal_updateProps({ options: { localization } });
+        } catch {
+            // Sign-in still works, in the language Clerk already had.
+        }
+    }
+
+    window.ShelahClerkLocalization = { load, apply };
 })();

@@ -222,32 +222,21 @@
     // weigh, in words, not colour. Each note sends the reader to their own
     // rabbi, because different rabbis rule differently.
     const CONFIDENCE = {
-        disputed: {
-            en: ['Disputed', 'Rabbis and sources differ on this.',
-                'Rabbis differ on this. Each rabbi gives their own answer, so ask your own rabbi.'],
-            he: ['שנוי במחלוקת', 'רבנים ומקורות חלוקים בנושא זה.',
-                'רבנים חלוקים בנושא זה. כל רב משיב על פי הכרעתו, ולכן שאלו את הרב שלכם.'],
-        },
-        regional: {
-            en: ['Regional', 'Applies to some places or subgroups only.',
-                'This is not the custom everywhere. Ask your own rabbi which custom applies to you.'],
-            he: ['מקומי', 'נוהג רק בחלק מהמקומות או מעדות המשנה.',
-                'אין זה המנהג בכל מקום. שאלו את הרב שלכם איזה מנהג חל עליכם.'],
-        },
-        'needs-review': {
-            en: ['Needs review', 'Thinly sourced; not yet confirmed by a second source.',
-                'This rests on little source material. Ask your own rabbi before relying on it.'],
-            he: ['טעון בדיקה', 'מבוסס על מקור דל; טרם אושר במקור נוסף.',
-                'הדבר מבוסס על מקורות מועטים. שאלו את הרב שלכם לפני שתסמכו עליו.'],
-        },
+        disputed: 'disputed',
+        regional: 'regional',
+        'needs-review': 'needs_review',
     };
 
-    // {key, label, hint, note} in the UI language, or null when nothing is shown.
+    // {key, label, hint, note} in the UI language (locales/<code>/community_labels.json),
+    // or null when nothing is shown.
     function confidence(value, lang) {
         const key = String(value ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
         if (!Object.prototype.hasOwnProperty.call(CONFIDENCE, key)) return null;
-        const [text, hint, note] = CONFIDENCE[key][lang === 'he' ? 'he' : 'en'];
-        return { key, label: text, hint, note };
+        const i18n = root.ShelahI18n;
+        if (!i18n) return null;
+        const code = i18n.normalize ? i18n.normalize(lang) : (lang || 'en');
+        const text = (part) => i18n.translate(code, `community_labels.${CONFIDENCE[key]}_${part}`);
+        return { key, label: text('label'), hint: text('hint'), note: text('note') };
     }
 
     const api = { he, label, sourceList, confidence };

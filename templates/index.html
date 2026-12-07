@@ -362,7 +362,7 @@
     <!-- Privacy-respecting analytics consent banner. Shown from the first frame;
          hidden by the head script (html[data-consent-set]) when a choice is
          already recorded, and by initAnalyticsConsent() once one is made. -->
-    <section id="analyticsConsentBanner" aria-label="Analytics consent">
+    <section id="analyticsConsentBanner" aria-label="{{ _('home.aria_analytics_consent') }}" {{ aria_attrs('home.aria_analytics_consent') }}>
         <p>
             <span {{ lang_attrs('home.we_use_cookieless_privacy_first_analytics') }}>{{ _('home.we_use_cookieless_privacy_first_analytics') }}</span>
         </p>
@@ -386,7 +386,7 @@
                 <!-- mobileNavBtn removed: Library tab in bottom nav covers this action -->
 
                 <button type="button" id="brandHomeBtn" class="topbar-brand flex items-center gap-1.5 shrink-0"
-                    aria-label="Go to home" data-onclick="goHome">
+                    aria-label="{{ _('home.aria_go_to_home') }}" {{ aria_attrs('home.aria_go_to_home') }} data-onclick="goHome">
                     <span class="text-navy font-hebrew topbar-brand-icon font-semibold leading-tight">
                         ש
                     </span>
@@ -402,7 +402,7 @@
                    sidebar closed): painting it first narrowed the search box for a frame. #}
                 <button id="topbarLibraryBtn" type="button"
                     class="topbar-flat-btn hidden shrink-0 items-center gap-1.5 topbar-library-btn"
-                    data-onclick="openLibrarySidebar" title="Library">
+                    data-onclick="openLibrarySidebar" title="{{ _('shell.library') }}" {{ aria_attrs('shell.library') }}>
                     {{ phosphor('book-open', size=20, class='h-5 w-5 shrink-0') }}
                     <span class="text-xs font-medium" {{ lang_attrs('home.library') }}>{{ _('home.library') }}</span>
                 </button>
@@ -448,8 +448,8 @@
                                  element at all, which some assistive tech relies on. -->
                             <button type="submit" class="sr-only" {{ lang_attrs('home.search') }}>{{ _('home.search') }}</button>
 
-                            <div id="hebrewKeyboard" class="hebrew-kbd hidden" role="group" aria-label="Hebrew keyboard"></div>
-                            <div id="searchSuggestions" role="listbox" aria-label="Search suggestions"
+                            <div id="hebrewKeyboard" class="hebrew-kbd hidden" role="group" aria-label="{{ _('keyboard.hebrew_keyboard') }}" {{ aria_attrs('keyboard.hebrew_keyboard') }}></div>
+                            <div id="searchSuggestions" role="listbox" aria-label="{{ _('shell.search_suggestions') }}" {{ aria_attrs('shell.search_suggestions') }}
                                 class="hidden absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-lg z-80 max-h-80 overflow-y-auto">
                             </div>
                             <!-- "Searching…" when suggestions are slow, then how many came
@@ -498,7 +498,7 @@
                     class="topbar-controls relative z-110 flex gap-1.5 items-center flex-wrap justify-end w-full lg:w-auto">
                     <div id="settingsMenuContainer" class="relative z-120 shrink-0">
                         <button id="settingsMenuBtn" type="button" aria-expanded="false" aria-haspopup="true"
-                            class="topbar-flat-btn text-[#7a6a52]" title="Open settings menu" aria-label="Open settings menu">
+                            class="topbar-flat-btn text-[#7a6a52]" aria-label="{{ _('shell.open_settings_menu') }}" title="{{ _('shell.open_settings_menu') }}" {{ aria_attrs('shell.open_settings_menu') }}>
                             {{ phosphor('sliders-horizontal', size=16, class='h-4 w-4') }}
                         </button>
 
@@ -634,8 +634,8 @@
                         <div id="userProfileMenuContainer" class="hidden relative shrink-0 flex items-center">
                             <button id="userProfileMenuBtn" type="button" aria-expanded="false" aria-haspopup="true"
                                 class="topbar-user-menu-btn topbar-flat-btn text-xs text-[#334155] inline-flex items-center gap-1.5"
-                                title="Open profile menu">
-                                <span id="userProfileMenuLabel" class="max-w-[130px] truncate">Signed in</span>
+                                title="{{ _('home.aria_open_profile_menu') }}" {{ aria_attrs('home.aria_open_profile_menu') }}>
+                                <span id="userProfileMenuLabel" class="max-w-[130px] truncate">{{ _('shell.signed_in') }}</span>
                                 {{ phosphor('caret-down', size=14, class='h-3.5 w-3.5') }}
                             </button>
 
@@ -677,20 +677,19 @@
         <div class="reader-topbar-track">
             <!-- Library button — left anchor, in-track -->
             <button id="readerLibraryTopBarBtn" type="button"
-                class="reader-topbar-icon-btn reader-topbar-library-track" aria-label="Library" title="Library">
+                class="reader-topbar-icon-btn reader-topbar-library-track" aria-label="{{ _('shell.library') }}" title="{{ _('shell.library') }}" {{ aria_attrs('shell.library') }}>
                 <span class="contents" aria-hidden="true">{{ phosphor('book-open', size=16, class='h-4 w-4') }}</span>
             </button>
 
             <button id="readerPrevTopBarBtn" type="button" class="reader-topbar-icon-btn"
-                aria-label="Previous Section" title="Previous Section">
+                aria-label="{{ _('shell.previous_section') }}" title="{{ _('shell.previous_section') }}" {{ aria_attrs('shell.previous_section') }}>
                 <span class="contents" aria-hidden="true">{{ phosphor('caret-left', size=18) }}</span>
             </button>
 
             <div class="text-start reader-topbar-settings-wrap">
                 <div class="reader-topbar-settings-anchor relative">
                     <button id="readerSettingsBtn" type="button"
-                        class="reader-topbar-icon-btn reader-topbar-settings-btn" aria-label="Reader Settings"
-                        title="Reader Settings">
+                        class="reader-topbar-icon-btn reader-topbar-settings-btn" aria-label="{{ _('shell.reader_settings') }}" title="{{ _('shell.reader_settings') }}" {{ aria_attrs('shell.reader_settings') }}>
                         <span class="reader-topbar-settings-icon" aria-hidden="true">&#9776;</span>
                         <span id="readerSettingsBtnLabel" class="reader-topbar-settings-label"
                             {{ lang_attrs('home.reader_settings') }}>{{ _('home.reader_settings') }}</span>
@@ -799,13 +798,12 @@
             </div>
 
             <button id="readerNextTopBarBtn" type="button" class="reader-topbar-icon-btn"
-                aria-label="Next Section" title="Next Section">
+                aria-label="{{ _('shell.next_section') }}" title="{{ _('shell.next_section') }}" {{ aria_attrs('shell.next_section') }}>
                 <span class="contents" aria-hidden="true">{{ phosphor('caret-right', size=18) }}</span>
             </button>
 
             <button id="readerCommentaryTopBarBtn" type="button"
-                class="reader-topbar-icon-btn reader-topbar-commentary-btn" aria-label="Commentary"
-                title="Commentary">
+                class="reader-topbar-icon-btn reader-topbar-commentary-btn" aria-label="{{ _('shell.commentary') }}" title="{{ _('shell.commentary') }}" {{ aria_attrs('shell.commentary') }}>
                 <span class="contents" aria-hidden="true">{{ phosphor('chat-text', size=16, class='h-4 w-4') }}</span>
                 <span id="readerCommentaryHintDot" class="reader-topbar-commentary-hint-dot" aria-hidden="true"></span>
             </button>
@@ -816,10 +814,10 @@
 
         <button id="showLeftSidebarTopBtn" type="button"
             class="sidebar-show-tab hidden items-center gap-1 absolute left-3 top-3 z-30 px-2 py-1 rounded-md border border-slate-200 bg-white/85 text-slate-500 text-[10px] font-medium tracking-wide hover:bg-white hover:text-slate-700"
-            {{ lang_attrs('home.library') }} aria-label="Show Library">{{ _('home.library') }}</button>
+            {{ lang_attrs('home.library') }} aria-label="{{ _('home.aria_show_library') }}" {{ aria_attrs('home.aria_show_library') }}>{{ _('home.library') }}</button>
 
         <!-- Column 1: Library (Left) -->
-        <nav id="leftSidebar" aria-label="Library navigation"
+        <nav id="leftSidebar" aria-label="{{ _('home.aria_library_navigation') }}" {{ aria_attrs('home.aria_library_navigation') }}
             class="navigator-pane mobile-drawer mobile-drawer-left w-64 xl:w-72 border-r bg-white p-6 overflow-y-auto hidden lg:block shrink-0 custom-scrollbar">
             <div
                 class="library-sidebar-header flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-slate-200">
@@ -845,106 +843,106 @@
                     </summary>
                     <div class="ml-2 space-y-1 border-l-2 pl-3 border-[#004e5f]/30">
                         <details class="group">
-                            <summary class="text-slate-600 hover:text-[#004e5f] cursor-pointer font-medium text-sm">
+                            <summary class="text-slate-600 hover:text-[#004e5f] cursor-pointer font-medium text-sm" {{ name_attrs("Torah (5 Books)") }}>
                                 Torah (5 Books)</summary>
                             <ul class="ml-3 space-y-1 mt-1">
                                 <li><button id="parashaQuickLink" data-onclick="readText" data-onclick-arg="Genesis 1"
                                         class="menu-parasha-quick-link text-start text-[#1f3f63] hover:text-[#102b45] text-sm w-full py-0.5 font-serif">Parashat
                                         HaShavua</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Genesis 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Genesis
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Genesis (Bereishit)") }}>Genesis
                                         (Bereishit)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Exodus 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Exodus
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Exodus (Shemot)") }}>Exodus
                                         (Shemot)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Leviticus 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Leviticus
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Leviticus (Vayikra)") }}>Leviticus
                                         (Vayikra)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Numbers 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Numbers
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Numbers (Bamidbar)") }}>Numbers
                                         (Bamidbar)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Deuteronomy 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Deuteronomy
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Deuteronomy (Devarim)") }}>Deuteronomy
                                         (Devarim)</button></li>
                             </ul>
                         </details>
                         <details class="group">
-                            <summary class="text-slate-600 hover:text-[#004e5f] cursor-pointer font-medium text-sm">
+                            <summary class="text-slate-600 hover:text-[#004e5f] cursor-pointer font-medium text-sm" {{ name_attrs("Prophets (Nevi'im)") }}>
                                 Prophets (Nevi'im)</summary>
                             <ul class="ml-3 space-y-1 mt-1">
                                 <li><button data-onclick="readText" data-onclick-arg="Joshua 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Joshua
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Joshua (Yehoshua)") }}>Joshua
                                         (Yehoshua)</button>
                                 </li>
                                 <li><button data-onclick="readText" data-onclick-arg="Judges 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Judges
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Judges (Shoftim)") }}>Judges
                                         (Shoftim)</button>
                                 </li>
                                 <li><button data-onclick="readText" data-onclick-arg="I Samuel 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">I
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("I Samuel (Shmuel I)") }}>I
                                         Samuel (Shmuel I)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="II Samuel 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">II
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("II Samuel (Shmuel II)") }}>II
                                         Samuel (Shmuel II)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="I Kings 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">I
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("I Kings (Melakhim I)") }}>I
                                         Kings (Melakhim I)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="II Kings 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">II
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("II Kings (Melakhim II)") }}>II
                                         Kings (Melakhim II)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Isaiah 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Isaiah
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Isaiah (Yeshayahu)") }}>Isaiah
                                         (Yeshayahu)</button>
                                 </li>
                                 <li><button data-onclick="readText" data-onclick-arg="Jeremiah 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Jeremiah
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Jeremiah (Yirmiyahu)") }}>Jeremiah
                                         (Yirmiyahu)</button>
                                 </li>
                                 <li><button data-onclick="readText" data-onclick-arg="Ezekiel 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Ezekiel
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Ezekiel (Yechezkel)") }}>Ezekiel
                                         (Yechezkel)</button>
                                 </li>
                                 <li>
                                     <details class="group mt-1">
                                         <summary
-                                            class="text-slate-500 hover:text-[#004e5f] cursor-pointer font-medium text-[13px]">
+                                            class="text-slate-500 hover:text-[#004e5f] cursor-pointer font-medium text-[13px]" {{ name_attrs("Trei Asar (The Twelve)") }}>
                                             Trei Asar (The Twelve)</summary>
                                         <ul class="ml-3 mt-1 space-y-1">
                                             <li><button data-onclick="readText" data-onclick-arg="Hosea 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Hoshea
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Hoshea (Hosha)") }}>Hoshea
                                                     (Hosha)</button></li>
                                             <li><button data-onclick="readText" data-onclick-arg="Joel 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Yoel</button>
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Yoel") }}>Yoel</button>
                                             </li>
                                             <li><button data-onclick="readText" data-onclick-arg="Amos 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Amos</button>
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Amos") }}>Amos</button>
                                             </li>
                                             <li><button data-onclick="readText" data-onclick-arg="Obadiah 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Ovadiah
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Ovadiah (Obadiah)") }}>Ovadiah
                                                     (Obadiah)</button></li>
                                             <li><button data-onclick="readText" data-onclick-arg="Jonah 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Yonah
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Yonah (Jonah)") }}>Yonah
                                                     (Jonah)</button></li>
                                             <li><button data-onclick="readText" data-onclick-arg="Micah 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Micah</button>
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Micah") }}>Micah</button>
                                             </li>
                                             <li><button data-onclick="readText" data-onclick-arg="Nahum 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Nachum
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Nachum (Nahum)") }}>Nachum
                                                     (Nahum)</button></li>
                                             <li><button data-onclick="readText" data-onclick-arg="Habakkuk 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Habakkuk
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Habakkuk (Chavakuk)") }}>Habakkuk
                                                     (Chavakuk)</button></li>
                                             <li><button data-onclick="readText" data-onclick-arg="Zephaniah 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Tzefaniah
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Tzefaniah (Zephaniah)") }}>Tzefaniah
                                                     (Zephaniah)</button></li>
                                             <li><button data-onclick="readText" data-onclick-arg="Haggai 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Chaggai
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Chaggai (Haggai)") }}>Chaggai
                                                     (Haggai)</button></li>
                                             <li><button data-onclick="readText" data-onclick-arg="Zechariah 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Zechariah
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Zechariah (Zechariah)") }}>Zechariah
                                                     (Zechariah)</button></li>
                                             <li><button data-onclick="readText" data-onclick-arg="Malachi 1"
-                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Malachi
+                                                    class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Malachi (Malakhi)") }}>Malachi
                                                     (Malakhi)</button></li>
                                         </ul>
                                     </details>
@@ -952,49 +950,49 @@
                             </ul>
                         </details>
                         <details class="group">
-                            <summary class="text-slate-600 hover:text-[#004e5f] cursor-pointer font-medium text-sm">
+                            <summary class="text-slate-600 hover:text-[#004e5f] cursor-pointer font-medium text-sm" {{ name_attrs("Writings (Ketuvim)") }}>
                                 Writings (Ketuvim)</summary>
                             <ul class="ml-3 space-y-1 mt-1">
                                 <li><button data-onclick="readText" data-onclick-arg="Psalms 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Psalms
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Psalms (Tehillim)") }}>Psalms
                                         (Tehillim)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Proverbs 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Proverbs
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Proverbs (Mishlei)") }}>Proverbs
                                         (Mishlei)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Job 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Job
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Job (Iyov)") }}>Job
                                         (Iyov)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Song of Songs 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Song
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Song of Songs (Shir HaShirim)") }}>Song
                                         of Songs (Shir HaShirim)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Ruth 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Ruth</button>
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Ruth") }}>Ruth</button>
                                 </li>
                                 <li><button data-onclick="readText" data-onclick-arg="Lamentations 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Lamentations
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Lamentations (Eicha)") }}>Lamentations
                                         (Eicha)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Ecclesiastes 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Ecclesiastes
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Ecclesiastes (Kohelet)") }}>Ecclesiastes
                                         (Kohelet)</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Esther 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Esther
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Esther (Megillat Esther)") }}>Esther
                                         (Megillat Esther)</button>
                                 </li>
                                 <li><button data-onclick="readText" data-onclick-arg="Daniel 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Daniel
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Daniel (Daniyel)") }}>Daniel
                                         (Daniyel)</button>
                                 </li>
                                 <li><button data-onclick="readText" data-onclick-arg="Ezra 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Ezra</button>
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Ezra") }}>Ezra</button>
                                 </li>
                                 <li><button data-onclick="readText" data-onclick-arg="Nehemiah 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">Nehemiah</button>
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("Nehemiah") }}>Nehemiah</button>
                                 </li>
                                 <li><button data-onclick="readText" data-onclick-arg="I Chronicles 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">I
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("I Chronicles") }}>I
                                         Chronicles</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="II Chronicles 1"
-                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5">II
+                                        class="text-start text-slate-600 hover:text-[#004e5f] text-sm w-full py-0.5" {{ name_attrs("II Chronicles") }}>II
                                         Chronicles</button></li>
                             </ul>
                         </details>
@@ -1006,19 +1004,19 @@
                         {{ lang_attrs('home.torah_commentaries') }}>{{ _('home.torah_commentaries') }}</summary>
                     <ul class="ml-2 space-y-1 border-l-2 pl-3 border-[#8b5e34]/30">
                         <li><button data-onclick="openRashiCommentaryFromLibrary"
-                                class="text-start text-slate-600 hover:text-[#8b5e34] text-sm w-full py-0.5">Rashi on
+                                class="text-start text-slate-600 hover:text-[#8b5e34] text-sm w-full py-0.5" {{ name_attrs("Rashi on Torah") }}>Rashi on
                                 Torah</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Ibn Ezra on Genesis 1:1"
-                                class="text-start text-slate-600 hover:text-[#8b5e34] text-sm w-full py-0.5">Ibn Ezra on
+                                class="text-start text-slate-600 hover:text-[#8b5e34] text-sm w-full py-0.5" {{ name_attrs("Ibn Ezra on Torah") }}>Ibn Ezra on
                                 Torah</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Ramban on Genesis 1:1"
-                                class="text-start text-slate-600 hover:text-[#8b5e34] text-sm w-full py-0.5">Ramban on
+                                class="text-start text-slate-600 hover:text-[#8b5e34] text-sm w-full py-0.5" {{ name_attrs("Ramban on Torah") }}>Ramban on
                                 Torah</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Sforno on Genesis 1:1"
-                                class="text-start text-slate-600 hover:text-[#8b5e34] text-sm w-full py-0.5">Sforno on
+                                class="text-start text-slate-600 hover:text-[#8b5e34] text-sm w-full py-0.5" {{ name_attrs("Sforno on Torah") }}>Sforno on
                                 Torah</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Kli Yakar on Genesis 1:1"
-                                class="text-start text-slate-600 hover:text-[#8b5e34] text-sm w-full py-0.5">Kli Yakar
+                                class="text-start text-slate-600 hover:text-[#8b5e34] text-sm w-full py-0.5" {{ name_attrs("Kli Yakar on Torah") }}>Kli Yakar
                                 on
                                 Torah</button></li>
                     </ul>
@@ -1027,31 +1025,31 @@
                     <summary class="font-semibold hover:text-[#5a99b7] list-none border-b pb-2 mb-2" {{ lang_attrs('home.mishnah') }}>{{ _('home.mishnah') }}</summary>
                     <ul class="ml-2 space-y-1 border-l-2 pl-3 border-[#5a99b7]/30">
                         <li><button data-onclick="readText" data-onclick-arg="Mishnah Berakhot 1"
-                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5">Berakhot
+                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5" {{ name_attrs("Berakhot (Blessings)") }}>Berakhot
                                 (Blessings)</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Mishnah Shabbat 1"
-                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5">Shabbat</button>
+                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5" {{ name_attrs("Shabbat") }}>Shabbat</button>
                         </li>
                         <li><button data-onclick="readText" data-onclick-arg="Mishnah Pesachim 1"
-                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5">Pesachim
+                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5" {{ name_attrs("Pesachim (Passover)") }}>Pesachim
                                 (Passover)</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Mishnah Sukkah 1"
-                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5">Sukkah</button>
+                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5" {{ name_attrs("Sukkah") }}>Sukkah</button>
                         </li>
                         <li><button data-onclick="readText" data-onclick-arg="Mishnah Beitzah 1"
-                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5">Yom
+                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5" {{ name_attrs("Yom Tov") }}>Yom
                                 Tov</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Mishnah Rosh Hashanah 1"
-                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5">Rosh
+                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5" {{ name_attrs("Rosh Hashanah") }}>Rosh
                                 Hashanah</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Mishnah Taanit 1"
-                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5">Taanit
+                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5" {{ name_attrs("Taanit (Fasting)") }}>Taanit
                                 (Fasting)</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Pirkei Avot 1"
-                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5">Pirkei Avot
+                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5" {{ name_attrs("Pirkei Avot (Ethics)") }}>Pirkei Avot
                                 (Ethics)</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Mishnah Niddah 1"
-                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5">Niddah
+                                class="text-start text-slate-600 hover:text-[#5a99b7] text-sm w-full py-0.5" {{ name_attrs("Niddah (Family Purity)") }}>Niddah
                                 (Family Purity)</button></li>
                     </ul>
                 </details>
@@ -1067,7 +1065,7 @@
                                     {{ lang_attrs('home.seder_zeraim') }}>{{ _('home.seder_zeraim') }}</summary>
                                 <ul class="ml-3 mt-1 space-y-1">
                                     <li><button data-onclick="readText" data-onclick-arg="Berakhot 2a"
-                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5">Berakhot</button>
+                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5" {{ name_attrs("Berakhot") }}>Berakhot</button>
                                     </li>
                                 </ul>
                             </details>
@@ -1079,13 +1077,13 @@
                                     {{ lang_attrs('home.seder_moed') }}>{{ _('home.seder_moed') }}</summary>
                                 <ul class="ml-3 mt-1 space-y-1">
                                     <li><button data-onclick="readText" data-onclick-arg="Shabbat 2a"
-                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5">Shabbat</button>
+                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5" {{ name_attrs("Shabbat") }}>Shabbat</button>
                                     </li>
                                     <li><button data-onclick="readText" data-onclick-arg="Pesachim 2a"
-                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5">Pesachim</button>
+                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5" {{ name_attrs("Pesachim") }}>Pesachim</button>
                                     </li>
                                     <li><button data-onclick="readText" data-onclick-arg="Sukkah 2a"
-                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5">Sukkah</button>
+                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5" {{ name_attrs("Sukkah") }}>Sukkah</button>
                                     </li>
                                 </ul>
                             </details>
@@ -1097,13 +1095,13 @@
                                     {{ lang_attrs('home.seder_nashim') }}>{{ _('home.seder_nashim') }}</summary>
                                 <ul class="ml-3 mt-1 space-y-1">
                                     <li><button data-onclick="readText" data-onclick-arg="Kiddushin 2a"
-                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5">Kiddushin</button>
+                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5" {{ name_attrs("Kiddushin") }}>Kiddushin</button>
                                     </li>
                                     <li><button data-onclick="readText" data-onclick-arg="Gittin 2a"
-                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5">Gittin</button>
+                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5" {{ name_attrs("Gittin") }}>Gittin</button>
                                     </li>
                                     <li><button data-onclick="readText" data-onclick-arg="Niddah 2a"
-                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5">Niddah</button>
+                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5" {{ name_attrs("Niddah") }}>Niddah</button>
                                     </li>
                                 </ul>
                             </details>
@@ -1115,7 +1113,7 @@
                                     {{ lang_attrs('home.seder_nezikin') }}>{{ _('home.seder_nezikin') }}</summary>
                                 <ul class="ml-3 mt-1 space-y-1">
                                     <li><button data-onclick="readText" data-onclick-arg="Sanhedrin 37a"
-                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5">Sanhedrin</button>
+                                            class="text-start text-slate-600 hover:text-[#a08a4a] text-sm w-full py-0.5" {{ name_attrs("Sanhedrin") }}>Sanhedrin</button>
                                     </li>
                                 </ul>
                             </details>
@@ -1126,25 +1124,25 @@
                     <summary class="font-semibold hover:text-[#802f3e] list-none border-b pb-2 mb-2" {{ lang_attrs('home.halakhah') }}>{{ _('home.halakhah') }}</summary>
                     <ul class="ml-2 space-y-1 border-l-2 pl-3 border-[#802f3e]/30">
                         <li><button data-onclick="readText" data-onclick-arg="Shulchan Arukh, Orach Chayim 1"
-                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5">Shulchan
+                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5" {{ name_attrs("Shulchan Arukh OC") }}>Shulchan
                                 Arukh OC</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Shulchan Arukh, Yoreh Deah 1"
-                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5">Shulchan
+                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5" {{ name_attrs("Shulchan Arukh YD") }}>Shulchan
                                 Arukh YD</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Shulchan Arukh, Even HaEzer 1"
-                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5">Shulchan
+                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5" {{ name_attrs("Shulchan Arukh EH") }}>Shulchan
                                 Arukh EH</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Shulchan Arukh, Choshen Mishpat 1"
-                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5">Shulchan
+                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5" {{ name_attrs("Shulchan Arukh CM") }}>Shulchan
                                 Arukh CM</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Mishneh Torah, Torah Study 1"
-                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5">Mishneh
+                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5" {{ name_attrs("Mishneh Torah") }}>Mishneh
                                 Torah</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Kitzur Shulchan Arukh 1"
-                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5">Kitzur
+                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5" {{ name_attrs("Kitzur Shulchan Arukh") }}>Kitzur
                                 Shulchan Arukh</button></li>
                         <li><button data-onclick="readText" data-onclick-arg="Mishnah Berurah 1"
-                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5">Mishnah
+                                class="text-start text-slate-600 hover:text-[#802f3e] text-sm w-full py-0.5" {{ name_attrs("Mishnah Berurah") }}>Mishnah
                                 Berurah</button></li>
                     </ul>
                 </details>
@@ -1254,7 +1252,7 @@
         </nav>
 
         <!-- Column 2: Main Area (Center) -->
-        <main id="mainContainer" aria-label="Main content"
+        <main id="mainContainer" aria-label="{{ _('home.aria_main_content') }}" {{ aria_attrs('home.aria_main_content') }}
             class="content-canvas flex-1 bg-[#faf7f0] relative flex flex-col overflow-y-auto">
 
 
@@ -1361,7 +1359,7 @@
                                         class="flex-1 text-sm px-3 py-1.5 rounded-lg border border-[#d7cebc] bg-white focus:outline-hidden focus:border-[#a09060] focus:ring-2 focus:ring-[#d9cdb8]/50"
                                         {{ placeholder_attrs('home.placeholder_e_g_jerusalem_new_york') }} />
                                     <button id="citySearchSubmit" type="button" data-onclick="acceptCityInput"
-                                        aria-label="Search city"
+                                        aria-label="{{ _('home.aria_search_city') }}" {{ aria_attrs('home.aria_search_city') }}
                                         class="px-3 py-1.5 rounded-lg bg-[#1f3f63] text-white text-sm font-semibold hover:bg-[#162d4a] transition">
                                         <span class="contents" aria-hidden="true">{{ phosphor('magnifying-glass', size=16, class='h-4 w-4') }}</span>
                                     </button>
@@ -1369,7 +1367,7 @@
                                 <!-- Places as the reader types (shell.js, /api/geocode/suggest): a country
                                      with several time zones lists one city per zone. -->
                                 <ul id="citySuggestList" role="listbox" class="city-suggest-list hidden"
-                                    aria-label="Matching places"></ul>
+                                    aria-label="{{ _('shell.matching_places') }}" {{ aria_attrs('shell.matching_places') }}></ul>
                                 <p id="citySuggestStatus" class="sr-only" role="status" aria-live="polite"></p>
                                 <p id="citySearchError" class="hidden mt-1.5 text-xs text-red-600"></p>
                                 <p id="citySearchStatus" class="hidden mt-1.5 text-xs text-[#1f3f63] italic"></p>
@@ -1589,7 +1587,7 @@
                     <p id="readerSubtitle" class="hidden text-sm text-slate-500 font-serif -mt-2 mb-4"></p>
                     <!-- Hidden until setCurrentView knows the page is Sh'elah's own
                          (a community page), never over Sefaria's text. -->
-                    <nav id="readerKindBadge" aria-label="breadcrumb"
+                    <nav id="readerKindBadge" aria-label="{{ _('siddur_reader.breadcrumb') }}" {{ aria_attrs('siddur_reader.breadcrumb') }}
                         class="hidden flex justify-center items-center gap-2 text-sm text-slate-500 uppercase tracking-widest font-bold">
                         <ol class="flex items-center gap-2">
                             <li><span class="bg-slate-100 px-3 py-1 rounded-sm" {{ lang_attrs('home.shelah_synthesis') }}>{{ _('home.shelah_synthesis') }}</span></li>
@@ -1644,7 +1642,7 @@
         {# Starts hidden at every width: home never shows it, and applySidebarVisibility
            un-hides it once a text with commentary is open. Painting it and then
            taking it away moved the whole home grid (in RTL, its start edge). #}
-        <aside id="rightSidebar" aria-label="Commentary panel"
+        <aside id="rightSidebar" aria-label="{{ _('home.aria_commentary_panel') }}" {{ aria_attrs('home.aria_commentary_panel') }}
             class="pulse-pane mobile-drawer mobile-drawer-right w-80 border-l bg-slate-50 p-6 hidden shrink-0 custom-scrollbar overflow-y-auto">
 
             <div class="flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-slate-200">
@@ -1670,7 +1668,7 @@
         </aside>
     </div>
 
-    <nav id="mobileBottomTabs" class="mobile-bottom-tabs lg:hidden" aria-label="Mobile quick navigation">
+    <nav id="mobileBottomTabs" class="mobile-bottom-tabs lg:hidden" aria-label="{{ _('home.aria_mobile_quick_navigation') }}" {{ aria_attrs('home.aria_mobile_quick_navigation') }}>
         <!-- Active-tab pill: one element that slides between the buttons (see
              syncMobileTabIndicator); the buttons themselves stay transparent. -->
         <span id="mobileTabIndicator" class="mobile-tab-indicator" aria-hidden="true"></span>
@@ -1779,7 +1777,7 @@
                 <div class="cal-detail__bar">
                     <button type="button" class="cal-detail__back" hidden>Back</button>
                     <span class="cal-detail__kicker"><span class="cal-detail__dot" aria-hidden="true"></span><span class="cal-detail__kind"></span></span>
-                    <button type="button" class="cal-detail__close" aria-label="Close">
+                    <button type="button" class="cal-detail__close" aria-label="{{ _('home.close') }}" {{ aria_attrs('home.close') }}>
                         <span class="contents" aria-hidden="true">{{ phosphor('x', size=14) }}</span>
                     </button>
                 </div>
@@ -1793,7 +1791,7 @@
         class="fixed inset-0 z-100 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4 hidden">
         <div
             class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col relative">
-            <button data-onclick="closeTextsMenu" type="button" aria-label="Close"
+            <button data-onclick="closeTextsMenu" type="button" aria-label="{{ _('home.close') }}" {{ aria_attrs('home.close') }}
                 class="absolute top-4 right-4 z-10 modal-close-icon-btn"><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
 
             <div class="bg-linear-to-r from-navy to-blue-900 text-white px-6 py-4 border-b">
@@ -1832,7 +1830,7 @@
                         {{ lang_attrs('home.text_library_browse_categories') }}>Text Library</h3>
                     <div class="flex gap-2 mb-3">
                         <input id="libraryIndexFilterInput" type="text"
-                            aria-label="Filter topics or texts"
+                            aria-label="{{ _('home.aria_filter_topics_or_texts') }}" {{ aria_attrs('home.aria_filter_topics_or_texts') }}
                             class="w-full px-3 py-2 rounded-sm border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-blue-300"
                             placeholder="{{ _('home.placeholder_filter_topics_or_texts') }}" {{ placeholder_attrs('home.placeholder_filter_topics_or_texts') }} />
                         <button id="libraryIndexFilterClear" type="button"
@@ -1857,7 +1855,7 @@
             class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-4xl max-h-[88vh] overflow-hidden flex flex-col relative">
             <button id="closeChapterGridModalBtn" type="button"
                 class="absolute top-3 right-3 z-10 modal-close-icon-btn"
-                aria-label="Close chapter menu"><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
+                aria-label="{{ _('home.aria_close_chapter_menu') }}" {{ aria_attrs('home.aria_close_chapter_menu') }}><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
 
             <div class="chapter-grid-header px-6 py-4 border-b">
                 <h2 id="chapterGridTitle" class="font-serif text-xl font-bold">Select Section</h2>
@@ -1924,7 +1922,7 @@
                         <button type="button" id="convShareBtn" class="conv-icon-btn conv-share-btn"
                             data-conv-action="share" data-shared="false" aria-haspopup="dialog" aria-expanded="false"
                             aria-controls="convSharePop"
-                            aria-label="Share this conversation publicly" title="Share this conversation publicly">
+                            aria-label="{{ _('conversation.share_this_conversation_publicly') }}" title="{{ _('conversation.share_this_conversation_publicly') }}" {{ aria_attrs('conversation.share_this_conversation_publicly') }}>
                             <span class="contents" aria-hidden="true">{{ phosphor('share-network', size=16, class='h-4 w-4') }}</span>
                         </button>
                         <!-- Already shared: pressing Share asks before it stops, rather
@@ -1947,7 +1945,7 @@
                         <!-- The one settings control: full page also shows the community on it. -->
                         <button type="button" id="convMenuBtn" class="conv-icon-btn conv-menu-btn" aria-haspopup="true"
                             aria-expanded="false" aria-controls="convMenu"
-                            aria-label="Conversation settings" title="Conversation settings">
+                            aria-label="{{ _('home.conversation_settings') }}" title="{{ _('home.conversation_settings') }}" {{ aria_attrs('home.conversation_settings') }}>
                             <span class="conv-icon--desktop">{{ phosphor('sliders-horizontal', size=16, class='h-4 w-4') }}</span>
                             <span class="conv-icon--mobile">{{ phosphor('dots-three-vertical', size=16, class='h-4 w-4') }}</span>
                             <span class="conv-menu-btn__minhag" aria-hidden="true">
@@ -2587,7 +2585,7 @@
                         {{ lang_attrs('home.download_or_delete_the_personal_data') }}>{{ _('home.download_or_delete_the_personal_data') }}</p>
                 </div>
                 <button id="privacyDataModalCloseBtn" type="button" data-onclick="closePrivacyDataModal"
-                    class="privacy-close" aria-label="Close">
+                    class="privacy-close" aria-label="{{ _('home.close') }}" {{ aria_attrs('home.close') }}>
                     <span class="contents" aria-hidden="true">{{ phosphor('x', size=16) }}</span>
                 </button>
             </header>
@@ -2647,7 +2645,7 @@
             class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-3xl max-h-[88vh] overflow-hidden flex flex-col relative">
             <button id="closeLibraryCategoryBtn" type="button"
                 class="absolute top-3 right-3 z-10 modal-close-icon-btn"
-                aria-label="Close category browser"><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
+                aria-label="{{ _('home.aria_close_category_browser') }}" {{ aria_attrs('home.aria_close_category_browser') }}><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
             <div id="libraryCategoryHeader" class="chapter-grid-header px-6 py-4 border-b">
                 <h2 id="libraryCategoryTitle" class="font-serif text-xl font-bold">Select a Text</h2>
                 <p id="libraryCategorySubtitle" class="chapter-grid-subtitle text-xs mt-1">Choose a section to browse
@@ -2663,7 +2661,7 @@
         <div
             class="bg-white rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col relative">
             <button id="closeDevtoolsInspectorBtn" type="button"
-                class="absolute top-4 right-4 z-10 modal-close-icon-btn" aria-label="Close"><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
+                class="absolute top-4 right-4 z-10 modal-close-icon-btn" aria-label="{{ _('home.close') }}" {{ aria_attrs('home.close') }}><span class="contents" aria-hidden="true">{{ phosphor('x', size=20) }}</span></button>
             <div class="bg-linear-to-r from-navy to-blue-900 text-white px-6 py-4 border-b">
                 <h2 class="font-serif text-xl font-bold" {{ lang_attrs('home.system_inspector') }}>{{ _('home.system_inspector') }}</h2>
                 <p class="text-blue-100 text-sm mt-1" {{ lang_attrs('home.diagnostics_and_reliability_logs') }}>
@@ -2682,6 +2680,10 @@
          script that follow are deferred too and keep their place after it: this
          script registers the capture listener that records the clicked control,
          and actions.js's has to run after it (tests/test_inline_handlers.py). -->
+    {# Accessible names and tooltips carry their text per language (aria_attrs: data-aria-<code>).
+       The conversation script applies them only once it has started; this keeps the rest of the
+       page's names in the language on screen from the first paint and on every switch. #}
+    <script>(function(){var d=document,h=d.documentElement;function go(){var i=window.ShelahI18n,l=h.getAttribute('lang')||'en',o=i&&i.chain?i.chain(l):[l,'en'];d.querySelectorAll('[data-aria-en]').forEach(function(e){var t='';for(var k=0;k<o.length&&!t;k++){t=e.getAttribute('data-aria-'+o[k])||'';}if(!t)return;e.setAttribute('aria-label',t);if(e.hasAttribute('title'))e.setAttribute('title',t);});}go();new MutationObserver(go).observe(h,{attributes:true,attributeFilter:['lang']});})()</script>
     <script defer src="{{ asset_url('js/shell.js') }}"></script>
     <!-- Delegated data-onclick / data-oninput dispatcher (replaces inline
          onclick="..."; the CSP forbids those). It must come AFTER the inline

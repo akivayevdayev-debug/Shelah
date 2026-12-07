@@ -234,3 +234,29 @@ def test_the_backup_is_not_asked_when_photon_answers(monkeypatch):
     monkeypatch.setattr(place_suggest.requests, "get", fake_get)
     place_suggest.suggest("lond")
     assert urls == [place_suggest.PHOTON_URL]
+
+
+def test_site_lang_keeps_a_site_language_and_defaults_to_english():
+    assert [place_suggest.site_lang(v) for v in ("ar", "fr", "he", "pt", "", None)] == ["ar", "fr", "he", "en", "en", "en"]
+
+
+def test_photon_languages_are_passed_through(monkeypatch):
+    calls = []
+    _photon(monkeypatch, [_feature("Paris", 2.35, 48.85, osm_value="city", countrycode="FR")], calls=calls)
+    place_suggest.suggest("pari", "fr")
+    assert ("lang", "fr") in calls[0]
+
+
+def test_languages_photon_lacks_ask_open_meteo_and_cache_per_language(monkeypatch):
+    asked = []
+
+    def fake_open_meteo(query, lang):
+        asked.append(lang)
+        return [{"name": "موسكو", "detail": "", "lat": 55.7, "lon": 37.6, "timezone": "Europe/Moscow",
+                 "kind": "place", "country_code": "RU"}]
+
+    monkeypatch.setattr(place_suggest, "_open_meteo", fake_open_meteo)
+    assert place_suggest.suggest("mosc", "ar")[0]["name"] == "موسكو"
+    place_suggest.suggest("mosc", "ar")
+    place_suggest.suggest("mosc", "ru")
+    assert asked == ["ar", "ru"]

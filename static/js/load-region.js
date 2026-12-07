@@ -28,12 +28,12 @@
     const regions = new WeakMap();
     const statusLines = new WeakMap();
 
-    function isHebrew(el) {
-        return el?.ownerDocument?.documentElement?.getAttribute('lang') === 'he';
-    }
-
-    function tr(el, en, he) {
-        return isHebrew(el) ? he : en;
+    // Interface text for the region's page language (locales/<code>/shell.json).
+    function tr(el, key) {
+        const i18n = root.ShelahI18n;
+        if (!i18n) return '';
+        const lang = (el?.ownerDocument || el)?.documentElement?.getAttribute('lang') || 'en';
+        return i18n.translate(i18n.normalize ? i18n.normalize(lang) : lang, key);
     }
 
     function regionState(el) {
@@ -104,7 +104,7 @@
         const status = quiet ? statusLines.get(el) : statusLine(el);
         if (!status) return;
         if (quiet && !busy) status.textContent = '';
-        else status.textContent = busy ? tr(el, 'Loading…', 'טוען…') : tr(el, 'Loaded', 'נטען');
+        else status.textContent = busy ? tr(el, 'shell.region_loading') : tr(el, 'shell.region_loaded');
     }
 
     function button(doc, className, label, onClick) {
@@ -128,12 +128,12 @@
         box.setAttribute('role', 'alert');
         const text = doc.createElement('p');
         text.className = 'region-error__message';
-        text.textContent = String(message || tr(el, 'Something went wrong.', 'משהו השתבש.'));
+        text.textContent = String(message || tr(el, 'shell.region_error_generic'));
         box.appendChild(text);
         const row = doc.createElement('div');
         row.className = 'region-error__actions';
         if (typeof retry === 'function') {
-            row.appendChild(button(doc, 'region-error__retry', tr(el, 'Retry', 'נסה שוב'), () => retry()));
+            row.appendChild(button(doc, 'region-error__retry', tr(el, 'shell.region_error_retry'), () => retry()));
         }
         actions.forEach(({ label, onClick }) => {
             row.appendChild(button(doc, 'region-error__action', label, () => onClick()));
@@ -179,7 +179,7 @@
     // returns; once everything has arrived, a late abort does nothing.
     function fetchWithin(url, init = {}, timeoutMs = FETCH_TIMEOUT_MS) {
         const controller = new AbortController();
-        const timeout = new Error('The request took too long.');
+        const timeout = new Error(tr(root.document, 'shell.region_error_timeout'));
         timeout.name = 'TimeoutError';
         setTimeout(() => controller.abort(timeout), timeoutMs);
         const outer = init.signal;
@@ -191,7 +191,7 @@
     }
 
     function defaultMessage(el, error) {
-        return error?.message || tr(el, "Couldn't load this. Check your connection.", 'לא ניתן היה לטעון. בדקו את החיבור.');
+        return error?.message || tr(el, 'shell.region_error_connection');
     }
 
     // The whole cycle for a region with a plain fetch -> render shape.

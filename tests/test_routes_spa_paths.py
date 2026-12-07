@@ -258,11 +258,21 @@ class TestPageMeta:
         assert head["og_url"] == SITE + location
         assert head["title"] == f"{title} · Sh&#39;elah"
 
-    @pytest.mark.parametrize("path", ["/", "/settings", "/profile", "/?lang=he", "/calendar/not-a-date", "/text/_", "/prayer/_", "/community/_"])
+    @pytest.mark.parametrize("path", ["/", "/settings", "/profile", "/calendar/not-a-date", "/text/_", "/prayer/_", "/community/_"])
     def test_home_keeps_the_site_title_and_root_canonical(self, test_client, path):
         head = _head_values(test_client.get(path).get_data(as_text=True))
         assert head["canonicals"] == [SITE + "/"]
         assert head["title"] == "Sh&#39;elah - Torah Encyclopedia"
+
+    @pytest.mark.parametrize("lang, title", [
+        ("he", "שאלה - אנציקלופדיית תורה"),
+        ("fr", "Sh&#39;elah - Encyclopédie de la Torah"),
+        ("xx", "Sh&#39;elah - Torah Encyclopedia"),
+    ])
+    def test_a_links_lang_picks_the_language_of_the_head_but_not_the_canonical(self, test_client, lang, title):
+        head = _head_values(test_client.get(f"/?lang={lang}").get_data(as_text=True))
+        assert head["canonicals"] == [SITE + "/"]
+        assert head["title"] == title
 
     @pytest.mark.parametrize("path", PRIVATE_PATHS + ["/?chat=abc", "/?text=Genesis.1&chat=x", "/?history=1", "/?conversation=abc"])
     def test_private_views_have_no_canonical(self, test_client, path):

@@ -411,11 +411,10 @@ body.theme-dark {
     max-width: 100%;
 }
 
-/* Holiday names are English even in Hebrew mode (Hebcal's English titles); in an RTL
-   cell they would truncate from the wrong end ("...ot"), so chips stay LTR. */
+/* Holiday names are translated now, so an RTL chip reads RTL and truncates at its end. */
 html.rtl .fc-daygrid-event {
-    direction: ltr;
-    text-align: left;
+    direction: rtl;
+    text-align: start;
 }
 
 .cal-agenda {

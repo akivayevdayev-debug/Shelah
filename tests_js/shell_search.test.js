@@ -144,7 +144,7 @@ test('the Hebrew list uses the Hebrew labels and translates what the server left
         page.eval(`displayedLanguage = 'he'`);
         await page.call('fetchOmniboxSuggestions', 'gen');
         const shown = suggestions(page);
-        assert.deepEqual(shown.map((item) => item.label), ['בראשית א', 'תפילה שמע', 'קהילה Community Yemenite', "שאל את ש'אלה: why do we wash"]);
+        assert.deepEqual(shown.map((item) => item.label), ['בראשית א', 'תפילה שמע', 'קהילה Community Yemenite', 'שאל את שאלה: why do we wash']);
         assert.deepEqual(shown.map((item) => item.badge), ['', 'תפילה', 'קהילה', 'שאלה']);
         assert.deepEqual(shown.map((item) => item.subtitle), ['תנ״ך › תורה', 'ליטורגיה מספריא', 'מנהגי קהילה', 'סינתזת בינה מלאכותית']);
         assert.equal(page.$$('#searchSuggestions .suggestion-item')[0].getAttribute('dir'), 'rtl');

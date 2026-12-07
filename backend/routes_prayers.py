@@ -15,6 +15,7 @@ from urllib.parse import unquote
 from flask import Blueprint, jsonify, request
 
 from app import SIDDUR_SECTION_MAP, _get_prayer_refs
+from backend import i18n
 from backend.logging_setup import submit_with_context
 
 routes_prayers = Blueprint("prayers", __name__)
@@ -79,8 +80,13 @@ def get_prayer(name):
         "lines", []) if line.get("en")][:8]).strip()
     he_preview = "\n".join([line.get("he", "") for line in preview.get(
         "lines", []) if line.get("he")][:8]).strip()
+    # A client that shows another interface language passes ?lang=; the note
+    # that stands in for a missing English text is written in it, with the
+    # prayer's own name.
+    language = i18n.CATALOGS.normalize(request.args.get("lang"))
     if not en_preview:
-        en_preview = f"Preview available in Hebrew for {resolved_name}."
+        shown_name = i18n.CATALOGS.lookup(language, i18n.NAMES_PREFIX + resolved_name) or resolved_name
+        en_preview = i18n.translate(language, "page_meta.prayer_preview_in_hebrew", name=shown_name)
     if not he_preview:
         he_preview = f"תצוגה מקדימה זמינה באנגלית עבור {resolved_name}."
 
@@ -120,13 +126,18 @@ def _fetch_ref_texts_parallel(refs, get_text):
     return results
 
 
-def _combine_prayer_lines(refs, results):
-    """Concatenate each successfully fetched ref's lines under a section header."""
+def _combine_prayer_lines(refs, results, language="en"):
+    """Concatenate each successfully fetched ref's lines under a section header.
+
+    ``language``: the interface language the client shows; a section's English
+    header takes that language's own spelling when the names catalog has one."""
     combined_lines = []
     for ref, data in zip(refs, results):
         data = data or {}
         if "error" not in data and (data.get("he") or data.get("en")):
             section_title = ref.split(", ")[-1] if ", " in ref else ref
+            if language != i18n.CATALOGS.default:
+                section_title = i18n.CATALOGS.lookup(language, i18n.NAMES_PREFIX + section_title) or section_title
             he_title = data.get("heTitle", section_title)
             # he_title/section_title come from Sefaria's own index metadata,
             # not user input, but are still interpolated into HTML the
@@ -176,7 +187,7 @@ def get_siddur_full(prayer_name):
         results = _fetch_ref_texts_parallel(refs, get_text)
     finally:
         text_trust.reset_community(token)
-    combined_lines = _combine_prayer_lines(refs, results)
+    combined_lines = _combine_prayer_lines(refs, results, i18n.CATALOGS.normalize(request.args.get("lang")))
 
     if not combined_lines:
         return jsonify({"error": "Could not fetch prayer text from Sefaria"}), 404

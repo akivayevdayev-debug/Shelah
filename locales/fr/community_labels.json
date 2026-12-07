@@ -1,0 +1,11 @@
+{
+  "disputed_hint": "Les rabbins et les sources divergent sur ce point.",
+  "disputed_label": "Controversé",
+  "disputed_note": "Les rabbins divergent sur ce point. Chaque rabbin donne sa propre réponse ; demandez donc à votre rabbin.",
+  "needs_review_hint": "Peu sourcé ; pas encore confirmé par une seconde source.",
+  "needs_review_label": "À vérifier",
+  "needs_review_note": "Cela repose sur peu de sources. Demandez à votre rabbin avant de vous y fier.",
+  "regional_hint": "Ne s'applique que dans certains lieux ou sous-groupes.",
+  "regional_label": "Régional",
+  "regional_note": "Ce n'est pas la coutume partout. Demandez à votre rabbin quelle coutume s'applique à vous."
+}

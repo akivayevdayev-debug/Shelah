@@ -2827,6 +2827,13 @@ html.rtl #readerTopBar .reader-topbar-track {
     direction: ltr;
 }
 
+/* The track stays LTR so its buttons keep their order, but the settings
+   panel hangs off it and is text: it reads and mirrors with the page. */
+html.rtl #readerTopBar #readerSettingsPanel {
+    direction: rtl;
+    text-align: start;
+}
+
 html.rtl #readerTopBar .reader-topbar-settings-label {
     direction: rtl;
     text-align: center;
@@ -3431,6 +3438,12 @@ body.mobile-panel-open {
 
     .reader-topbar-settings-label {
         font-size: var(--text-xs);
+        /* A long name ("Настройки ридера", "Reader-Einstellungen") wraps to
+           a second line instead of being cut off. */
+        white-space: normal;
+        line-height: 1.15;
+        text-overflow: clip;
+        overflow-wrap: anywhere;
     }
 
     #reader header .flex.flex-wrap.justify-center.items-center {

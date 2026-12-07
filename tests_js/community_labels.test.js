@@ -10,6 +10,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { translator } = require('./helpers/i18n');
+
+globalThis.ShelahI18n = translator;
 const labels = require('../static/js/community-labels.js');
 
 test('he() names categories, topics and sources regardless of case and spacing', () => {
@@ -78,13 +81,22 @@ test('confidence() gives a chip label and hint for entries to weigh, in either l
     assert.equal(labels.confidence('regional', 'he').label, 'מקומי');
     assert.equal(labels.confidence('needs-review', 'en').label, 'Needs review');
     assert.equal(labels.confidence('Needs_Review', 'en').key, 'needs-review');
-    assert.equal(labels.confidence('needs-review', 'fr').label, 'Needs review');
+    assert.equal(labels.confidence('needs-review', 'fr').label, 'À vérifier');
+    assert.equal(labels.confidence('disputed', 'ar').label, 'محل خلاف');
+    assert.equal(labels.confidence('regional', 'ru').label, 'Местный обычай');
 });
 
 test('every confidence note sends the reader to their own rabbi, in either language', () => {
     for (const key of ['disputed', 'regional', 'needs-review']) {
         assert.match(labels.confidence(key, 'en').note, /your own rabbi/, key);
         assert.match(labels.confidence(key, 'he').note, /שאלו את הרב שלכם/, key);
+    }
+    for (const lang of ['es', 'ru', 'fr', 'de', 'ar']) {
+        for (const key of ['disputed', 'regional', 'needs-review']) {
+            const info = labels.confidence(key, lang);
+            assert.ok(info.label && info.hint && info.note, `${lang} ${key}`);
+            assert.notEqual(info.note, labels.confidence(key, 'en').note, `${lang} ${key} is translated`);
+        }
     }
 });
 

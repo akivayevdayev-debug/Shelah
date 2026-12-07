@@ -1,11 +1,13 @@
 {
   "accessibility": "Доступность",
   "ai_disclosure": "Об использовании ИИ",
-  "privacy_policy": "Политика конфиденциальности",
+  "privacy_policy": "Конфиденциальность",
   "profile": "Профиль",
   "shelah": "Sh'elah",
   "sign_in": "Войти",
   "sign_out": "Выйти",
+  "switch_to_dark_mode": "Включить тёмный режим",
+  "switch_to_light_mode": "Включить светлый режим",
   "terms_of_service": "Условия использования",
   "torah_encyclopedia": "Энциклопедия Торы"
 }

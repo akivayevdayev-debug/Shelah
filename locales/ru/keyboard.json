@@ -1,4 +1,5 @@
 {
+  "caps": "Caps",
   "delete": "Удалить",
   "english_keyboard": "Английская клавиатура",
   "geresh": "Гереш",
@@ -10,6 +11,7 @@
   "numbers_and_symbols": "Цифры и символы",
   "on_screen_keyboard": "Экранная клавиатура",
   "search": "Поиск",
+  "shift": "Shift",
   "space": "Пробел",
   "space_2": "пробел",
   "switch_to_english_letters": "Переключить на английские буквы",

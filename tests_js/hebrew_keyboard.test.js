@@ -71,6 +71,19 @@ test('the button opens Hebrew letters on the English site, with ARIA and focus i
     assert.equal(doc.querySelector('.kbd-key[data-text="ק"]').getAttribute('lang'), 'he');
 });
 
+test('Shift, Caps and every key name follow the site language, in Arabic and Russian too', async () => {
+    for (const [lang, shift, caps, del] of [['ar', 'Shift', 'Caps', 'حذف'], ['ru', 'Shift', 'Caps', 'Удалить'], ['fr', 'Maj', 'Verr. maj', 'Supprimer']]) {
+        const { $, doc } = await setup({ lang });
+        $('#hebrewKeyboardBtn').click();
+        assert.equal($('.kbd-shift').getAttribute('aria-label'), translator.translate(lang, 'keyboard.shift'), lang);
+        assert.equal($('.kbd-shift').getAttribute('aria-label'), shift, lang);
+        assert.equal($('.kbd-caps').textContent, caps, lang);
+        assert.equal($('.kbd-backspace').getAttribute('aria-label'), del, lang);
+        assert.notEqual($('#hebrewKeyboard').getAttribute('aria-label'), 'Hebrew keyboard', lang);
+        assert.ok(doc.querySelector('.kbd-key'));
+    }
+});
+
 test('the Hebrew site opens English letters', async () => {
     const { kbd, $ } = await setup({ lang: 'he' });
     assert.equal($('#hebrewKeyboardBtn').getAttribute('aria-label'), 'מקלדת עברית');

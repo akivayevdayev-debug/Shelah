@@ -160,8 +160,9 @@ test('today\'s study lists each schedule that has a title, and sets the Hebrew d
 });
 
 test('in Hebrew mode today\'s study uses the Hebrew labels and titles', async () => {
-    const page = await openHomePage({ storage: { preferredLanguage: 'he' } });
+    const page = await openHomePage({ routes: { '/api/i18n/names': { names: require('../locales/he/names.json') } }, storage: { preferredLanguage: 'he' } });
     try {
+        await page.settle(2);
         const [first] = page.$$('#dailyStudyList .home-daily-entry');
         assert.equal(first.querySelector('.home-daily-label').textContent, 'דף יומי');
         assert.equal(first.querySelector('.daily-study-link').textContent, 'ברכות ב׳ א');

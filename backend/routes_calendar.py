@@ -73,7 +73,7 @@ def _fetch_geocode_results(query, lang='en'):
                     "limit": 1, "addressdetails": 0},
             headers={
                 "User-Agent": "ShelahApp/1.0 (halachic study app; contact via app support)",
-                "Accept-Language": "he" if lang == 'he' else "en",
+                "Accept-Language": lang,
             },
             timeout=6,
         )
@@ -103,7 +103,9 @@ def geocode_city():
     if not query:
         return jsonify({"error": "Missing query parameter 'q'."}), 400
 
-    lang = 'he' if request.args.get('lang') == 'he' else 'en'
+    from backend import place_suggest
+
+    lang = place_suggest.site_lang(request.args.get('lang'))
     results, error_response = _fetch_geocode_results(query, lang)
     if error_response is not None:
         return error_response
@@ -135,7 +137,7 @@ def geocode_suggest():
     so a keystroke never shows an error."""
     from backend import place_suggest
 
-    lang = 'he' if request.args.get('lang') == 'he' else 'en'
+    lang = place_suggest.site_lang(request.args.get('lang'))
     return jsonify({"results": place_suggest.suggest(request.args.get('q') or '', lang)})
 
 

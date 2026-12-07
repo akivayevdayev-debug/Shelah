@@ -134,7 +134,7 @@ class TestGeocodeSuccess:
         assert request.headers["Accept-Language"] == "he"
 
     @responses_lib.activate
-    @pytest.mark.parametrize("lang", ["", "fr", "HE", "he "])
+    @pytest.mark.parametrize("lang", ["", "pt", "HE", "he "])
     def test_unrecognized_lang_values_fall_back_to_english(self, test_client, lang):
         responses_lib.add(responses_lib.GET, NOMINATIM_URL, json=[])
 

@@ -1,0 +1,162 @@
+{
+ "Kezayit": {
+  "he": "נפח של זית — שיעור הלכתי מקובל לכמות האוכל שיש לאכול כדי שתחול ברכה או חובה מסוימת.",
+  "es": "El volumen de una aceituna: una medida halájica estándar de la cantidad de comida que debe comerse para que se apliquen ciertas bendiciones u obligaciones.",
+  "ru": "Объём маслины — стандартная галахическая мера количества пищи, которое нужно съесть, чтобы возникли определённые благословения или обязанности.",
+  "fr": "Le volume d'une olive : une mesure halakhique standard de la quantité de nourriture qu'il faut consommer pour déclencher certaines bénédictions ou obligations.",
+  "de": "Das Volumen einer Olive – ein halachisches Standardmaß dafür, wie viel man essen muss, damit bestimmte Segenssprüche oder Pflichten gelten.",
+  "ar": "حجم حبّة الزيتون — مقياس هالاخي معتمد لكمية الطعام التي يجب تناولها كي تترتّب بعض البركات أو الواجبات."
+ },
+ "Muktzeh": {
+  "he": "חפצים שמטבעם או בשל ייעודם אינם ראויים לטלטול בשבת וביום טוב.",
+  "es": "Objetos que, por su naturaleza o por el uso al que están destinados, quedan apartados como no aptos para ser manipulados en Shabat o en Yom Tov.",
+  "ru": "Предметы, которые по своей природе или назначению считаются непригодными для того, чтобы брать их в руки в Шаббат и Йом-Тов.",
+  "fr": "Objets mis à part, par leur nature ou leur usage prévu, comme impropres à être manipulés pendant Chabbat ou Yom Tov.",
+  "de": "Gegenstände, die aufgrund ihrer Beschaffenheit oder ihres bestimmten Verwendungszwecks als ungeeignet gelten, am Schabbat oder an Yom Tov in die Hand genommen zu werden.",
+  "ar": "أشياء تُعدّ بطبيعتها أو بحسب الغرض المخصَّص لها غير صالحة للتناول أو الحمل في السبت أو في يوم طوف."
+ },
+ "Eruv": {
+  "he": "תיחום סמלי, בדרך כלל חוט המתוח בין עמודים, המתיר לטלטל חפצים בשבת במקום שאילולא כן היה רשות הרבים.",
+  "es": "Un recinto simbólico, por lo general de alambre tendido entre postes, que permite llevar objetos en Shabat por un espacio que de otro modo sería dominio público.",
+  "ru": "Символическая ограда, обычно из проволоки, натянутой между столбами, которая позволяет переносить вещи в Шаббат по территории, которая иначе считалась бы общественной.",
+  "fr": "Une enceinte symbolique, généralement un fil tendu entre des poteaux, qui permet de porter des objets le Chabbat dans un espace qui serait autrement un domaine public.",
+  "de": "Eine symbolische Umgrenzung, meist ein zwischen Pfosten gespannter Draht, die es erlaubt, am Schabbat Gegenstände in einem sonst öffentlichen Bereich zu tragen.",
+  "ar": "سياج رمزي، يكون عادةً سلكًا مشدودًا بين أعمدة، يتيح حمل الأغراض يوم السبت في مكان كان سيُعدّ لولاه ملكًا عامًا."
+ },
+ "Chametz": {
+  "he": "מוצר דגן מחומץ, שאסור להחזיקו, לאוכלו או ליהנות ממנו בפסח.",
+  "es": "Producto de grano fermentado, cuya posesión, consumo o aprovechamiento está prohibido durante Pésaj.",
+  "ru": "Квасное зерновое изделие, которое запрещено иметь, есть или использовать с пользой во время Песаха.",
+  "fr": "Produit céréalier levé, qu'il est interdit de posséder, de manger ou d'utiliser à son profit pendant Pessa'h.",
+  "de": "Gesäuertes Getreideprodukt, das an Pessach weder besessen noch gegessen noch genutzt werden darf.",
+  "ar": "منتج حبوب مُختمِر، يُحظر امتلاكه أو أكله أو الانتفاع به خلال عيد الفصح."
+ },
+ "Tzitzit": {
+  "he": "הציציות הקשורות בכנפי בגד ארבע כנפות, שנצטווינו עליהן בבמדבר טו, לח.",
+  "es": "Los flecos atados a las esquinas de una prenda de cuatro esquinas, ordenados en Números 15:38.",
+  "ru": "Кисти, привязываемые к углам четырёхугольной одежды; заповедь о них дана в книге Числа 15:38.",
+  "fr": "Les franges nouées aux coins d'un vêtement à quatre coins, prescrites en Nombres 15:38.",
+  "de": "Die Schaufäden, die an den Ecken eines vierzipfeligen Gewandes geknüpft werden; geboten in Numeri 15,38.",
+  "ar": "الخيوط المعقودة في أطراف ثوب ذي أربع زوايا، وقد وردت الوصية بها في سفر العدد 15: 38."
+ },
+ "Kashrut": {
+  "he": "מכלול דיני המאכלים ביהדות, הקובעים אילו מאכלים מותר לאכול ואיך יש להכינם.",
+  "es": "El conjunto de las leyes dietéticas judías que regulan qué alimentos se pueden comer y cómo deben prepararse.",
+  "ru": "Свод еврейских пищевых законов, определяющих, какую пищу можно есть и как её следует готовить.",
+  "fr": "L'ensemble des lois alimentaires juives qui déterminent quels aliments peuvent être consommés et comment ils doivent être préparés.",
+  "de": "Die jüdischen Speisegesetze, die regeln, welche Lebensmittel gegessen werden dürfen und wie sie zubereitet werden müssen.",
+  "ar": "مجموع أحكام الطعام في الشريعة اليهودية، وهي تحدّد الأطعمة المباح أكلها وطريقة إعدادها."
+ },
+ "Minhag": {
+  "he": "מנהג מקובל בקהילה.",
+  "es": "costumbre aceptada por una comunidad.",
+  "ru": "принятый в общине обычай.",
+  "fr": "coutume communautaire établie.",
+  "de": "anerkannter Brauch einer Gemeinde.",
+  "ar": "عُرف مُتّبع في الجماعة."
+ },
+ "Halacha": {
+  "he": "דין יהודי מעשי.",
+  "es": "la ley judía en su aplicación práctica.",
+  "ru": "практическое еврейское право.",
+  "fr": "la loi juive dans son application pratique.",
+  "de": "praktisches jüdisches Recht.",
+  "ar": "الشريعة اليهودية في تطبيقها العملي."
+ },
+ "Poskim": {
+  "he": "מורי הוראה שפסיקתם קובעת את ההלכה למעשה בשאלה מסוימת או בקהילה.",
+  "es": "Decisores rabínicos cuyos dictámenes determinan la halajá práctica para una cuestión o una comunidad.",
+  "ru": "Раввины-законоучители, чьи постановления определяют практическую галаху по тому или иному вопросу или для той или иной общины.",
+  "fr": "Décisionnaires rabbiniques dont les décisions déterminent la halakha pratique pour une question ou une communauté.",
+  "de": "Rabbinische Entscheidungsträger, deren Urteile die praktische Halacha für eine Frage oder eine Gemeinde bestimmen.",
+  "ar": "الحاخامات المُفتون الذين تحدّد أحكامهم الهالاخا العملية في مسألة ما أو لجماعة ما."
+ },
+ "Mitzvah": {
+  "he": "ציווי אלוהי.",
+  "es": "un mandamiento divino.",
+  "ru": "божественная заповедь.",
+  "fr": "un commandement divin.",
+  "de": "ein göttliches Gebot.",
+  "ar": "وصيّة إلهية."
+ },
+ "Berakhah": {
+  "he": "ברכה.",
+  "es": "bendición.",
+  "ru": "благословение.",
+  "fr": "bénédiction.",
+  "de": "Segensspruch.",
+  "ar": "بركة."
+ },
+ "Havdalah": {
+  "he": "הטקס, בליווי יין, בשמים ונר קלוע, המציין את סיום השבת או החג.",
+  "es": "La ceremonia, con vino, especias aromáticas y una vela trenzada, que marca el final de Shabat o de una festividad.",
+  "ru": "Церемония с вином, благовониями и плетёной свечой, отмечающая окончание Шаббата или праздника.",
+  "fr": "La cérémonie, avec du vin, des épices et une bougie tressée, qui marque la fin du Chabbat ou d'une fête.",
+  "de": "Die Zeremonie mit Wein, Gewürzen und einer geflochtenen Kerze, die das Ende des Schabbats oder eines Feiertags markiert.",
+  "ar": "الطقس الذي يُقام بالخمر والتوابل العطرية وشمعة مجدولة، ويُعلن انتهاء السبت أو العيد."
+ },
+ "Zman / Zmanim": {
+  "he": "נקודת זמן או חלון זמן ביום המוגדרים הלכתית (למשל זריחה, שקיעה, או סוף הזמן לקריאת שמע של שחרית).",
+  "es": "Un momento o intervalo del día definido por la halajá (por ejemplo, la salida del sol, la puesta del sol o la hora límite del Shemá de la mañana).",
+  "ru": "Определённый галахой момент или промежуток времени в течение дня (например, восход, закат, последний срок утреннего «Шма»).",
+  "fr": "Un moment ou une plage horaire de la journée définis par la halakha (par exemple le lever du soleil, le coucher du soleil, l'heure limite du Chéma du matin).",
+  "de": "Ein halachisch festgelegter Zeitpunkt oder Zeitraum im Tagesverlauf (z. B. Sonnenaufgang, Sonnenuntergang, die späteste Zeit für das morgendliche Schma).",
+  "ar": "لحظة أو فترة زمنية خلال اليوم تحدّدها الهالاخا (مثل الشروق والغروب وآخر وقت لقراءة شما الصباح)."
+ },
+ "Eruv Tavshilin": {
+  "he": "הליך הנעשה לפני יום טוב החל בערב שבת, המתיר להכין ביום טוב אוכל לצורך השבת.",
+  "es": "Un procedimiento que se realiza antes de un Yom Tov que cae en viernes y que permite preparar comida durante la festividad para Shabat.",
+  "ru": "Обряд, совершаемый перед Йом-Товом, выпадающим на пятницу, который позволяет готовить в праздник пищу для Шаббата.",
+  "fr": "Une démarche accomplie avant un Yom Tov qui tombe un vendredi et qui permet de préparer, pendant la fête, de la nourriture pour le Chabbat.",
+  "de": "Ein Verfahren vor einem Yom Tov, der auf einen Freitag fällt und das erlaubt, am Feiertag Speisen für den Schabbat zuzubereiten.",
+  "ar": "إجراء يُؤدّى قبل يوم طوف يصادف يوم الجمعة، ويتيح تحضير الطعام في العيد لأجل السبت."
+ },
+ "Chumra": {
+  "he": "החמרה שאדם או קהילה מקבלים על עצמם מעבר לדין הפשוט.",
+  "es": "Una restricción que una persona o comunidad adopta más allá de la letra estricta de la ley.",
+  "ru": "Строгость, которую человек или община принимает на себя сверх буквы закона.",
+  "fr": "Une rigueur qu'une personne ou une communauté adopte au-delà de la stricte lettre de la loi.",
+  "de": "Eine Erschwerung, die eine Person oder Gemeinde über den strengen Wortlaut des Gesetzes hinaus auf sich nimmt.",
+  "ar": "تشدّد يأخذه شخص أو جماعة على نفسه فوق ما يقتضيه نص الحكم."
+ },
+ "Kula": {
+  "he": "הקלה תקפה מבחינה הלכתית, בניגוד לחומרא.",
+  "es": "Una indulgencia halájicamente válida, en contraste con una chumra (restricción).",
+  "ru": "Допустимое с точки зрения галахи послабление — в противоположность хумре (строгости).",
+  "fr": "Un assouplissement valable sur le plan halakhique, par opposition à une chumra (rigueur).",
+  "de": "Eine halachisch gültige Erleichterung, im Gegensatz zu einer Chumra (Erschwerung).",
+  "ar": "تخفيف صحيح من الناحية الهالاخية، في مقابل الحومرا (التشدّد)."
+ },
+ "Nusach": {
+  "he": "נוסח התפילה וסדרה המיוחדים שבהם נוהגת קהילה (למשל נוסח אשכנז, נוסח ספרד).",
+  "es": "El texto litúrgico y el orden de oración específicos que sigue una comunidad (por ejemplo, Nusach Ashkenaz, Nusach Sefard).",
+  "ru": "Конкретный литургический текст и порядок молитвы, которым следует община (например, нусах ашкеназ, нусах сфард).",
+  "fr": "Le texte liturgique et l'ordre de prière propres à une communauté (par exemple Nusach Ashkenaz, Nusach Sefard).",
+  "de": "Der besondere liturgische Text und die Gebetsordnung, denen eine Gemeinde folgt (z. B. Nusach Ashkenaz, Nusach Sefard).",
+  "ar": "نصّ الصلاة وترتيبها الخاصّان اللذان تتبعهما جماعة (مثل نوساخ أشكناز ونوساخ سفارد)."
+ },
+ "Tevilah": {
+  "he": "טבילה במקווה (או במקווה מים כשר אחר) לצורך טהרה.",
+  "es": "Inmersión ritual en una mikve (u otra masa de agua apta) con fines de pureza ritual.",
+  "ru": "Ритуальное погружение в микву (или другой пригодный водоём) ради ритуальной чистоты.",
+  "fr": "Immersion rituelle dans un mikvé (ou dans une autre étendue d'eau qui convient) à des fins de pureté rituelle.",
+  "de": "Rituelles Untertauchen in einer Mikwe (oder einem anderen geeigneten Gewässer) zum Zweck ritueller Reinheit.",
+  "ar": "غمر شعائري في المكفاه (أو في أي مياه أخرى صالحة لذلك) لأجل الطهارة الشعائرية."
+ },
+ "Get": {
+  "he": "שטר גירושין יהודי רשמי, הנדרש להתרת נישואין יהודיים.",
+  "es": "Un acta formal judía de divorcio, necesaria para disolver un matrimonio judío.",
+  "ru": "Официальный еврейский разводный документ, необходимый для расторжения еврейского брака.",
+  "fr": "L'acte de divorce juif formel, requis pour dissoudre un mariage juif.",
+  "de": "Der formelle jüdische Scheidebrief, der zur Auflösung einer jüdischen Ehe erforderlich ist.",
+  "ar": "وثيقة الطلاق اليهودية الرسمية، وهي لازمة لفسخ الزواج اليهودي."
+ },
+ "Sh'elah": {
+  "he": "שאלה הלכתית שנשאלת את הרב — מקור שמו של הפרויקט הזה.",
+  "es": "Una consulta halájica planteada a un rabino: el origen del nombre de este proyecto.",
+  "ru": "Галахический вопрос, обращённый к раввину, — источник названия этого проекта.",
+  "fr": "Une question halakhique posée à un rabbin, d'où vient le nom de ce projet.",
+  "de": "Eine halachische Frage an einen Rabbiner – der Ursprung des Namens dieses Projekts.",
+  "ar": "سؤال هالاخي يُوجَّه إلى حاخام، وهو أصل اسم هذا المشروع."
+ }
+}

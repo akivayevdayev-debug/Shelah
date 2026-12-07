@@ -18,7 +18,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from backend import claude
+from backend import answer_fallbacks, claude
 from backend.cost_meter import check_user_budget_and_enforce, is_global_cost_breaker_tripped
 from backend.ip_hash import keyed_hash
 from backend.logging_setup import (
@@ -80,13 +80,11 @@ def evaluate_cost_gates_sync(user_id: str | None, client_ip: str) -> dict[str, A
     return future.result(timeout=COST_GATE_TIMEOUT_SECONDS)
 
 
-def budget_exhausted_message(budget: dict[str, Any]) -> str:
-    """Same wording as asgi.py's _enforce_ask_async_budget 402."""
-    return (
-        "Daily AI usage limit reached for this account "
-        f"(${budget['total_usd']:.2f} of ${budget['threshold_usd']:.2f}). "
-        "Please try again after midnight UTC."
-    )
+def budget_exhausted_message(budget: dict[str, Any], language: Any = None) -> str:
+    """Same wording as asgi.py's _enforce_ask_async_budget 402 (English unless
+    ``language`` names another answer language)."""
+    return answer_fallbacks.pick(answer_fallbacks.BUDGET_EXHAUSTED, language).format(
+        total=f"${budget['total_usd']:.2f}", threshold=f"${budget['threshold_usd']:.2f}")
 
 
 def bind_cost_attribution(user_id: str | None, client_ip: str, reservation_id: str = "") -> None:

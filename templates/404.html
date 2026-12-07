@@ -5,12 +5,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Page not found — the page you're looking for doesn't exist on Sh'elah.">
+    <meta name="description" content="{{ _('page_meta.notfound_description') }}" {{ aria_attrs('page_meta.notfound_description') }}>
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#f3ede0" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
     {% include 'components/theme_bootstrap.html' %}
-    <title>Page Not Found – Sh'elah</title>
+    <title {{ lang_attrs('page_meta.notfound_title') }}>{{ _('page_meta.notfound_title') }}</title>
     {% include 'components/app_icons.html' %}
     <link rel="stylesheet" href="{{ asset_url('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset_url('style.css') }}">
