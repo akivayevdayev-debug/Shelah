@@ -1,6 +1,6 @@
 {% from "components/icons.html" import phosphor %}
 <!DOCTYPE html>
-<html lang="en">
+<html {{ html_lang_attrs() }}>
 
 <head>
     <meta charset="UTF-8">
@@ -11,6 +11,7 @@
     {% include 'components/theme_bootstrap.html' %}
     <title {{ lang_attrs('page_meta.acceptable_use_title') }}>{{ _('page_meta.acceptable_use_title') }}</title>
     <link rel="canonical" href="https://shelah.org/acceptable-use">
+    {{ locale_head() }}
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -21,13 +22,13 @@
     }
     </script>
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Acceptable Use Policy – Sh'elah">
-    <meta property="og:description" content="Sh'elah Acceptable Use Policy — the rules for using the Service responsibly.">
+    <meta property="og:title" content="{{ meta_text('page_meta.acceptable_use_title') }}">
+    <meta property="og:description" content="{{ meta_text('page_meta.acceptable_use_description') }}">
     <meta property="og:url" content="https://shelah.org/acceptable-use">
     <meta property="og:image" content="https://shelah.org/static/og-image.png?v=2">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Acceptable Use Policy – Sh'elah">
-    <meta name="twitter:description" content="Sh'elah Acceptable Use Policy — the rules for using the Service responsibly.">
+    <meta name="twitter:title" content="{{ meta_text('page_meta.acceptable_use_title') }}">
+    <meta name="twitter:description" content="{{ meta_text('page_meta.acceptable_use_description') }}">
     <meta name="twitter:image" content="https://shelah.org/static/og-image.png?v=2">
     {% include 'components/app_icons.html' %}
     <link rel="stylesheet" href="{{ asset_url('css/tokens.css') }}">

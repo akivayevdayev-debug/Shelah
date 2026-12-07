@@ -145,6 +145,7 @@
 }
 
 .site-footer-link {
+    overflow-wrap: anywhere;
     display: inline-flex;
     align-items: center;
     min-height: var(--hit-min, 44px);
@@ -165,17 +166,22 @@
     }
 }
 
-/* Desktop and tablet: Legal gets the wider track and lays its six links out
-   in two columns, so it no longer sets the footer's height on its own. */
+/* Desktop and tablet: Legal gets the wider track; its six links lay out
+   in two columns on wide screens so it no longer sets the footer height. */
 @media (min-width: 768px) {
     .site-footer-cols {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
     }
+}
 
+/* Legal links go two-up only once the track is wide enough for the longest
+   translated label ("Nutzungsbedingungen", "Конфиденциальность"); below that
+   they stack in one column instead of breaking inside a word. */
+@media (min-width: 1200px) {
     .site-footer-col:last-child ul {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, max-content));
-        column-gap: var(--sp-8);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--sp-6);
     }
 }
 

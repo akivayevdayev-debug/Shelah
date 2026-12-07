@@ -457,11 +457,22 @@ function timezoneLabel(timezone, lang) {
     return tz.split('/').pop().replaceAll('_', ' ');
 }
 
+// "40.65, -73.95" with the language's own decimal mark (Latin digits).
+function coordinatesLabel(location, lang) {
+    let fmt;
+    try {
+        fmt = new Intl.NumberFormat(lang || 'en', { minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: 'latn' });
+    } catch {
+        fmt = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    return `${fmt.format(location.lat)}, ${fmt.format(location.lon)}`;
+}
+
 // "Times for Brooklyn, NY" -- which location the clock times above belong to.
 function whereRow() {
     const { T, location, lang } = state.ctx;
     const place = location.label || timezoneLabel(location.timezone, lang)
-        || `${location.lat.toFixed(2)}, ${location.lon.toFixed(2)}`;
+        || coordinatesLabel(location, lang);
     const el = h('div', { class: 'cal-detail__row cal-detail__row--where' }, h('p', { class: 'cal-detail__where', text: `${T.timesFor} ${place}` }));
     el.dataset.slot = 'where';
     return el;

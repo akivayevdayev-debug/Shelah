@@ -430,21 +430,23 @@ def _translate_hebrew_text_online(text, try_fallback=True):
     return (translated, source) if translated else ("", "")
 
 
-def _translate_english_text_online(text):
-    """English → Hebrew: Google first, MyMemory fallback. Results cached."""
+def _translate_english_text_to(text, target_lang):
+    """English -> target_lang (an ISO 639-1 code): Google first, MyMemory
+    fallback. Results cached per language."""
     value = _normalize_lookup_word(text)
+    target = str(target_lang or "he").strip().lower() or "he"
     if not value:
         return "", ""
 
-    cache_key = f"en-he::{value[:320]}"
+    cache_key = f"en-{target}::{value[:320]}"
     if cache_key in TRANSLATION_CACHE:
         return TRANSLATION_CACHE.get(cache_key, ""), TRANSLATION_SOURCE_CACHE.get(cache_key, "")
 
-    translated = _translate_text_google(value, "en", "he")
+    translated = _translate_text_google(value, "en", target)
     source = "google-translate"
 
     if not translated or _is_translation_echo(value, translated):
-        translated = _translate_text_mymemory(value, "en", "he")
+        translated = _translate_text_mymemory(value, "en", target)
         source = "mymemory-translate"
 
     if _is_translation_echo(value, translated):
@@ -454,6 +456,11 @@ def _translate_english_text_online(text):
     _bounded_cache_set(TRANSLATION_SOURCE_CACHE, cache_key, source if translated else "")
 
     return (translated, source) if translated else ("", "")
+
+
+def _translate_english_text_online(text):
+    """English → Hebrew: Google first, MyMemory fallback. Results cached."""
+    return _translate_english_text_to(text, "he")
 
 
 # ── Sefaria lexicon (Klein, BDB, Jastrow) ─────────────────────────────────────

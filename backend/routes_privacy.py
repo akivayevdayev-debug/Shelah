@@ -238,6 +238,18 @@ def _delete_clerk_user(user_id):
 _DELETE_CONFIRMATION_PHRASE = "DELETE"
 
 
+def _accepted_confirmations() -> set[str]:
+    """English DELETE plus the word each UI language asks the user to type."""
+    from backend import i18n
+
+    words = {_DELETE_CONFIRMATION_PHRASE}
+    for code in i18n.CATALOGS.enabled:
+        word = i18n.CATALOGS.lookup(code, "home.delete_confirm_word")
+        if word:
+            words.add(word.strip())
+    return words
+
+
 @routes_privacy.route("/api/user/delete-account", methods=["POST"])
 @require_clerk_auth
 def delete_account():
@@ -254,7 +266,7 @@ def delete_account():
     can prompt the user to retry while still signed in.
     """
     payload = _json_object_body()
-    if str(payload.get("confirmation") or "").strip() != _DELETE_CONFIRMATION_PHRASE:
+    if str(payload.get("confirmation") or "").strip() not in _accepted_confirmations():
         return jsonify({
             "error": f'Send {{"confirmation": "{_DELETE_CONFIRMATION_PHRASE}"}} to confirm this irreversible action.',
         }), 400

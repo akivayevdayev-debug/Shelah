@@ -814,6 +814,19 @@ test('a delete in flight keeps the window open; the Delete button wakes only for
         assert.equal(page.$('#privacyDeleteAccountBtn').disabled, false);
         input.value = 'delete';
         page.eval(`handlePrivacyDeleteConfirmInput()`);
+        assert.equal(page.$('#privacyDeleteAccountBtn').disabled, false);
+        input.value = 'remove';
+        page.eval(`handlePrivacyDeleteConfirmInput()`);
+        assert.equal(page.$('#privacyDeleteAccountBtn').disabled, true);
+        // The language's own word works too (any case), English still does.
+        page.$('#privacyDeleteWord').textContent = 'УДАЛИТЬ';
+        for (const typed of ['удалить', ' УДАЛИТЬ ', 'DELETE']) {
+            input.value = typed;
+            page.eval(`handlePrivacyDeleteConfirmInput()`);
+            assert.equal(page.$('#privacyDeleteAccountBtn').disabled, false, typed);
+        }
+        input.value = 'SUPPRIMER';
+        page.eval(`handlePrivacyDeleteConfirmInput()`);
         assert.equal(page.$('#privacyDeleteAccountBtn').disabled, true);
     } finally {
         page.close();

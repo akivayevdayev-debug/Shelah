@@ -373,12 +373,14 @@ export function formatCountdownDuration(msRemaining, deps) {
 }
 
 // Meridiem marks for the languages that keep a 12-hour clock in print.
-// Russian, French, German and Spanish write 24-hour times.
+// Hebrew, Russian, French, German and Spanish write 24-hour times (Israelis
+// read "17:05", not "5:05 אחה"צ"), which also avoids the ASCII-quote
+// abbreviations where the typographic gershayim belongs.
 const MERIDIEM_BY_LANG = { ar: { AM: 'ص', PM: 'م' } };
-const CLOCK_24H_LANGS = new Set(['ru', 'fr', 'de', 'es']);
+const CLOCK_24H_LANGS = new Set(['he', 'ru', 'fr', 'de', 'es']);
 
-// "7:05 PM" (the API's text) in the page's language: Hebrew keeps its
-// "אחה"צ", Arabic gets ص/م, the 24-hour languages get "19:05".
+// "7:05 PM" (the API's text) in the page's language: Arabic gets ص/م, the
+// 24-hour languages get "19:05".
 export function formatZmanClockDisplay(value, deps) {
     const raw = String(value || '').trim();
     if (!raw) return 'N/A';
@@ -388,13 +390,9 @@ export function formatZmanClockDisplay(value, deps) {
     if (!match) return raw;
     const suffix = String(match[3] || '').toUpperCase();
 
-    if (deps.isHebrewMode()) {
-        if (!suffix) return `${match[1]}:${match[2]}`;
-        return `${match[1]}:${match[2]} ${suffix === 'AM' ? 'לפנה"צ' : 'אחה"צ'}`;
-    }
-
-    const lang = pageLanguage();
-    if (!suffix || lang === 'en') return raw;
+    const lang = deps.isHebrewMode() ? 'he' : pageLanguage();
+    if (!suffix) return lang === 'he' ? `${match[1]}:${match[2]}` : raw;
+    if (lang === 'en') return raw;
     if (CLOCK_24H_LANGS.has(lang)) {
         let hour = Number.parseInt(match[1], 10) % 12;
         if (suffix === 'PM') hour += 12;
@@ -608,6 +606,7 @@ function renderHolidayName(meta, deps) {
     const holidayName = document.getElementById('holidayName');
     if (!holidayName) return;
     const text = localizedHolidayName(meta.holiday, deps);
+    delete holidayName.dataset.fallbackName;
     holidayName.innerText = text;
     holidayName.title = deps.t('zmanim.open_today_in_the_calendar');
     setHebrewRtlStyle(holidayName, deps.isHebrewMode() && text !== 'Regular Day');

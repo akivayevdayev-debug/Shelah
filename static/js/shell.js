@@ -2144,6 +2144,17 @@ function hasParenthetical(text) {
             return getHebrewStaticLabel(fallback) || localizeLooseHebrewPhrase(fallback) || fallback;
         }
 
+        // Placeholders the page ships in English until the API answers
+        // (data-fallback-name="<English name>"): worded in the language on
+        // screen, so an unreachable API doesn't leave them English.
+        function localizeFallbackNames(lang) {
+            document.querySelectorAll('[data-fallback-name]').forEach((el) => {
+                const english = el.dataset.fallbackName;
+                const own = lang === 'en' ? null : window.ShelahI18n.name(lang, english);
+                el.textContent = own || english;
+            });
+        }
+
         function applyStaticHebrewFallbackTranslations(lang = getCurrentLanguage()) {
             const selectors = [
                 '.navigator-pane summary',
@@ -6258,10 +6269,14 @@ function hasParenthetical(text) {
                     .filter((value) => value && value.toLowerCase() !== primaryMeaning)
                     .slice(0, 3)
                 : [];
+            // An English gloss under another UI language is marked lang="en"
+            // (screen readers, hyphenation) rather than silently mixed in.
+            const textLang = wordInfo.meaningLang && wordInfo.meaningLang !== getCurrentLanguage()
+                ? ` lang="${escapeHtml(wordInfo.meaningLang)}"` : '';
             const altMarkup = altMeanings.length
-                ? `<p class="text-xs text-[#6a5842] mt-1">${altMeanings.map((value) => escapeHtml(value)).join(' · ')}</p>`
+                ? `<p${textLang} class="text-xs text-[#6a5842] mt-1">${altMeanings.map((value) => escapeHtml(value)).join(' · ')}</p>`
                 : '';
-            return card(`<p class="text-sm text-[#4f4130] mt-1"><span class="font-semibold">${word}</span>: ${escapeHtml(wordInfo.meaning)}</p>
+            return card(`<p class="text-sm text-[#4f4130] mt-1"><span class="font-semibold">${word}</span>: <span${textLang}>${escapeHtml(wordInfo.meaning)}</span></p>
                         ${altMarkup}`);
         }
 
@@ -6427,7 +6442,7 @@ function hasParenthetical(text) {
             const word = String(selectionCommentaryState.wordInfo?.word || '').trim();
             if (!word) return;
 
-            const lang = !containsHebrewLetters(word) && isHebrewMode() ? 'he' : 'en';
+            const lang = wordMeaningRequestLang(word);
             try {
                 const resp = await fetch(`/api/word/meaning?word=${encodeURIComponent(word)}&lang=${encodeURIComponent(lang)}`);
                 if (!resp.ok) return;
@@ -6439,6 +6454,7 @@ function hasParenthetical(text) {
                     word: payload.word || word,
                     meaning: payload.meaning || '',
                     alternatives: Array.isArray(payload.alternatives) ? payload.alternatives : [],
+                    ...(payload.meaning_lang ? { meaningLang: payload.meaning_lang } : {}),
                 };
 
                 if (selectionCommentaryState.activeCommentaryRef) {
@@ -6738,9 +6754,16 @@ function hasParenthetical(text) {
             return selectedText.replace(/[^A-Za-z\u0590-\u05FF'-]/g, '').trim();
         }
 
+        // The UI language to ask /api/word/meaning for. A Hebrew word in Hebrew
+        // mode stays on the English lexicon gloss, as the server also decides.
+        function wordMeaningRequestLang(word) {
+            const lang = isHebrewMode() ? 'he' : getCurrentLanguage();
+            return lang === 'he' && containsHebrewLetters(word) ? 'en' : lang;
+        }
+
         function fetchWordMeaning(cleanWord) {
             if (!cleanWord) return Promise.resolve(null);
-            const lang = !containsHebrewLetters(cleanWord) && isHebrewMode() ? 'he' : 'en';
+            const lang = wordMeaningRequestLang(cleanWord);
             return fetch(`/api/word/meaning?word=${encodeURIComponent(cleanWord)}&lang=${encodeURIComponent(lang)}`)
                 .then(async (resp) => {
                     // A word with no lexicon entry is a result, not a failure:
@@ -6757,6 +6780,7 @@ function hasParenthetical(text) {
                 word: info.word || cleanWord,
                 meaning: info.meaning || '',
                 alternatives: Array.isArray(info.alternatives) ? info.alternatives : [],
+                ...((info.meaning_lang || info.meaningLang) ? { meaningLang: info.meaning_lang || info.meaningLang } : {}),
                 notFound: Boolean(info.notFound) && !info.meaning,
             };
         }
@@ -9798,7 +9822,7 @@ function hasParenthetical(text) {
         async function fetchPrayerData(prayerName) {
             const [staticResp, sefariaResp] = await Promise.all([
                 regionFetch(`/api/prayer/${encodeURIComponent(prayerName)}?lang=${encodeURIComponent(getCurrentLanguage())}`),
-                regionFetch(`/api/siddur/full/${encodeURIComponent(prayerName)}`)
+                regionFetch(`/api/siddur/full/${encodeURIComponent(prayerName)}?lang=${encodeURIComponent(getCurrentLanguage())}`)
             ]);
             let prayerData;
             if (staticResp.ok) {
@@ -9922,8 +9946,8 @@ function hasParenthetical(text) {
             hideReaderSkeleton();
             applySidebarVisibility();
 
-            document.getElementById('readerTitle').innerText = prayerData.title;
-            setCurrentView('prayer', prayerName, prayerData.title || prayerName, options);
+            document.getElementById('readerTitle').innerText = getPrayerDisplayName(prayerData.title || prayerName);
+            setCurrentView('prayer', prayerName, getPrayerDisplayName(prayerData.title || prayerName), options);
 
             // Store current prayer content globally for language switching
             window.currentPrayerContent = prayerData.content;
@@ -11481,7 +11505,9 @@ function hasParenthetical(text) {
 
         function showTextLoadError(data, ref, normalizedRequestRef, options) {
             const errType = data.error_type || '';
-            document.getElementById('readerTitle').innerText = localizeReferenceLabel(normalizedRequestRef || String(ref || ''));
+            // Kept so a language switch (or the names arriving) can word it again.
+            window.readerErrorTitleRef = normalizedRequestRef || String(ref || '');
+            document.getElementById('readerTitle').innerText = localizeReferenceLabel(window.readerErrorTitleRef);
             // A missing text won't appear on a retry; everything else may.
             renderReaderLoadError(friendlyTextError(data), ref, options, { notFound: errType === 'not_found' });
             // Only where the address is this text's: a click that failed
@@ -11527,6 +11553,7 @@ function hasParenthetical(text) {
             // titling" bug where a chunk's title box would appear/disappear
             // across renders for no reason tied to that chunk itself.
             window.currentTextAnchorTitle = titleEl.innerText;
+            window.readerErrorTitleRef = '';
             setCurrentView('text', data.ref || resolvedRef || normalizedRequestRef || ref, data.title || data.ref || resolvedRef || normalizedRequestRef || ref, options);
             if (options.fromRoute) canonicalizeTextRoute(data.ref || resolvedRef);
             window.currentTextPayload = data;
@@ -11675,6 +11702,9 @@ function hasParenthetical(text) {
 
             applyToElement(quickLink);
             applyToElement(homeQuickLink);
+            // Resolved: the page's English placeholder is no longer in play.
+            delete homeQuickLink?.dataset.fallbackName;
+            delete quickLink?.dataset.fallbackName;
 
             // "This Week's Shabbat" (Holiday Season widget) keeps its own
             // text -- zmanim.js's renderShabbatWeekName() already names it
@@ -11971,6 +12001,8 @@ function hasParenthetical(text) {
             if (libraryIndexFilterInput) {
                 libraryIndexFilterInput.placeholder = placeholderFor(libraryIndexFilterInput, lang);
             }
+            const deleteConfirmInput = document.getElementById('privacyDeleteConfirmInput');
+            if (deleteConfirmInput) deleteConfirmInput.placeholder = placeholderFor(deleteConfirmInput, lang);
             const citySearchInput = document.getElementById('citySearchInput');
             if (citySearchInput) {
                 citySearchInput.placeholder = placeholderFor(citySearchInput, lang);
@@ -12023,6 +12055,11 @@ function hasParenthetical(text) {
         function refreshLanguageWidgets(lang) {
             if (appState.currentView?.type === 'text') {
                 updateReaderHeaderForVisibleChunk(infiniteReaderState.currentVisibleChunkIndex || 0);
+                // The tab title is built from the first-loaded section's title
+                // snapshot: re-word it too, or it keeps the previous language.
+                const firstChunk = getCurrentTextPayloadChain()[0];
+                const anchorTitle = firstChunk ? getChunkHeaderTitle(firstChunk) : '';
+                if (anchorTitle) window.currentTextAnchorTitle = anchorTitle;
             }
 
             refreshHebrewDateDisplay(lang);
@@ -12078,6 +12115,10 @@ function hasParenthetical(text) {
         // Update reader content if showing prayer or community
         function refreshReaderContentForLanguage(lang) {
             if (!reader || reader.classList.contains('hidden')) return;
+            if (window.readerErrorTitleRef && appState.currentView?.type !== 'text') window.readerErrorTitleRef = '';
+            if (window.readerErrorTitleRef) {
+                document.getElementById('readerTitle').innerText = localizeReferenceLabel(window.readerErrorTitleRef);
+            }
             if (window.currentPrayerContent) {
                 const currentPrayerName = appState.currentView?.type === 'prayer'
                     ? appState.currentView.value
@@ -12123,6 +12164,7 @@ function hasParenthetical(text) {
             updateThemeToggleUi(lang);
 
             applyStaticHebrewFallbackTranslations(lang);
+            localizeFallbackNames(lang);
 
             refreshSiddurForLanguage();
             if (Array.isArray(textsCache.communitiesList)) {
@@ -13983,11 +14025,21 @@ function hasParenthetical(text) {
             privacyDataModalTrigger = null;
         }
 
+        // The word the dialog asks for follows the UI language; English
+        // DELETE is accepted in every language. Case-insensitive (Latin,
+        // Cyrillic); Hebrew and Arabic have no case.
+        function privacyDeleteWordMatches(value) {
+            const typed = String(value || '').trim().toLocaleLowerCase();
+            if (!typed) return false;
+            const shown = (document.getElementById('privacyDeleteWord')?.textContent || '').trim().toLocaleLowerCase();
+            return typed === 'delete' || (shown !== '' && typed === shown);
+        }
+
         function handlePrivacyDeleteConfirmInput() {
             const confirmInput = document.getElementById('privacyDeleteConfirmInput');
             const deleteBtn = document.getElementById('privacyDeleteAccountBtn');
             if (!confirmInput || !deleteBtn) return;
-            deleteBtn.disabled = confirmInput.value.trim() !== 'DELETE';
+            deleteBtn.disabled = !privacyDeleteWordMatches(confirmInput.value);
         }
 
         // What this browser keeps on its own (recent history, the shelf,
@@ -14081,7 +14133,7 @@ function hasParenthetical(text) {
             const confirmInput = document.getElementById('privacyDeleteConfirmInput');
             const statusEl = document.getElementById('privacyDeleteStatus');
             const deleteBtn = document.getElementById('privacyDeleteAccountBtn');
-            if (confirmInput?.value.trim() !== 'DELETE') return;
+            if (!privacyDeleteWordMatches(confirmInput?.value)) return;
             if (privacyDeleteInFlight) return;
 
             privacyDeleteInFlight = true;

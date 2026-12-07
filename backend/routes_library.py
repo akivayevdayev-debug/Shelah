@@ -26,6 +26,7 @@ from backend.helpers import (
     _lookup_hebrew_word_meaning,
     _lookup_english_word_meaning,
     _translate_english_text_online,
+    _translate_english_text_to,
     _collect_word_meaning_alternatives,
     _is_machine_translated_source,
 )
@@ -494,13 +495,20 @@ def sefaria_diagnostics():
     return jsonify(result), http_status
 
 
+# UI languages a word meaning can be requested in. The lexicons (Klein, BDB)
+# are English; every other language is the English gloss run through the
+# already-wired online translators and labelled machine-translated.
+_WORD_MEANING_LANGS = frozenset({"en", "he", "es", "ru", "fr", "de", "ar"})
+
+
 def _normalize_requested_lang(lang_param, word_is_hebrew):
-    """Normalize the ?lang= query param to "en"/"he", forcing "en" for
-    Hebrew source words (to avoid transliteration-heavy round-trips).
+    """Normalize the ?lang= query param to a supported UI language, forcing
+    "en" for Hebrew source words in Hebrew (to avoid transliteration-heavy
+    round-trips).
     Split out of get_word_meaning() (SonarCloud python:S3776).
     """
     requested_lang = str(lang_param or "en").strip().lower()
-    if requested_lang not in {"en", "he"}:
+    if requested_lang not in _WORD_MEANING_LANGS:
         requested_lang = "en"
     if word_is_hebrew and requested_lang == "he":
         requested_lang = "en"
@@ -518,9 +526,14 @@ def _lookup_word_meaning_with_fallback_translation(raw_word, word_is_hebrew, req
     else:
         meaning, source = _lookup_english_word_meaning(raw_word)
 
-    if meaning and requested_lang == "he" and not word_is_hebrew and not _contains_hebrew_letters(meaning):
-        translated_meaning, translated_source = _translate_english_text_online(
-            meaning)
+    if meaning and requested_lang != "en" and not (
+            requested_lang == "he" and (word_is_hebrew or _contains_hebrew_letters(meaning))):
+        if requested_lang == "he":
+            translated_meaning, translated_source = _translate_english_text_online(
+                meaning)
+        else:
+            translated_meaning, translated_source = _translate_english_text_to(
+                meaning, requested_lang)
         if translated_meaning:
             meaning = translated_meaning
             source_parts = [part for part in [
@@ -528,6 +541,15 @@ def _lookup_word_meaning_with_fallback_translation(raw_word, word_is_hebrew, req
             source = "+".join(source_parts)
 
     return meaning, source
+
+
+def _word_meaning_text_lang(meaning, source, requested_lang):
+    """The language `meaning` is written in (see _build_word_meaning_response)."""
+    if _contains_hebrew_letters(meaning):
+        return "he"
+    if _is_machine_translated_source(source):
+        return requested_lang
+    return "en"
 
 
 def _build_word_meaning_response(raw_word, meaning, alternatives, source, requested_lang):
@@ -553,6 +575,10 @@ def _build_word_meaning_response(raw_word, meaning, alternatives, source, reques
         # definitions so the frontend never presents an online-translation
         # fallback as an authoritative, curated definition.
         "machine_translated": _is_machine_translated_source(source),
+        # Language the meaning text is actually in: the requested one only
+        # when a translator delivered it, so the client can mark an English
+        # gloss with lang="en" instead of silently mixing languages.
+        "meaning_lang": _word_meaning_text_lang(meaning, source, requested_lang),
         "status": "ok",
         "lang": requested_lang,
     })

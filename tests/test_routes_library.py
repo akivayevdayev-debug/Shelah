@@ -357,10 +357,23 @@ class TestWordMeaning:
             }],
             status=200,
         )
-        response = test_client.get("/api/word/meaning?word=torah&lang=fr")
+        response = test_client.get("/api/word/meaning?word=torah&lang=pt")
         assert response.status_code == 200
         body = response.get_json()
         assert body["lang"] == "en"
+
+    def test_ui_language_param_is_honoured_with_mocked_translation(self, test_client, mock_outbound_http):
+        mock_outbound_http.add(
+            responses_lib.GET, DICTIONARYAPI_URL_RE,
+            json=[{
+                "word": "torah",
+                "meanings": [{"definitions": [{"definition": "Jewish teaching."}]}],
+            }],
+            status=200,
+        )
+        body = test_client.get("/api/word/meaning?word=torah&lang=fr").get_json()
+        assert body["lang"] == "fr"
+        assert body["meaning_lang"] in {"fr", "en"}
 
 
 class TestExportChapter:

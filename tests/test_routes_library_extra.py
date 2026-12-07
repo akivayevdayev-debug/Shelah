@@ -414,7 +414,7 @@ class TestNormalizeRequestedLang:
 
     def test_invalid_lang_falls_back_to_en(self):
         import backend.routes_library as routes_library_module
-        assert routes_library_module._normalize_requested_lang("fr", word_is_hebrew=False) == "en"
+        assert routes_library_module._normalize_requested_lang("pt", word_is_hebrew=False) == "en"
 
     def test_missing_lang_falls_back_to_en(self):
         import backend.routes_library as routes_library_module
@@ -511,6 +511,41 @@ class TestLookupWordMeaningWithFallbackTranslation:
             "rest", word_is_hebrew=False, requested_lang="he")
         assert meaning == "יום מנוחה"
         assert source == "dictionary"
+
+
+class TestWordMeaningOtherUiLanguages:
+    """A word meaning is requested in the UI language (mocked translators only)."""
+
+    def test_supported_languages_pass_through(self):
+        import backend.routes_library as m
+        for code in ("es", "ru", "fr", "de", "ar"):
+            assert m._normalize_requested_lang(code, word_is_hebrew=False) == code
+            assert m._normalize_requested_lang(code, word_is_hebrew=True) == code
+        assert m._normalize_requested_lang("xx", word_is_hebrew=False) == "en"
+
+    def test_english_gloss_translated_to_ui_language(self, monkeypatch):
+        import backend.routes_library as m
+        monkeypatch.setattr(m, "_lookup_english_word_meaning", lambda w: ("A day of rest.", "dictionary"))
+        calls = []
+        monkeypatch.setattr(
+            m, "_translate_english_text_to",
+            lambda text, lang: (calls.append(lang) or ("Un dia de descanso.", "google-translate")))
+        monkeypatch.setattr(
+            m, "_translate_english_text_online",
+            lambda text: (_ for _ in ()).throw(AssertionError("he translator for es")))
+        meaning, source = m._lookup_word_meaning_with_fallback_translation(
+            "rest", word_is_hebrew=False, requested_lang="es")
+        assert (meaning, source, calls) == ("Un dia de descanso.", "dictionary+google-translate", ["es"])
+        assert m._word_meaning_text_lang(meaning, source, "es") == "es"
+
+    def test_translation_failure_labels_text_english(self, monkeypatch):
+        import backend.routes_library as m
+        monkeypatch.setattr(m, "_lookup_english_word_meaning", lambda w: ("A day of rest.", "dictionary"))
+        monkeypatch.setattr(m, "_translate_english_text_to", lambda text, lang: ("", ""))
+        meaning, source = m._lookup_word_meaning_with_fallback_translation(
+            "rest", word_is_hebrew=False, requested_lang="ar")
+        assert (meaning, source) == ("A day of rest.", "dictionary")
+        assert m._word_meaning_text_lang(meaning, source, "ar") == "en"
 
 
 class TestBuildWordMeaningResponse:

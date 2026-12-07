@@ -6920,3 +6920,11 @@ details[open]::details-content {
     overflow: hidden;
     overflow-wrap: anywhere;
 }
+
+/* Calendar fetch failure: the warning tokens (>= 4.5:1 in both themes; the
+   old orange-600 on orange-50 was 3.4:1). */
+#calendarLoadError {
+    color: var(--ai-warning-text);
+    background: var(--ai-warning-bg);
+    border-inline-start: 2px solid var(--ai-warning-border);
+}

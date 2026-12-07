@@ -260,6 +260,54 @@ def name_attrs(english: str) -> Markup:
     return Markup(" ").join(parts)
 
 
+# og:locale values (Open Graph wants language_TERRITORY).
+OG_LOCALES = {"en": "en_US", "he": "he_IL", "es": "es_ES", "ru": "ru_RU", "fr": "fr_FR", "de": "de_DE", "ar": "ar_AR"}
+SITE_ORIGIN = "https://shelah.org"
+
+
+def request_lang() -> str:
+    """The language this request's server-rendered <head> and <html> are in:
+    a link's ``?lang=`` naming a switched-on language, else English (the
+    visitor's saved choice is browser-side and is applied by the head script)."""
+    from flask import has_request_context, request
+
+    if not has_request_context():
+        return CATALOGS.default
+    return CATALOGS.normalize(request.args.get("lang"))
+
+
+def html_lang_attrs() -> Markup:
+    """``lang="ar" dir="rtl"`` for the <html> tag of this request."""
+    code = request_lang()
+    return Markup('lang="{}" dir="{}"').format(code, CATALOGS.locales[code].dir)
+
+
+def meta_text(key: str, **values: Any) -> Markup:
+    """``key`` in the request's language, for <meta> contents."""
+    return escape(translate(request_lang(), key, **values))
+
+
+def locale_head(canonical_path: str | None = None) -> Markup:
+    """og:locale (+ alternates) and, for an indexable page, hreflang
+    alternates (``?lang=xx``) with an x-default; the canonical is untouched."""
+    from flask import has_request_context, request
+
+    current = request_lang()
+    rows = [Markup('<meta property="og:locale" content="{}">').format(OG_LOCALES.get(current, current))]
+    for code in CATALOGS.enabled:
+        if code != current:
+            rows.append(Markup('<meta property="og:locale:alternate" content="{}">').format(OG_LOCALES.get(code, code)))
+    path = canonical_path
+    if path is None and has_request_context():
+        path = request.path
+    if path:
+        for code in CATALOGS.enabled:
+            href = SITE_ORIGIN + path if code == CATALOGS.default else f"{SITE_ORIGIN}{path}?lang={code}"
+            rows.append(Markup('<link rel="alternate" hreflang="{}" href="{}">').format(code, href))
+        rows.append(Markup('<link rel="alternate" hreflang="x-default" href="{}">').format(SITE_ORIGIN + path))
+    return Markup("\n    ").join(rows)
+
+
 def register(app: Any) -> None:
     """Expose the template helpers on a Flask app's Jinja environment."""
 
@@ -274,6 +322,9 @@ def register(app: Any) -> None:
         aria_attrs=aria_attrs,
         placeholder_attrs=placeholder_attrs,
         name_attrs=name_attrs,
+        html_lang_attrs=html_lang_attrs,
+        meta_text=meta_text,
+        locale_head=locale_head,
         i18n_client_catalog=lambda with_strings=True: _CLIENT_CATALOG if with_strings else _LANGUAGE_LIST,
         i18n_head_languages=lambda: {code: CATALOGS.locales[code].dir for code in CATALOGS.enabled},
         locales=[CATALOGS.locales[code] for code in CATALOGS.enabled],

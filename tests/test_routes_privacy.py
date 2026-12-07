@@ -273,6 +273,15 @@ class TestDeleteAccount:
         )
         assert response.status_code == 400
 
+    def test_every_language_word_passes_the_confirmation_gate(self, test_client, authed, monkeypatch):
+        # Past the 400 gate: no Supabase client -> 503, so 400 means rejected.
+        monkeypatch.setattr(routes_privacy_module, "_get_supabase_client", lambda: None)
+        for word in ("DELETE", "מחק", "حذف", "УДАЛИТЬ", "ELIMINAR", "SUPPRIMER", "LÖSCHEN"):
+            response = test_client.post(
+                "/api/user/delete-account", headers=AUTH_HEADERS, json={"confirmation": word},
+            )
+            assert response.status_code != 400, word
+
     def test_authed_but_no_sub_claim_is_401(self, test_client, monkeypatch):
         monkeypatch.setattr(auth_module, "_verify_clerk_token", lambda token: {"sid": "sess"})
         response = test_client.post(

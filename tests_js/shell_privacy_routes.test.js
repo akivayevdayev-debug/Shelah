@@ -40,10 +40,10 @@ const statusText = (page) => page.$('#privacyDeleteStatus').textContent.trim();
 const statusKind = (page) => page.$('#privacyDeleteStatus').dataset.kind;
 const redirected = (page) => page.errors.some((error) => /navigation/i.test(error.message));
 
-test('deleting only starts once the reader has typed DELETE', async () => {
+test('deleting only starts once the reader has typed the confirmation word', async () => {
     const page = await openDeleteModal({ ok: true });
     try {
-        typeConfirmation(page, 'delete');
+        typeConfirmation(page, 'remove');
         await page.eval('handlePrivacyDeleteAccount()');
         assert.equal(page.calls.some((call) => call.url === DELETE_URL), false);
         assert.equal(page.$('#privacyDeleteStatus').classList.contains('hidden'), true);

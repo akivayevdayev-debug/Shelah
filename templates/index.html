@@ -1,7 +1,7 @@
 {% from "components/icons.html" import phosphor, phosphor_path %}
 {% from "components/language_menu.html" import language_menu with context %}
 <!DOCTYPE html>
-<html lang="en" data-theme="dark"{% if view_transitions %} data-view-transitions{% endif %}>
+<html {{ html_lang_attrs() }} data-theme="dark"{% if view_transitions %} data-view-transitions{% endif %}>
 
 <head>
     <meta charset="UTF-8">
@@ -21,6 +21,8 @@
     <meta name="twitter:description" content="{{ page_meta.og_description }}">
     <meta name="twitter:image" content="https://shelah.org/static/og-image.png?v=2">
     {% if page_meta.canonical %}<link rel="canonical" href="{{ page_meta.canonical }}">{% endif %}
+    {# Language alternates (?lang=xx) only for an indexable page; the canonical stays language-less. #}
+    {{ locale_head(page_meta.canonical.replace('https://shelah.org', '') if page_meta.canonical else '') }}
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -846,7 +848,7 @@
                             <summary class="text-slate-600 hover:text-[#004e5f] cursor-pointer font-medium text-sm" {{ name_attrs("Torah (5 Books)") }}>
                                 Torah (5 Books)</summary>
                             <ul class="ml-3 space-y-1 mt-1">
-                                <li><button id="parashaQuickLink" data-onclick="readText" data-onclick-arg="Genesis 1"
+                                <li><button id="parashaQuickLink" data-onclick="readText" data-onclick-arg="Genesis 1" data-fallback-name="Parashat HaShavua"
                                         class="menu-parasha-quick-link text-start text-[#1f3f63] hover:text-[#102b45] text-sm w-full py-0.5 font-serif">Parashat
                                         HaShavua</button></li>
                                 <li><button data-onclick="readText" data-onclick-arg="Genesis 1"
@@ -1265,7 +1267,7 @@
                     </p>
                     <button id="homeParashaQuickLink" type="button"
                         class="home-topic-title text-start font-serif text-3xl sm:text-4xl text-navy leading-tight sm:leading-10 hover:text-[#0f4d67] transition"
-                        data-onclick="readText" data-onclick-arg="Genesis 1">Parashat HaShavua</button>
+                        data-onclick="readText" data-onclick-arg="Genesis 1" data-fallback-name="Parashat HaShavua">Parashat HaShavua</button>
                     <p class="mt-3 text-sm text-slate-600 max-w-2xl"
                         {{ lang_attrs('home.start_from_todays_anchor_text_then') }}>
                         {{ _('home.start_from_todays_anchor_text_then') }}
@@ -1505,7 +1507,7 @@
                                     <span class="text-slate-500" {{ lang_attrs('home.today') }}>{{ _('home.today') }}</span>
                                     <button type="button" id="holidayName"
                                         class="home-stat-link text-slate-700 text-end max-w-[60%] font-bold"
-                                        data-onclick="openTodayInCalendar">Regular Day</button>
+                                        data-onclick="openTodayInCalendar" data-fallback-name="Regular Day">Regular Day</button>
                                 </div>
                                 <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
                                     <span class="text-slate-500" {{ lang_attrs('home.this_weeks_shabbat') }}>{{ _('home.this_weeks_shabbat') }}</span>
@@ -1750,7 +1752,7 @@
             <!-- Calendar Content -->
             <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#faf7f0]">
                 <div id="calendarLoadError"
-                    class="hidden mb-3 text-orange-600 text-xs font-bold bg-orange-50 border-l-2 border-orange-600 p-2">
+                    class="hidden mb-3 text-xs font-bold p-2">
                 </div>
                 <div id="calendar" class="min-h-[400px]"></div>
                 <!-- Selected-day agenda: the month grid's chips are too narrow on phones to

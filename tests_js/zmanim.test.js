@@ -193,7 +193,8 @@ test('formatZmanClockDisplay only localizes the AM/PM meridiem in Hebrew mode', 
     const hebrewDeps = makeDeps({ isHebrewMode: () => true });
 
     assert.equal(mod.namespace.formatZmanClockDisplay('7:05 PM', englishDeps), '7:05 PM');
-    assert.equal(mod.namespace.formatZmanClockDisplay('7:05 PM', hebrewDeps), '7:05 אחה"צ');
+    assert.equal(mod.namespace.formatZmanClockDisplay('7:05 PM', hebrewDeps), '19:05');
+    assert.equal(mod.namespace.formatZmanClockDisplay('5:38 AM', hebrewDeps), '05:38');
     assert.equal(mod.namespace.formatZmanClockDisplay('N/A', hebrewDeps), 'N/A');
     assert.equal(mod.namespace.formatZmanClockDisplay('', hebrewDeps), 'N/A');
 });
