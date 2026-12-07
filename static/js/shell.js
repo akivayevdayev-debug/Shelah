@@ -1409,10 +1409,21 @@ function hasParenthetical(text) {
             systemThemeMediaQuery.addEventListener?.('change', handleSystemThemeChange);
         }
 
-        const UI_TYPE_LABELS = {
-            en: { text: 'Text', verse: 'Verse', prayer: 'Prayer', community: 'Community', ask: 'Ask', history: 'History' },
-            he: { text: 'טקסט', verse: 'פסוק', prayer: 'תפילה', community: 'קהילה', ask: 'שאלה', history: 'היסטוריה' },
+        // The small type tag on a search suggestion or shelf row, in the
+        // language on screen (locales/<code>/shell.json type_*).
+        const UI_TYPE_KEYS = {
+            text: 'shell.type_text', verse: 'shell.type_verse', prayer: 'shell.type_prayer',
+            community: 'shell.type_community', ask: 'shell.type_ask', history: 'shell.type_history',
+            siddur: 'shell.siddur',
         };
+
+        function uiTypeLabel(type) {
+            return UI_TYPE_KEYS[type] ? t(UI_TYPE_KEYS[type]) : String(type || '');
+        }
+
+        function uiTypeLabels() {
+            return Object.fromEntries(Object.keys(UI_TYPE_KEYS).map((type) => [type, uiTypeLabel(type)]));
+        }
 
         const CATEGORY_HE_MAP = {
             'Tanakh': 'תנ״ך',
@@ -1723,19 +1734,39 @@ function hasParenthetical(text) {
             return tpl ? tpl.replaceAll('{count}', String(count)) : null;
         }
 
+        // A work's own spelling: the name itself, or the pieces of a
+        // "Mishnah Ketubot" / "Mishneh Torah, Torah Study" style title.
+        function ownBookName(book) {
+            const direct = ownName(book) || ownName(normalizeChapterGridBookName(book));
+            if (direct) return direct;
+            const comma = book.indexOf(', ');
+            if (comma > 0) {
+                const head = ownName(book.slice(0, comma));
+                const tail = ownBookName(book.slice(comma + 2));
+                return head && tail ? `${head}, ${tail}` : null;
+            }
+            const space = book.indexOf(' ');
+            if (space > 0 && /^(Mishnah|Tosefta)$/.test(book.slice(0, space))) {
+                const head = ownName(book.slice(0, space));
+                const tail = ownBookName(book.slice(space + 1));
+                return head && tail ? `${head} ${tail}` : null;
+            }
+            return null;
+        }
+
         // "Genesis 1:3" -> "Genèse 1:3": the book part of a reference in
         // the language on screen; the numbers stay as they are.
         function localizeReferenceOther(raw) {
             const direct = ownName(raw);
             if (direct) return direct;
-            for (const pattern of [TALMUD_REF_RE, CHAPTER_RANGE_REF_RE, CHAPTER_VERSE_REF_RE]) {
+            for (const pattern of [TALMUD_REF_RE, CHAPTER_RANGE_REF_RE, CHAPTER_VERSE_REF_RE, TRAILING_SECTION_RE]) {
                 const match = pattern.exec(raw);
                 if (!match) continue;
                 const book = match[1];
-                const own = ownName(book) || ownName(normalizeChapterGridBookName(book));
-                return own ? `${own}${raw.slice(book.length)}` : raw;
+                const own = ownBookName(book);
+                if (own) return `${own}${raw.slice(book.length)}`;
             }
-            return raw;
+            return ownBookName(raw) || raw;
         }
 
         function getHebrewStaticLabel(text) {
@@ -2055,6 +2086,11 @@ function hasParenthetical(text) {
                 if (kind === 'prayer') return getPrayerDisplayName(fallback);
                 if (kind === 'community') return getCommunityDisplayName(fallback);
                 if (kind === 'text') return localizeCommentaryReferenceLabel(fallback);
+                if (kind === 'siddur') {
+                    return fallback.split(' · ')
+                        .map((part) => (part === 'Siddur' ? t('shell.siddur') : localizeReferenceOther(part)))
+                        .join(' · ');
+                }
                 return ownNameOr(fallback);
             }
 
@@ -3183,6 +3219,13 @@ function hasParenthetical(text) {
         }
 
         // ─── CLIENT-SIDE CACHE FOR PRAYERS & COMMUNITIES ─────────────────────
+        // The last list drawn, so a language switch can redraw its dates.
+        let askHistoryItems = null;
+
+        // The last /api/daily-study answer, so a language switch redraws the
+        // rows (labels and titles) without asking again.
+        let dailyStudyData = null;
+
         const textsCache = {
             prayers: {},
             communities: {},
@@ -3480,6 +3523,7 @@ function hasParenthetical(text) {
             const section = document.getElementById('askHistorySection');
             const list = document.getElementById('askHistoryList');
             if (!section || !list) return;
+            askHistoryItems = items;
 
             if (!items.length) {
                 section.classList.add('hidden');
@@ -3490,7 +3534,7 @@ function hasParenthetical(text) {
             list.innerHTML = items.map((item) => {
                 const q = escapeHtml(String(item.question || '').trim().slice(0, 80));
                 const date = item.created_at
-                    ? new Date(item.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+                    ? new Date(item.created_at).toLocaleDateString(getCurrentLanguage() === 'en' ? undefined : getCurrentLanguage(), { month: 'short', day: 'numeric' })
                     : '';
                 const id = escapeHtml(String(item.id || ''));
                 return `
@@ -4989,7 +5033,7 @@ function hasParenthetical(text) {
                 return;
             }
 
-            const typeLabels = UI_TYPE_LABELS[getCurrentLanguage()] || UI_TYPE_LABELS.en;
+            const typeLabels = uiTypeLabels();
             const items = appState.suggestionItems;
             const options = items.map((item, index) => suggestionOptionHtml(item, index, typeLabels));
             const firstVerse = items.findIndex((item) => item.type === 'verse');
@@ -5448,7 +5492,7 @@ function hasParenthetical(text) {
                         data-shelf-bucket="${escapeHtml(bucket)}"
                         data-label="${escapeHtml(item.label || item.value)}">
                         <span class="text-xs ${isActive ? 'text-[#4f4130] font-semibold' : 'text-slate-700'} block truncate">${escapeHtml(displayLabel)}</span>
-                        <span class="text-[10px] uppercase tracking-widest ${isActive ? 'text-[#6f5e46]' : 'text-slate-400'}">${escapeHtml((UI_TYPE_LABELS[getCurrentLanguage()] || UI_TYPE_LABELS.en)[item.type] || item.type)}</span>
+                        <span class="text-[10px] uppercase tracking-widest ${isActive ? 'text-[#6f5e46]' : 'text-slate-400'}">${escapeHtml(uiTypeLabel(item.type))}</span>
                     </button>
                 `;
             }).join('');
@@ -11524,47 +11568,73 @@ function hasParenthetical(text) {
         }
 
         // ─── POPULAR TEXTS PANEL ─────────────────────────────────────────────
+        // A parasha's name in the language on screen: its own spelling when it
+        // isn't English or Hebrew ("Vayakhel-Pekudei" is two names, one dash).
+        function parashaOwnName(enTitle) {
+            const name = String(enTitle || '').trim();
+            const own = ownName(name);
+            if (own || !name.includes('-')) return own || name;
+            const parts = name.split('-').map((part) => ownName(part.trim()));
+            return parts.every(Boolean) ? parts.join('-') : name;
+        }
+
+        // Fills the two parasha quick links (and the Shabbat widget's link
+        // target) from one resolved payload; run again on a language switch.
+        function applyParashaLink(payload) {
+            if (!payload) return;
+            const quickLink = document.getElementById('parashaQuickLink');
+            const homeQuickLink = document.getElementById('homeParashaQuickLink');
+            const shabbatWeekLink = document.getElementById('shabbatWeekName');
+
+            const ref = payload.ref || 'Genesis 1';
+            const enTitle = (payload.enTitle || 'Parashat HaShavua').trim();
+            const heTitle = (payload.heTitle || '').trim();
+            const other = otherLanguage();
+            const shownName = other ? parashaOwnName(enTitle) : enTitle;
+            const titleEn = payload.titleEn || (heTitle ? `${enTitle} · ${heTitle}` : enTitle);
+            const titleHe = payload.titleHe || heTitle || enTitle;
+            const titleOther = heTitle ? `${shownName} · ${heTitle}` : shownName;
+            let openTip;
+            if (isHebrewMode()) openTip = `פתח ${heTitle || enTitle}`;
+            else if (other) openTip = t('shell.open_named', { name: heTitle ? `${shownName} (${heTitle})` : shownName });
+            else openTip = heTitle ? `Open ${enTitle} (${heTitle})` : `Open ${enTitle}`;
+
+            const applyToElement = (linkEl) => {
+                if (!linkEl) return;
+                linkEl.dataset.en = titleEn;
+                linkEl.dataset.he = titleHe;
+                let shown = titleEn;
+                if (other) {
+                    linkEl.dataset[other] = titleOther;
+                    shown = titleOther;
+                } else if (isHebrewMode()) {
+                    shown = titleHe;
+                }
+                linkEl.textContent = shown;
+                linkEl.title = openTip;
+                linkEl.dataset.onclickArg = ref;
+            };
+
+            applyToElement(quickLink);
+            applyToElement(homeQuickLink);
+
+            // "This Week's Shabbat" (Holiday Season widget) keeps its own
+            // text -- zmanim.js's renderShabbatWeekName() already names it
+            // from a different, already-loaded source, and overwriting it
+            // here would race that render -- but it reuses this same
+            // resolved ref so the value opens the parasha text, exactly
+            // like the two quick links above.
+            if (shabbatWeekLink) {
+                shabbatWeekLink.title = openTip;
+                shabbatWeekLink.dataset.onclickArg = ref;
+            }
+        }
+
         async function loadParashaQuickLink(attempt = 0) {
             const quickLink = document.getElementById('parashaQuickLink');
             const homeQuickLink = document.getElementById('homeParashaQuickLink');
             const shabbatWeekLink = document.getElementById('shabbatWeekName');
             if (!quickLink && !homeQuickLink && !shabbatWeekLink) return;
-
-            const applyParashaLink = (payload) => {
-                if (!payload) return;
-
-                const ref = payload.ref || 'Genesis 1';
-                const enTitle = (payload.enTitle || 'Parashat HaShavua').trim();
-                const heTitle = (payload.heTitle || '').trim();
-                const titleEn = payload.titleEn || (heTitle ? `${enTitle} · ${heTitle}` : enTitle);
-                const titleHe = payload.titleHe || heTitle || enTitle;
-                let openTip;
-                if (isHebrewMode()) openTip = `פתח ${heTitle || enTitle}`;
-                else openTip = heTitle ? `Open ${enTitle} (${heTitle})` : `Open ${enTitle}`;
-
-                const applyToElement = (linkEl) => {
-                    if (!linkEl) return;
-                    linkEl.dataset.en = titleEn;
-                    linkEl.dataset.he = titleHe;
-                    linkEl.textContent = isHebrewMode() ? titleHe : titleEn;
-                    linkEl.title = openTip;
-                    linkEl.dataset.onclickArg = ref;
-                };
-
-                applyToElement(quickLink);
-                applyToElement(homeQuickLink);
-
-                // "This Week's Shabbat" (Holiday Season widget) keeps its own
-                // text -- zmanim.js's renderShabbatWeekName() already names it
-                // from a different, already-loaded source, and overwriting it
-                // here would race that render -- but it reuses this same
-                // resolved ref so the value opens the parasha text, exactly
-                // like the two quick links above.
-                if (shabbatWeekLink) {
-                    shabbatWeekLink.title = openTip;
-                    shabbatWeekLink.dataset.onclickArg = ref;
-                }
-            };
 
             const cachedParasha = freshWeeklyParasha();
             if (cachedParasha) {
@@ -11597,6 +11667,42 @@ function hasParenthetical(text) {
             list.innerHTML = `<p class="text-sm text-slate-500 italic" data-en="No active schedule fetched." data-he="לא נמצאה תוכנית לימוד יומית פעילה.">${escapeHtml(t('shell.no_active_schedule_fetched'))}</p>`;
         }
 
+        const DAILY_STUDY_ENTRIES = [
+            { key: 'daf_yomi', labelEn: 'Daf Yomi', labelHe: 'דף יומי' },
+            { key: 'mishnah_yomi', labelEn: 'Mishnah Yomi', labelHe: 'משנה יומית' },
+            { key: 'rambam', labelEn: 'Daily Rambam', labelHe: 'רמב״ם יומי' },
+        ];
+
+        function renderDailyStudyRows(list, daily) {
+            const rowsHtml = DAILY_STUDY_ENTRIES.map(({ key, labelEn, labelHe }) => {
+                const item = daily?.[key];
+                if (!item?.title) return '';
+                const ref = escapeHtml(item.ref || '');
+                const titleEn = escapeHtml(item.title || '');
+                const titleHe = escapeHtml(item.title_he || item.title || '');
+                const label = isHebrewMode() ? labelHe : ownNameOr(labelEn);
+                const title = isHebrewMode() ? (item.title_he || item.title) : localizeReferenceLabel(item.title);
+                // The language on screen's own spelling, when it isn't
+                // English or Hebrew, so a later language swap keeps it.
+                const other = otherLanguage();
+                const ownLabelAttr = other ? ` data-${other}="${escapeHtml(label)}"` : '';
+                const ownTitleAttr = other ? ` data-${other}="${escapeHtml(title)}"` : '';
+                return `
+                    <div class="home-daily-entry">
+                        <span class="home-daily-label" data-en="${escapeHtml(labelEn)}" data-he="${escapeHtml(labelHe)}"${ownLabelAttr}>${escapeHtml(label)}</span>
+                        <button type="button" data-daily-ref="${ref}" data-en="${titleEn}" data-he="${titleHe}"${ownTitleAttr}
+                            class="daily-study-link home-daily-link">${escapeHtml(title)}</button>
+                    </div>`;
+            }).filter(Boolean).join('');
+
+            if (!rowsHtml) {
+                renderDailyStudyFallback(list);
+            } else {
+                list.innerHTML = rowsHtml;
+                bindDailyStudyLinks();
+            }
+        }
+
         // Fetches /api/daily-study client-side and fills in the skeleton left by
         // index.html's dailyStudyList (moved off the homepage's server render path —
         // see app.py's index() for why: it was a synchronous, unbounded-latency
@@ -11606,12 +11712,6 @@ function hasParenthetical(text) {
             if (!list) return;
 
             const dateEl = document.getElementById('hebrewDateDisplay');
-            const ENTRIES = [
-                { key: 'daf_yomi', labelEn: 'Daf Yomi', labelHe: 'דף יומי' },
-                { key: 'mishnah_yomi', labelEn: 'Mishnah Yomi', labelHe: 'משנה יומית' },
-                { key: 'rambam', labelEn: 'Daily Rambam', labelHe: 'רמב״ם יומי' },
-            ];
-
             try {
                 const r = await regionFetch('/api/daily-study', { credentials: 'same-origin' });
                 if (!r.ok) throw new Error('daily-study unavailable');
@@ -11631,33 +11731,8 @@ function hasParenthetical(text) {
                     syncHebrewDateMobilePosition();
                 }
 
-                const rowsHtml = ENTRIES.map(({ key, labelEn, labelHe }) => {
-                    const item = daily?.[key];
-                    if (!item?.title) return '';
-                    const ref = escapeHtml(item.ref || '');
-                    const titleEn = escapeHtml(item.title || '');
-                    const titleHe = escapeHtml(item.title_he || item.title || '');
-                    const label = isHebrewMode() ? labelHe : ownNameOr(labelEn);
-                    const title = isHebrewMode() ? (item.title_he || item.title) : localizeReferenceLabel(item.title);
-                    // The language on screen's own spelling, when it isn't
-                    // English or Hebrew, so a later language swap keeps it.
-                    const other = otherLanguage();
-                    const ownLabelAttr = other ? ` data-${other}="${escapeHtml(label)}"` : '';
-                    const ownTitleAttr = other ? ` data-${other}="${escapeHtml(title)}"` : '';
-                    return `
-                        <div class="home-daily-entry">
-                            <span class="home-daily-label" data-en="${escapeHtml(labelEn)}" data-he="${escapeHtml(labelHe)}"${ownLabelAttr}>${escapeHtml(label)}</span>
-                            <button type="button" data-daily-ref="${ref}" data-en="${titleEn}" data-he="${titleHe}"${ownTitleAttr}
-                                class="daily-study-link home-daily-link">${escapeHtml(title)}</button>
-                        </div>`;
-                }).filter(Boolean).join('');
-
-                if (!rowsHtml) {
-                    renderDailyStudyFallback(list);
-                } else {
-                    list.innerHTML = rowsHtml;
-                    bindDailyStudyLinks();
-                }
+                dailyStudyData = daily;
+                renderDailyStudyRows(list, daily);
             } catch {
                 failListRegions([list],
                     t('shell.couldnt_load_todays_study_check_your'),
@@ -11698,12 +11773,15 @@ function hasParenthetical(text) {
                     texts.forEach(t => {
                         const encodedRef = encodeURIComponent(String(t.ref || ''));
                         const hebrewHeading = String(t.he || getHebrewStaticLabel(t.title) || t.title || '').trim();
-                        const title = isHebrewMode()
-                            ? localizeLooseHebrewPhrase(getHebrewStaticLabel(t.title) || t.he || t.title)
-                            : t.title;
-                        const description = isHebrewMode()
-                            ? localizeLooseHebrewPhrase(getHebrewStaticLabel(t.description) || t.description)
-                            : t.description;
+                        let title = t.title;
+                        let description = t.description;
+                        if (isHebrewMode()) {
+                            title = localizeLooseHebrewPhrase(getHebrewStaticLabel(t.title) || t.he || t.title);
+                            description = localizeLooseHebrewPhrase(getHebrewStaticLabel(t.description) || t.description);
+                        } else if (otherLanguage()) {
+                            title = localizeReferenceOther(String(t.title || ''));
+                            description = ownNameOr(t.description);
+                        }
                         html += `
                         <button data-onclick="readText" data-onclick-arg="${encodedRef}" data-onclick-encoding="uri"
                             dir="${isHebrewMode() ? 'rtl' : 'ltr'}"
@@ -11892,6 +11970,10 @@ function hasParenthetical(text) {
             requestAnimationFrame(syncHebrewDateMobilePosition);
 
             renderPersonalShelf();
+            applyParashaLink(freshWeeklyParasha());
+            const dailyList = document.getElementById('dailyStudyList');
+            if (dailyList && dailyStudyData) renderDailyStudyRows(dailyList, dailyStudyData);
+            if (askHistoryItems?.length) renderAskHistory(askHistoryItems);
             updateBookmarkButton();
             applySidebarVisibility();
             refreshCalendarLanguage();

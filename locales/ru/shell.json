@@ -180,5 +180,12 @@
   "calendar_previous_month": "Предыдущий месяц",
   "calendar_next_month": "Следующий месяц",
   "calendar_go_to_today": "Перейти к сегодняшнему дню",
-  "search_by_city": "Искать по городу"
+  "search_by_city": "Искать по городу",
+  "type_text": "Текст",
+  "type_verse": "Стих",
+  "type_prayer": "Молитва",
+  "type_community": "Община",
+  "type_ask": "Вопрос",
+  "type_history": "История",
+  "open_named": "Открыть {name}"
 }

@@ -180,5 +180,12 @@
   "calendar_previous_month": "Vorheriger Monat",
   "calendar_next_month": "Nächster Monat",
   "calendar_go_to_today": "Zu heute springen",
-  "search_by_city": "Nach Stadt suchen"
+  "search_by_city": "Nach Stadt suchen",
+  "type_text": "Text",
+  "type_verse": "Vers",
+  "type_prayer": "Gebet",
+  "type_community": "Gemeinde",
+  "type_ask": "Frage",
+  "type_history": "Verlauf",
+  "open_named": "{name} öffnen"
 }

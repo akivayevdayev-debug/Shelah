@@ -691,3 +691,47 @@ test('the countdown redraws only when its text changes, and ticks slowly while t
     mod.namespace.startCountdown(makeDeps());
     assert.equal(timer.setTimeout.calls.at(-1).delay, 1000);
 });
+
+test('formatZmanClockDisplay follows the page language: Arabic marks, 24-hour for ru/fr/de/es', async () => {
+    const document = createFakeDocument();
+    document.documentElement = { lang: 'ar' };
+    const { mod } = await loadZmanim({ document });
+    const deps = makeDeps({ isHebrewMode: () => false });
+    const fmt = (v) => mod.namespace.formatZmanClockDisplay(v, deps);
+
+    assert.equal(fmt('11:03 PM'), '11:03 م');
+    assert.equal(fmt('5:37 AM'), '5:37 ص');
+    for (const lang of ['ru', 'fr', 'de', 'es']) {
+        document.documentElement.lang = lang;
+        assert.equal(fmt('11:03 PM'), '23:03', lang);
+        assert.equal(fmt('12:05 AM'), '00:05', lang);
+        assert.equal(fmt('12:30 PM'), '12:30', lang);
+        assert.equal(fmt('5:37 AM'), '05:37', lang);
+    }
+    document.documentElement.lang = 'en';
+    assert.equal(fmt('11:03 PM'), '11:03 PM');
+    assert.equal(fmt('N/A'), 'N/A');
+});
+
+test('formatCountdownDuration uses the language\'s own units, not English h/m/s', async () => {
+    const document = createFakeDocument();
+    document.documentElement = { lang: 'ru' };
+    const { mod } = await loadZmanim({ document });
+    const deps = makeDeps({ isHebrewMode: () => false });
+    for (const lang of ['ru', 'ar', 'fr', 'de', 'es']) {
+        document.documentElement.lang = lang;
+        const text = mod.namespace.formatCountdownDuration(9540 * 1000, deps);
+        assert.match(text, /2.*39/, lang);
+        // French, German and Spanish also write "h"; Russian and Arabic must not.
+        if (['ru', 'ar'].includes(lang)) assert.doesNotMatch(text, /\d\s*[hms]\b/, lang);
+    }
+});
+
+test('localizedHolidayName maps pyluach spellings to the catalog keys', async () => {
+    const { mod } = await loadZmanim();
+    const deps = makeDeps({ translateHolidayName: (name) => `T(${name})` });
+    assert.equal(mod.namespace.localizedHolidayName('Chanuka', deps), 'T(Chanukah)');
+    assert.equal(mod.namespace.localizedHolidayName('Succos', deps), 'T(Sukkot)');
+    assert.equal(mod.namespace.localizedHolidayName('Purim', deps), 'T(Purim)');
+    assert.equal(mod.namespace.localizedHolidayName('', deps), 'T(Regular Day)');
+});

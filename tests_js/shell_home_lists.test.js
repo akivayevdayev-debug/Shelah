@@ -583,3 +583,111 @@ test('without the date, the brand or the settings button there is nothing to pos
         page.close();
     }
 });
+
+// --- the home regions in a language other than English or Hebrew ----------------
+
+const NAMES = require('../locales/ar/names.json');
+
+/** The home page in Arabic: names loaded, then a language switch redraws every region. */
+async function openArabicHome(routes = {}) {
+    const page = await openHomePage({ routes: { '/api/i18n/names': { names: NAMES }, ...routes } });
+    await page.eval(`window.ShelahI18n.loadNames('ar')`);
+    page.eval(`toggleLanguage('ar', { auto: true })`);
+    await page.settle(2);
+    return page;
+}
+
+test('popular texts show title and description in the language on screen', async () => {
+    const page = await openArabicHome({
+        '/api/library/popular': {
+            Halakhah: [{ ref: 'Kitzur Shulchan Arukh 1', title: 'Kitzur Shulchan Arukh 1', he: 'x', description: 'Abridged code of Jewish law' }],
+            Talmud: [{ ref: 'Berakhot 2a', title: 'Berakhot 2a', he: 'ברכות', description: 'First page of Talmud Bavli' }],
+            Tanakh: [{ ref: 'Genesis 1', title: 'Genesis (Bereishit)', description: 'The beginning of creation' }],
+        },
+    });
+    try {
+        const grid = text(page.$('#popularTextsGrid'));
+        for (const english of ['Kitzur', 'Berakhot', 'Genesis', 'Abridged', 'beginning']) {
+            assert.ok(!grid.includes(english), `${english} translated: ${grid}`);
+        }
+        assert.ok(grid.includes(`${NAMES['Kitzur Shulchan Arukh']} 1`));
+        assert.ok(grid.includes(`${NAMES.Berakhot} 2a`));
+        assert.ok(grid.includes(NAMES['Genesis (Bereishit)']));
+        assert.ok(grid.includes(NAMES['The beginning of creation']));
+    } finally {
+        page.close();
+    }
+});
+
+test('daily study rows follow the language on screen, including a Mishneh Torah section and its chapters', async () => {
+    const page = await openArabicHome({
+        '/api/daily-study': {
+            daf_yomi: { title: 'Arakhin 19', ref: 'Arakhin 19' },
+            mishnah_yomi: { title: 'Mishnah Negaim 6:3-4', ref: 'Mishnah Negaim 6:3-4' },
+            rambam: { title: 'Plaintiff and Defendant 10-12', ref: 'Mishneh Torah, Plaintiff and Defendant 10-12' },
+        },
+    });
+    try {
+        const rows = text(page.$('#dailyStudyList'));
+        assert.ok(rows.includes(NAMES['Daily Rambam']));
+        assert.ok(rows.includes(`${NAMES['Plaintiff and Defendant']} 10-12`), rows);
+        assert.ok(rows.includes(`${NAMES.Arakhin} 19`), rows);
+        assert.ok(!/[A-Za-z]{3}/.test(rows.replace(/Negaim/, '')), `no English left: ${rows}`);
+
+        page.eval(`toggleLanguage('en', { auto: true })`);
+        await page.settle(2);
+        assert.ok(text(page.$('#dailyStudyList')).includes('Plaintiff and Defendant 10-12'), 'back in English');
+    } finally {
+        page.close();
+    }
+});
+
+test('the parasha links use the portion\'s own name in the language on screen', async () => {
+    const page = await openArabicHome({ '/api/parasha': { title: 'Vayeshev', heTitle: 'וישב', ref: 'Genesis 37:1' } });
+    try {
+        for (const id of ['parashaQuickLink', 'homeParashaQuickLink']) {
+            assert.equal(page.$(`#${id}`).textContent, `${NAMES.Vayeshev} · וישב`, id);
+        }
+        assert.equal(page.$('#homeParashaQuickLink').title, `افتح ${NAMES.Vayeshev} (וישב)`);
+        page.eval(`toggleLanguage('en', { auto: true })`);
+        await page.settle(2);
+        assert.equal(page.$('#homeParashaQuickLink').textContent, 'Vayeshev · וישב');
+    } finally {
+        page.close();
+    }
+});
+
+test('recent items show translated titles and type tags, and dates use the page language', async () => {
+    const page = await openArabicHome();
+    try {
+        const shelf = {
+            recent: [
+                { type: 'text', value: 'Mishnah Ketubot 6', label: 'Mishnah Ketubot 6' },
+                { type: 'text', value: 'Obadiah 1:1-21', label: 'Obadiah 1:1-21' },
+                { type: 'siddur', value: 'Sephardi (Edot HaMizrach)', label: 'Siddur · Sephardi (Edot HaMizrach)' },
+            ],
+            bookmarks: [],
+        };
+        page.window.localStorage.setItem("Sh'elahShelf", JSON.stringify(shelf));
+        page.eval('renderPersonalShelf()');
+        const shelfText = text(page.$('#personalShelf'));
+        assert.ok(shelfText.includes(`${NAMES.Mishnah} ${NAMES.Ketubot} 6`), shelfText);
+        assert.ok(shelfText.includes(`${NAMES.Obadiah} 1:1-21`), shelfText);
+        assert.ok(shelfText.includes(`${page.eval(`t('shell.siddur')`)} · ${NAMES['Sephardi (Edot HaMizrach)']}`), shelfText);
+        assert.ok(shelfText.includes(page.eval(`t('shell.type_text')`)));
+        assert.ok(!/\b(TEXT|SIDDUR)\b/i.test(shelfText), shelfText);
+    } finally {
+        page.close();
+    }
+});
+
+test('a reference with a verse range and a "Mishneh Torah, Section" title are translated', async () => {
+    const page = await openArabicHome();
+    try {
+        assert.equal(page.eval(`localizeReferenceOther('Mishneh Torah, Torah Study 1')`), `${NAMES['Mishneh Torah']}, ${NAMES['Torah Study']} 1`);
+        assert.equal(page.eval(`localizeReferenceOther('Unknown Work 3')`), 'Unknown Work 3');
+        assert.equal(page.eval(`parashaOwnName('Vayakhel-Pekudei')`), `${NAMES.Vayakhel}-${NAMES.Pekudei}`);
+    } finally {
+        page.close();
+    }
+});

@@ -180,5 +180,12 @@
   "calendar_previous_month": "الشهر السابق",
   "calendar_next_month": "الشهر التالي",
   "calendar_go_to_today": "الانتقال إلى اليوم",
-  "search_by_city": "البحث بالمدينة"
+  "search_by_city": "البحث بالمدينة",
+  "type_text": "نص",
+  "type_verse": "آية",
+  "type_prayer": "صلاة",
+  "type_community": "طائفة",
+  "type_ask": "سؤال",
+  "type_history": "السجل",
+  "open_named": "افتح {name}"
 }

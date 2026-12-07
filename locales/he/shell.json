@@ -180,5 +180,12 @@
   "calendar_previous_month": "החודש הקודם",
   "calendar_next_month": "החודש הבא",
   "calendar_go_to_today": "עבור להיום",
-  "search_by_city": "חפש לפי עיר"
+  "search_by_city": "חפש לפי עיר",
+  "type_text": "טקסט",
+  "type_verse": "פסוק",
+  "type_prayer": "תפילה",
+  "type_community": "קהילה",
+  "type_ask": "שאלה",
+  "type_history": "היסטוריה",
+  "open_named": "פתח {name}"
 }

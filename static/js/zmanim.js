@@ -327,6 +327,30 @@ export function getZmanimLocation() {
     };
 }
 
+// The language on screen ('en' when the page does not say).
+function pageLanguage() {
+    const raw = String((typeof document === 'undefined' ? '' : document.documentElement?.lang) || 'en').toLowerCase();
+    return raw.split('-')[0] || 'en';
+}
+
+const COUNTDOWN_UNIT_NAMES = { h: 'hour', m: 'minute', s: 'second' };
+
+// "2h" in English, "2 ч" in Russian, "2 س" in Arabic: the language's own
+// narrow unit. Falls back to the English letter if Intl lacks the locale.
+function countdownUnit(lang, value, unit) {
+    if (lang === 'en') return `${value}${unit}`;
+    try {
+        return new Intl.NumberFormat(lang, {
+            style: 'unit',
+            unit: COUNTDOWN_UNIT_NAMES[unit],
+            unitDisplay: 'narrow',
+            numberingSystem: 'latn',
+        }).format(value);
+    } catch {
+        return `${value}${unit}`;
+    }
+}
+
 export function formatCountdownDuration(msRemaining, deps) {
     const totalSeconds = Math.max(0, Math.floor(msRemaining / 1000));
     const hours = Math.floor(totalSeconds / 3600);
@@ -339,25 +363,43 @@ export function formatCountdownDuration(msRemaining, deps) {
         return `${seconds} ש׳`;
     }
 
-    if (hours > 0) return `${hours}h ${minutes}m`;
-    if (minutes > 0) return `${minutes}m ${seconds}s`;
-    return `${seconds}s`;
+    const lang = pageLanguage();
+    const unit = (value, name) => countdownUnit(lang, value, name);
+    if (hours > 0) return `${unit(hours, 'h')} ${unit(minutes, 'm')}`;
+    if (minutes > 0) return `${unit(minutes, 'm')} ${unit(seconds, 's')}`;
+    return unit(seconds, 's');
 }
 
+// Meridiem marks for the languages that keep a 12-hour clock in print.
+// Russian, French, German and Spanish write 24-hour times.
+const MERIDIEM_BY_LANG = { ar: { AM: 'ص', PM: 'م' } };
+const CLOCK_24H_LANGS = new Set(['ru', 'fr', 'de', 'es']);
+
+// "7:05 PM" (the API's text) in the page's language: Hebrew keeps its
+// "אחה"צ", Arabic gets ص/م, the 24-hour languages get "19:05".
 export function formatZmanClockDisplay(value, deps) {
     const raw = String(value || '').trim();
     if (!raw) return 'N/A';
-    if (!deps.isHebrewMode()) return raw;
     if (raw === 'N/A' || raw === '--:--') return raw;
 
-    const match = /^(\d{1,2}:\d{2})(?:\s*([AP]M))?$/i.exec(raw);
+    const match = /^(\d{1,2}):(\d{2})(?:\s*([AP]M))?$/i.exec(raw);
     if (!match) return raw;
-    const timePart = match[1];
-    const suffix = String(match[2] || '').toUpperCase();
-    if (!suffix) return timePart;
+    const suffix = String(match[3] || '').toUpperCase();
 
-    const localizedMeridiem = suffix === 'AM' ? 'לפנה"צ' : 'אחה"צ';
-    return `${timePart} ${localizedMeridiem}`;
+    if (deps.isHebrewMode()) {
+        if (!suffix) return `${match[1]}:${match[2]}`;
+        return `${match[1]}:${match[2]} ${suffix === 'AM' ? 'לפנה"צ' : 'אחה"צ'}`;
+    }
+
+    const lang = pageLanguage();
+    if (!suffix || lang === 'en') return raw;
+    if (CLOCK_24H_LANGS.has(lang)) {
+        let hour = Number.parseInt(match[1], 10) % 12;
+        if (suffix === 'PM') hour += 12;
+        return `${String(hour).padStart(2, '0')}:${match[2]}`;
+    }
+    const mark = MERIDIEM_BY_LANG[lang]?.[suffix];
+    return mark ? `${match[1]}:${match[2]} ${mark}` : raw;
 }
 
 // A hidden tab shows nobody the seconds: it ticks rarely, and the tab coming
@@ -410,7 +452,10 @@ function renderCountdownBadge(badge, nextZman, row, now, deps) {
     const rowLabel = row?.querySelector('span')?.textContent?.trim();
     const label = rowLabel || nextZman.name;
     const remaining = Math.max(0, nextZman.t.getTime() - now.getTime());
-    const countdownLabel = formatCountdownDuration(remaining, deps);
+    const lang = pageLanguage();
+    const rawCountdown = formatCountdownDuration(remaining, deps);
+    // Isolated, so the units and digits keep their order inside an RTL sentence.
+    const countdownLabel = lang === 'en' || lang === 'he' ? rawCountdown : `\u2068${rawCountdown}\u2069`;
     const html = `<span class="text-[1.03rem] leading-snug font-semibold text-[#31597d]">${deps.escapeHtml(label)} <span class="font-medium text-[#4f7596]">${deps.escapeHtml(deps.t('zmanim.in_countdown', { countdown: countdownLabel }))}</span></span>`;
     if (html !== countdownBadgeHtml || !badge.innerHTML || badge.classList.contains('hidden')) {
         badge.innerHTML = html;
@@ -471,11 +516,21 @@ export function installCountdownVisibility(deps, doc = document) {
     });
 }
 
+// A time is digits plus a mark: in right-to-left text the bidi algorithm
+// could swap them ("PM 11:03"), so each cell is its own isolated run, laid
+// out right-to-left in Arabic and left-to-right elsewhere.
+function isolateTimeCell(el) {
+    if (pageLanguage() === 'ar') el.setAttribute('dir', 'rtl');
+    else el.removeAttribute('dir');
+    el.style.unicodeBidi = 'isolate';
+}
+
 function renderZmanClockFields(z, deps) {
     Object.entries(ZMAN_FIELD_MAP).forEach(([elementId, zmanKey]) => {
         const targetEl = document.getElementById(elementId);
         if (!targetEl) return;
         targetEl.innerText = formatZmanClockDisplay(z[zmanKey] || 'N/A', deps);
+        isolateTimeCell(targetEl);
     });
 }
 
@@ -524,10 +579,33 @@ function setHebrewRtlStyle(el, enabled) {
     }
 }
 
+// pyluach's holiday spellings -> the spellings the names catalog and the
+// Hebrew map are keyed by ("Chanuka" is pyluach's, "Chanukah" the catalog's).
+const HOLIDAY_NAME_ALIASES = {
+    'Chanuka': 'Chanukah',
+    'Succos': 'Sukkot',
+    'Shavuos': 'Shavuot',
+    'Shmini Atzeres': 'Shemini Atzeret',
+    'Simchas Torah': 'Simchat Torah',
+    "Tu B'shvat": 'Tu BiShvat',
+    "Lag Ba'omer": 'Lag BaOmer',
+    "Tu B'av": "Tu B'Av",
+    'Tzom Gedalia': 'Tzom Gedaliah',
+    'Taanis Esther': 'Fast of Esther',
+    '10 of Teves': 'Tenth of Tevet',
+    '17 of Tamuz': 'Seventeenth of Tammuz',
+    '9 of Av': 'Tisha BAv',
+};
+
+export function localizedHolidayName(holiday, deps) {
+    const english = String(holiday || 'Regular Day');
+    return deps.translateHolidayName(HOLIDAY_NAME_ALIASES[english] || english);
+}
+
 function renderHolidayName(meta, deps) {
     const holidayName = document.getElementById('holidayName');
     if (!holidayName) return;
-    const text = deps.translateHolidayName(meta.holiday || 'Regular Day');
+    const text = localizedHolidayName(meta.holiday, deps);
     holidayName.innerText = text;
     holidayName.title = deps.t('zmanim.open_today_in_the_calendar');
     setHebrewRtlStyle(holidayName, deps.isHebrewMode() && text !== 'Regular Day');
