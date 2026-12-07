@@ -16,6 +16,8 @@
 <script src="{{ asset_url('js/clerk-appearance.js') }}"></script>
 {# The switched-on languages (no interface text: these pages' scripts only
    switch the language), read by static/js/i18n.js before topbar_shared.js. #}
+{# Labels the in-page contents list copies (buildLegalToc), per language. #}
+<span id="legalTocLabel" hidden {{ lang_attrs('legal_topbar.contents') }} {{ aria_attrs('legal_topbar.table_of_contents') }}>{{ _('legal_topbar.contents') }}</span>
 <script type="application/json" id="i18n-catalog">{{ i18n_client_catalog(with_strings=False)|tojson }}</script>
 <script>{{ inline_asset('js/i18n.js') }}</script>
 <script src="{{ asset_url('js/topbar_shared.js') }}"></script>
@@ -425,9 +427,25 @@
         toggle.type = 'button';
         toggle.className = 'legal-toc-toggle';
         toggle.setAttribute('aria-expanded', 'true');
-        toggle.setAttribute('data-en', 'Contents');
-        toggle.setAttribute('data-he', 'תוכן עניינים');
-        toggle.textContent = getCurrentLanguage() === 'he' ? 'תוכן עניינים' : 'Contents';
+        // The labels come from the page (#legalTocLabel, one attribute per
+        // language), so the switch in topbar_shared.js keeps them current.
+        const labels = document.getElementById('legalTocLabel');
+        let toggleText = 'Contents';
+        if (labels) {
+            const chain = window.ShelahI18n?.chain ? window.ShelahI18n.chain(getCurrentLanguage()) : [getCurrentLanguage(), 'en'];
+            Array.from(labels.attributes).forEach((attr) => {
+                if (/^data-[a-z]{2,3}$/.test(attr.name)) toggle.setAttribute(attr.name, attr.value);
+            });
+            const code = chain.find((c) => labels.dataset[c]);
+            toggleText = (code && labels.dataset[code]) || labels.textContent.trim() || toggleText;
+            Array.from(labels.attributes).forEach((attr) => {
+                if (attr.name.startsWith('data-aria-')) nav.setAttribute(attr.name, attr.value);
+            });
+            const ariaCode = chain.find((c) => labels.dataset[`aria${c.charAt(0).toUpperCase()}${c.slice(1)}`]);
+            const ariaText = ariaCode && labels.dataset[`aria${ariaCode.charAt(0).toUpperCase()}${ariaCode.slice(1)}`];
+            if (ariaText) nav.setAttribute('aria-label', ariaText);
+        }
+        toggle.textContent = toggleText;
 
         const list = document.createElement('ol');
         list.className = 'legal-toc-list';

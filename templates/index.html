@@ -2612,13 +2612,13 @@
                     <div class="privacy-confirm">
                         <label class="privacy-confirm__label" for="privacyDeleteConfirmInput">
                             <span {{ lang_attrs('home.type') }}>{{ _('home.type') }}</span>
-                            <span class="privacy-confirm__word">DELETE</span>
+                            <span class="privacy-confirm__word" id="privacyDeleteWord" {{ lang_attrs('home.delete_confirm_word') }}>{{ _('home.delete_confirm_word') }}</span>
                             <span {{ lang_attrs('home.to_confirm') }}>{{ _('home.to_confirm') }}</span>
                         </label>
                         <div class="privacy-confirm__row">
                             <input id="privacyDeleteConfirmInput" type="text" autocomplete="off" spellcheck="false"
                                 autocapitalize="characters" data-oninput="handlePrivacyDeleteConfirmInput"
-                                class="privacy-input" placeholder="DELETE" />
+                                class="privacy-input" placeholder="{{ _('home.delete_confirm_word') }}" {{ placeholder_attrs('home.delete_confirm_word') }} />
                             <button id="privacyDeleteAccountBtn" type="button" disabled data-onclick="handlePrivacyDeleteAccount"
                                 class="privacy-btn privacy-btn--danger">
                                 <span {{ lang_attrs('home.delete_account') }}>{{ _('home.delete_account') }}</span>

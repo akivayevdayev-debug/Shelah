@@ -380,6 +380,20 @@ body.theme-dark .reader-haftarah-heading {
     margin-top: var(--sp-2);
 }
 
+/* The reader page itself is lang="en" dir="ltr" for the English entries, but
+   the labels around them are interface text in the visitor's language: each
+   takes its own first strong letter's direction (Arabic, Hebrew read right to
+   left) and aligns to that side. */
+.community-subhead,
+.community-confidence,
+.community-rabbi-note,
+.community-notes > summary,
+#prayer-display p.italic,
+#prayer-display p.font-serif {
+    unicode-bidi: plaintext;
+    text-align: start;
+}
+
 .community-subhead {
     margin-bottom: var(--sp-1);
     color: var(--ink-secondary);

@@ -174,5 +174,44 @@
         }
     }
 
-    window.ShelahClerkLocalization = { load, apply };
+    // A few strings Clerk draws without a localization key: its modal's close
+    // button, the Apple / Google / Clerk image labels and the development-mode
+    // badge. They are English in every bundle, so the modal's DOM gets them in
+    // the page's language while it is open.
+    const CHROME_TEXT = Object.freeze({
+        'Close modal': { he: 'סגירת החלון', es: 'Cerrar ventana', ru: 'Закрыть окно', fr: 'Fermer la fenêtre', de: 'Fenster schließen', ar: 'إغلاق النافذة' },
+        'Apple icon': { he: 'סמל Apple', es: 'Icono de Apple', ru: 'Значок Apple', fr: 'Icône Apple', de: 'Apple-Symbol', ar: 'أيقونة Apple' },
+        'Google icon': { he: 'סמל Google', es: 'Icono de Google', ru: 'Значок Google', fr: 'Icône Google', de: 'Google-Symbol', ar: 'أيقونة Google' },
+        'Clerk logo': { he: 'הלוגו של Clerk', es: 'Logotipo de Clerk', ru: 'Логотип Clerk', fr: 'Logo Clerk', de: 'Clerk-Logo', ar: 'شعار Clerk' },
+        'Development mode': { he: 'מצב פיתוח', es: 'Modo de desarrollo', ru: 'Режим разработки', fr: 'Mode développement', de: 'Entwicklungsmodus', ar: 'وضع التطوير' },
+    });
+
+    function translateChrome(root, lang = uiLanguage()) {
+        if (!root?.querySelectorAll) return;
+        root.querySelectorAll('[aria-label], [title], p, span').forEach((el) => {
+            for (const attr of ['aria-label', 'title']) {
+                const value = el.getAttribute?.(attr);
+                const own = value && CHROME_TEXT[value]?.[lang];
+                if (own) el.setAttribute(attr, own);
+            }
+            if (el.childElementCount === 0) {
+                const own = CHROME_TEXT[(el.textContent || '').trim()]?.[lang];
+                if (own && /^(P|SPAN)$/.test(el.tagName) && el.closest('.cl-modalBackdrop, .cl-rootBox, .cl-signIn-root, .cl-signUp-root, .cl-userProfile-root')) el.textContent = own;
+            }
+        });
+    }
+
+    if (typeof MutationObserver === 'function') {
+        let queued = false;
+        new MutationObserver(() => {
+            if (queued || uiLanguage() === 'en') return;
+            queued = true;
+            setTimeout(() => {
+                queued = false;
+                document.querySelectorAll('.cl-modalBackdrop, .cl-rootBox').forEach((node) => translateChrome(node));
+            }, 50);
+        }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+    }
+
+    window.ShelahClerkLocalization = { load, apply, translateChrome };
 })();

@@ -21,6 +21,24 @@ export const CLERK_LOCALES = Object.freeze({
     ar: 'ar-SA',
 });
 
+// Placeholders the package leaves out for a language (Clerk then shows its English
+// text in an Arabic or Hebrew form). Hand-written; merged over the package's text.
+// Clerk's own "Close modal", "Apple icon", "Google icon", "Clerk logo" labels and the
+// development-mode badge have no localization key, so they stay English.
+export const CLERK_OVERRIDES = Object.freeze({
+    ar: {
+        formFieldInputPlaceholder__emailAddress: 'أدخل بريدك الإلكتروني',
+        formFieldInputPlaceholder__emailAddress_username: 'أدخل البريد الإلكتروني أو اسم المستخدم',
+        formFieldInputPlaceholder__username: 'أدخل اسم المستخدم',
+        formFieldInputPlaceholder__password: 'أدخل كلمة المرور',
+        formFieldInputPlaceholder__phoneNumber: 'أدخل رقم هاتفك',
+    },
+    he: {
+        formFieldInputPlaceholder__emailAddress_username: 'הזן דוא"ל או שם משתמש',
+        formFieldInputPlaceholder__username: 'הזן את שם המשתמש שלך',
+    },
+});
+
 const source = path.resolve(process.argv[2] || 'node_modules/@clerk/localizations');
 const out = path.resolve('static/data/clerk-l10n');
 fs.mkdirSync(out, { recursive: true });
@@ -28,6 +46,6 @@ for (const [lang, bundle] of Object.entries(CLERK_LOCALES)) {
     const mod = await import(pathToFileURL(path.join(source, 'dist', `${bundle}.mjs`)).href);
     const localization = mod[bundle.replace('-', '')];
     if (!localization || typeof localization !== 'object') throw new Error(`no export for ${bundle}`);
-    fs.writeFileSync(path.join(out, `${lang}.json`), JSON.stringify(localization));
+    fs.writeFileSync(path.join(out, `${lang}.json`), JSON.stringify({ ...localization, ...CLERK_OVERRIDES[lang] }));
     console.log(`${lang}: ${bundle}`);
 }

@@ -6909,3 +6909,14 @@ details[open]::details-content {
 :is([data-theme="dark"], body.theme-dark) #textsMenuModal h3 {
     color: var(--ink-heading);
 }
+
+/* A saved shelf label may be long in some languages ("Siddour · Séfarade
+   (communautés orientales)"): up to two lines, then an ellipsis. */
+.shelf-open .shelf-label {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}

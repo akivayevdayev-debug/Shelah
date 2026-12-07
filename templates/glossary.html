@@ -61,7 +61,7 @@
                 {% for entry in glossary_entries %}
                 <div class="glossary-entry">
                     <dt>
-                        <span data-en="{{ entry.term_en }}" data-he="{{ entry.term_he }}">{{ entry.term_en }}</span>
+                        <span data-en="{{ entry.term_en }}" data-he="{{ entry.term_he }}"{% for code, text in entry.terms.items() %} data-{{ code }}="{{ text }} ({{ entry.term_en }})"{% endfor %}>{{ entry.term_en }}</span>
                         <span class="font-hebrew text-slate-400 text-sm">&nbsp;· {{ entry.term_he }}</span>
                     </dt>
                     <dd data-en="{{ entry.definition }}"{% for code, text in entry.definitions.items() %} data-{{ code }}="{{ text }}"{% endfor %}>{{ entry.definition }}</dd>

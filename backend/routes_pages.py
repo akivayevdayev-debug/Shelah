@@ -176,6 +176,10 @@ def _glossary_entries():
         translations = _read_json("static", "data", "glossary_i18n.json")
     except (OSError, ValueError):
         translations = {}
+    try:
+        term_scripts = _read_json("static", "data", "glossary_terms_i18n.json")
+    except (OSError, ValueError):
+        term_scripts = {}
     if not isinstance(entries, list):
         return []
     for entry in entries:
@@ -183,6 +187,12 @@ def _glossary_entries():
         entry["definitions"] = {
             code: text for code, text in (found or {}).items() if code != "en" and isinstance(text, str) and text
         }
+        # The term itself in the script of a language that does not read Latin
+        # (ru, ar): "Галаха" for "Halacha". Absent for the languages that do.
+        own_terms = term_scripts.get(entry.get("term_en")) if isinstance(term_scripts, dict) else None
+        entry["terms"] = {
+            code: text for code, text in own_terms.items() if isinstance(text, str) and text
+        } if isinstance(own_terms, dict) else {}
     return entries
 
 

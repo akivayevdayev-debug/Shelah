@@ -1749,22 +1749,22 @@ function hasParenthetical(text) {
 
         // A work's own spelling: the name itself, or the pieces of a
         // "Mishnah Ketubot" / "Mishneh Torah, Torah Study" style title.
-        function ownBookName(book) {
-            const direct = ownName(book) || ownName(normalizeChapterGridBookName(book));
+        function ownBookName(book, lang = otherLanguage()) {
+            const direct = ownName(book, lang) || ownName(normalizeChapterGridBookName(book), lang);
             if (direct) return direct;
             const comma = book.indexOf(', ');
             if (comma > 0) {
-                const head = ownName(book.slice(0, comma));
-                const tail = ownBookName(book.slice(comma + 2));
+                const head = ownName(book.slice(0, comma), lang);
+                const tail = ownBookName(book.slice(comma + 2), lang);
                 return head && tail ? `${head}, ${tail}` : null;
             }
             const space = book.indexOf(' ');
             if (space > 0 && /^(Mishnah|Tosefta)$/.test(book.slice(0, space))) {
-                const head = ownName(book.slice(0, space));
-                const tail = ownBookName(book.slice(space + 1));
+                const head = ownName(book.slice(0, space), lang);
+                const tail = ownBookName(book.slice(space + 1), lang);
                 return head && tail ? `${head} ${tail}` : null;
             }
-            return ownCommentaryTitle(book);
+            return ownCommentaryTitle(book, lang);
         }
 
         // "Genesis 1:3" -> "Genèse 1:3": the book part of a reference in
@@ -1792,7 +1792,7 @@ function hasParenthetical(text) {
             const key = String(text || '').replace(/\s+/g, ' ').trim();
             if (!key) return key;
             if (!isHebrewMode()) return ownNameOr(key);
-            return getHebrewStaticLabel(key) || key;
+            return getHebrewStaticLabel(key) || ownBookName(key, 'he') || key;
         }
 
         const PRAYER_TITLE_HE_KEYWORDS = [
@@ -1845,6 +1845,7 @@ function hasParenthetical(text) {
             return getHebrewStaticLabel(withHebrewBookName(normalized))
                 || getHebrewStaticLabel(normalized)
                 || getHebrewStaticLabel(raw)
+                || ownBookName(normalized, 'he')
                 || normalized;
         }
 
@@ -1943,14 +1944,14 @@ function hasParenthetical(text) {
         // "Bartenura on Torah" in the language on screen, from the pieces when
         // the whole title has no entry of its own; null when a piece is
         // missing (a half-translated title mixes scripts, so it stays whole).
-        function ownCommentaryTitle(raw) {
-            const direct = ownName(raw);
+        function ownCommentaryTitle(raw, lang = otherLanguage()) {
+            const direct = ownName(raw, lang);
             if (direct) return direct;
             const on = /^(.+?)\s+on\s+(?:the\s+)?(\S.*)$/i.exec(raw);
-            const tpl = on && ownName('tpl_commentary_on');
+            const tpl = on && ownName('tpl_commentary_on', lang);
             if (!tpl) return null;
-            const author = ownName(on[1]);
-            const target = ownName(on[2]) || ownBookName(on[2]);
+            const author = ownName(on[1], lang);
+            const target = ownName(on[2], lang) || ownBookName(on[2], lang);
             return author && target ? tpl.replace('{author}', author).replace('{target}', target) : null;
         }
 
@@ -2114,7 +2115,7 @@ function hasParenthetical(text) {
                 if (kind === 'community') return getCommunityDisplayName(fallback);
                 if (kind === 'text') return localizeCommentaryReferenceLabel(fallback);
                 if (kind === 'siddur') {
-                    return fallback.split(' · ')
+                    return String(item.labelEn || fallback).split(' · ')
                         .map((part) => (part === 'Siddur' ? t('shell.siddur') : localizeReferenceOther(part)))
                         .join(' · ');
                 }
@@ -2122,6 +2123,11 @@ function hasParenthetical(text) {
             }
 
             const type = String(item?.type || '').trim();
+            if (type === 'siddur' && item.labelEn) {
+                return String(item.labelEn).split(' · ')
+                    .map((part) => (part === 'Siddur' ? t('shell.siddur') : (ownBookName(part, 'he') || part)))
+                    .join(' · ');
+            }
             if (type === 'prayer') {
                 return getPrayerDisplayName(fallback);
             }
@@ -2182,7 +2188,7 @@ function hasParenthetical(text) {
 
         function translateCategoryToken(token) {
             if (!isHebrewMode()) return ownNameOr(token);
-            return CATEGORY_HE_MAP[token] || token;
+            return CATEGORY_HE_MAP[token] || ownBookName(token, 'he') || token;
         }
 
         function translateCategoryPath(path) {
@@ -4988,7 +4994,11 @@ function hasParenthetical(text) {
                 const askValue = String(item.value || '').trim();
                 return t('shell.ask_shelah_query', { query: askValue });
             }
-            const baseLabel = String((isHebrewMode() ? item.label_he : item.label) || item.label || '').trim();
+            let baseLabel = String((isHebrewMode() ? item.label_he : item.label) || item.label || '').trim();
+            // Other languages: Sefaria's English title, in the language's own names where it has them.
+            if (otherLanguage() && baseLabel) {
+                baseLabel = ownBookName(baseLabel) || localizeCommentaryReferenceLabel(baseLabel) || baseLabel;
+            }
             const typePrefix = (item.type === 'text' || item.type === 'verse')
                 ? ''
                 : (typeLabels[item.type] || item.type || '');
@@ -5328,7 +5338,9 @@ function hasParenthetical(text) {
                 // the siddur needs would otherwise have to outrank it.
                 document.getElementById('readerContent')?.classList.toggle('prose', type !== 'siddur');
             }
-            appState.currentView = { type, value, label: label || value };
+            // `labelEn` (siddur pages) is the label in English, so Recent and
+            // bookmarks can be worded again in whichever language is on screen.
+            appState.currentView = { type, value, label: label || value, ...(options?.labelEn ? { labelEn: options.labelEn } : {}) };
             // 'ask' is the answer panel over the page, not the page.
             if (type !== 'ask') {
                 leaveViewScroll();
@@ -5529,7 +5541,7 @@ function hasParenthetical(text) {
                         data-value="${escapeHtml(item.value)}"
                         data-shelf-bucket="${escapeHtml(bucket)}"
                         data-label="${escapeHtml(item.label || item.value)}">
-                        <span class="text-xs ${isActive ? 'text-[#4f4130] font-semibold' : 'text-slate-700'} block truncate">${escapeHtml(displayLabel)}</span>
+                        <span class="shelf-label text-xs ${isActive ? 'text-[#4f4130] font-semibold' : 'text-slate-700'} block" title="${escapeHtml(displayLabel)}">${escapeHtml(displayLabel)}</span>
                         <span class="text-[10px] uppercase tracking-widest ${isActive ? 'text-[#6f5e46]' : 'text-slate-400'}">${escapeHtml(uiTypeLabel(item.type))}</span>
                     </button>
                 `;
@@ -10021,7 +10033,14 @@ function hasParenthetical(text) {
 
                 const { label, section } = siddur.mount(document.getElementById('readerContent'), prepared);
                 document.getElementById('readerTitle').innerText = label;
-                setCurrentView('siddur', value, label, options);
+                const where = prepared.where;
+                const riteEn = prepared.toc?.rite?.title?.en;
+                const labelEn = where?.service?.title?.en
+                    ? (where.section?.title?.en && where.service.sections?.length > 1
+                        ? `${where.section.title.en} · ${where.service.title.en}`
+                        : where.service.title.en)
+                    : (riteEn ? `Siddur · ${riteEn}` : '');
+                setCurrentView('siddur', value, label, { ...options, labelEn });
                 const source = prepared.toc.source;
                 sidebarContent.innerHTML = `
                     <div class="text-xs space-y-2">
@@ -10174,8 +10193,7 @@ function hasParenthetical(text) {
             // the data's own name is the one to show.
             const canonicalName = String(communityData?.name || communityName).trim();
             const communityLabel = getCommunityDisplayName(canonicalName);
-            // The community's name comes in English and Hebrew only.
-            const communityTitle = t('shell.community_customs_title', { name: isHebrewMode() ? communityLabel : canonicalName });
+            const communityTitle = t('shell.community_customs_title', { name: communityLabel });
             document.getElementById('readerTitle').innerText = communityTitle;
             setCurrentView('community', communityName, communityTitle, options);
             document.getElementById('readerContent').innerHTML = renderCommunityContent(communityData);
@@ -11463,7 +11481,7 @@ function hasParenthetical(text) {
 
         function showTextLoadError(data, ref, normalizedRequestRef, options) {
             const errType = data.error_type || '';
-            document.getElementById('readerTitle').innerText = normalizedRequestRef || String(ref || '');
+            document.getElementById('readerTitle').innerText = localizeReferenceLabel(normalizedRequestRef || String(ref || ''));
             // A missing text won't appear on a retry; everything else may.
             renderReaderLoadError(friendlyTextError(data), ref, options, { notFound: errType === 'not_found' });
             // Only where the address is this text's: a click that failed
@@ -11527,7 +11545,7 @@ function hasParenthetical(text) {
             // Badge
             const categories = data.categories || [];
             document.querySelector('#reader header .bg-slate-100').textContent =
-                (isHebrewMode() ? categories.map(translateCategoryToken).join(' › ') : categories.join(' › ')) || t('shell.shelah_library');
+                ((isHebrewMode() || otherLanguage()) ? categories.map(translateCategoryToken).join(' › ') : categories.join(' › ')) || t('shell.shelah_library');
 
             // Continuous reading uses per-chunk section headers; avoid duplicating old single-subtitle logic.
             setReaderSubtitle('');

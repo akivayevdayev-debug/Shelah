@@ -165,10 +165,10 @@ export function tocMarkup(toc, { t, escapeHtml, isHebrew = false, current = null
 function attributionMarkup(toc, { t, escapeHtml }) {
     const { he, en } = toc.source;
     return `<footer class="siddur-attribution">${escapeHtml(t("siddur_reader.attribution", {
-        index: toc.source.index,
-        heTitle: he.title,
+        index: localName(toc.source.index),
+        heTitle: localName(he.title),
         heLicense: he.license,
-        enTitle: en.title,
+        enTitle: localName(en.title),
         enLicense: en.license,
     }))}</footer>`;
 }
