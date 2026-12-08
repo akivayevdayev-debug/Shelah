@@ -78,6 +78,7 @@ export function localName(english) {
 // Hebrew's own wording of an English title or gloss ("On waking" ->
 // "בהשכמה"), or "" when the catalog has none. A Hebrew page shows this
 // instead of the English line it used to carry under each Hebrew name.
+/** @type {(english: string) => string} */
 let ownHebrewName = () => "";
 
 export function setHebrewNameLookup(lookup) {
@@ -354,6 +355,8 @@ function revealChip(chip) {
 // read and calls onSection(slug) when it changes. The section counted as
 // being read is the last one whose top has passed a line a third of the
 // way down the viewport. Returns a stop() function.
+/** @param {HTMLElement} root
+ *  @param {{ onSection?: (slug: string) => void, win?: any }} [options] */
 export function trackSections(root, { onSection = () => {}, win = globalThis.window } = {}) {
     const bodies = Array.from(root.querySelectorAll("[data-siddur-section-body]"));
     const chips = new Map(Array.from(root.querySelectorAll("[data-siddur-section]")).map((chip) => [chip.dataset.siddurSection, chip]));

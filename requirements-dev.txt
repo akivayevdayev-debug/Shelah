@@ -13,3 +13,6 @@ ruff==0.17.5
 # githubactions:S8544 / S8541 on those two steps).
 pre-commit==4.7.0
 pip-audit==2.10.1
+# Static type checking: `.venv/bin/mypy` (config in pyproject.toml [tool.mypy]).
+mypy==2.4.1
+types-requests==2.33.0.20261030

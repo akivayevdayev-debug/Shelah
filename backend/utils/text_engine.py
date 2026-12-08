@@ -281,7 +281,7 @@ def _collapse_markdown_spacing_step(text, normalized, prev_blank):
 
 
 def _collapse_markdown_spacing(lines):
-    normalized = []
+    normalized: list[str] = []
     prev_blank = True
 
     for line in lines:

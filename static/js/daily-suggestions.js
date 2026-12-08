@@ -63,6 +63,7 @@ function readIsrael(storage) {
     }
 }
 
+/** @param {{ list?: HTMLElement | null, fetchJson?: Function, storage?: Storage, now?: () => Date }} [options] */
 export function createDailySuggestions({ list, fetchJson, storage, now = () => new Date() } = {}) {
     if (!list) return { sync() {} };
     if (storage === undefined) storage = globalThis.localStorage;

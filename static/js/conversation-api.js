@@ -62,6 +62,8 @@ const CODE_BY_BODY_CODE = Object.freeze({
 });
 
 export class ConversationApiError extends Error {
+    /** @param {string} message
+     *  @param {{ code?: string, status?: number | null, retryAfter?: number | string | null, userMessage?: string | null }} [options] */
     constructor(message, { code, status = null, retryAfter = null, userMessage = null } = {}) {
         super(message);
         this.name = "ConversationApiError";
@@ -143,6 +145,8 @@ async function tryFetch(path, request) {
 // Fetch with bounded retry on transient failures (`retry: false` disables
 // it), plus the one-time 401 token-refresh repeat. Returns the final
 // Response; throws ConversationApiError(NETWORK) when no response arrived.
+/** @param {string} path
+ *  @param {{ method?: string, body?: any, retry?: boolean, onRetry?: Function, accept?: string }} [options] */
 async function fetchWithPolicy(path, { method = "GET", body, retry = true, onRetry, accept } = {}) {
     const attempts = retry ? MAX_ATTEMPTS : 1;
     let refreshedAuth = false;
@@ -424,6 +428,9 @@ async function settleAskFailure(id, body, failure, knownMessageIds) {
 // result resolves exactly like the plain 201; one that ends in an error line
 // or is cut short goes through the same transient-failure reconcile as a
 // plain failure, so a dropped connection never re-sends a saved question.
+/** @param {string} id
+ *  @param {{ question?: string, mode?: string, language?: string, retryOf?: any, webSearch?: boolean }} [ask]
+ *  @param {{ knownMessageIds?: string[], onRetry?: Function, onProgress?: Function }} [hooks] */
 export async function askInConversation(id, { question, mode, language, retryOf, webSearch } = {}, { knownMessageIds = [], onRetry, onProgress } = {}) {
     const body = { question: String(question || "").trim(), mode, language };
     if (retryOf) body.retry_of = String(retryOf);

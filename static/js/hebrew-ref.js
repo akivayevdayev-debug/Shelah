@@ -83,7 +83,8 @@
     }
 
     // [book, startChapter, startVerse, English name, Hebrew name], in order.
-    const PARASHOT = [
+    /** @type {Array<[string, number, number, string, string]>} */
+    const PARASHOT_ROWS = [
         ['Genesis', 1, 1, 'Bereshit', 'בראשית'],
         ['Genesis', 6, 9, 'Noach', 'נח'],
         ['Genesis', 12, 1, 'Lech-Lecha', 'לך לך'],
@@ -138,7 +139,8 @@
         ['Deuteronomy', 31, 1, 'Vayelech', 'וילך'],
         ['Deuteronomy', 32, 1, 'Haazinu', 'האזינו'],
         ['Deuteronomy', 33, 1, 'Vezot Haberakhah', 'וזאת הברכה'],
-    ].map(([book, chapter, verse, name, he]) => Object.freeze({ book, chapter, verse, name, he }));
+    ];
+    const PARASHOT = PARASHOT_ROWS.map(([book, chapter, verse, name, he]) => Object.freeze({ book, chapter, verse, name, he }));
 
     const TORAH_BOOKS = ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'];
 

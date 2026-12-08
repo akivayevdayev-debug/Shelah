@@ -203,7 +203,7 @@ function clerkConfigured() {
 
 // The community list lives in index.html's <template id="communityOptions">.
 function communityOptions() {
-    const list = document.getElementById("communityOptions");
+    const list = /** @type {HTMLTemplateElement | null} */ (document.getElementById("communityOptions"));
     if (!list) return [];
     return [...list.content.querySelectorAll("option")].map((o) => ({ value: o.value, en: o.dataset.en || o.value, he: o.dataset.he || o.value, labels: { ...o.dataset } }));
 }
@@ -2944,7 +2944,7 @@ function bindEvents() {
     }, true);
 
     els.trayAsk?.addEventListener("click", () => {
-        const input = document.getElementById("searchInput");
+        const input = /** @type {HTMLInputElement | null} */ (document.getElementById("searchInput"));
         const question = input?.value.trim() || "";
         window.hideSearchSuggestions?.();
         window.setMobileSearchExpanded?.(false);

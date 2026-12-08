@@ -146,6 +146,7 @@ function skeletonHtml() {
 
 // Markup for the page frame; the list region is re-rendered on its own so
 // the search box keeps focus and its caret while results update.
+/** @param {{ t: (key: string, values?: Record<string, unknown>) => string, escapeHtml: (value: unknown) => string, icons?: Record<string, string> }} deps */
 export function shellHtml({ t, escapeHtml, icons = {} }) {
     return `
         <section class="history-page not-prose" aria-labelledby="historyPageHeading">

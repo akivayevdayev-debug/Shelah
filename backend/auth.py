@@ -17,6 +17,7 @@ directly — identical logic, zero coupling to ``app.py``.
 
 import os
 from functools import wraps
+from typing import Any
 
 from flask import g, has_request_context, jsonify, request
 
@@ -58,7 +59,7 @@ def _verify_clerk_token(token):
 
     signing_key = jwks_client.get_signing_key_from_jwt(token).key
     audience = (os.environ.get("CLERK_AUDIENCE") or "").strip()
-    decode_kwargs = {
+    decode_kwargs: dict[str, Any] = {
         "algorithms": ["RS256"],
         "issuer": issuer,
     }

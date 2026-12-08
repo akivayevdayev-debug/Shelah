@@ -9,6 +9,7 @@ and shared helpers/constants are imported from ``app`` and ``backend``.
 
 from datetime import date as greg_date
 from urllib.parse import urlparse
+from typing import Any
 
 import requests
 from flask import Blueprint, g, jsonify, request, session
@@ -115,8 +116,8 @@ def geocode_city():
 
     top = results[0]
     try:
-        lat = float(top.get("lat"))
-        lon = float(top.get("lon"))
+        lat = float(top.get("lat", ""))
+        lon = float(top.get("lon", ""))
     except (TypeError, ValueError):
         return jsonify({"results": []})
 
@@ -334,7 +335,7 @@ def _hebcal_detail(item):
     aliyot plus a triennial cycle per parasha, which would multiply the
     /api/holidays payload for a card that only shows Torah/Haftarah/Maftir.
     """
-    detail = {}
+    detail: dict[str, Any] = {}
     for key in ("hebrew", "hdate", "memo", "subcat"):
         value = item.get(key)
         if isinstance(value, str) and value.strip():

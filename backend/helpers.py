@@ -522,7 +522,7 @@ def _gloss_from_lexicon_entry(entry, dense):
     senses = ((entry or {}).get("content") or {}).get("senses")
     if not isinstance(senses, list):
         return ""
-    parts = []
+    parts: list[str] = []
     for sense in senses:
         gloss = _clean_lexicon_gloss(sense.get("definition") if isinstance(sense, dict) else "", dense)
         if gloss and gloss.lower() not in {part.lower() for part in parts}:
@@ -570,7 +570,7 @@ def _pick_lexicon_glosses(candidates, vocalized=""):
     that has such an entry."""
     exact = [candidate for candidate in candidates if vocalized and candidate[1] == vocalized]
     ordered = exact + [candidate for candidate in candidates if candidate not in exact]
-    by_lexicon = {}
+    by_lexicon: dict[str, list[str]] = {}
     for lexicon, _, gloss in ordered:
         by_lexicon.setdefault(lexicon, []).append(gloss)
     ranked = sorted(by_lexicon, key=lambda name: _PREFERRED_LEXICONS.index(name.lower()))
@@ -897,7 +897,7 @@ def _collect_hebrew_word_meaning_options(raw_word, primary_meaning, options, add
 
 
 def _collect_word_meaning_alternatives(raw_word, primary_meaning, word_is_hebrew):
-    options = []
+    options: list[str] = []
 
     def add_option(candidate, check_transliteration=True):
         normalized = re.sub(r"\s+", " ", str(candidate or "").strip(" ."))

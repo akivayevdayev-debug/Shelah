@@ -10,6 +10,7 @@ and shared helpers/constants are imported from ``app``.
 
 from concurrent.futures import ThreadPoolExecutor
 from html import escape as _escape_html
+from typing import Any
 from urllib.parse import unquote
 
 from flask import Blueprint, jsonify, request
@@ -108,7 +109,7 @@ def _fetch_ref_texts_parallel(refs, get_text):
     time -- on a cold cache, up to 80 sequential Sefaria round-trips could
     take up to a full minute. Results are mapped back by index so ordering
     matches the original ref order regardless of completion order."""
-    results = [None] * len(refs)
+    results: list[Any] = [None] * len(refs)
     worker_count = min(_SIDDUR_TEXT_FETCH_WORKERS, len(refs))
     with ThreadPoolExecutor(max_workers=worker_count) as executor:
         future_to_index = {

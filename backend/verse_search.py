@@ -24,6 +24,7 @@ Blocking (``requests``): called from the Flask route only, never from the
 FastAPI event loop. Results are memoised per normalised query for ten minutes.
 """
 
+from typing import Any
 import html
 import logging
 import re
@@ -157,7 +158,7 @@ def snippet_parts(highlight_html, fallback_text="") -> list:
     result is text only. Te'amim are removed; long snippets are trimmed to
     the matched words with an ellipsis."""
     source = str(highlight_html or "") or html.escape(str(fallback_text or ""))
-    parts = []
+    parts: list[dict[str, Any]] = []
     for piece in _BOLD_SPLIT_RE.split(source):
         if not piece:
             continue
@@ -176,7 +177,7 @@ def snippet_parts(highlight_html, fallback_text="") -> list:
 
 def _join_adjacent_matches(parts) -> list:
     """Matched words separated only by a space or a maqaf read as one phrase."""
-    joined = []
+    joined: list[dict[str, Any]] = []
     for part in parts:
         if (part["match"] and len(joined) >= 2 and joined[-2]["match"]
                 and not joined[-1]["match"] and not joined[-1]["text"].replace("\u05be", "").strip()):
@@ -193,7 +194,8 @@ def _trim_parts(parts) -> list:
         return _strip_ends(parts)
     first = next((i for i, p in enumerate(parts) if p["match"]), 0)
     lead = sum(len(p["text"]) for p in parts[:first])
-    trimmed, budget = [], _SNIPPET_CHARS
+    trimmed: list[dict[str, Any]] = []
+    budget = _SNIPPET_CHARS
     # Keep a little context before the first match, then fill forwards.
     context = 40
     if lead > context:
@@ -331,7 +333,7 @@ def _close_tanakh(query, hebrew) -> list:
     ]
     groups = [_fold_hits(f.result(), hebrew, "close") for f in futures]
     # Interleave so each left-out word gets its best verse near the top.
-    interleaved = []
+    interleaved: list[dict[str, Any]] = []
     for depth in range(max((len(g) for g in groups), default=0)):
         interleaved.extend(g[depth] for g in groups if depth < len(g))
     return _merge(interleaved)

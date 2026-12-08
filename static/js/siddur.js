@@ -34,6 +34,7 @@ function cached(map, key, load) {
     return map.get(key);
 }
 
+/** @param {{ fetchImpl?: typeof fetch, deps?: any, storage?: Storage, win?: any, nav?: any, doc?: Document }} [options] */
 export function createSiddur({ fetchImpl = globalThis.fetch, deps, storage = globalThis.localStorage, win = globalThis.window, nav = globalThis.navigator, doc = globalThis.document } = {}) {
     const tocs = new Map();
     const services = new Map();

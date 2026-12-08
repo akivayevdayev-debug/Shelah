@@ -488,7 +488,7 @@ def find_refs_for_question(question, context=()):
             if ref not in context_refs and ref not in matched_refs:
                 context_refs.append(ref)
     if context_refs:
-        interleaved = []
+        interleaved: list[str] = []
         for pair in zip_longest(matched_refs, context_refs):
             interleaved.extend(ref for ref in pair if ref)
         matched_refs = interleaved

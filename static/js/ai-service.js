@@ -151,7 +151,8 @@ async function readAskResponse(response, onProgress) {
 function askError(payload, status) {
     const detail = payload?.detail;
     const structured = detail && typeof detail === "object";
-    const error = new Error(String(payload?.error || (structured ? detail.error : detail) || "Ask request failed"));
+    const error = /** @type {Error & { status?: number, code?: string, reason?: string, usage?: object }} */ (
+        new Error(String(payload?.error || (structured ? detail.error : detail) || "Ask request failed")));
     error.status = status;
     if (structured && detail.code) {
         error.code = detail.code;

@@ -8,6 +8,7 @@ unchanged; only the route decorator target moved from ``@app.route`` to
 ``app``.
 """
 
+from typing import Any
 import io
 import re
 
@@ -252,7 +253,7 @@ def _collapse_talmud_leaf_refs(index_title, refs, max_items=260):
 
     normalized_title = str(index_title or "").strip()
     compact_refs = []
-    seen = set()
+    seen: set[str] = set()
 
     for ref_value in refs:
         compact_ref = _compact_talmud_leaf_ref(
@@ -692,7 +693,7 @@ def _export_chapter_as_docx(title, ref, normalized_lines, file_safe):
     try:
         from docx import Document as _docx_document_cls
     except Exception:
-        _docx_document_cls = None
+        _docx_document_cls = None  # type: ignore[assignment]  # optional dependency
     if _docx_document_cls is None:
         return jsonify({"error": "DOCX export is unavailable on this server"}), 503
 
@@ -932,8 +933,8 @@ def search_suggest():
         return jsonify([])
 
     q_lower = query.lower()
-    suggestions = []
-    seen = set()
+    suggestions: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
 
     alias_ref = QUICK_TEXT_ALIASES.get(q_lower)
     if alias_ref:

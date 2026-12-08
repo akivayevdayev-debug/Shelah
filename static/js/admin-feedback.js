@@ -141,6 +141,7 @@
     }
 
     function formatDay(ms, withYear) {
+        /** @type {Intl.DateTimeFormatOptions} */
         const options = withYear ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' };
         return new Intl.DateTimeFormat('en', options).format(ms);
     }
@@ -210,6 +211,7 @@
 
     // ── CSV ──────────────────────────────────────────────────────────────
 
+    /** @type {Array<[string, (row: any) => unknown]>} */
     const CSV_COLUMNS = [
         ['Date (UTC)', (row) => row.iso],
         ['Source', (row) => (row.source === 'ai' ? 'AI' : 'reader')],

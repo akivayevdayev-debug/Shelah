@@ -31,7 +31,7 @@ from typing import Any, Callable, TypeVar
 try:
     import sentry_sdk
 except Exception:  # pragma: no cover
-    sentry_sdk = None
+    sentry_sdk = None  # type: ignore[assignment]  # optional SDK
 
 
 def _loaded_module(name: str):
@@ -684,11 +684,11 @@ def _is_local_network_outage(error) -> bool:
     Supabase incident. On the deployment the same error still alerts."""
     if _in_production_runtime():
         return False
-    unreachable = (socket.gaierror,)
+    unreachable: tuple[type[BaseException], ...] = (socket.gaierror,)
     for lib in map(_loaded_module, ("httpx", "httpx2")):
         if lib is not None:
             unreachable += (lib.ConnectError, lib.ConnectTimeout)
-    seen = set()
+    seen: set[int] = set()
     # Callers also pass plain strings (a failure message with no exception).
     while isinstance(error, BaseException) and id(error) not in seen:
         if isinstance(error, unreachable):

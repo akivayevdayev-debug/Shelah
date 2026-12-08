@@ -178,7 +178,7 @@ def _probe_claude() -> bool:
 class APIHealth:
     """Thread-safe, in-process circuit breaker for external APIs."""
 
-    _PROBES: Dict[str, object] = {
+    _PROBES: Dict[str, Callable[[], bool]] = {
         "sefaria": _probe_sefaria,
         "hebcal": _probe_hebcal,
         "gemini": _probe_gemini,
@@ -398,7 +398,7 @@ class APIHealth:
         if probe_fn is None:
             return True
         try:
-            ok = probe_fn()  # type: ignore[call-arg]
+            ok = probe_fn()
         except Exception as exc:
             logger.warning("health_check[%s] probe error: %s", service, exc)
             ok = False

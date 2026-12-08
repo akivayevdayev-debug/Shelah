@@ -541,9 +541,9 @@ def find_sources(question: str, known_refs: Iterable[str] = ()) -> dict[str, lis
             named.append(ref)
     _prefetch(named)
     # One round: the phrases across the primary texts, and in the wider books.
-    broad = [(phrase, BROAD_PATHS) for phrase in phrases]
+    broad: list[str | tuple[str, tuple[str, ...]]] = [(phrase, BROAD_PATHS) for phrase in phrases]
     wider_jobs = _wider_queries(plan)
-    round_hits = _run_searches(broad + wider_jobs) if phrases else []
+    round_hits = _run_searches([*broad, *wider_jobs]) if phrases else []
     phrase_hits = [hit for hit in round_hits if hit.get("_paths") not in WIDER_PATHS]
     hits += phrase_hits
     phrase_chapters = {_chapter(hit.get("ref", "")) for hit in round_hits}

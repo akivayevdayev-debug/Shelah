@@ -55,6 +55,9 @@ jobs:
       - name: Lint with ruff
         run: ruff check .
 
+      - name: Type-check Python (mypy, files from [tool.mypy] in pyproject.toml)
+        run: mypy
+
       - name: Security scan — secrets + static analysis (pre-commit, all files)
         # The gitleaks/bandit hooks in .pre-commit-config.yaml
         # only run locally and are bypassable with --no-verify; this runs the
@@ -121,6 +124,9 @@ jobs:
         # it a red build instead. Fix: `npm run build:assets` (and `npm run
         # build:critical` after a stylesheet or markup change), then commit static/min/.
         run: npm run check:assets
+
+      - name: Type-check JavaScript (tsc --checkJs via jsconfig.json, no emit)
+        run: npm run typecheck:js
 
       - name: Node unit tests (node --test)
         # Runs the whole tests_js suite. tests_js/sentry_init.test.js verifies that

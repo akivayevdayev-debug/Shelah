@@ -77,7 +77,7 @@ function hasParenthetical(text) {
         // override); an entry without ?lang= then restores the saved one.
         let languageFromRoute = false;
         const searchForm = document.getElementById('searchForm');
-        const searchInput = document.getElementById('searchInput');
+        const searchInput = /** @type {HTMLInputElement | null} */ (document.getElementById('searchInput'));
         const searchSuggestions = document.getElementById('searchSuggestions');
         const openAiSettingsBtn = document.getElementById('openAiSettingsBtn');
         const bookmarkCurrentBtn = document.getElementById('bookmarkCurrentBtn');
@@ -89,19 +89,19 @@ function hasParenthetical(text) {
         const themeToggleBtn = document.getElementById('themeToggleBtn');
         const themeToggleLabel = document.getElementById('themeToggleLabel');
         const brandHomeBtn = document.getElementById('brandHomeBtn');
-        const transliterationToggle = document.getElementById('transliterationToggle');
-        const shulModeToggle = document.getElementById('shulModeToggle');
+        const transliterationToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('transliterationToggle'));
+        const shulModeToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('shulModeToggle'));
         const shulSubControls = document.getElementById('shulSubControls');
-        const shulAutoScrollToggle = document.getElementById('shulAutoScrollToggle');
-        const shulScrollSpeed = document.getElementById('shulScrollSpeed');
-        const showVowelsToggle = document.getElementById('showVowelsToggle');
-        const showCantillationToggle = document.getElementById('showCantillationToggle');
+        const shulAutoScrollToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('shulAutoScrollToggle'));
+        const shulScrollSpeed = /** @type {HTMLInputElement | null} */ (document.getElementById('shulScrollSpeed'));
+        const showVowelsToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('showVowelsToggle'));
+        const showCantillationToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('showCantillationToggle'));
         const cantillationToggleRow = document.getElementById('cantillationToggleRow');
         const exportCitationBtn = document.getElementById('exportCitationBtn');
-        const exportFormatSelect = document.getElementById('exportFormatSelect');
+        const exportFormatSelect = /** @type {HTMLSelectElement | null} */ (document.getElementById('exportFormatSelect'));
         const libraryIndexSidebar = document.getElementById('libraryIndexSidebar');
         const libraryIndexModal = document.getElementById('libraryIndexModal');
-        const libraryIndexFilterInput = document.getElementById('libraryIndexFilterInput');
+        const libraryIndexFilterInput = /** @type {HTMLInputElement | null} */ (document.getElementById('libraryIndexFilterInput'));
         const libraryIndexFilterClear = document.getElementById('libraryIndexFilterClear');
         const readerSubtitle = document.getElementById('readerSubtitle');
         const personalShelf = document.getElementById('personalShelf');
@@ -122,25 +122,25 @@ function hasParenthetical(text) {
         const leftSidebar = document.getElementById('leftSidebar');
         const rightSidebar = document.getElementById('rightSidebar');
 
-        const readerSettingsBtn = document.getElementById('readerSettingsBtn');
+        const readerSettingsBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('readerSettingsBtn'));
         const readerSettingsBtnLabel = document.getElementById('readerSettingsBtnLabel');
         const readerSettingsPanel = document.getElementById('readerSettingsPanel');
-        const readerLayoutSelect = document.getElementById('readerLayoutSelect');
-        const readerFontSize = document.getElementById('readerFontSize');
-        const readerLineHeight = document.getElementById('readerLineHeight');
+        const readerLayoutSelect = /** @type {HTMLSelectElement | null} */ (document.getElementById('readerLayoutSelect'));
+        const readerFontSize = /** @type {HTMLInputElement | null} */ (document.getElementById('readerFontSize'));
+        const readerLineHeight = /** @type {HTMLInputElement | null} */ (document.getElementById('readerLineHeight'));
         const shulAutoScrollStatus = document.getElementById('shulAutoScrollStatus');
 
         const devtoolsInspectorModal = document.getElementById('devtoolsInspectorModal');
         const closeDevtoolsInspectorBtn = document.getElementById('closeDevtoolsInspectorBtn');
         const devtoolsLog = document.getElementById('devtoolsLog');
-        const chapterGridModal = document.getElementById('chapterGridModal');
+        const chapterGridModal = /** @type {HTMLDialogElement | null} */ (document.getElementById('chapterGridModal'));
         const chapterGridParashaStrip = document.getElementById('chapterGridParashaStrip');
         const chapterGridItems = document.getElementById('chapterGridItems');
         const chapterGridTitle = document.getElementById('chapterGridTitle');
         const chapterGridSubtitle = document.getElementById('chapterGridSubtitle');
         const closeChapterGridModalBtn = document.getElementById('closeChapterGridModalBtn');
         const readerTopBar = document.getElementById('readerTopBar');
-        const readerLibraryTopBarBtn = document.getElementById('readerLibraryTopBarBtn');
+        const readerLibraryTopBarBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('readerLibraryTopBarBtn'));
         const readerPrevTopBarBtn = document.getElementById('readerPrevTopBarBtn');
         const readerNextTopBarBtn = document.getElementById('readerNextTopBarBtn');
         const readerCommentaryTopBarBtn = document.getElementById('readerCommentaryTopBarBtn');
@@ -261,7 +261,7 @@ function hasParenthetical(text) {
         let _lastClickedControl = null;
         let _lastClickedAt = 0;
         document.addEventListener('click', (event) => {
-            _lastClickedControl = event.target?.closest?.('button, a, [role="button"], [role="link"], [role="option"], [role="treeitem"]') || null;
+            _lastClickedControl = /** @type {Element} */ (event.target)?.closest?.('button, a, [role="button"], [role="link"], [role="option"], [role="treeitem"]') || null;
             _lastClickedAt = performance.now();
         }, true);
         function markTriggerPending() {
@@ -446,7 +446,7 @@ function hasParenthetical(text) {
 
         document.addEventListener('pointerover', function (e) {
             if (e.pointerType !== 'mouse' || !e.isTrusted || hoverPointer?.matches === false) return;
-            const target = e.target.closest?.(DELAYED_TOOLTIP_SELECTORS);
+            const target = /** @type {Element} */ (e.target).closest?.(DELAYED_TOOLTIP_SELECTORS);
             // Moving between a control's own children is still the same hover.
             if (target === delayedTooltipTarget) return;
             hideDelayedTooltip();
@@ -1906,7 +1906,7 @@ function hasParenthetical(text) {
             if (direct) return direct;
 
             let localized = raw;
-            PRAYER_TITLE_HE_KEYWORDS.forEach(([pattern, replacement]) => {
+            /** @type {Array<[RegExp, string]>} */ (PRAYER_TITLE_HE_KEYWORDS).forEach(([pattern, replacement]) => {
                 localized = localized.replace(pattern, replacement);
             });
             return localized.replace(/\s{2,}/g, ' ').trim();
@@ -1921,7 +1921,7 @@ function hasParenthetical(text) {
             if (direct) return direct;
 
             let localized = raw;
-            PRAYER_TITLE_HE_KEYWORDS.forEach(([pattern, replacement]) => {
+            /** @type {Array<[RegExp, string]>} */ (PRAYER_TITLE_HE_KEYWORDS).forEach(([pattern, replacement]) => {
                 localized = localized.replace(pattern, replacement);
             });
 
@@ -2794,6 +2794,7 @@ function hasParenthetical(text) {
         // once Clerk.load() has (true) or never will (false).
         let clerkStart = null;
         let clerkFailed = false;
+        /** @type {(loaded?: boolean) => void} */
         let settleClerkLoaded = () => {};
         const clerkLoaded = new Promise((resolve) => { settleClerkLoaded = resolve; });
 
@@ -3651,6 +3652,7 @@ function hasParenthetical(text) {
 
         // A page of the caller's history ({ items, next_cursor }); q filters
         // on the question text (backend/routes_user.py get_ask_history).
+        /** @param {{ q?: string, cursor?: string, limit?: number }} [options] */
         async function fetchAskHistoryPage({ q = '', cursor = '', limit } = {}) {
             const qs = window.ShelahAskHistory.historyQueryString({ q, cursor, limit });
             const headers = await authHeaders();
@@ -5463,7 +5465,7 @@ function hasParenthetical(text) {
         }
 
         function setSemanticBookmarkBusy(isBusy) {
-            const semanticBookmarkButton = document.getElementById('semanticBookmarkBtn');
+            const semanticBookmarkButton = /** @type {HTMLButtonElement | null} */ (document.getElementById('semanticBookmarkBtn'));
             if (!semanticBookmarkButton) return;
             semanticBookmarkButton.disabled = Boolean(isBusy);
             semanticBookmarkButton.textContent = isBusy
@@ -6128,7 +6130,7 @@ function hasParenthetical(text) {
         }
 
         function commentaryButtonFromEvent(event) {
-            const button = event.target?.closest?.('[data-commentary-ref]');
+            const button = /** @type {Element} */ (event.target)?.closest?.('[data-commentary-ref]');
             return button && selectionInsightsBody?.contains(button) ? button : null;
         }
 
@@ -6866,7 +6868,7 @@ function hasParenthetical(text) {
         // fetchCommentaryLinks), primary text only.
         function prefetchSegmentCommentaryLinks(event) {
             if (appState.currentView?.type !== 'text' || !isCommentaryEligiblePrimaryText()) return;
-            const segmentRow = event.target?.closest?.('.segment-row');
+            const segmentRow = /** @type {Element} */ (event.target)?.closest?.('.segment-row');
             if (!segmentRow?.dataset?.segment) return;
             // The verse the reader pressed on is the verse they are on: the
             // preloader loads its commentary and text (and, if the panel is
@@ -7238,7 +7240,7 @@ function hasParenthetical(text) {
                 scrollEl.addEventListener('touchstart', onTouchStart, { passive: true });
                 scrollEl.addEventListener('touchend', onTouchEnd, { passive: true });
                 scrollEl.addEventListener('touchcancel', onTouchEnd, { passive: true });
-                window.readerTouchListenerEl = scrollEl;
+                window.readerTouchListenerEl = /** @type {HTMLElement} */ (scrollEl);
                 window.readerTouchHandlers = [onTouchStart, onTouchEnd];
             }
 
@@ -7262,7 +7264,7 @@ function hasParenthetical(text) {
                     void loadPreviousTextChunk();
                 }
             };
-            window.readerScrollUpListenerEl = scrollEl;
+            window.readerScrollUpListenerEl = /** @type {HTMLElement} */ (scrollEl);
             scrollEl.addEventListener('scroll', window.readerScrollUpHandler, { passive: true });
         }
 
@@ -7380,7 +7382,7 @@ function hasParenthetical(text) {
         // Resolves once no finger is on the reader and it hasn't scrolled for
         // a moment (a momentum fling fires scroll events until it stops).
         function waitForReaderScrollIdle(quietMs = 140) {
-            return new Promise((resolve) => {
+            return new Promise((/** @type {(value?: unknown) => void} */ resolve) => {
                 const check = () => {
                     const quietFor = performance.now() - readerScrollActivity.lastScrollAt;
                     if (!readerScrollActivity.touching && quietFor >= quietMs) {
@@ -8587,11 +8589,11 @@ function hasParenthetical(text) {
         // Close menus when clicking outside them
         document.addEventListener('click', (e) => {
             // Close user profile menu if clicking outside of it
-            if (userProfileMenuContainer && !userProfileMenuContainer.contains(e.target)) {
+            if (userProfileMenuContainer && !userProfileMenuContainer.contains(/** @type {Node} */ (e.target))) {
                 closeUserProfileMenu();
             }
             // Close settings menu if clicking outside of it
-            if (settingsMenuContainer && !settingsMenuContainer.contains(e.target)) {
+            if (settingsMenuContainer && !settingsMenuContainer.contains(/** @type {Node} */ (e.target))) {
                 closeSettingsMenu();
             }
         });
@@ -8681,7 +8683,7 @@ function hasParenthetical(text) {
 
         if (chapterGridItems) {
             chapterGridItems.addEventListener('click', (e) => {
-                const button = e.target.closest('.chapter-grid-item');
+                const button = /** @type {Element} */ (e.target).closest('.chapter-grid-item');
                 if (!button) return;
                 const targetRef = String(button.dataset.ref || '').trim();
                 if (!targetRef) return;
@@ -8692,7 +8694,7 @@ function hasParenthetical(text) {
 
         if (chapterGridParashaStrip) {
             chapterGridParashaStrip.addEventListener('click', (e) => {
-                const button = e.target.closest('.chapter-grid-parasha-link');
+                const button = /** @type {Element} */ (e.target).closest('.chapter-grid-parasha-link');
                 if (!button) return;
                 const targetRef = String(button.dataset.ref || '').trim();
                 if (!targetRef) return;
@@ -8746,7 +8748,7 @@ function hasParenthetical(text) {
         }
         if (personalShelf) {
             personalShelf.addEventListener('click', async (e) => {
-                const clearBtn = e.target.closest('[data-action="clear-recents"]');
+                const clearBtn = /** @type {Element} */ (e.target).closest('[data-action="clear-recents"]');
                 if (clearBtn) {
                     const shelf = getShelfData();
                     shelf.recent = [];
@@ -8755,7 +8757,7 @@ function hasParenthetical(text) {
                     return;
                 }
 
-                const itemBtn = e.target.closest('.shelf-open');
+                const itemBtn = /** @type {Element} */ (e.target).closest('.shelf-open');
                 if (!itemBtn) return;
                 const type = itemBtn.dataset.type;
                 const value = itemBtn.dataset.value;
@@ -8764,7 +8766,7 @@ function hasParenthetical(text) {
             });
 
             personalShelf.addEventListener('contextmenu', (e) => {
-                const itemBtn = e.target.closest('.shelf-open');
+                const itemBtn = /** @type {Element} */ (e.target).closest('.shelf-open');
                 if (!itemBtn) return;
 
                 const bucket = String(itemBtn.dataset.shelfBucket || '').trim();
@@ -9038,7 +9040,7 @@ function hasParenthetical(text) {
         function bindLibraryIndexClicks(container) {
             if (!container) return;
             container.addEventListener('click', async (e) => {
-                const button = e.target.closest('.library-node-open');
+                const button = /** @type {Element} */ (e.target).closest('.library-node-open');
                 if (!button) return;
 
                 setActiveLibraryNode(button);
@@ -9173,7 +9175,7 @@ function hasParenthetical(text) {
             };
 
             grip.addEventListener('pointerdown', (e) => {
-                if (e.button > 0 || e.target.closest('button') || !begin(e.clientY)) return;
+                if (e.button > 0 || /** @type {Element} */ (e.target).closest('button') || !begin(e.clientY)) return;
                 try { grip.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
             });
             grip.addEventListener('pointermove', (e) => { if (drag) move(e.clientY); });
@@ -10147,7 +10149,7 @@ function hasParenthetical(text) {
         // links -- a new tab, a copied or shared URL all work -- that a plain
         // click opens in place.
         document.addEventListener('click', (event) => {
-            const link = event.target.closest?.('a[data-siddur-path]');
+            const link = /** @type {Element} */ (event.target).closest?.('a[data-siddur-path]');
             if (!link || event.defaultPrevented || event.button !== 0
                 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
@@ -11320,7 +11322,7 @@ function hasParenthetical(text) {
             };
             document.addEventListener('pointerover', (e) => {
                 if (e.pointerType !== 'mouse') return;
-                const el = e.target.closest?.(TEXT_INTENT_SELECTOR);
+                const el = /** @type {Element} */ (e.target).closest?.(TEXT_INTENT_SELECTOR);
                 if (el === dwellTarget) return;
                 cancelDwell();
                 if (!el) return;
@@ -11328,7 +11330,7 @@ function hasParenthetical(text) {
                 dwellTimer = setTimeout(() => prefetchText(intentTextRef(el)), TEXT_INTENT_DWELL_MS);
             }, { passive: true });
             document.addEventListener('pointerdown', (e) => {
-                const el = e.target.closest?.(TEXT_INTENT_SELECTOR);
+                const el = /** @type {Element} */ (e.target).closest?.(TEXT_INTENT_SELECTOR);
                 if (el) prefetchText(intentTextRef(el));
             }, { passive: true });
         })();
@@ -11942,7 +11944,7 @@ function hasParenthetical(text) {
             // The library tree sits in a closed <details>, and its index is
             // ~360 KB: fetch it when that opens or is reached for (and with the
             // Texts menu, openTextsMenu), not with every page load.
-            const libraryDetails = libraryIndexSidebar?.closest('details');
+            const libraryDetails = /** @type {HTMLDetailsElement | null | undefined} */ (libraryIndexSidebar?.closest('details'));
             if (!libraryDetails || libraryDetails.open) {
                 queueBackgroundTask(() => {
                     void loadLibraryIndexViews();
@@ -11991,7 +11993,7 @@ function hasParenthetical(text) {
         }
 
         function localizePlaceholders(lang) {
-            const searchInput = document.getElementById('searchInput');
+            const searchInput = /** @type {HTMLInputElement | null} */ (document.getElementById('searchInput'));
             if (searchInput) {
                 searchInput.placeholder = placeholderFor(searchInput, lang);
                 // The accessible name follows the visible prompt, minus its trailing dots.
@@ -12001,9 +12003,9 @@ function hasParenthetical(text) {
             if (libraryIndexFilterInput) {
                 libraryIndexFilterInput.placeholder = placeholderFor(libraryIndexFilterInput, lang);
             }
-            const deleteConfirmInput = document.getElementById('privacyDeleteConfirmInput');
+            const deleteConfirmInput = /** @type {HTMLInputElement | null} */ (document.getElementById('privacyDeleteConfirmInput'));
             if (deleteConfirmInput) deleteConfirmInput.placeholder = placeholderFor(deleteConfirmInput, lang);
-            const citySearchInput = document.getElementById('citySearchInput');
+            const citySearchInput = /** @type {HTMLInputElement | null} */ (document.getElementById('citySearchInput'));
             if (citySearchInput) {
                 citySearchInput.placeholder = placeholderFor(citySearchInput, lang);
                 // Typing direction follows the interface language (setHtmlLanguage ran first).
@@ -12041,7 +12043,7 @@ function hasParenthetical(text) {
         }
 
         function refreshCalendarLanguage() {
-            const calendarModalEl = document.getElementById('calendarModal');
+            const calendarModalEl = /** @type {HTMLDialogElement | null} */ (document.getElementById('calendarModal'));
             // toggleLanguage also runs during startup, before the calendar's
             // `let` below is initialized: touch it only once it was built.
             if (calendarModalEl?.dataset.calendarBuilt === '1') syncCalendarLanguage();
@@ -12187,7 +12189,7 @@ function hasParenthetical(text) {
         // A language's names arrived: draw the page again in it, if it is
         // still the one on screen.
         document.addEventListener('shelah:names', (event) => {
-            const lang = event.detail?.lang;
+            const lang = /** @type {CustomEvent} */ (event).detail?.lang;
             if (!lang || lang !== displayedLanguage) return;
             toggleLanguage(lang, { auto: true, fromRoute: languageFromRoute });
         });
@@ -12705,7 +12707,7 @@ function hasParenthetical(text) {
                     return;
                 }
                 ensureCalendarReady();
-                if (document.getElementById('calendarModal')?.open) {
+                if (/** @type {HTMLDialogElement | null} */ (document.getElementById('calendarModal'))?.open) {
                     markCalendarDayKinds();
                     if (calendarSelectedKey) renderCalendarAgenda();
                 }
@@ -12924,7 +12926,7 @@ function hasParenthetical(text) {
         // (hydrateCalendarDate) is already on that entry.
         let calendarClosing = null;
         window.openCalendarModal = function ({ fromRoute = false } = {}) {
-            const modal = document.getElementById('calendarModal');
+            const modal = /** @type {HTMLDialogElement | null} */ (document.getElementById('calendarModal'));
             const card = modal.querySelector(':scope > div');
             calendarClosing = null;
             if (!fromRoute && !modal.open && !window.ShelahRouter?.readRoute().date) {
@@ -12958,7 +12960,7 @@ function hasParenthetical(text) {
         // joins the close under way instead of restarting its fade.
         window.closeCalendarModal = function () {
             if (calendarClosing) return calendarClosing;
-            const modal = document.getElementById('calendarModal');
+            const modal = /** @type {HTMLDialogElement | null} */ (document.getElementById('calendarModal'));
             window.ShelahCalendarDetail?.close({ immediate: true });
             const router = window.ShelahRouter;
             let steppedBack = null;
@@ -13075,10 +13077,10 @@ function hasParenthetical(text) {
         }
 
         window.searchByCity = async function () {
-            const input = document.getElementById('citySearchInput');
+            const input = /** @type {HTMLInputElement | null} */ (document.getElementById('citySearchInput'));
             const errorEl = document.getElementById('citySearchError');
             const statusEl = document.getElementById('citySearchStatus');
-            const submitBtn = document.getElementById('citySearchSubmit');
+            const submitBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('citySearchSubmit'));
             if (!input) return;
 
             const city = input.value.trim();
@@ -13183,7 +13185,7 @@ function hasParenthetical(text) {
 
         function renderCitySuggestions() {
             const list = document.getElementById('citySuggestList');
-            const input = document.getElementById('citySearchInput');
+            const input = /** @type {HTMLInputElement | null} */ (document.getElementById('citySearchInput'));
             const statusEl = document.getElementById('citySuggestStatus');
             if (!list || !input) return;
             const { items, active } = citySuggest;
@@ -13252,7 +13254,7 @@ function hasParenthetical(text) {
                 citySuggest.items = orderCitySuggestions(results);
                 citySuggest.active = citySuggest.items.length ? 0 : -1;
                 renderCitySuggestions();
-                const input = document.getElementById('citySearchInput');
+                const input = /** @type {HTMLInputElement | null} */ (document.getElementById('citySearchInput'));
                 if (complete && input) completeCityInput(input, typed);
             } catch {
                 if (serial === citySuggest.serial) clearCitySuggestions();
@@ -13303,7 +13305,7 @@ function hasParenthetical(text) {
 
         function chooseCitySuggestion(index) {
             const item = citySuggest.items[index];
-            const input = document.getElementById('citySearchInput');
+            const input = /** @type {HTMLInputElement | null} */ (document.getElementById('citySearchInput'));
             if (!item) return false;
             if (input) input.value = item.name;
             document.getElementById('citySearchError')?.classList.add('hidden');
@@ -13327,14 +13329,14 @@ function hasParenthetical(text) {
         }
 
         document.addEventListener('input', function (e) {
-            if (e.target?.id === 'citySearchInput') onCityInput(e);
+            if (/** @type {Element | null} */ (e.target)?.id === 'citySearchInput') onCityInput(e);
         });
 
         const citySuggestList = document.getElementById('citySuggestList');
         // mousedown keeps the focus in the box, so the click lands on the place.
         citySuggestList?.addEventListener('mousedown', (e) => e.preventDefault());
         citySuggestList?.addEventListener('click', function (e) {
-            const option = e.target.closest?.('[role="option"]');
+            const option = /** @type {Element} */ (e.target).closest?.('[role="option"]');
             if (option) chooseCitySuggestion(Number(option.dataset.index));
         });
 
@@ -13365,7 +13367,7 @@ function hasParenthetical(text) {
             if (!citySearchOpen) return;
             const popover = document.getElementById('citySearchPopover');
             const btn = document.getElementById('citySearchBtn');
-            if (popover && btn && !popover.contains(e.target) && !btn.contains(e.target)) {
+            if (popover && btn && !popover.contains(/** @type {Node} */ (e.target)) && !btn.contains(/** @type {Node} */ (e.target))) {
                 closeCitySearchPopover();
             }
         });
@@ -13438,11 +13440,11 @@ function hasParenthetical(text) {
         // Pressing an option must not take focus from the field: the list
         // stays a popup of the input (and the phone keyboard stays up).
         searchSuggestions.addEventListener('mousedown', (e) => {
-            if (e.target.closest('.suggestion-item')) e.preventDefault();
+            if (/** @type {Element} */ (e.target).closest('.suggestion-item')) e.preventDefault();
         });
 
         searchSuggestions.addEventListener('click', async (e) => {
-            const btn = e.target.closest('.suggestion-item');
+            const btn = /** @type {Element} */ (e.target).closest('.suggestion-item');
             if (!btn) return;
             const index = Number(btn.dataset.index);
             const selected = appState.suggestionItems[index];
@@ -13457,7 +13459,7 @@ function hasParenthetical(text) {
         // whose buttons manage the search state themselves) closes it again.
         document.addEventListener('click', (e) => {
             if (!document.body.classList.contains('mobile-search-open')) return;
-            if (e.target.closest?.('.topbar-search-wrap, .mobile-search-tray, #convHistoryPop') || mobileBottomTabs?.contains(e.target)) return;
+            if (/** @type {Element} */ (e.target).closest?.('.topbar-search-wrap, .mobile-search-tray, #convHistoryPop') || mobileBottomTabs?.contains(/** @type {Node} */ (e.target))) return;
             hideSearchSuggestions();
             setMobileSearchExpanded(false);
         });
@@ -13469,18 +13471,18 @@ function hasParenthetical(text) {
         });
 
         document.addEventListener('click', (e) => {
-            if (!searchForm.contains(e.target)) {
+            if (!searchForm.contains(/** @type {Node} */ (e.target))) {
                 hideSearchSuggestions();
             }
-            if (settingsMenuContainer && !settingsMenuContainer.contains(e.target)) {
+            if (settingsMenuContainer && !settingsMenuContainer.contains(/** @type {Node} */ (e.target))) {
                 closeSettingsMenu();
             }
-            if (userProfileMenuContainer && !userProfileMenuContainer.contains(e.target)) {
+            if (userProfileMenuContainer && !userProfileMenuContainer.contains(/** @type {Node} */ (e.target))) {
                 closeUserProfileMenu();
             }
             if (readerSettingsPanel
-                && !readerSettingsPanel.contains(e.target)
-                && !readerSettingsBtn?.contains(e.target)) {
+                && !readerSettingsPanel.contains(/** @type {Node} */ (e.target))
+                && !readerSettingsBtn?.contains(/** @type {Node} */ (e.target))) {
                 closeReaderSettingsPanel();
             }
         });
@@ -13992,12 +13994,12 @@ function hasParenthetical(text) {
 
         function openPrivacyDataModal() {
             closeUserProfileMenu();
-            const modal = document.getElementById('privacyDataModal');
+            const modal = /** @type {HTMLDialogElement | null} */ (document.getElementById('privacyDataModal'));
             if (!modal) return;
             const exportStatus = document.getElementById('privacyDataExportStatus');
             const deleteStatus = document.getElementById('privacyDeleteStatus');
-            const confirmInput = document.getElementById('privacyDeleteConfirmInput');
-            const deleteBtn = document.getElementById('privacyDeleteAccountBtn');
+            const confirmInput = /** @type {HTMLInputElement | null} */ (document.getElementById('privacyDeleteConfirmInput'));
+            const deleteBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('privacyDeleteAccountBtn'));
             _setPrivacyStatus(exportStatus, '', '');
             _setPrivacyStatus(deleteStatus, '', '');
             if (confirmInput) { confirmInput.value = ''; confirmInput.disabled = false; }
@@ -14016,7 +14018,7 @@ function hasParenthetical(text) {
             // frontend-ux-safety review that flagged this modal closing out
             // from under a pending destructive request.
             if (privacyDeleteInFlight) return;
-            const modal = document.getElementById('privacyDataModal');
+            const modal = /** @type {HTMLDialogElement | null} */ (document.getElementById('privacyDataModal'));
             if (!modal) return;
             dismissEl(modal, { ...modalMotion(modal), onHidden: () => { modal.style.display = 'none'; } });
             if (privacyDataModalTrigger && typeof privacyDataModalTrigger.focus === 'function') {
@@ -14036,8 +14038,8 @@ function hasParenthetical(text) {
         }
 
         function handlePrivacyDeleteConfirmInput() {
-            const confirmInput = document.getElementById('privacyDeleteConfirmInput');
-            const deleteBtn = document.getElementById('privacyDeleteAccountBtn');
+            const confirmInput = /** @type {HTMLInputElement | null} */ (document.getElementById('privacyDeleteConfirmInput'));
+            const deleteBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('privacyDeleteAccountBtn'));
             if (!confirmInput || !deleteBtn) return;
             deleteBtn.disabled = !privacyDeleteWordMatches(confirmInput.value);
         }
@@ -14059,7 +14061,7 @@ function hasParenthetical(text) {
 
         async function handlePrivacyDataExport() {
             const statusEl = document.getElementById('privacyDataExportStatus');
-            const btn = document.getElementById('privacyDataExportBtn');
+            const btn = /** @type {HTMLButtonElement | null} */ (document.getElementById('privacyDataExportBtn'));
             if (btn) btn.disabled = true;
             _setPrivacyStatus(statusEl, 'pending', t('shell.privacy_preparing_download'));
             try {
@@ -14130,9 +14132,9 @@ function hasParenthetical(text) {
         }
 
         async function handlePrivacyDeleteAccount() {
-            const confirmInput = document.getElementById('privacyDeleteConfirmInput');
+            const confirmInput = /** @type {HTMLInputElement | null} */ (document.getElementById('privacyDeleteConfirmInput'));
             const statusEl = document.getElementById('privacyDeleteStatus');
-            const deleteBtn = document.getElementById('privacyDeleteAccountBtn');
+            const deleteBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('privacyDeleteAccountBtn'));
             if (!privacyDeleteWordMatches(confirmInput?.value)) return;
             if (privacyDeleteInFlight) return;
 
@@ -14163,7 +14165,7 @@ function hasParenthetical(text) {
                 _setPrivacyStatus(statusEl, 'error', t('shell.privacy_delete_incomplete', { message: err.message }));
             } finally {
                 privacyDeleteInFlight = false;
-                if (deleteBtn) deleteBtn.disabled = confirmInput?.value.trim() !== 'DELETE';
+                if (deleteBtn) deleteBtn.disabled = !privacyDeleteWordMatches(confirmInput?.value);
                 if (confirmInput) confirmInput.disabled = false;
             }
         }

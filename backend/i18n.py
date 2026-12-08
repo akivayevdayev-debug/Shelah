@@ -218,7 +218,7 @@ def _language_data(key: str, attr: str, values: Mapping[str, Any]) -> Markup:
     text for ``key`` (the default language always). ``attr`` holds ``{code}``."""
     pair = Markup('{}="{}"')
     return Markup(" ").join(
-        pair.format(attr.format(code=code), _fill(text, values) if code != CATALOGS.default else translate(code, key, **values))
+        pair.format(attr.format(code=code), translate(code, key, **values) if code == CATALOGS.default or text is None else _fill(text, values))
         for code in CATALOGS.enabled
         if (text := CATALOGS.lookup(code, key)) is not None or code == CATALOGS.default
     )

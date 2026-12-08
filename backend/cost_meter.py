@@ -26,7 +26,7 @@ from backend.logging_setup import (
 try:
     import sentry_sdk
 except Exception:  # pragma: no cover
-    sentry_sdk = None
+    sentry_sdk = None  # type: ignore[assignment]  # optional SDK
 
 logger = logging.getLogger(__name__)
 

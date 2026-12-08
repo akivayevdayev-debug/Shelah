@@ -363,7 +363,8 @@ export async function readProgressStream(response, onEvent, { timeoutMs = 60000 
     }
 
     if (terminal) return terminal;
-    const error = new Error(tr(pageLang(), timedOut ? "ask_progress.err_too_long" : "ask_progress.err_interrupted"));
+    const error = /** @type {Error & { interrupted?: boolean }} */ (
+        new Error(tr(pageLang(), timedOut ? "ask_progress.err_too_long" : "ask_progress.err_interrupted")));
     error.interrupted = true;
     throw error;
 }

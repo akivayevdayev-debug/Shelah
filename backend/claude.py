@@ -584,7 +584,7 @@ def _ensure_anthropic_loaded() -> None:
     try:
         import anthropic as _anthropic_module
     except Exception:  # pragma: no cover
-        _anthropic_module = None
+        _anthropic_module = None  # type: ignore[assignment]  # optional SDK: absent module is None
     anthropic = _anthropic_module
     _anthropic_loaded = True
     attach_late_integrations()
@@ -596,11 +596,11 @@ def _ensure_genai_loaded() -> None:
     if _genai_loaded:
         return
     try:
-        from google import genai as _genai_module  # type: ignore[import-not-found]
-        from google.genai import types as _genai_types_module  # type: ignore[import-not-found]
+        from google import genai as _genai_module
+        from google.genai import types as _genai_types_module
     except Exception:  # pragma: no cover
-        _genai_module = None
-        _genai_types_module = None
+        _genai_module = None  # type: ignore[assignment]  # optional SDK
+        _genai_types_module = None  # type: ignore[assignment]  # optional SDK
     genai = _genai_module
     genai_types = _genai_types_module
     _genai_loaded = True
@@ -707,7 +707,7 @@ def _configure_gemini_client() -> Optional[str]:
 
     if _cached_gemini_api_key != api_key:
         try:
-            _cached_gemini_client = genai.Client(  # type: ignore[attr-defined]
+            _cached_gemini_client = genai.Client(
                 api_key=api_key,
                 http_options=genai_types.HttpOptions(
                     timeout=MODEL_REQUEST_TIMEOUT_SECONDS * 1000
@@ -882,14 +882,14 @@ def _generate_gemini_content_with_retry(
         raise TimeoutError("ai_budget_exhausted")
     config = None
     if genai_types is not None:
-        config = genai_types.GenerateContentConfig(  # type: ignore[attr-defined]
+        config = genai_types.GenerateContentConfig(
             system_instruction=system_instruction or None,
             max_output_tokens=max_tokens,
             temperature=0.3,
             response_mime_type="application/json",
             http_options=genai_types.HttpOptions(timeout=int(timeout * 1000)),
         )
-    return client.models.generate_content(  # type: ignore[attr-defined]
+    return client.models.generate_content(
         model=model_name,
         contents=_gemini_contents(prompt, history_turns),
         config=config,
@@ -2061,7 +2061,7 @@ def _format_context_items(items, provider_label="Web"):
     if not items:
         return ""
 
-    seen = set()
+    seen: set[str] = set()
     lines = [
         line for line in (
             _format_one_context_item(item, provider_label, seen) for item in items
@@ -4372,11 +4372,11 @@ def summarize_with_gemini(segment_text: str, notes: str = "") -> Dict[str, Any]:
 
         config = None
         if genai_types is not None:
-            config = genai_types.GenerateContentConfig(  # type: ignore[attr-defined]
+            config = genai_types.GenerateContentConfig(
                 max_output_tokens=240,
             )
         try:
-            response = _cached_gemini_client.models.generate_content(  # type: ignore[attr-defined]
+            response = _cached_gemini_client.models.generate_content(
                 model=model_name,
                 contents=prompt,
                 config=config,

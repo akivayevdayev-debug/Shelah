@@ -48,7 +48,7 @@ import os
 import time
 import threading
 from collections import OrderedDict
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Hashable, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +74,7 @@ class _SyncRedisClient:
 
     def get(self, key: str) -> Optional[str]:
         try:
-            return self._client.get(key)
+            return self._client.get(key)  # type: ignore[return-value]  # decode_responses=True: str, never bytes
         except Exception as exc:  # redis.exceptions.* + connection/timeout errors
             raise _RedisUnavailable(str(exc)) from exc
 
@@ -161,7 +161,7 @@ class TTLCache:
     ) -> None:
         self._maxsize = max(1, maxsize)
         self._ttl = float(ttl)
-        self._store: OrderedDict[str, tuple[Any, float]] = OrderedDict()
+        self._store: OrderedDict[Hashable, tuple[Any, float]] = OrderedDict()
         self._lock = threading.Lock()
         # Values must be JSON-serializable when set -- only opt a cache in
         # here when every value it holds is (all current uses store parsed
@@ -171,12 +171,12 @@ class TTLCache:
 
     # ── Public interface ──────────────────────────────────────────────────────
 
-    def get(self, key: str) -> Optional[Any]:
+    def get(self, key: Hashable) -> Optional[Any]:
         with self._lock:
             cached = self._get_locked(key)
         if cached is not None or self._redis_prefix is None:
             return cached
-        value = redis_cache_get(self._redis_prefix + key)
+        value = redis_cache_get(self._redis_prefix + str(key))
         if value is not None:
             # Backfill local memory so the rest of this instance's requests
             # skip the Redis round-trip too.
@@ -185,14 +185,14 @@ class TTLCache:
                     self._set_locked(key, value, self._ttl)
         return value
 
-    def set(self, key: str, value: Any, ttl: Optional[float] = None) -> None:
+    def set(self, key: Hashable, value: Any, ttl: Optional[float] = None) -> None:
         resolved_ttl = ttl if ttl is not None else self._ttl
         with self._lock:
             self._set_locked(key, value, resolved_ttl)
         if self._redis_prefix is not None:
-            redis_cache_set(self._redis_prefix + key, value, resolved_ttl)
+            redis_cache_set(self._redis_prefix + str(key), value, resolved_ttl)
 
-    def _set_locked(self, key: str, value: Any, ttl: float) -> None:
+    def _set_locked(self, key: Hashable, value: Any, ttl: float) -> None:
         expires = time.monotonic() + ttl
         if key in self._store:
             del self._store[key]
@@ -202,7 +202,7 @@ class TTLCache:
 
     def get_or_fetch(
         self,
-        key: str,
+        key: Hashable,
         fetch_fn: Callable[[], Any],
         ttl: Optional[float] = None,
     ) -> Any:
@@ -215,7 +215,7 @@ class TTLCache:
             self.set(key, value, ttl=ttl)
         return value
 
-    def delete(self, key: str) -> None:
+    def delete(self, key: Hashable) -> None:
         with self._lock:
             self._store.pop(key, None)
 
@@ -229,7 +229,7 @@ class TTLCache:
 
     # ── Internal ──────────────────────────────────────────────────────────────
 
-    def _get_locked(self, key: str) -> Optional[Any]:
+    def _get_locked(self, key: Hashable) -> Optional[Any]:
         entry = self._store.get(key)
         if entry is None:
             return None

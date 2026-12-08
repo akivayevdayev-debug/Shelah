@@ -23,6 +23,7 @@ operator runs it, PostgREST rejects the unknown columns and these routes
 answer 503 ``{"code": "share_unavailable"}`` instead of 500.
 """
 
+from typing import Any
 import re
 import secrets
 from datetime import datetime, timezone
@@ -211,7 +212,7 @@ def get_public_answer(token):
     if not supabase:
         return _noindex(jsonify({"error": "Supabase not configured"})), 503
 
-    rows = []
+    rows: list[dict[str, Any]] = []
     migration_missing = False
     try:
         result = (

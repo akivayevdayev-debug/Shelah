@@ -13,6 +13,7 @@ How to navigate this file:
 3) Route handlers grouped by feature (health/devtools, preferences, library/text, prayers, communities, calendar/zmanim).
 """
 
+from typing import Any
 import asyncio
 import json
 import re
@@ -644,7 +645,7 @@ def _detect_community_in_text(question):
 
 def _build_pyluach_holiday_events(year):
     """Fallback holiday event list for FullCalendar when Hebcal is unavailable."""
-    events = []
+    events: list[dict[str, Any]] = []
     try:
         current = greg_date(int(year), 1, 1)
         end = greg_date(int(year), 12, 31)
@@ -793,7 +794,7 @@ if not _flask_secret:
         "All sessions will be invalidated on every process restart. "
         "Set FLASK_SECRET_KEY in your environment for a stable key."
     )
-    _flask_secret = os.urandom(32)
+    _flask_secret = os.urandom(32)  # type: ignore[assignment]  # Flask accepts bytes keys
 app.secret_key = _flask_secret
 
 # Rate limiting: Flask-Limiter used to be
@@ -878,8 +879,8 @@ _supabase_client = None
 # Loaded on first use by _ensure_supabase_loaded() below instead of at import
 # time, mirroring backend/claude.py's _ensure_anthropic_loaded()/
 # _ensure_genai_loaded() pattern.
-create_client = None
-SyncClientOptions = None
+create_client: Any = None  # supabase SDK, imported lazily by _ensure_supabase_loaded
+SyncClientOptions: Any = None
 _supabase_loaded = False
 
 
@@ -920,10 +921,10 @@ def _ensure_supabase_loaded():
         try:
             from supabase.lib.client_options import SyncClientOptions as _sync_client_options
         except Exception:
-            _sync_client_options = None
+            _sync_client_options = None  # type: ignore[misc,assignment]  # optional SDK
     except Exception:
-        _create_client = None
-        _sync_client_options = None
+        _create_client = None  # type: ignore[assignment]  # optional SDK
+        _sync_client_options = None  # type: ignore[misc,assignment]
     create_client = _create_client
     SyncClientOptions = _sync_client_options
     _supabase_loaded = True
@@ -1483,7 +1484,7 @@ def service_worker_cache_version(content):
 
 @app.route("/service-worker.js")
 def service_worker():
-    sw_path = Path(app.static_folder) / "service-worker.js"
+    sw_path = Path(app.static_folder or os.path.join(app.root_path, "static")) / "service-worker.js"
     content = sw_path.read_text(encoding="utf-8")
     versioned = _SW_CACHE_VERSION_RE.sub(
         f'const CACHE_VERSION = "{service_worker_cache_version(content)}"',

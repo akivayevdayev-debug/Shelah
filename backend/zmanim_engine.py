@@ -108,7 +108,7 @@ def _get_hebcal_day_times(lat, lon, timezone_str, current_date):
     if isinstance(cached, dict):
         return dict(cached)
 
-    result = {"candles": None, "havdalah": None}
+    result: dict[str, datetime | None] = {"candles": None, "havdalah": None}
     if not health.is_healthy('hebcal'):
         _HEBCAL_DAY_CACHE.set(cache_key, result)
         return dict(result)
@@ -180,7 +180,7 @@ def _get_hebcal_month_candle_times(lat, lon, timezone_str, year, month):
         health.record_failure('hebcal')
         return {}
 
-    days = {}
+    days: dict[str, dict[str, datetime | None]] = {}
     for item in data.get("items", []):
         category = item.get("category", "")
         stamp = item.get("date", "")
@@ -363,7 +363,7 @@ def _sunset_display_offset_minutes(community):
     for parameter in entry.get("parameters") or []:
         if isinstance(parameter, dict) and parameter.get("key") == _SUNSET_OFFSET_PARAMETER:
             try:
-                return max(0, int(parameter.get("value")))
+                return max(0, int(parameter.get("value")))  # type: ignore[arg-type]  # None raises TypeError, handled below
             except (TypeError, ValueError):
                 return 0
     return 0

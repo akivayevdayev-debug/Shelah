@@ -13,6 +13,7 @@ Features:
 - get_linked_texts(ref): All linked commentaries for a ref
 """
 
+from typing import Any
 import logging
 import requests
 import time
@@ -110,7 +111,7 @@ _TRAILING_CHAPTER_VERSE_RE = re.compile(r"^(\d+)(?::(\d+))?$")
 # writer's build-and-swap; readers stay lock-free by snapshotting the
 # module-level reference once (a single local variable) before reading
 # multiple keys off it, so a concurrent swap can never surface a torn mix.
-_title_catalog_cache = {"ts": 0, "report_mtime": 0.0, "data": []}
+_title_catalog_cache: dict[str, Any] = {"ts": 0, "report_mtime": 0.0, "data": []}
 _title_catalog_lock = threading.Lock()
 
 # Tracks the most recent Sefaria upstream block event so callers can surface it.
@@ -122,14 +123,14 @@ _sefaria_block_status: dict = {
     "consecutive_blocks": 0,
 }
 _search_query_cache = TTLCache(maxsize=512, ttl=300)
-_library_index_adjustments_cache = {
+_library_index_adjustments_cache: dict[str, Any] = {
     "loaded": False,
     "mtime": 0.0,
     "remove_keys": set(),
     "fix_map": {},
 }
 _library_index_adjustments_lock = threading.Lock()
-_library_index_view_cache = {
+_library_index_view_cache: dict[str, Any] = {
     "ts": 0.0,
     "report_mtime": 0.0,
     "data": None,
@@ -660,8 +661,8 @@ def _classify_v3_version_texts(versions):
     test_english_detected_after_hebrew_already_set for the regression
     anchor pinning that merge.
     """
-    he_raw = []
-    en_raw = []
+    he_raw: list[Any] = []
+    en_raw: list[Any] = []
     for version in versions:
         text = version.get("text") or []
         if not he_raw and _is_v3_hebrew_source_version(version):
@@ -884,7 +885,7 @@ def _build_ref_candidate_titles(title_part, name_data):
     _resolve_ref_candidates() (SonarCloud python:S3776) -- see
     _add_name_completion_refs.
     """
-    candidate_titles = []
+    candidate_titles: list[str] = []
     for possible in (
         title_part,
         (name_data or {}).get("index") if isinstance(name_data, dict) else "",
@@ -997,7 +998,7 @@ def _resolve_ref_candidates(raw_ref, max_candidates=12):
     if not raw:
         return []
 
-    candidates = []
+    candidates: list[str] = []
     add = _candidate_adder(candidates)
 
     # "Hilchot Shabbat 2" is not a title Sefaria knows ("Mishneh Torah,
@@ -1085,8 +1086,8 @@ def _get_title_catalog(ttl=86400):
 
     # Build the full new state off-lock (network + CPU work) — never hold
     # the writer lock across it.
-    rows = []
-    seen_titles = set()
+    rows: list[dict[str, Any]] = []
+    seen_titles: set[str] = set()
     _flatten_index_titles(get_library_index(), rows, seen_titles)
 
     for row in rows:
@@ -1209,7 +1210,7 @@ def _collect_catalog_search_results(ranked_rows, size, metadata_filters):
     """Resolve ranked rows into result dicts up to `size`, deduping refs.
     Split out of _search_index_catalog (SonarCloud python:S3776)."""
     results = []
-    seen_refs = set()
+    seen_refs: set[str] = set()
     for _, row in ranked_rows[:max(size * 5, 30)]:
         result = _build_catalog_search_result(row, seen_refs, metadata_filters)
         if result is not None:
@@ -1282,7 +1283,7 @@ def get_library_index():
     # re-pay this CPU cost every time. Check for an already-adjusted result
     # another instance published before recomputing it here too.
     redis_snapshot = redis_cache_get(_LIBRARY_INDEX_VIEW_REDIS_KEY)
-    if _library_index_snapshot_is_fresh(redis_snapshot, now, report_mtime):
+    if redis_snapshot is not None and _library_index_snapshot_is_fresh(redis_snapshot, now, report_mtime):
         with _library_index_view_lock:
             _library_index_view_cache = redis_snapshot
         return redis_snapshot["data"]
@@ -1573,7 +1574,7 @@ def _resolve_v2_text_data(requested_ref, cache_key, lang, context, versions=None
     """Resolve text data via the v2 API: try the cached/requested ref
     first, then fall back to other ref candidates. Split out of get_text
     (SonarCloud python:S3776)."""
-    attempts_tried = set()
+    attempts_tried: set[str] = set()
     cached_ref = _resolved_query_ref_cache.get(cache_key) or ""
     initial_attempts = [cached_ref,
                         requested_ref] if cached_ref else [requested_ref]
@@ -2002,9 +2003,9 @@ def search_library(query, size=10, filters=None, metadata_filters=None):
     size = max(1, int(size or 10))
     normalized_category_filters = _normalize_category_filter_terms(filters)
 
-    results = []
-    seen_refs = set()
-    index_cache = {}
+    results: list[dict[str, Any]] = []
+    seen_refs: set[str] = set()
+    index_cache: dict[str, Any] = {}
     adjustments = _load_library_index_adjustments()
     remove_keys = adjustments.get("remove_keys", set())
     fix_map = adjustments.get("fix_map", {})
@@ -2044,7 +2045,7 @@ def _is_denied_link(link):
 def _group_links_by_category(links):
     """Group Sefaria /related links by category (falling back to type).
     Split out of get_linked_texts (SonarCloud python:S3776)."""
-    grouped = {}
+    grouped: dict[str, list[dict[str, Any]]] = {}
     for link in links:
         if _is_denied_link(link):
             continue
@@ -2355,8 +2356,8 @@ def get_liturgy_books(include_commentary=False, max_items=200):
     if not isinstance(index, list):
         return []
 
-    books = []
-    seen = set()
+    books: list[dict[str, Any]] = []
+    seen: set[str] = set()
     _walk_liturgy_books(index, books, seen, include_commentary)
     books.sort(key=lambda x: x.get("title", ""))
     return books[:max_items]
@@ -2461,8 +2462,8 @@ def leaf_refs_from_schema(schema, title, max_refs=120):
     the refs the library opens a work at. Public so
     scripts/crawl_library_leaves.py probes exactly the ref the app would
     open, not a guess at its shape."""
-    refs = []
-    seen = set()
+    refs: list[str] = []
+    seen: set[str] = set()
     title_norm = _normalize_title_for_compare(title)
 
     _walk_index_schema_for_leaf_refs(

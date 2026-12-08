@@ -4,6 +4,7 @@ Primary source of truth for Hebrew/Gregorian conversions, holiday detection, and
 Validates against Hebcal API to ensure consistency across calendar systems.
 """
 
+from typing import Any
 import logging
 from pyluach import dates
 import requests
@@ -15,7 +16,7 @@ from backend.health_check import health
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 _HTTP = requests.Session()
-_PARASHA_CACHE = {}
+_PARASHA_CACHE: dict[str, dict[str, Any]] = {}
 _PARASHA_CACHE_TTL_SECONDS = 60 * 60 * 6
 
 

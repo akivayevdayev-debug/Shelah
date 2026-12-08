@@ -52,7 +52,11 @@ def owner_for_token(token) -> str | None:
     cookie is missing or not shaped like one we issued."""
     if not valid_token(token):
         return None
-    return OWNER_PREFIX + hashlib.sha256(str(token).encode("utf-8")).hexdigest()
+    return _owner_of(str(token))
+
+
+def _owner_of(token: str) -> str:
+    return OWNER_PREFIX + hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def is_device_owner(owner) -> bool:
@@ -77,11 +81,10 @@ def bind_device(cookies) -> DeviceBinding:
     """Resolve the request's device from its cookies, minting one when the
     visitor has none. Makes it the current history owner for signed-out saves
     (``current_history_owner``); ``release_device`` undoes that."""
-    token = (cookies or {}).get(DEVICE_COOKIE)
-    minted = not valid_token(token)
-    if minted:
-        token = new_token()
-    binding = DeviceBinding(owner=owner_for_token(token), token=token, minted=minted)
+    cookie = (cookies or {}).get(DEVICE_COOKIE)
+    minted = not valid_token(cookie)
+    token = new_token() if minted else str(cookie)
+    binding = DeviceBinding(owner=_owner_of(token), token=token, minted=minted)
     binding.reset = _binding.set(binding)
     return binding
 

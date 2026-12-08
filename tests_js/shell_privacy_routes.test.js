@@ -70,6 +70,24 @@ test('a confirmed deletion closes the modal, signs the reader out and goes home'
     }
 });
 
+test('after a failed deletion the button stays usable for any accepted confirmation word', async () => {
+    const page = await openDeleteModal(async () => { throw new Error('offline'); });
+    try {
+        // The language's own word, in its own case: the old check compared with the
+        // literal 'DELETE' and left the button dead after the first failure.
+        page.$('#privacyDeleteWord').textContent = 'УДАЛИТЬ';
+        const input = typeConfirmation(page, 'удалить');
+        await page.eval('handlePrivacyDeleteAccount()');
+        assert.equal(page.$('#privacyDeleteAccountBtn').disabled, false);
+        assert.equal(input.disabled, false);
+        input.value = 'remove';
+        await page.eval('handlePrivacyDeleteAccount()');
+        assert.equal(page.$('#privacyDeleteAccountBtn').disabled, false, 'unchanged: a wrong word starts nothing');
+    } finally {
+        page.close();
+    }
+});
+
 test('a sign-out that throws after a confirmed deletion is not reported as a failed deletion', async () => {
     const page = await openDeleteModal({ ok: true });
     try {

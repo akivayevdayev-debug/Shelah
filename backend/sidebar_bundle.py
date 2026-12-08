@@ -24,6 +24,7 @@ that call it already run on the WSGI thread pool.
 
 from __future__ import annotations
 
+from typing import Any
 import copy
 import json
 import logging
@@ -111,7 +112,7 @@ def _slim_link(item):
     ref = str(item.get("ref") or "").strip()
     if not ref:
         return None
-    entry = {"ref": ref}
+    entry: dict[str, Any] = {"ref": ref}
     he_ref = str(item.get("heRef") or "").strip()
     if he_ref:
         entry["heRef"] = he_ref
@@ -137,7 +138,7 @@ def _ranked_categories(grouped):
 def _keep_links(items, seen, room):
     """Up to ``room`` links from ``items`` whose ref is not in ``seen`` yet
     (which is updated), slimmed."""
-    kept = []
+    kept: list[dict[str, Any]] = []
     for item in items:
         if len(kept) >= room:
             break
@@ -158,7 +159,7 @@ def slim_links(grouped):
     if not isinstance(grouped, dict):
         return {}
     slim = {}
-    seen = set()
+    seen: set[str] = set()
     total = 0
     for _, category, items in _ranked_categories(grouped):
         kept = _keep_links(items, seen, LINK_REF_LIMIT - total)
@@ -240,7 +241,7 @@ def pick_preload_refs(links, authors=PRELOAD_AUTHORS, per_author=PRELOAD_REFS_PE
     Sefaria links for one section, so it is fetched once, under the section's
     ref). Only commentators in COMMENTARY_PRIORITY are preloaded -- the long
     tail is read rarely and loads on demand."""
-    by_author = {}
+    by_author: dict[str, dict[str, Any]] = {}
     for items in links.values():
         for entry in items:
             base = _author_base(entry).lower()
@@ -362,7 +363,7 @@ def build_sidebar_texts(ref):
 # ── Single flight ─────────────────────────────────────────────────────────────
 
 _flight_lock = threading.Lock()
-_flights = {}
+_flights: dict[str, _Flight] = {}
 
 
 class _Flight:
@@ -381,10 +382,11 @@ def _single_flight(key, compute):
     the leader's value and fall back to computing it themselves if the leader
     failed."""
     with _flight_lock:
-        flight = _flights.get(key)
-        leader = flight is None
+        existing = _flights.get(key)
+        leader = existing is None
+        flight = _Flight() if existing is None else existing
         if leader:
-            flight = _flights[key] = _Flight()
+            _flights[key] = flight
 
     if not leader:
         flight.event.wait(timeout=TEXTS_DEADLINE_SECONDS + 15)

@@ -148,6 +148,7 @@ const LARGE_DISPLAY_MIN_PX = 1000;
  * a phone, a tablet (iPadOS reports itself as a Mac with touch points) and a
  * screen with no touch at all.
  */
+/** @param {{ nav?: Navigator & { userAgentData?: { mobile?: boolean } }, win?: any }} [env] */
 export function keyboardDevice({ nav = globalThis.navigator, win = globalThis.window } = {}) {
     const touchPoints = Number(nav?.maxTouchPoints) || 0;
     const touch = touchPoints > 0 || Boolean(win?.matchMedia?.("(any-pointer: coarse)")?.matches);

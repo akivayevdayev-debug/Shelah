@@ -14,7 +14,7 @@
 #                                clean `git archive HEAD` plus the changed files,
 #                                never from the dirty checkout
 #   4. graphify update + cluster-only (graphify-out is not tracked)
-#   5. ruff check, pytest (no -n, no coverage), npm test
+#   5. ruff check, mypy + tsc typecheck, pytest (no -n, no coverage), npm test
 #   6. what is staged, with warnings for files that must never be committed
 #
 # Plain bash 3 (macOS /bin/bash): no mapfile, no associative arrays.
@@ -100,6 +100,14 @@ fi
 if [[ "$RUN_TESTS" = 1 ]]; then
     step "ruff"
     "$ROOT/.venv/bin/ruff" check . -q || fail "ruff"
+
+    step "typecheck"
+    # mypy reads its file list from [tool.mypy] in pyproject.toml; tsc checks
+    # static/js through jsconfig.json (no emit).
+    "$PY" -m mypy 2>&1 | tail -3
+    [[ "${PIPESTATUS[0]}" = 0 ]] || fail "mypy"
+    npm run -s typecheck:js 2>&1 | tail -10
+    [[ "${PIPESTATUS[0]}" = 0 ]] || fail "typecheck:js"
 
     step "pytest"
     # The fixture test compares against a server render that differs on

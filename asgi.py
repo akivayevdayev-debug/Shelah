@@ -1403,7 +1403,7 @@ async def _ask_async_impl(
 #     10; the Starlette middleware this replaced ran Flask views through
 #     anyio's default thread limiter, which is 40.
 WSGI_WORKERS = 40
-fastapi_app.mount("/", WSGIMiddleware(flask_app_module.app, workers=WSGI_WORKERS))
+fastapi_app.mount("/", WSGIMiddleware(flask_app_module.app, workers=WSGI_WORKERS))  # type: ignore[arg-type]  # a2wsgi types are stricter than Flask/Starlette; pinned by tests/test_wsgi_mount.py
 
 # Export canonical ASGI application.
 app = fastapi_app

@@ -118,6 +118,8 @@
 
     // Replaces the region's content with the error. `retry` null: no Retry
     // button (retrying can't help). `actions`: [{ label, onClick }].
+    /** @param {HTMLElement} el
+     *  @param {{ message?: string, retry?: (() => void) | null, actions?: Array<{ label: string, onClick: () => void }> }} [options] */
     function renderRegionError(el, { message, retry = null, actions = [] } = {}) {
         const doc = el.ownerDocument;
         el.setAttribute('aria-busy', 'false');
@@ -204,6 +206,8 @@
     //     a failure then keeps what's on screen.
     // Returns { ready, reload, abort }; `ready` settles when this attempt has
     // rendered its data or its error.
+    /** @param {HTMLElement} el
+     *  @param {{ skeleton?: (() => string) | null, fetch?: (signal: AbortSignal) => Promise<any>, render?: (data: any, info?: { revalidated?: boolean }) => void, errorMessage?: (error: any) => string, errorActions?: (error?: any) => Array<{ label: string, onClick: () => void }>, isRetryable?: (error: any) => boolean, retryDelays?: readonly number[], onlineRetry?: boolean, revalidateOnVisible?: boolean }} options */
     function loadRegion(el, {
         skeleton = null,
         fetch: load,

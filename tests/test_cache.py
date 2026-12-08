@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import pytest
 
+import backend.cache as cache_module
 from backend.cache import TTLCache
 
 
@@ -205,3 +206,16 @@ class TestGetOrFetch:
         cache.get_or_fetch("k1", lambda: "v1", ttl=5.0)
         fake_clock.advance(5.1)
         assert cache.get("k1") is None
+
+
+def test_tuple_keys_reach_the_redis_tier_as_strings(monkeypatch):
+    """Callers key caches by tuples (zmanim_engine). With a Redis tier the
+    prefix + key join used to raise TypeError for any non-str key."""
+    sent: dict[str, object] = {}
+    monkeypatch.setattr(cache_module, "redis_cache_set", lambda key, value, ttl: sent.update({key: value}))
+    monkeypatch.setattr(cache_module, "redis_cache_get", lambda key: sent.get(key))
+    cache = TTLCache(redis_prefix="t:")
+    cache.set(("a", 1), {"v": 1})
+    assert sent == {"t:('a', 1)": {"v": 1}}
+    cache.clear()
+    assert cache.get(("a", 1)) == {"v": 1}

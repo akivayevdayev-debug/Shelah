@@ -164,7 +164,7 @@ function initModules() {
 
     // `saved`: where the reader was on the entry Back/Forward returns to
     // (index.html flushViewScroll, audit U-7).
-    installRouter((route, { direction, saved, left } = {}) => window.hydrateRoute?.(route, { direction, saved, left }));
+    installRouter((route, /** @type {{ direction?: string, saved?: any, left?: any }} */ { direction, saved, left } = {}) => window.hydrateRoute?.(route, { direction, saved, left }));
     window.hydrateRoute?.(readRoute(), { isInitial: true });
 }
 

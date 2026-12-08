@@ -111,6 +111,8 @@ function normalizeLink(value) {
 // input that shows the URL only when copying failed. `translate(key, values)`
 // defaults to the classic script's t(), read per call so a language switch
 // applies to the next message.
+/** @param {HTMLElement | null} root
+ *  @param {{ getOrigin?: () => string, getLinkUrl?: ((id: string) => any) | null, translate?: (key: string, values?: Record<string, unknown>) => string, copy?: Function, setTimer?: (fn: () => void, ms: number) => any, clearTimer?: (handle: any) => void }} [options] */
 export function installAnswerLink(root, {
     getOrigin = () => window.location.origin,
     getLinkUrl = null,
@@ -120,11 +122,11 @@ export function installAnswerLink(root, {
     clearTimer = (handle) => clearTimeout(handle),
 } = {}) {
     if (!root) return { show() {}, hide() {} };
-    const button = root.querySelector(".answer-link-btn");
+    const button = /** @type {HTMLButtonElement} */ (root.querySelector(".answer-link-btn"));
     const idleFace = root.querySelector(".answer-link-btn__face--idle");
     const copiedFace = root.querySelector(".answer-link-btn__face--copied");
     const status = root.querySelector(".answer-link-status");
-    const fallback = root.querySelector(".answer-link-fallback");
+    const fallback = /** @type {HTMLInputElement} */ (root.querySelector(".answer-link-fallback"));
     const linkFor = getLinkUrl || ((id) => answerLinkUrl(id, getOrigin()));
     let currentId = null;
     let copiedTimer = null;

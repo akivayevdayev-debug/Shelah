@@ -400,6 +400,7 @@ const timesOf = (key) => {
 
 // A clock time in the LOCATION's timezone, with the zone named only when the viewer isn't in it.
 function clock(iso, tz, lang) {
+    /** @type {Intl.DateTimeFormatOptions} */
     const opts = { hour: 'numeric', minute: '2-digit', timeZone: tz || undefined };
     if (tz && tz !== Intl.DateTimeFormat().resolvedOptions().timeZone) opts.timeZoneName = 'short';
     return new Intl.DateTimeFormat(intlLocale(lang), opts).format(new Date(iso));
@@ -771,7 +772,7 @@ async function close({ immediate = false, velocity = 0 } = {}) {
     if (state.mode === 'sheet' && !reducedMotion()) {
         // Leave along the path it arrived on, at the finger's speed if it was thrown.
         const height = panel.offsetHeight;
-        await new Promise((resolve) => {
+        await new Promise((/** @type {(value?: unknown) => void} */ resolve) => {
             state.motion = M?.springValue?.(state.y, height, spring(0.34, 0), {
                 velocity, onUpdate: setY, onComplete: resolve,
             }) ?? null;

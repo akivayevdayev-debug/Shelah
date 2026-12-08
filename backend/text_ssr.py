@@ -142,13 +142,14 @@ def _strip_sup_notes(text):
     close_starts = [start for start, _ in closes]
     # For each </sup> a note opens after: where a match through it ends.
     note_ends = {}
-    for sup_close in _SUP_CLOSE_RE.finditer(text):
-        note = _NOTE_AFTER_SUP_RE.match(text, sup_close.start())
+    for close_tag in _SUP_CLOSE_RE.finditer(text):
+        note = _NOTE_AFTER_SUP_RE.match(text, close_tag.start())
         i = bisect_left(close_starts, note.end()) if note else len(closes)
         if i < len(closes):
-            note_ends[sup_close.start()] = closes[i][1]
+            note_ends[close_tag.start()] = closes[i][1]
     noted = sorted(note_ends)
-    out, pos = [], 0
+    out: list[str] = []
+    pos = 0
     while start := _SUP_START_RE.search(text, pos):
         gt = _first_from(gts, start.end())
         sup_close = _first_from(noted, gt + 1) if gt is not None else None
@@ -187,7 +188,8 @@ def _strip_footnote_tags(text):
     gts, quotes, words = _starts(_GT_RE, text), _starts(_QUOTE_RE, text), _starts(_FOOTNOTE_WORD_RE, text)
     closes = [m.span() for m in _NOTE_CLOSE_RE.finditer(text)]
     close_starts = [start for start, _ in closes]
-    out, pos = [], 0
+    out: list[str] = []
+    pos = 0
     start = _NOTE_START_RE.search(text, pos)
     while start:
         end = _footnote_tag_end(text, start.end(), gts, quotes, words, closes, close_starts)

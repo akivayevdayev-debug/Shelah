@@ -16,6 +16,7 @@ this is now the single canonical implementation, re-exported by
 both call sites.
 """
 
+from typing import Any
 import json
 import logging
 import re
@@ -466,8 +467,8 @@ def _collect_sefaria_sources_for_query(normalized_query, fallback_terms, discove
 
 
 def _collect_global_sefaria_sources(queries, fallback_terms, discovery_stage, priority, max_results=10):
-    sources = []
-    seen_refs = set()
+    sources: list[dict[str, Any]] = []
+    seen_refs: set[str] = set()
 
     per_query_limit = 3 if discovery_stage == "specific-api" else 2
 
@@ -604,7 +605,7 @@ def _collect_external_global_sources(queries, keywords, discovery_stage, priorit
     ]
 
     sources = []
-    seen = set()
+    seen: set[str] = set()
 
     for query_text in queries:
         normalized_query = str(query_text or "").strip()

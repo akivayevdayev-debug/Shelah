@@ -23,6 +23,7 @@ How the two customs stores relate:
   and re-run the migration instead.
 """
 
+from typing import Any
 import json
 import logging
 import os
@@ -104,7 +105,7 @@ def _collect_trusted_authority_candidates(data):
     community file's source_registry and core_halachic_authorities blocks.
     Split out of _build_trusted_sources() (SonarCloud python:S3776).
     """
-    candidates = []
+    candidates: list[Any] = []
 
     source_registry = data.get("source_registry", {}) if isinstance(
         data.get("source_registry"), dict) else {}

@@ -56,6 +56,8 @@ const TRANSLATION_LANGUAGES = new Set(["es", "ru", "fr", "de"]);
 // The query string (no leading "&") /api/text gets for `ref`.
 // The default community is left out, so its requests share one cached URL
 // with the server-rendered page and the reader's first load.
+/** @param {string} ref
+ *  @param {{ minhag?: string | null, picks?: any, language?: string, defaultMinhag?: string }} [options] */
 export function textQuery(ref, { minhag, picks, language, defaultMinhag = "sephardi" } = {}) {
     const params = new URLSearchParams();
     if (minhag && minhag !== defaultMinhag) params.set("minhag", minhag);
@@ -98,6 +100,7 @@ function fillSelect(doc, select, rows, chosen, defaultLabel) {
     select.value = chosen || "";
 }
 
+/** @param {{ doc?: Document, storage?: Storage, getMinhag?: () => string | null, t?: (key: string, values?: Record<string, unknown>) => string, onPick?: (pick: { book: string, lang: string, title: string }) => void }} [options] */
 export function installTextVersionPicker({
     doc = document,
     storage = globalThis.localStorage,

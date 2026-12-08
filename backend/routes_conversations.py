@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import math
 import re
+from typing import Any
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -432,7 +433,7 @@ def update_conversation(conversation_id):
         return error_response
 
     payload = _json_object_body()
-    updates = {}
+    updates: dict[str, Any] = {}
     if "title" in payload:
         updates["title"] = str(payload.get("title") or "").strip()[:200]
         updates["title_is_custom"] = True
@@ -696,7 +697,7 @@ def _synthesize_and_store_assistant_reply(
     try:
         # A question that is plainly not about Jewish law or learning is refused
         # before any retrieval, whatever the thread so far was about.
-        ctx = None
+        ctx: dict[str, Any] | None = None
         common = common_scope = None
         asker = common_answers.asker_id(user_id, None)
         # "Hello", "shalom", "thanks": a short reply in the page's language
@@ -739,8 +740,11 @@ def _synthesize_and_store_assistant_reply(
             needs_web_warning = _resolve_ask_web_warning_flag(result, ctx)
             answer_text = _compose_validated_ask_answer(raw_ai_answer, needs_web_warning)
             _store_user_memory_summary(user_id, question, answer_text)
+            # ctx is set on every path that reaches here (small talk and
+            # blocks return above); an empty fallback keeps a slip from raising.
+            primary_sources = (ctx or {}).get("primary_sources") or []
             citations = _answer_citations(
-                structured_payload, _compact_ai_sources(ctx["primary_sources"]),
+                structured_payload, _compact_ai_sources(primary_sources),
                 (result.get("web_lookup") or {}).get("sources"))
             # A thread reply has no ask_history row, so the AI's note is unlinked.
             record_ai_note(
@@ -750,7 +754,7 @@ def _synthesize_and_store_assistant_reply(
                 mode=mode,
                 language=answer_language,
                 community=canonical_lens,
-                source_count=len(ctx["primary_sources"]),
+                source_count=len(primary_sources),
             )
             if common_scope is not None and common_answers.thread_worth_keeping(
                     result, structured_payload, extract_ai_cited(structured_payload), ctx):

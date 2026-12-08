@@ -156,13 +156,13 @@ async def _h_search_responsa_external(arguments: dict, context: dict) -> dict:
         return {"error": _ERR_QUERY_REQUIRED}
     max_results = _clamp_int(arguments.get("max_results"), 5, 1, 10)
 
-    halachipedia, hebrewbooks = await asyncio.gather(
+    hits = await asyncio.gather(
         async_search_halachipedia(query),
         async_search_hebrewbooks(query),
         return_exceptions=True,
     )
     results = []
-    for hit in (halachipedia, hebrewbooks):
+    for hit in hits:
         if not (isinstance(hit, dict) and hit):
             continue
         # Halachipedia/HebrewBooks text is third-party and publicly editable:
@@ -418,7 +418,8 @@ async def _h_get_community_profile(arguments: dict, context: dict) -> dict:
     except (OSError, ValueError) as exc:
         return {"error": f"could not load profile for {canonical}: {exc}"}
 
-    runtime = data.get("runtime") if isinstance(data.get("runtime"), dict) else {}
+    raw_runtime = data.get("runtime")
+    runtime = raw_runtime if isinstance(raw_runtime, dict) else {}
     profile = {
         "community": canonical,
         "heritage_id": data.get("heritage_id"),
@@ -677,7 +678,7 @@ async def _h_get_daily_zmanim_summary(arguments: dict, context: dict) -> dict:
 # educational reference data, not a p'sak — practical application
 # should go through a rav, matching this app's overall stance.
 
-SHIURIM_TABLE = {
+SHIURIM_TABLE: dict[str, dict[str, Any]] = {
     "amah": {"unit": "cm", "chazon_ish": 57.6, "chaim_naeh": 48.0,
              "description": "Cubit — lengths in construction/ritual-object halacha (e.g. sukkah walls, mezuzah placement)."},
     "tefach": {"unit": "cm", "chazon_ish": 9.6, "chaim_naeh": 8.0,

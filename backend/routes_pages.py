@@ -270,7 +270,7 @@ def llms_txt():
     """A Markdown map of the site for language-model agents (llmstxt.org): an
     H1, a one-paragraph summary, then sections of `- [title](url): note`
     links, every URL on the canonical host."""
-    sections = {}
+    sections: dict[str, list[tuple[str, str, str]]] = {}
     for path, _changefreq, _priority in _SITEMAP_PATHS:
         section, title, note = _LLMS_PAGES[path]
         sections.setdefault(section, []).append((path, title, note))

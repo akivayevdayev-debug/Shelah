@@ -273,6 +273,8 @@ def siddur_meta(rite, service=None, section=None):
     (backend/siddur_data.py; the caller has checked the page exists).
     Transliterated names, as the page's own heading reads."""
     toc = siddur_data.get_toc(rite)
+    if toc is None:
+        return home_meta()
     rite_name = toc["rite"]["title"]["en"]
     path = siddur_data.siddur_path(rite, service, section)
     if not service:
@@ -281,9 +283,12 @@ def siddur_meta(rite, service=None, section=None):
             description=_t("siddur_description", rite=_own_name(rite_name)),
             canonical_path=path,
         )
-    entry, sec = siddur_data.find(rite, service, section)
+    found = siddur_data.find(rite, service, section)
+    if found is None:
+        return home_meta()
+    entry, sec = found
     name = _own_name(entry["title"]["en"])
-    title = f"{_own_name(sec['title']['en'])} · {name}" if section else name
+    title = f"{_own_name(sec['title']['en'])} · {name}" if section and sec else name
     if page_language() == i18n.CATALOGS.default:
         # English also carries the Hebrew name and the (English-only) gloss.
         gloss = f", {entry['gloss']}" if entry.get("gloss") else ""

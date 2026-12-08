@@ -72,6 +72,7 @@ export function joinSpoken(base, spoken) {
 // `input` is the textarea, `button` the mic. `getLang()` returns the interface
 // language when listening starts. `onState(listening)` and `onError(kind)` let
 // the page react; `win` is injectable for tests.
+/** @param {{ input?: HTMLInputElement | HTMLTextAreaElement | null, button?: HTMLElement | null, getLang?: () => string, onState?: (listening: boolean) => void, onError?: (code: string) => void, win?: any }} [options] */
 export function createVoiceInput({ input, button, getLang = () => "en", onState, onError, win = globalThis } = {}) {
     const Ctor = speechRecognitionCtor(win);
     if (!input || !button || !Ctor) return null;

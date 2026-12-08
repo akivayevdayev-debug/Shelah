@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "allowJs": true,
+        "checkJs": true,
+        "noEmit": true,
+        "target": "es2022",
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "lib": ["dom", "dom.iterable", "es2023"],
+        "strict": false,
+        "skipLibCheck": true,
+        "maxNodeModuleJsDepth": 0
+    },
+    "include": ["static/js/**/*.js", "static/js/globals.d.ts"],
+    "exclude": ["static/min", "node_modules"]
+}

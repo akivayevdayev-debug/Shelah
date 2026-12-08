@@ -112,7 +112,8 @@ def test_the_dispatcher_loads_after_the_script_that_records_the_clicked_control(
     # Capture listeners on `document` run in registration order. shell.js's
     # listener records the clicked control (markTriggerPending reads it), and
     # an inline onclick always ran after every capture listener.
-    assert "_lastClickedControl = event.target" in SHELL_JS
+    # (a JSDoc cast may sit between the `=` and event.target)
+    assert re.search(r"_lastClickedControl = (?:/\*\*[^*]*\*/\s*\()?event\.target", SHELL_JS)
     # Deferred scripts run in document order, so both must be `defer`red: a
     # synchronous actions.js would run first and register its listener first.
     shell = INDEX_HTML.index(f'<script defer src="{SHELL_TAG}"')

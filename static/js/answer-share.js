@@ -67,7 +67,7 @@ function normalizeState(body) {
 }
 
 export function createShareApi({
-    fetchImpl = (...args) => fetch(...args),
+    fetchImpl = (/** @type {Parameters<typeof fetch>} */ ...args) => fetch(...args),
     getHeaders = defaultHeaders,
     basePath = ANSWER_SHARE_PATH,
 } = {}) {

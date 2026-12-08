@@ -232,6 +232,7 @@ function errorInfo(error) {
 // errorInfo() for a one-shot /ask failure. A guest-limit refusal also
 // carries which limit it was and the counters, for the modal.
 function searchErrorInfo(error) {
+    /** @type {{ code: string, message: string, retryAfter: any, reason?: string, usage?: any }} */
     const info = { ...errorInfo(error), code: searchErrorCode(error) };
     if (info.code === SEARCH_ERROR_CODES.GUEST_CAP) {
         info.reason = error.reason || "thread_questions";
@@ -296,6 +297,8 @@ export function createConversationStore({ api = defaultApi, getPrefs = () => ({}
 
     // The setting a question sent now is answered in, as common-answers.js
     // keys it: "thread" for a signed-in conversation, "ask" for /ask.
+    /** @param {string} [kind]
+     *  @param {{ mode?: string, language?: string, community?: string }} [options] */
     function instantSetting(kind = "thread", { mode, language, community } = {}) {
         const options = askOptions(mode, language);
         const lens = kind === "thread" ? state.draftMinhag : (community ?? getPrefs()?.community);
@@ -332,6 +335,7 @@ export function createConversationStore({ api = defaultApi, getPrefs = () => ({}
 
     // ── thread lifecycle ────────────────────────────────────────────────
 
+    /** @param {{ minhag?: string }} [options] */
     function startNew({ minhag } = {}) {
         generation += 1;
         setState(initialThreadState(minhag ?? getPrefs()?.community));
@@ -394,6 +398,8 @@ export function createConversationStore({ api = defaultApi, getPrefs = () => ({}
 
     // Show a stored answer (history, shelf, /answer/<id>, /a/<token>) as
     // this view's first turn.
+    /** @param {any} data
+     *  @param {{ question?: string }} [options] */
     function showAnswer(data, { question } = {}) {
         generation += 1;
         const asked = String(question ?? data?.question ?? "").trim();
@@ -653,6 +659,8 @@ export function createConversationStore({ api = defaultApi, getPrefs = () => ({}
     // Cost-guard refusals (budget_exhausted / ai_paused, with retryAfter) take
     // the same "nothing was saved" path as any other refusal below: the
     // question stays FAILED and lastError carries the code for the UI.
+    /** @param {string} question
+     *  @param {{ mode?: string, language?: string }} [options] */
     async function send(question, { mode, language } = {}) {
         const text = String(question || "").trim();
         if (!text || state.sending || state.loadStatus === "loading") return false;
@@ -738,6 +746,8 @@ export function createConversationStore({ api = defaultApi, getPrefs = () => ({}
     // reuses the question's user row and supersedes the error row, so the
     // user turn stays where it is and only the answer slot changes. On any
     // failure the ERROR turn comes back, still retryable.
+    /** @param {number} index
+     *  @param {{ mode?: string, language?: string }} [options] */
     async function retryStored(index, { mode, language } = {}) {
         const target = state.messages[index];
         const askedIndex = state.messages.slice(0, index).map((m) => m.role).lastIndexOf("user");

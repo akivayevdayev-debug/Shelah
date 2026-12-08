@@ -528,7 +528,8 @@ def split_web_pages(row):
     from `sources` to `meta.web_sources` (where the live /ask answer has them)."""
     if not isinstance(row, dict):
         return row
-    sources = row.get("sources") if isinstance(row.get("sources"), list) else []
+    raw_sources = row.get("sources")
+    sources = raw_sources if isinstance(raw_sources, list) else []
     pages = [s for s in sources if isinstance(s, dict) and s.get("kind") == WEB_PAGE_SOURCE_KIND]
     if not pages:
         return row

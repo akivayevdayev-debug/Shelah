@@ -302,6 +302,10 @@ export const APPLE_SPRING = {
  * or null when motion is unavailable/reduced (the caller then sets the end
  * state itself).
  */
+/** @param {any} el
+ *  @param {any} keyframes
+ *  @param {any} spring
+ *  @param {{ velocity?: number }} [options] */
 export function springAnimate(el, keyframes, spring, { velocity } = {}) {
     const animate = _motionAnimate();
     if (!el || !animate || isMotionReduced()) return null;
@@ -317,6 +321,10 @@ export function springAnimate(el, keyframes, spring, { velocity } = {}) {
  * seam between the finger and the animation.  With motion unavailable or
  * reduced it jumps to `to` and returns null.
  */
+/** @param {number} from
+ *  @param {number} to
+ *  @param {any} spring
+ *  @param {{ velocity?: number, onUpdate?: (value: number) => void, onComplete?: () => void }} [options] */
 export function springValue(from, to, spring, { velocity = 0, onUpdate, onComplete } = {}) {
     const animate = _motionAnimate();
     if (!animate || isMotionReduced()) {
@@ -564,6 +572,8 @@ export async function present(el, { preset = 'popover', card = null, replay = fa
  * <dialog>'s close() belongs there: closing earlier would drop it out of the
  * top layer mid-animation).  Resolves once hidden.
  */
+/** @param {HTMLElement | null} el
+ *  @param {{ preset?: string, card?: HTMLElement | null, onHidden?: () => void }} [options] */
 export async function dismiss(el, { preset = 'popover', card = null, onHidden } = {}) {
     if (!el) return;
     if (el.classList.contains('hidden')) {

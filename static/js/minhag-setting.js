@@ -6,7 +6,7 @@ import { getMinhag, onMinhagChange, setMinhag } from "./state.js";
 export function installMinhagSetting({ doc = document } = {}) {
     const group = doc.getElementById("minhagSetting");
     if (!group) return null;
-    const inputs = [...group.querySelectorAll('input[name="minhag"]')];
+    const inputs = /** @type {HTMLInputElement[]} */ ([...group.querySelectorAll('input[name="minhag"]')]);
     if (!inputs.length) return null;
 
     const sync = (minhag = getMinhag()) => {
@@ -14,7 +14,7 @@ export function installMinhagSetting({ doc = document } = {}) {
     };
 
     group.addEventListener("change", (event) => {
-        const input = event.target;
+        const input = /** @type {HTMLInputElement | null} */ (event.target);
         if (input?.name === "minhag" && input.checked) setMinhag(input.value);
     });
     const stop = onMinhagChange((minhag) => sync(minhag));
