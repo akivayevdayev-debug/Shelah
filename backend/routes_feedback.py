@@ -41,7 +41,7 @@ from backend import common_answers
 from backend.claude import sanitize_user_query
 from backend.auth import maybe_require_clerk_auth
 from backend.device_identity import DEVICE_COOKIE, owner_for_token
-from backend.helpers import _json_object_body
+from backend.helpers import _json_object_body, _resolve_client_ip
 
 from app import (
     SUPABASE_ANSWER_FEEDBACK_TABLE,
@@ -143,14 +143,21 @@ def _owner_filter(user_id):
     return ("device_owner", device) if device else None
 
 
-def _block_common_answer(verdict, question):
-    """A "not helpful" answer is not handed to the next reader who asks the
-    same question (backend/common_answers.py). Best-effort: the rating is
-    saved whether or not the block is."""
+def _block_common_answer(verdict, question, user_id=None, link=None):
+    """A "not helpful" answer can stop being handed to the next reader who asks
+    the same question (backend/common_answers.py), but only on evidence the
+    vote is genuine: the feedback is linked to a stored answer the caller was
+    served (their own history row, not a visitor on a share link), or enough
+    distinct askers (BLOCK_AFTER_DISTINCT_DOWNVOTES) voted it down. An
+    unlinked anonymous vote counts as one voter and blocks nothing alone.
+    Best-effort: the rating is saved whether or not the block is."""
     if verdict != "not_helpful" or not question.strip():
         return
     try:
-        common_answers.block(question)
+        client_ip = _resolve_client_ip(request.headers, remote_addr=request.remote_addr, default="")
+        voter = common_answers.asker_id(user_id, client_ip)
+        served = bool(link and link.get("history_id") and not link.get("shared_view"))
+        common_answers.downvote(question, voter, served=served)
     except Exception as e:
         _capture_backend_error("common_answer_block_failed", e, {})
 
@@ -168,7 +175,6 @@ def submit_feedback():
     if not question:
         return jsonify({"error": "question is required"}), 400
     question_hash = hashlib.sha256(question.encode("utf-8")).hexdigest()
-    _block_common_answer(verdict, question)
 
     comment = sanitize_user_query(
         str(payload.get("comment") or ""), max_chars=_MAX_COMMENT_CHARS)
@@ -193,6 +199,7 @@ def submit_feedback():
         link = _linked_answer(supabase_client, payload, record["user_id"])
         device_owner = None if record["user_id"] else _caller_device_owner()
         device = {"device_owner": device_owner} if device_owner else {}
+        _block_common_answer(verdict, question, record["user_id"], link)
         row_id = _insert_feedback(supabase_client, record, link, device)
     except Exception as e:
         _capture_backend_error("answer_feedback_persist_failed", e, {
@@ -227,7 +234,7 @@ def edit_feedback(row_id):
     if invalid:
         return invalid
     verdict, comment = fields
-    _block_common_answer(verdict, str(payload.get("question") or ""))
+    _block_common_answer(verdict, str(payload.get("question") or ""), _get_request_user_id())
 
     owner = _owner_filter(_get_request_user_id())
     if not owner:

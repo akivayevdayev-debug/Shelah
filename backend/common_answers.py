@@ -54,6 +54,10 @@ TTL_SECONDS = 3 * 24 * 3600
 LIST_AFTER = 3          # distinct readers before a question is listed for the panel
 MAX_LIST = 40
 MAX_ASKERS = 8
+# Distinct readers who must rate a question's answer "not helpful" before it is
+# withdrawn when none of them is a reader the answer was served to (a vote not
+# linked to a stored answer). One anonymous caller can never reach this alone.
+BLOCK_AFTER_DISTINCT_DOWNVOTES = 3
 MAX_QUESTION_CHARS = 200
 FINGERPRINT_CHARS = 32
 
@@ -112,6 +116,7 @@ _QUOTES_RE = re.compile(r"['\u2018\u2019`\"\u201c\u201d\u05f3\u05f4]")
 _answers = TTLCache(maxsize=512, ttl=TTL_SECONDS, redis_prefix="common_answer:v1:")
 _lists = TTLCache(maxsize=128, ttl=TTL_SECONDS, redis_prefix="common_answer_list:v1:")
 _blocked = TTLCache(maxsize=2048, ttl=TTL_SECONDS, redis_prefix="common_answer_blocked:v1:")
+_downvotes = TTLCache(maxsize=2048, ttl=TTL_SECONDS, redis_prefix="common_answer_downvotes:v1:")
 
 
 def _strip(tokens: list[str], phrases: tuple[tuple[str, ...], ...], at_start: bool) -> list[str]:
@@ -179,6 +184,31 @@ def block(question: str) -> None:
     key = question_key(question)
     if key:
         _blocked.set(fingerprint(key), True)
+
+
+def downvote(question: str, voter: str, served: bool = False) -> bool:
+    """Record one reader's "not helpful" vote; True when the question is (now)
+    blocked. A vote counts at once only when ``served`` -- the feedback is
+    linked to a stored answer this reader was given. Any other vote (an
+    anonymous one nothing ties to an answer) counts only as one distinct
+    voter, and the block needs BLOCK_AFTER_DISTINCT_DOWNVOTES of them, so a
+    single caller cannot switch the cache off for a popular question."""
+    key = question_key(question)
+    if not key:
+        return False
+    print_ = fingerprint(key)
+    if served:
+        _blocked.set(print_, True)
+        return True
+    voters = _downvotes.get(print_)
+    voters = [str(v) for v in voters] if isinstance(voters, list) else []
+    if voter not in voters:
+        voters.append(voter)
+        _downvotes.set(print_, voters[-BLOCK_AFTER_DISTINCT_DOWNVOTES:])
+    if len(set(voters)) >= BLOCK_AFTER_DISTINCT_DOWNVOTES:
+        _blocked.set(print_, True)
+        return True
+    return is_blocked(question)
 
 
 def lookup(question: str, scope_id: str, kind: str, asker: str) -> Any | None:
@@ -329,5 +359,5 @@ def client_config() -> dict[str, Any]:
 
 def clear() -> None:
     """For tests."""
-    for cache in (_answers, _lists, _blocked):
+    for cache in (_answers, _lists, _blocked, _downvotes):
         cache.clear()

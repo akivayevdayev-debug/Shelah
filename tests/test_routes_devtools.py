@@ -23,9 +23,12 @@ import pytest
 
 import backend.auth as auth_module
 from backend import cost_meter
+from backend.logging_setup import hash_user_id
 
 FAKE_USER_ID = "user_test_fake_devtools"
 AUTH_HEADERS = {"Authorization": "Bearer faketoken.faketoken.faketoken"}
+
+ORIGIN = {"Origin": "http://localhost"}
 
 
 @pytest.fixture
@@ -335,13 +338,14 @@ class TestSegmentReport:
         response = test_client.post(
             "/api/devtools/segment-report",
             json={"kind": "reader", "message": "gap found", "segment": "Genesis 1"},
+            headers=ORIGIN,
         )
         assert response.status_code == 200
         assert response.get_json() == {"ok": True, "logged": True}
 
     def test_missing_body_returns_200(self, test_client):
         response = test_client.post(
-            "/api/devtools/segment-report", content_type="application/json")
+            "/api/devtools/segment-report", content_type="application/json", headers=ORIGIN)
         assert response.status_code == 200
 
     def test_non_string_field_values_do_not_crash(self, test_client):
@@ -355,9 +359,21 @@ class TestSegmentReport:
                 "view_type": None,
                 "view_value": 3.14,
             },
+            headers=ORIGIN,
         )
         assert response.status_code == 200
         assert response.get_json() == {"ok": True, "logged": True}
+
+    def test_a_cross_origin_or_originless_report_is_refused(self, test_client):
+        url = "/api/devtools/segment-report"
+        assert test_client.post(url, json={"kind": "x"}).status_code == 403
+        evil = test_client.post(url, json={"kind": "x"}, headers={"Origin": "https://evil.example.com"})
+        assert evil.status_code == 403
+
+    def test_the_report_class_is_the_telemetry_limit(self):
+        from backend import rate_limit
+
+        assert rate_limit.classify_route("/api/devtools/segment-report") == "telemetry"
 
 
 class _FakeQuery:
@@ -618,19 +634,20 @@ class TestObserveRlsRowCounts:
 
 
 class TestSegmentReportIdentity:
-    def test_authenticated_report_logs_the_clerk_subject(self, test_client, authed, caplog):
+    def test_authenticated_report_logs_a_hash_of_the_clerk_subject(self, test_client, authed, caplog):
         import logging
 
         with caplog.at_level(logging.WARNING):
             response = test_client.post(
                 "/api/devtools/segment-report",
                 json={"kind": "reader", "segment": "Genesis 1"},
-                headers=AUTH_HEADERS,
+                headers={**AUTH_HEADERS, **ORIGIN},
             )
 
         assert response.status_code == 200
         assert any(
-            "SEGMENT_REPORT" in record.getMessage() and f'"user_id": "{FAKE_USER_ID}"' in record.getMessage()
+            "SEGMENT_REPORT" in record.getMessage() and f'"user_hash": "{hash_user_id(FAKE_USER_ID)}"' in record.getMessage()
+            and FAKE_USER_ID not in record.getMessage()
             for record in caplog.records
         )
 
@@ -638,8 +655,23 @@ class TestSegmentReportIdentity:
         import logging
 
         with caplog.at_level(logging.WARNING):
-            test_client.post("/api/devtools/segment-report", json={"kind": "reader"})
+            test_client.post("/api/devtools/segment-report", json={"kind": "reader"}, headers=ORIGIN)
 
         messages = [r.getMessage() for r in caplog.records if "SEGMENT_REPORT" in r.getMessage()]
         assert messages
-        assert all('"user_id"' not in message for message in messages)
+        assert all('"user_hash"' not in message and '"user_id"' not in message for message in messages)
+
+    def test_the_log_carries_a_hashed_ip_never_the_address(self, test_client, caplog):
+        import logging
+        from backend.ip_hash import keyed_hash
+
+        with caplog.at_level(logging.WARNING):
+            test_client.post(
+                "/api/devtools/segment-report", json={"kind": "reader"},
+                headers={**ORIGIN, "X-Forwarded-For": "203.0.113.77"},
+                environ_base={"REMOTE_ADDR": "203.0.113.77"})
+
+        messages = [r.getMessage() for r in caplog.records if "SEGMENT_REPORT" in r.getMessage()]
+        assert messages
+        assert all("203.0.113.77" not in m and '"ip"' not in m for m in messages)
+        assert any(f'"ip_hash": "{keyed_hash("203.0.113.77", 16)}"' in m for m in messages)

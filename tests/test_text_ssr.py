@@ -136,6 +136,7 @@ class TestRows:
         assert '<span class="segment-label reader-row-mid-label">7</span>' in html
         assert '<div class="source-he reader-text-he' in html
         assert 'dir="rtl"><p>עברית</p>' in html
+        assert 'lang="he" dir="rtl"' in html
         assert 'dir="ltr"><p>English</p>' in html
         assert html.index("source-he") < html.index("source-en")
 

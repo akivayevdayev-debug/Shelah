@@ -782,8 +782,23 @@ function answerBox(message, body) {
     return `<div class="conv-answer" dir="${textDirection(message.content)}"${he ? ' data-script="he"' : ""}>${body}</div>`;
 }
 
+// marked and DOMPurify load on demand (shell.js ensureAnswerLibs). Until they
+// have, an answer is drawn as escaped text -- never unsanitized HTML -- and
+// the panel redraws once they arrive.
+let answerLibsRequested = false;
+function requestAnswerLibs() {
+    if (answerLibsRequested || typeof window.ensureAnswerLibs !== "function") return;
+    if (window.marked && window.DOMPurify) return;
+    answerLibsRequested = true;
+    window.ensureAnswerLibs().then((ok) => {
+        if (ok) render();
+        else answerLibsRequested = false;
+    }, () => { answerLibsRequested = false; });
+}
+
 function answerHtml(content) {
     if (typeof window.renderAnswerMarkdown === "function") {
+        requestAnswerLibs();
         try {
             return linkSiteNames(window.renderAnswerMarkdown(content));
         } catch { /* fall back to plain text */ }

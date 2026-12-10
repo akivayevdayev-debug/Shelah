@@ -128,6 +128,7 @@ _ROUTE_CLASSES: list[tuple[str, str]] = [
     ("/api/geocode", "fanout"),
     ("/api/feedback", "feedback"),
     ("/api/client-errors", "telemetry"),
+    ("/api/devtools/segment-report", "telemetry"),
     ("/api/user/delete-account", "account"),
     ("/api/user/data-export", "account"),
     ("/api/webhooks/clerk", "webhook"),
@@ -493,6 +494,44 @@ def _hash_key(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
+# Per-instance counters used while the shared store is unreachable: the
+# fail-open classes still get a limit (per serverless instance, bounded by
+# _InMemoryStore._MAX_KEYS with LRU eviction) instead of none at all.
+_fallback_store = _InMemoryStore()
+
+_no_redis_reported = False
+_no_redis_lock = threading.Lock()
+
+
+def _is_production() -> bool:
+    return (os.environ.get("VERCEL_ENV") or "").strip().lower() == "production"
+
+
+def _report_missing_redis_once() -> None:
+    """Production running on the in-process store limits per instance only:
+    log and capture that once per process, not per request."""
+    global _no_redis_reported
+    if not isinstance(_store, _InMemoryStore) or not _is_production():
+        return
+    with _no_redis_lock:
+        if _no_redis_reported:
+            return
+        _no_redis_reported = True
+    message = (
+        "rate limiting runs on the in-process store in production "
+        "(RATE_LIMIT_REDIS_URL missing or invalid): limits apply per instance only"
+    )
+    logger.error(message)
+    try:
+        _capture_backend_error("rate_limit_no_redis_in_production", RuntimeError(message), {})
+    except Exception:  # reporting must never break a request
+        logger.debug("could not capture the missing-Redis report", exc_info=True)
+
+
+async def _fallback_allows(key: str, window_seconds: int, limit: int) -> bool:
+    return await _fallback_store.incr(key, window_seconds) <= limit
+
+
 async def _check(route_class: str, client_ip: str, user_id: str | None, path: str) -> tuple[bool, int]:
     """Returns (allowed, retry_after_seconds)."""
     policy = _POLICIES[route_class]
@@ -504,6 +543,7 @@ async def _check(route_class: str, client_ip: str, user_id: str | None, path: st
         else policy.max_requests
     )
 
+    _report_missing_redis_once()
     try:
         count = await _store.incr(key, policy.window_seconds)
         if count > per_minute_limit:
@@ -522,8 +562,13 @@ async def _check(route_class: str, client_ip: str, user_id: str | None, path: st
         # Applies the class's posture either way; only the failure that
         # opened the store's circuit breaker is logged/captured, once per
         # cooldown window rather than once per request.
+        # A fail-open class is not unlimited while Redis is down: this
+        # instance's own counter still applies.
+        allowed = policy.fail_open
+        if policy.fail_open:
+            allowed = await _fallback_allows(key, policy.window_seconds, per_minute_limit)
         if not exc.report:
-            return policy.fail_open, policy.window_seconds
+            return allowed, policy.window_seconds
         key_hash = _hash_key(key)
         logger.error(
             "rate_limit_store_unavailable class=%s key_hash=%s fail_open=%s",
@@ -535,7 +580,7 @@ async def _check(route_class: str, client_ip: str, user_id: str | None, path: st
             exc,
             {"class": route_class, "key_hash": key_hash, "fail_open": str(policy.fail_open)},
         )
-        return policy.fail_open, policy.window_seconds
+        return allowed, policy.window_seconds
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):

@@ -466,7 +466,7 @@ test('the minified build (static/min/js) is network-first like the originals', a
             return new Response(`export const v = ${deploy};`, { status: 200 });
         },
     });
-    for (const path of ['/static/min/js/main.js?v=aaaaaaaaaaaa', '/static/min/js/chunks/chunk-ABC123.js']) {
+    for (const path of ['/static/min/js/main.js?v=abc123', '/static/min/js/chunks/chunk-abc.js']) {
         deploy = 1;
         online = true;
         await dispatch(path);
@@ -597,4 +597,42 @@ test('activating a new deploy keeps the siddur and drops the old deploy\'s cache
     listeners.activate({ waitUntil: (promise) => waited.push(promise) });
     await Promise.all(waited);
     assert.deepEqual([...caches.stores.keys()], [`shelah-siddur-edot-hamizrach@${SIDDUR_VERSION}`]);
+});
+
+
+test('content-hashed scripts are cache-first: one fetch, no rewrite, served offline', async (t) => {
+    let fetches = 0;
+    let online = true;
+    const { caches, dispatch } = loadWorker(t, {
+        fetchImpl: async () => {
+            fetches += 1;
+            if (!online) throw new TypeError('offline');
+            return new Response(`export const n = ${fetches};`, { status: 200 });
+        },
+    });
+    for (const path of ['/static/min/js/main.js?v=0123456789ab', '/static/min/js/chunks/chunk-GI7XZAIM.js']) {
+        fetches = 0;
+        online = true;
+        const first = await dispatch(path);
+        assert.equal(await first.response.text(), 'export const n = 1;');
+        const shell = [...caches.stores.entries()].find(([name]) => name.startsWith('shelah-shell-'))[1];
+        const stored = shell.get(first.request.url);
+        const second = await dispatch(path);
+        assert.equal(await second.response.clone().text(), 'export const n = 1;', `${path}: from the cache`);
+        assert.equal(fetches, 1, `${path}: no second network request`);
+        assert.equal(shell.get(second.request.url), stored, `${path}: the cache entry is not rewritten`);
+        online = false;
+        assert.equal(await (await dispatch(path)).response.clone().text(), 'export const n = 1;');
+    }
+});
+
+test('an unhashed or hand-versioned script stays network-first', async (t) => {
+    let deploy = 1;
+    const { dispatch } = loadWorker(t, { fetchImpl: async () => new Response(`v${deploy}`, { status: 200 }) });
+    for (const path of ['/static/js/router.js', '/static/js/router.js?v=3', '/static/js/router.js?v=0123456789abcd']) {
+        deploy = 1;
+        await dispatch(path);
+        deploy = 2;
+        assert.equal(await (await dispatch(path)).response.text(), 'v2', path);
+    }
 });

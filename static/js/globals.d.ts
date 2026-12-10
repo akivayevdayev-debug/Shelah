@@ -143,6 +143,8 @@ interface Window {
     marked?: typeof marked;
     DOMPurify?: typeof DOMPurify;
     Motion?: any;
+    si?: (...args: unknown[]) => void;
+    siq?: unknown[];
     turnstile?: ShelahTurnstile;
     __turnstileToken?: string;
     __shelahLegacyBookmarkBound?: boolean;

@@ -160,7 +160,7 @@ class TestSiddurFullFallback:
 
 class TestSegmentReport:
     def test_post_without_auth_logs_report(self, test_client):
-        response = test_client.post("/api/devtools/segment-report", json={
+        response = test_client.post("/api/devtools/segment-report", headers={"Origin": "http://localhost"}, json={
             "kind": "typo", "message": "Found an issue", "segment": "1", "ref": "Genesis 1:1",
         })
         assert response.status_code == 200
@@ -168,5 +168,5 @@ class TestSegmentReport:
         assert body == {"ok": True, "logged": True}
 
     def test_post_with_missing_payload_still_succeeds(self, test_client):
-        response = test_client.post("/api/devtools/segment-report", json={})
+        response = test_client.post("/api/devtools/segment-report", headers={"Origin": "http://localhost"}, json={})
         assert response.status_code == 200

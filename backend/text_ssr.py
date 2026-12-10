@@ -257,7 +257,7 @@ def _render_row(line, index):
             f'<div class="{_ROW_BASE} reader-side-row grid grid-cols-1 lg:grid-cols-2 lg:gap-x-6 '
             f'border-b border-slate-200 last:border-b-0" data-segment="{segment}">'
             f'<span class="segment-label reader-row-mid-label">{label}</span>'
-            f'<div class="{_HE_CLASS}" dir="rtl"><p>{he}</p></div>'
+            f'<div class="{_HE_CLASS}" lang="he" dir="rtl"><p>{he}</p></div>'
             f'<div class="{_EN_CLASS}" dir="ltr"><p>{en}</p></div>'
             "</div>"
         )

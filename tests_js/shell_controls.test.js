@@ -198,7 +198,7 @@ test('opening a text adds it to Recent; the bookmark button saves and unsaves it
     try {
         assert.equal(shelf(page).recent[0].value, 'Genesis 1');
         const button = el(page, 'bookmarkCurrentBtn');
-        assert.match(button.textContent, /Save Current/);
+        assert.match(button.textContent, /Save this page/);
         page.click(button);
         assert.equal(shelf(page).bookmarks[0].value, 'Genesis 1');
         assert.match(button.textContent, /Saved/);

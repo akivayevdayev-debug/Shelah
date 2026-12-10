@@ -108,8 +108,8 @@
   "retry": "Erneut versuchen",
   "right_click_an_item_to_remove": "Rechtsklick auf einen Eintrag entfernt ihn.",
   "save": "Speichern",
-  "save_current": "Aktuelles speichern",
-  "save_study_note": "Lernnotiz speichern",
+  "save_current": "Diese Seite speichern",
+  "save_study_note": "Notiz hinzufügen",
   "saved": "Gespeichert",
   "saving_note": "Notiz wird gespeichert …",
   "search_a_halacha_to_view_cross": "Such eine Halacha, um verknüpfte Daten aus Enzyklopädie und Bräuchen zu sehen …",
@@ -202,5 +202,6 @@
   "type_community": "Gemeinde",
   "type_ask": "Frage",
   "type_history": "Verlauf",
-  "open_named": "{name} öffnen"
+  "open_named": "{name} öffnen",
+  "hero_read_parasha": "{name} lesen"
 }

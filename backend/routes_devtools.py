@@ -19,6 +19,8 @@ from flask import Blueprint, jsonify, make_response, render_template, request, g
 from backend import cost_meter, rate_limit
 from backend.auth import CLERK_ENFORCE_AUTH, maybe_require_clerk_auth, require_admin, require_clerk_auth
 from backend.helpers import _is_same_origin_request, _json_object_body
+from backend.ip_hash import keyed_hash
+from backend.logging_setup import hash_user_id
 
 from app import (
     app,
@@ -392,6 +394,10 @@ def client_errors():
 @routes_devtools.route("/api/devtools/segment-report", methods=["POST"])
 @maybe_require_clerk_auth
 def report_segment_issue():
+    # Anonymous-reachable telemetry: same-origin only (like /api/client-errors)
+    # and rate limited as the "telemetry" class (backend/rate_limit.py).
+    if not _is_same_origin_request():
+        return jsonify({"error": "forbidden"}), 403
     payload = _json_object_body()
     # Security-audit fix: a non-string JSON value for any of
     # these fields (e.g. {"kind": 1}) used to short-circuit the `or` fallback
@@ -407,12 +413,13 @@ def report_segment_issue():
         "view_value": str(payload.get("view_value") or "").strip()[:200],
         "client": {
             "ua": (request.headers.get("User-Agent") or "")[:300],
-            "ip": _extract_client_ip() or "",
+            # Keyed hash, never the raw address (backend/ip_hash.py).
+            "ip_hash": keyed_hash(_extract_client_ip() or "", 16),
         },
     }
     claims = getattr(g, "clerk_claims", {}) or {}
     if claims.get("sub"):
-        report["user_id"] = claims.get("sub")
+        report["user_hash"] = hash_user_id(claims.get("sub"))
 
     app.logger.warning("SEGMENT_REPORT %s",
                        json.dumps(report, ensure_ascii=True))

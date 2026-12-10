@@ -184,3 +184,12 @@ test('pressing a language row without an i18n layer does nothing', () => {
     const { window, item } = setup();
     assert.doesNotThrow(() => item('es').dispatchEvent(new window.Event('pointerdown', { bubbles: true })));
 });
+
+test('Tab out of the open menu returns focus to the globe button and closes it', () => {
+    const { button, panel, doc, item, key } = setup();
+    button.click();
+    key(item('en'), 'Tab');
+    assert.equal(doc.activeElement, button);
+    assert.equal(button.getAttribute('aria-expanded'), 'false');
+    assert.ok(panel);
+});

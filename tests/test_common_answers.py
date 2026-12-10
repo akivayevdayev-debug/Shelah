@@ -319,10 +319,11 @@ def test_a_malformed_fingerprint_is_not_found(test_client):
 
 
 def test_a_not_helpful_vote_blocks_the_question(test_client, monkeypatch):
-    from backend import routes_feedback
-
-    monkeypatch.setattr(routes_feedback, "_get_supabase_client", lambda: None)
-    test_client.post("/api/feedback", json={"verdict": "not_helpful", "question": QUESTION})
+    # An unlinked anonymous vote blocks only after enough distinct askers
+    # (tests/test_feedback_common_block.py covers the route in full).
+    for i in range(ca.BLOCK_AFTER_DISTINCT_DOWNVOTES):
+        assert ca.is_blocked("can i cook on shabbos") is False
+        ca.downvote(QUESTION, f"voter{i}")
     assert ca.is_blocked("can i cook on shabbos") is True
 
 

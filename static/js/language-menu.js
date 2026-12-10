@@ -163,7 +163,9 @@
                 event.preventDefault();
                 close({ returnFocus: true });
             } else if (event.key === 'Tab') {
-                close();
+                // The panel lives on <body>, so letting Tab run on would
+                // land past the page; start from the button instead.
+                close({ returnFocus: true });
             }
         });
         // Fetch a language's names as its row is pressed, so they are usually

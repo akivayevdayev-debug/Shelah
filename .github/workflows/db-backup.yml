@@ -1,0 +1,78 @@
+# Weekly encrypted dump of the Supabase database (Free plan has no backups).
+# Output: one GPG-encrypted (AES256) tar.gz holding roles, schema and data,
+# kept as a workflow artifact for 28 days. Restore drill: docs/RUNBOOKS.md,
+# "Backups & recovery".
+# Secrets: SUPABASE_DB_URL (session-pooler connection string) and
+# BACKUP_PASSPHRASE. The job fails if either is missing.
+name: Database backup
+
+on:
+  schedule:
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Require secrets
+        shell: bash
+        run: |
+          missing=0
+          for name in SUPABASE_DB_URL BACKUP_PASSPHRASE; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret ${name} is not set."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 2.84.2
+
+      - name: Dump roles, schema and data
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir dump
+          supabase db dump --db-url "$SUPABASE_DB_URL" --role-only -f dump/roles.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f dump/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -f dump/data.sql
+          for f in dump/*.sql; do
+            test -s "$f" || { echo "::error::$f is empty"; exit 1; }
+          done
+
+      - name: Compress and encrypt
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          stamp=$(date -u +%Y%m%dT%H%M%SZ)
+          tar -C dump -czf - . \
+            | gpg --symmetric --batch --yes --cipher-algo AES256 \
+                --passphrase-fd 3 --output "shelah-db-${stamp}.tar.gz.gpg" \
+                3<<<"$BACKUP_PASSPHRASE"
+          rm -rf dump
+          ls -l ./*.gpg
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shelah-db-backup
+          path: shelah-db-*.tar.gz.gpg
+          retention-days: 28
+          if-no-files-found: error

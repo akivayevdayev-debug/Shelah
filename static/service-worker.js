@@ -2,13 +2,14 @@
     Service worker strategy:
     - Precache shell assets.
     - Stale-while-revalidate for runtime/static/API reads.
-    - Network-first for HTML navigation, scripts and time-sensitive API reads,
+    - Network-first for HTML navigation, unhashed scripts and time-sensitive API reads,
       with the cached copy as the offline fallback.
+    - Cache-first for content-hashed scripts (?v=<hash>, esbuild chunks).
     - Daily-study prewarm channel for Daf Yomi / Rambam / Parasha refs.
     - The siddur, whole, for offline use once a reader opens it.
 */
 
-const CACHE_VERSION = "v25-20261118";
+const CACHE_VERSION = "v26-20261210";
 const SHELL_CACHE = `shelah-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `shelah-runtime-${CACHE_VERSION}`;
 const API_CACHE = `shelah-api-${CACHE_VERSION}`;
@@ -166,6 +167,32 @@ async function networkFirstApi(request, offlineResponse) {
 // version comes from the cache, else the last version seen of that file.
 function isScript(pathname) {
     return (pathname.startsWith("/static/js/") || pathname.startsWith("/static/min/js/")) && pathname.endsWith(".js");
+}
+
+// A URL that names its own bytes never changes: ?v=<12 hex> from
+// backend/module_versions.py (asset_url), or an esbuild chunk
+// (static/min/js/chunks/chunk-<8 base32>.js). Served a year from the HTTP
+// cache already, so answer from the cache and write only on a miss.
+const CONTENT_HASH_QUERY_RE = /^\?(?:.*&)?v=[0-9a-f]{12}(?:&|$)/;
+const CONTENT_HASH_CHUNK_RE = /\/chunk-[A-Z0-9]{8}\.js$/;
+
+function isContentHashed(url) {
+    return CONTENT_HASH_QUERY_RE.test(url.search) || CONTENT_HASH_CHUNK_RE.test(url.pathname);
+}
+
+async function cacheFirstScript(request) {
+    const cache = await caches.open(SHELL_CACHE);
+    const cached = await cache.match(request);
+    if (cached) {
+        return cached;
+    }
+    try {
+        const fresh = await fetch(request);
+        await cachePut(SHELL_CACHE, request, fresh);
+        return fresh;
+    } catch {
+        return new Response("", { status: 503, statusText: "Offline" });
+    }
 }
 
 async function networkFirstScript(request) {
@@ -424,7 +451,7 @@ self.addEventListener("fetch", (event) => {
     }
 
     if (isScript(url.pathname)) {
-        event.respondWith(networkFirstScript(request));
+        event.respondWith(isContentHashed(url) ? cacheFirstScript(request) : networkFirstScript(request));
         return;
     }
 

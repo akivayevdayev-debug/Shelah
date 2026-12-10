@@ -108,8 +108,8 @@
   "retry": "Повторить",
   "right_click_an_item_to_remove": "Нажмите правой кнопкой на элемент, чтобы удалить его.",
   "save": "Сохранить",
-  "save_current": "Сохранить текущее",
-  "save_study_note": "Сохранить заметку",
+  "save_current": "Сохранить эту страницу",
+  "save_study_note": "Добавить заметку",
   "saved": "Сохранено",
   "saving_note": "Сохранение заметки...",
   "search_a_halacha_to_view_cross": "Найдите галаху, чтобы увидеть связанные данные Энциклопедии и обычаев...",
@@ -202,5 +202,6 @@
   "type_community": "Община",
   "type_ask": "Вопрос",
   "type_history": "История",
-  "open_named": "Открыть {name}"
+  "open_named": "Открыть {name}",
+  "hero_read_parasha": "Читать {name}"
 }

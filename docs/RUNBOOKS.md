@@ -146,122 +146,87 @@ is missing, `backend/cost_meter.py` logs a warning and
 
 ## Uptime monitoring
 
-Uptime monitoring conflicts with the project's "stay inactive"
-invocation-cost rule: an external monitor hitting the function-backed
-`/api/health` every 30 seconds is **2,880 invocations/day (~86k/month)** of
-pure Vercel cost with no user-facing value, and each hit can wake a paused
-Fluid instance. The decided resolution is a two-tier check:
+`.github/workflows/uptime.yml` runs every 10 minutes (GitHub's scheduler
+floor is about 5 minutes and it often runs late, so expect detection within
+roughly 15 minutes, not exactly 10). Each run checks two URLs with `curl`:
 
-1. **Primary check: a static, edge-served asset.** Point it at any file
-   under `/static/`, e.g. `https://<domain>/static/favicon.svg`.
-   `vercel.json`'s `headers` rule (`"source": "/static/(.*)"`) sets
-   `Cache-Control: public, max-age=3600`. Caveat (checked 2026-11-13):
-   files under `static/` are served by the function (Flask's static
-   route), not straight from the CDN, so a check that misses Vercel's
-   cache still costs one invocation; the edge cache absorbs most of them. **Interval: 5 minutes**, not 30 seconds. The
-   number settled on for a solo-operated project; only shorten it if a real incident shows 5 minutes is too slow
-   for an acceptable downtime window.
-2. **Secondary check: the function-backed deep check, at low frequency.**
-   Point a second, less frequent check at `/api/health` (aliases to
-   `/api/stack/health`, `backend/routes_devtools.py:253-260`). Recommended
-   interval: **15–30 minutes**, enough to catch "process is up but a
-   dependency is broken" without meaningfully adding to the invocation
-   budget.
-   - **Configuration caveat that matters:** both `/api/health` and
-     `/api/stack/health` are gated by `@require_clerk_auth`
-     (`backend/routes_devtools.py:58,254`, a security-audit fix, since the
-     route body reveals rate-limit thresholds and Clerk/Supabase
-     configuration state). An anonymous uptime monitor has no Clerk
-     session, so it will always get **`401 Unauthorized`**, never the
-     route's real JSON. This is the same behavior
-     `scripts/verify_integrations.py` already relies on. A comment at
-     `backend/routes_devtools.py:65-66` states outright that a 401 here
-     means "the app is up and correctly protecting this route." **Set the
-     monitor's expected status to treat `401` as healthy** and alert only
-     on `5xx`/timeout/connection failure; a monitor configured to expect a
-     bare `200` will page every 15–30 minutes for nothing.
-   - If a genuine `200`-with-real-status check is preferred over teaching a
-     monitor to treat 401 as healthy, point the secondary check at
-     `/api/devtools/heartbeat` instead (`backend/routes_devtools.py:96-136`). It is deliberately public/unauthenticated (it already backs the in-app
-     devtools-inspector panel), and its body reflects Clerk/Supabase
-     config presence plus one live library check without leaking
-     rate-limit thresholds. Either endpoint satisfies the "secondary,
-     low-frequency deep check" requirement.
-3. Both endpoints already satisfy the "keep it cheap" requirement:
-   `stack_health()`'s `status_summary()` call
-   (`backend/health_check.py:190-193`) only reads an in-memory
-   circuit-breaker dict, with no upstream HTTP fan-out and no Supabase round-trip
-   on the default path. If a future change adds a live upstream probe to
-   this path, gate it behind an explicit query flag and re-check this note.
+1. `/static/favicon.svg`, a static file the CDN mostly absorbs.
+2. `/api/async/health`, the uncached route that proves the function answers
+   (the same route `keep-warm.yml` pings every 5 minutes).
 
-**Provider:** nothing in this repo depends on which uptime provider is
-used. Any service that can hit two URLs on independent schedules with
-per-check status-code overrides works. The intended provider is **Sentry
-Uptime Monitoring** at a 5-minute interval (it's already in this stack for
-error reporting, and uptime checks don't count against the
-5,000-events/month error quota). UptimeRobot (free tier) or Better Uptime
-are equally workable alternatives if Sentry Uptime isn't enabled.
+Each check is tried three times (retries after 10 s and 30 s). Only a
+failure that survives all three tries is "confirmed": the job then posts one
+short message to Discord and fails, so one dropped request never alerts. A
+sustained outage posts every 10 minutes until it is fixed. The workflow
+needs only `contents: read`.
 
-**Status: not yet configured by the operator.** No uptime monitor is wired
-up as of 2026-10-02. This section records the intervals and target
-endpoints so whoever configures the first monitor has concrete values to
-enter rather than re-deriving them.
+The authenticated `/api/health` deep check is deliberately not monitored:
+it needs a Clerk session (an anonymous request always gets `401`).
 
-**2026-09-16 clarification:** the operator reported this item as "set up
-with Upstash Redis in prod." Upstash Redis is a separate, already-done
-piece of infrastructure (it's the backing store for
-`backend/rate_limit.py`'s rate limiter, `RATE_LIMIT_REDIS_URL`), not an
-uptime-monitoring product. It has no capability to poll a URL on a
-schedule or page anyone on downtime. Uptime monitoring specifically (an
-external service hitting the two endpoints above on the two schedules
-above) is still not configured as far as this repo can verify. If Upstash
-offers some monitoring feature this note isn't aware of, or if a
-different tool was actually used, this section should be corrected with
-whichever provider and URLs were actually configured. But "Redis is
-live" and "uptime alerts are live" are two different claims, and only the
-first is currently true.
+**Owner setup (GitHub, Settings > Secrets and variables > Actions):**
+
+- `DISCORD_UPTIME_WEBHOOK_URL`: a Discord channel webhook (Channel settings
+  > Integrations > Webhooks). If the secret is unset the job only prints a
+  warning and alerts nobody.
+- Test it: Actions > Uptime > Run workflow. To see an alert, temporarily
+  point `BASE_URL` at a bad host in a branch.
 
 ## Backups & recovery
 
 ### Supabase database
 
-**Confirmed 2026-09-01 (Akiva): this project is on Supabase's Free plan.**
-Point-in-time recovery (PITR) is a paid Pro-plan add-on and does not exist
-on this project. There is no automated backup or restore-to-a-point-in-time
-capability at all. The manual/on-demand path below (`pg_dump`/`supabase db
-dump`) is the *only* backup this project has; nothing runs it on a
-schedule today.
+The project is on Supabase's Free plan: no PITR and no dashboard backups.
+The only backup is the weekly job below (plus manual dumps).
 
-**Manual/on-demand backup:**
+**Weekly encrypted dump (`.github/workflows/db-backup.yml`).** Runs Sundays
+at 03:17 UTC and on demand (Actions > Database backup > Run workflow). It
+installs a pinned Supabase CLI, runs `supabase db dump --db-url` three
+times (roles, schema, data), tars and gzips them, encrypts with
+`gpg --symmetric` (AES256, passphrase from a secret), and uploads one
+`shelah-db-<timestamp>.tar.gz.gpg` as the `shelah-db-backup` artifact,
+kept 28 days. It fails loudly if a secret is missing or a dump is empty.
+Secrets are passed through environment variables and never echoed.
 
-- Supabase dashboard → Database → Backups → trigger or download a
-  snapshot (exact options depend on plan tier, per above).
-- Or from a machine with database credentials: `supabase db dump --remote
-  -f backup.sql` (Supabase CLI 3+, where commands without `--remote` hit
-  the local stack instead of the linked project), or a direct `pg_dump
-  "$DATABASE_CONNECTION_STRING" -f backup.sql`.
+**Owner setup (GitHub repository secrets):**
 
-**Restore:**
+- `SUPABASE_DB_URL`: the **session-pooler** connection string (Supabase >
+  Connect > Session pooler, port 5432; the direct host is IPv6-only and
+  GitHub runners cannot reach it).
+- `BACKUP_PASSPHRASE`: a long random passphrase. Store a copy in your
+  password manager: without it a backup cannot be opened.
+- `DISCORD_UPTIME_WEBHOOK_URL` for the uptime monitor above.
 
-- No PITR or dashboard-managed snapshot restore on the Free plan (see
-  above). The only restore path is replaying a manual dump: `psql
-  "$DATABASE_CONNECTION_STRING" -f backup.sql`, and only if one was taken
-  before the incident.
+Artifacts expire after 28 days, so download one now and then to keep an
+offline copy. The dump holds user data: keep it encrypted at rest.
 
-**2026-09-16: re-confirmed live, unchanged, and a restore test could not
-be performed (read-only check):** checked all three tabs of Supabase's
-Database → Backups page directly (`Scheduled backups`, `Point in time`,
-`Restore to new project`). All three still say Free plan, all gated
-behind a Pro-plan upgrade, exactly as documented above. There is
-currently no scheduled backup, no PITR snapshot, and no restore point
-that exists anywhere in Supabase for this project to restore *from*, so
-"backup restore tested" (checklist item 9) cannot mean "restored a real
-Supabase backup," because none exists. The only thing testable today is
-the manual path above: take a `pg_dump`, then replay it with `psql`
-against a scratch database (never against production) to confirm the
-dump is actually restorable. That manual dry run has not been performed
-and is the only form this test can currently take without first
-upgrading to Supabase Pro.
+**Restore drill (do it once, then after any schema change):**
+
+1. Download the artifact (Actions > Database backup > a run > Artifacts, or
+   `gh run download <run-id> -n shelah-db-backup`) and unzip GitHub's
+   wrapper to get `shelah-db-<timestamp>.tar.gz.gpg`.
+2. Decrypt and unpack:
+   `gpg --batch --decrypt --output backup.tar.gz shelah-db-*.tar.gz.gpg`
+   (it asks for `BACKUP_PASSPHRASE`), then `mkdir restore && tar -xzf
+   backup.tar.gz -C restore`. This yields `roles.sql`, `schema.sql`,
+   `data.sql`.
+3. Restore into a scratch target, never production: a throwaway Supabase
+   project or a local Postgres (`docker run -d -e POSTGRES_PASSWORD=x -p
+   55432:5432 supabase/postgres`). Then, in order:
+   `psql "$SCRATCH_URL" -f restore/roles.sql`, `-f restore/schema.sql`,
+   `-f restore/data.sql`. Role statements for roles that already exist
+   print harmless errors on a Supabase target.
+4. Spot-check: run `select count(*) from <table>` for the main tables
+   (e.g. `answer_feedback`, `community_knowledge`) on the scratch database
+   and compare with production's counts from the SQL Editor; they should
+   match to within a week of growth.
+5. Delete the decrypted files and the scratch database.
+
+**Manual/on-demand backup** (same tool): `supabase db dump --db-url
+"$SUPABASE_DB_URL" -f backup.sql`, or `pg_dump "$SUPABASE_DB_URL" -f
+backup.sql`.
+
+**Restore** is the drill above pointed at the real target, only after the
+owner decides to. There is no other restore path on the Free plan.
 
 ### What's redeployable from git instead of restored from Supabase
 
@@ -319,8 +284,9 @@ rather than running two procedures in parallel.
 **Detection sources:**
 
 - Sentry (once `SENTRY_DSN` is set, see Observability above): error
-  alerts and, once configured, the uptime-monitor alerts from the section
-  above.
+  alerts.
+- Discord: uptime alerts from `.github/workflows/uptime.yml` (see
+  Uptime monitoring above).
 - Vercel dashboard: deployment failures, function logs, runtime errors
   (Runtime Logs tab).
 - Direct reports: a user, via whatever contact path is live, or a

@@ -1,0 +1,75 @@
+# Uptime monitor: alerts a Discord channel when the site is confirmed down.
+#
+# Two checks, kept cheap (see docs/RUNBOOKS.md, "Uptime monitoring"):
+#   1. a static file, which the CDN mostly absorbs;
+#   2. the uncached health route, which proves the function itself answers.
+# Each check is tried 3 times (the first try plus 2 retries, 10 s then 30 s
+# apart), so a single dropped request or a cold start never alerts. GitHub's
+# scheduler floor is about 5 minutes and it often runs late, so this is a
+# "noticed within roughly 15 minutes" monitor, not a precise one.
+# Needs the repository secret DISCORD_UPTIME_WEBHOOK_URL; without it the
+# job only prints a warning.
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      BASE_URL: https://shelah.org
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_UPTIME_WEBHOOK_URL }}
+    steps:
+      - name: Check the site, alert on a confirmed failure
+        shell: bash
+        run: |
+          set -u
+          if [ -z "${DISCORD_WEBHOOK}" ]; then
+            echo "::warning::DISCORD_UPTIME_WEBHOOK_URL is not set; failures will not be reported anywhere but this log."
+          fi
+
+          # probe PATH: up to 3 tries, backing off 10 s then 30 s.
+          probe() {
+            local url="${BASE_URL}$1" delay
+            for delay in 10 30 0; do
+              if curl --silent --show-error --fail --max-time 30 \
+                   --output /dev/null "$url"; then
+                echo "ok: $url"
+                return 0
+              fi
+              echo "failed: $url"
+              [ "$delay" -gt 0 ] && sleep "$delay"
+            done
+            return 1
+          }
+
+          failed=""
+          probe /static/favicon.svg || failed="${failed} /static/favicon.svg"
+          probe /api/async/health || failed="${failed} /api/async/health"
+
+          if [ -z "$failed" ]; then
+            echo "All checks passed."
+            exit 0
+          fi
+
+          echo "::error::Confirmed failure after retries:${failed}"
+          if [ -n "${DISCORD_WEBHOOK}" ]; then
+            payload=$(printf '{"content":"Sh'"'"'elah is DOWN: %s failed 3 checks in a row (%s). Run: %s/%s/actions/runs/%s"}' \
+              "${BASE_URL}" "${failed# }" "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${GITHUB_RUN_ID}")
+            curl --silent --show-error --fail --max-time 20 \
+              --header "Content-Type: application/json" \
+              --data "$payload" "${DISCORD_WEBHOOK}" --output /dev/null \
+              || echo "::warning::Could not post to Discord."
+          fi
+          exit 1

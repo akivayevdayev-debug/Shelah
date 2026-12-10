@@ -108,8 +108,8 @@
   "retry": "Retry",
   "right_click_an_item_to_remove": "Right-click an item to remove it.",
   "save": "Save",
-  "save_current": "Save Current",
-  "save_study_note": "Save Study Note",
+  "save_current": "Save this page",
+  "save_study_note": "Add a note",
   "saved": "Saved",
   "saving_note": "Saving Note...",
   "search_a_halacha_to_view_cross": "Search a halacha to view cross-referenced Encyclopedia and Customs data...",
@@ -180,8 +180,8 @@
   "segment_sections_title": "{title} Sections",
   "daf_label": "Daf {daf}",
   "community_customs_title": "{name} Community Customs",
-  "sign_in": "Sign In",
-  "sign_out": "Sign Out",
+  "sign_in": "Sign in",
+  "sign_out": "Sign out",
   "signed_in": "Signed in",
   "privacy_preparing_download": "Preparing your download...",
   "privacy_download_started": "Download started.",
@@ -202,5 +202,6 @@
   "type_community": "Community",
   "type_ask": "Ask",
   "type_history": "History",
-  "open_named": "Open {name}"
+  "open_named": "Open {name}",
+  "hero_read_parasha": "Read {name}"
 }
