@@ -203,6 +203,5 @@
   "type_community": "طائفة",
   "type_ask": "سؤال",
   "type_history": "السجل",
-  "open_named": "افتح {name}",
-  "hero_read_parasha": "اقرأ {name}"
+  "open_named": "افتح {name}"
 }

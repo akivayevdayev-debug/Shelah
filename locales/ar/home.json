@@ -182,8 +182,6 @@
   "sign_in_to_save_and_revisit": "سجّل الدخول لحفظ محادثاتك والعودة إليها.",
   "sign_out": "تسجيل الخروج",
   "source_transliteration": "نقل المصدر بحروف عربية",
-  "hero_copy": "فصل هذا الأسبوع، مع رشي وتفاسير أخرى على بُعد لمسة واحدة.",
-  "hero_read_fallback": "اقرأ فصل هذا الأسبوع",
   "stop_sharing": "إيقاف المشاركة",
   "stop_sharing_2": "إيقاف المشاركة",
   "stop_sharing_public_link": "إيقاف مشاركة الرابط العام؟",
@@ -254,5 +252,6 @@
   "tab_home": "الرئيسية",
   "tab_search": "بحث",
   "tab_library": "المكتبة",
-  "tab_daily": "يومي"
+  "tab_daily": "يومي",
+  "start_from_todays_anchor_text_then": "ابدأ من نص اليوم الأساسي، ثم تفرّع إلى التفاسير الجانبية والمصادر ذات الصلة."
 }

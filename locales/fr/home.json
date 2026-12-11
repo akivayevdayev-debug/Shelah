@@ -182,8 +182,6 @@
   "sign_in_to_save_and_revisit": "Connectez-vous pour enregistrer et retrouver vos conversations.",
   "sign_out": "Se déconnecter",
   "source_transliteration": "Translittération de la source",
-  "hero_copy": "La parasha de la semaine, avec Rachi et d'autres commentaires à portée de doigt.",
-  "hero_read_fallback": "Lire la parasha de la semaine",
   "stop_sharing": "Arrêter le partage",
   "stop_sharing_2": "Arrêter le partage",
   "stop_sharing_public_link": "Arrêter le partage du lien public ?",
@@ -254,5 +252,6 @@
   "tab_home": "Accueil",
   "tab_search": "Chercher",
   "tab_library": "Textes",
-  "tab_daily": "Du jour"
+  "tab_daily": "Du jour",
+  "start_from_todays_anchor_text_then": "Partez du texte central du jour, puis passez aux commentaires voisins et aux sources associées."
 }

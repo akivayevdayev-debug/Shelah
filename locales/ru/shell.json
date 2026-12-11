@@ -203,6 +203,5 @@
   "type_community": "Община",
   "type_ask": "Вопрос",
   "type_history": "История",
-  "open_named": "Открыть {name}",
-  "hero_read_parasha": "Читать {name}"
+  "open_named": "Открыть {name}"
 }

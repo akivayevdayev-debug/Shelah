@@ -182,8 +182,6 @@
   "sign_in_to_save_and_revisit": "Sign in to save and revisit your conversations.",
   "sign_out": "Sign out",
   "source_transliteration": "Source Transliteration",
-  "hero_copy": "This week's portion, with Rashi and other commentaries one tap away.",
-  "hero_read_fallback": "Read this week's portion",
   "stop_sharing": "Stop sharing",
   "stop_sharing_2": "Stop sharing",
   "stop_sharing_public_link": "Stop sharing public link?",
@@ -254,5 +252,6 @@
   "tab_home": "Home",
   "tab_search": "Search",
   "tab_library": "Library",
-  "tab_daily": "Daily"
+  "tab_daily": "Daily",
+  "start_from_todays_anchor_text_then": "Start from today's anchor text, then branch into side commentaries and related sources."
 }

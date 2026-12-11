@@ -182,8 +182,6 @@
   "sign_in_to_save_and_revisit": "Melde dich an, um deine Unterhaltungen zu speichern und wieder aufzurufen.",
   "sign_out": "Abmelden",
   "source_transliteration": "Quelle in Umschrift",
-  "hero_copy": "Der Wochenabschnitt, mit Raschi und weiteren Kommentaren nur einen Fingertipp entfernt.",
-  "hero_read_fallback": "Wochenabschnitt lesen",
   "stop_sharing": "Teilen beenden",
   "stop_sharing_2": "Teilen beenden",
   "stop_sharing_public_link": "Öffentlichen Link nicht mehr teilen?",
@@ -254,5 +252,6 @@
   "tab_home": "Start",
   "tab_search": "Suchen",
   "tab_library": "Texte",
-  "tab_daily": "Täglich"
+  "tab_daily": "Täglich",
+  "start_from_todays_anchor_text_then": "Beginne mit dem Ankertext von heute und folge dann Nebenkommentaren und verwandten Quellen."
 }

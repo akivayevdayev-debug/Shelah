@@ -182,8 +182,6 @@
   "sign_in_to_save_and_revisit": "Inicia sesión para guardar tus conversaciones y volver a ellas.",
   "sign_out": "Cerrar sesión",
   "source_transliteration": "Transliteración de la fuente",
-  "hero_copy": "La porción de esta semana, con Rashi y otros comentarios a un toque.",
-  "hero_read_fallback": "Leer la porción de esta semana",
   "stop_sharing": "Dejar de compartir",
   "stop_sharing_2": "Dejar de compartir",
   "stop_sharing_public_link": "¿Dejar de compartir el enlace público?",
@@ -254,5 +252,6 @@
   "tab_home": "Inicio",
   "tab_search": "Buscar",
   "tab_library": "Textos",
-  "tab_daily": "Diario"
+  "tab_daily": "Diario",
+  "start_from_todays_anchor_text_then": "Empieza por el texto base de hoy y luego ramifica hacia comentarios laterales y fuentes relacionadas."
 }

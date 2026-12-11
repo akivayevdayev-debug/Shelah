@@ -1267,24 +1267,11 @@
                     <button id="homeParashaQuickLink" type="button"
                         class="home-topic-title text-start font-serif text-3xl sm:text-4xl text-navy leading-tight sm:leading-10 hover:text-[#0f4d67] transition"
                         data-onclick="readText" data-onclick-arg="Genesis 1" data-fallback-name="Parashat HaShavua">Parashat HaShavua</button>
-                    <p class="home-hero-copy" {{ lang_attrs('home.hero_copy') }}>{{ _('home.hero_copy') }}</p>
-                    <div class="home-hero-actions">
-                        <button id="homeHeroReadBtn" type="button" class="home-hero-btn home-hero-btn--primary"
-                            data-onclick="readText" data-onclick-arg="Genesis 1"
-                            {{ lang_attrs('home.hero_read_fallback') }}>{{ _('home.hero_read_fallback') }}</button>
-                        <button id="homeHeroAskBtn" type="button" class="home-hero-btn home-hero-btn--secondary"
-                            {{ lang_attrs('home.ask_a_question') }}>{{ _('home.ask_a_question') }}</button>
-                    </div>
-                    <script defer src="{{ asset_url('js/home-hero.js') }}"></script>
+                    <p class="mt-3 text-sm text-slate-600 max-w-2xl"
+                        {{ lang_attrs('home.start_from_todays_anchor_text_then') }}>
+                        {{ _('home.start_from_todays_anchor_text_then') }}
+                    </p>
                 </section>
-
-                <!-- Phone only: the header search is tucked away until the Search tab opens
-                     it, so home carries a field-shaped launcher (same action as that tab).
-                     Fixed height, so nothing shifts when scripts load. -->
-                <button id="homeSearchLauncher" type="button" class="home-search-launcher">
-                    <span class="home-search-launcher__icon" aria-hidden="true">{{ phosphor('magnifying-glass', size=20, class='h-5 w-5') }}</span>
-                    <span class="home-search-launcher__text" {{ lang_attrs('home.placeholder_ask_shelah_about_any_topic') }}>{{ _('home.placeholder_ask_shelah_about_any_topic') }}</span>
-                </button>
 
                 <div class="home-main-layout grid grid-cols-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] gap-10">
                     <section>

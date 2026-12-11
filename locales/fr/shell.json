@@ -203,6 +203,5 @@
   "type_community": "Communauté",
   "type_ask": "Question",
   "type_history": "Historique",
-  "open_named": "Ouvrir {name}",
-  "hero_read_parasha": "Lire {name}"
+  "open_named": "Ouvrir {name}"
 }

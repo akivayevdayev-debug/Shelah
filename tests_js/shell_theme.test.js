@@ -1,6 +1,6 @@
 /**
- * The Appearance control in Settings (Light / Dark / System radiogroup) and
- * the phone home search launcher. Boots the real home page in jsdom.
+ * The Appearance control in Settings (Light / Dark / System radiogroup).
+ * Boots the real home page in jsdom.
  */
 'use strict';
 
@@ -109,23 +109,3 @@ test('the labels follow the interface language', async () => {
     }
 });
 
-test('phone home: the search launcher sits between the hero and the Library list and opens search', async () => {
-    const page = await openShellPage();
-    try {
-        const launcher = page.$('#homeSearchLauncher');
-        const hero = page.$('.home-topic-hero');
-        const layout = page.$('.home-main-layout');
-        assert.ok(launcher && hero && layout);
-        assert.ok(hero.compareDocumentPosition(launcher) & page.window.Node.DOCUMENT_POSITION_FOLLOWING);
-        assert.ok(launcher.compareDocumentPosition(layout) & page.window.Node.DOCUMENT_POSITION_FOLLOWING);
-        // The existing search field is not duplicated or moved.
-        assert.equal(page.$$('#searchInput').length, 1);
-        assert.equal(page.$$('#searchForm').length, 1);
-        page.media.set(PHONE_QUERY, true);
-        page.click(launcher);
-        assert.equal(page.document.body.classList.contains('mobile-search-open'), true);
-        assert.deepEqual(page.errors, []);
-    } finally {
-        page.close();
-    }
-});

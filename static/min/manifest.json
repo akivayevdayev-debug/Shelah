@@ -4,7 +4,7 @@
   "css": {
     "sources": {
       "css/tokens.css": "sha256:bebc506cc7fbb3defb120641970a3e778e0e1b3e9ead1f03c38ca6c8bde8b8d8",
-      "style.css": "sha256:e2f484f4f21108a8a9a04c5bb79f35905002fcacf24eec4f429c30a3bfe59875",
+      "style.css": "sha256:2dc09a2c84366401e8c140b588e0dd4467fa7ab800b407d94e2795683ed1a4b7",
       "css/typography.css": "sha256:000d5096d5c7322aff99d2fd1ef679d209f50c963a21f37fa38b28ed03ded543",
       "css/reader.css": "sha256:ea4e149a2e2da65dbe0edcf8b5d56717b226ea71e41b9605580e146099e05699",
       "css/sidebar.css": "sha256:9010fb1344237d3de2f5d99d5e3f96b5e6ebd482eba374c44d4b7eeba638947e",
@@ -20,19 +20,19 @@
       "css/site-footer.css": "sha256:e09ea2c2279851091fbddcb6868e54d47de7a111aeeb364f63a06374420242b6",
       "css/tailwind.css": "sha256:7038c0d6010d6c74b2d6fbe1ce5d335933ebace1e84760419963183763306d56"
     },
-    "sourcesHash": "7416f4878bc2be2f8566eb065bd8431c634116b182725f6c87560e4c34e9f828",
+    "sourcesHash": "a17ac47040d8173dae30ba69576fa614419c680ecc848f3a10d83aeaa44f739f",
     "bundle": "css/app.css",
     "critical": {
       "home": {
         "file": "css/critical-home.css",
-        "sourcesHash": "7416f4878bc2be2f8566eb065bd8431c634116b182725f6c87560e4c34e9f828",
+        "sourcesHash": "a17ac47040d8173dae30ba69576fa614419c680ecc848f3a10d83aeaa44f739f",
         "routes": [
           "/"
         ]
       },
       "text": {
         "file": "css/critical-text.css",
-        "sourcesHash": "7416f4878bc2be2f8566eb065bd8431c634116b182725f6c87560e4c34e9f828",
+        "sourcesHash": "a17ac47040d8173dae30ba69576fa614419c680ecc848f3a10d83aeaa44f739f",
         "routes": [
           "/text/Genesis.1",
           "/text/Berakhot.2a"
@@ -40,7 +40,7 @@
       },
       "app": {
         "file": "css/critical-app.css",
-        "sourcesHash": "7416f4878bc2be2f8566eb065bd8431c634116b182725f6c87560e4c34e9f828",
+        "sourcesHash": "a17ac47040d8173dae30ba69576fa614419c680ecc848f3a10d83aeaa44f739f",
         "routes": [
           "/?text=Genesis.1",
           "/prayer/Shacharit",
@@ -69,9 +69,6 @@
       "hebrew-ref.js": {
         "source": "sha256:aba22fca9dcbf2b1c583f1b37f98e324c7d9d32f02c1f6ece7e3a07fb5650486"
       },
-      "home-hero.js": {
-        "source": "sha256:41ffe3205ef454dc7aeaf2571aefd01f340dfb837aa9cf65474345649dbfa32b"
-      },
       "i18n.js": {
         "source": "sha256:2c731a968ef375a835ad39d54b1b9a75ae751bae3d458358638da83a9ffd4400"
       },
@@ -88,7 +85,7 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:95ce95f02d26cd3ef7b83bd577db7da7e23d4ffea8cf29e3286cab92232dfe94"
+        "source": "sha256:4e874a7dea1ff850c4ea96c1cfdf9e4f5d13a12cdc3e4ddc678cdfbe1300b9b9"
       },
       "topbar_shared.js": {
         "source": "sha256:9716bb378d1fd2539c2e442b96b5435d167a42352b5954bd8c236397ee020016"
@@ -145,7 +142,6 @@
         "js/clerk-appearance.js": "5ed5c5d6256b",
         "js/community-labels.js": "fc5afe825dc9",
         "js/hebrew-ref.js": "4799562e7020",
-        "js/home-hero.js": "a4de541bac6e",
         "js/i18n.js": "38bab958c3cc",
         "js/language-menu.js": "9d3499425f19",
         "js/load-region.js": "04fd5ad7b6e6",
@@ -153,7 +149,7 @@
         "js/motion.js": "80c38d33655c",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
-        "js/shell.js": "6aebbaac7d67",
+        "js/shell.js": "c109d75c8430",
         "js/topbar_shared.js": "eca991196111"
       },
       "unreached": []

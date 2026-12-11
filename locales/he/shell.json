@@ -203,6 +203,5 @@
   "type_community": "קהילה",
   "type_ask": "שאלה",
   "type_history": "היסטוריה",
-  "open_named": "פתח {name}",
-  "hero_read_parasha": "קרא {name}"
+  "open_named": "פתח {name}"
 }

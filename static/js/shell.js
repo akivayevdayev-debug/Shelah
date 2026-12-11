@@ -87,7 +87,6 @@ function hasParenthetical(text) {
         const settingsPanel = document.getElementById('settingsPanel');
         const settingsMenuContainer = document.getElementById('settingsMenuContainer');
         const themeSegmented = document.getElementById('themeSegmented');
-        const homeSearchLauncher = document.getElementById('homeSearchLauncher');
         const brandHomeBtn = document.getElementById('brandHomeBtn');
         const transliterationToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('transliterationToggle'));
         const shulModeToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('shulModeToggle'));
@@ -8476,13 +8475,6 @@ function hasParenthetical(text) {
             });
         }
 
-        // Phone home: the search launcher does what the bottom Search tab does.
-        if (homeSearchLauncher) {
-            homeSearchLauncher.addEventListener('click', () => {
-                /** @type {HTMLElement | null} */ (mobileBottomTabs?.querySelector('[data-mobile-tab="search"]') || null)?.click();
-            });
-        }
-
         readerLayoutSelect.addEventListener('change', () => {
             appState.prefs.readerLayout = readerLayoutSelect.value;
             localStorage.setItem(READER_LAYOUT_MANUAL_KEY, '1');
@@ -13550,7 +13542,7 @@ function hasParenthetical(text) {
         // whose buttons manage the search state themselves) closes it again.
         document.addEventListener('click', (e) => {
             if (!document.body.classList.contains('mobile-search-open')) return;
-            if (/** @type {Element} */ (e.target).closest?.('.topbar-search-wrap, .mobile-search-tray, #convHistoryPop, #homeSearchLauncher') || mobileBottomTabs?.contains(/** @type {Node} */ (e.target))) return;
+            if (/** @type {Element} */ (e.target).closest?.('.topbar-search-wrap, .mobile-search-tray, #convHistoryPop') || mobileBottomTabs?.contains(/** @type {Node} */ (e.target))) return;
             hideSearchSuggestions();
             setMobileSearchExpanded(false);
         });
