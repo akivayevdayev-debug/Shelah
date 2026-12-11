@@ -30,22 +30,18 @@ into "guests can't ask", and the same outage means nothing is being stored.
 """
 
 import math
-import os
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from backend.logging_setup import _capture_backend_error
+from backend.utils.env import env_int
 
 CAP_CODE = "guest_cap_reached"
 
 
 def _env_int(name: str, default: int) -> int:
-    try:
-        value = int(os.getenv(name, "").strip() or default)
-    except ValueError:
-        return default
-    return value if value > 0 else default
+    return env_int(name, default, minimum=1)
 
 
 THREAD_MAX_QUESTIONS = _env_int("GUEST_THREAD_MAX_QUESTIONS", 8)

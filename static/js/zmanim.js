@@ -510,7 +510,7 @@ export function startCountdown(deps) {
 }
 
 // Redraws the countdown the moment a hidden tab is shown again.
-export function installCountdownVisibility(deps, doc = document) {
+function installCountdownVisibility(deps, doc = document) {
     doc?.addEventListener?.('visibilitychange', () => {
         if (!doc.hidden && zmanimData) startCountdown(deps);
     });

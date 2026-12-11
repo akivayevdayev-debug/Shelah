@@ -36,6 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 
 from backend import text_trust
+from backend.utils.hebrew import contains_hebrew
 from backend.health_check import health
 
 logger = logging.getLogger(__name__)
@@ -63,7 +64,6 @@ _cache_lock = threading.Lock()
 # paseq and sof pasuq. Letters (U+05D0-U+05EA) are kept.
 _HEBREW_MARKS_RE = re.compile("[\u0591-\u05bd\u05bf-\u05c2\u05c4-\u05c7\u05c3]")
 _TEAMIM_RE = re.compile("[֑-ֽ֯׀׃]")
-_HEBREW_LETTER_RE = re.compile("[א-ת]")
 # Anything that is not a letter, digit or space becomes a space (maqaf,
 # geresh, gershayim, punctuation), so "ה׳" and "על־פני" search as words.
 _NON_WORD_RE = re.compile(r"[\W_]", re.UNICODE)
@@ -94,8 +94,7 @@ def normalize_query(query) -> str:
     return " ".join(words[:_MAX_WORDS])[:_MAX_QUERY_CHARS].strip()
 
 
-def is_hebrew(text) -> bool:
-    return bool(_HEBREW_LETTER_RE.search(str(text or "")))
+is_hebrew = contains_hebrew
 
 
 def _letter_count(text) -> int:

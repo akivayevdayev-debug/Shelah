@@ -24,7 +24,7 @@
 //   { type: "result", payload | body, status? }        (terminal)
 //   { type: "error",  status, detail | body }          (terminal)
 
-export const NDJSON_TYPE = "application/x-ndjson";
+const NDJSON_TYPE = "application/x-ndjson";
 
 // Asking for the stream never costs a fallback: a server (or proxy) that
 // ignores it answers with plain JSON, which both clients still handle.
@@ -42,7 +42,7 @@ const STAGES = Object.freeze({
 });
 
 // Before the first event arrives (the request is still being accepted).
-export const WAITING_LABEL = "ask_progress.waiting";
+const WAITING_LABEL = "ask_progress.waiting";
 
 // Which running step names the status line when several run at once: the
 // ones that usually take longest first, so the line changes only when that

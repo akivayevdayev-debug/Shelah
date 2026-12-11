@@ -47,7 +47,7 @@ const MEDIA_ERROR_KINDS = {
     OverconstrainedError: "no-mic",
 };
 
-export function mediaErrorKind(error) {
+function mediaErrorKind(error) {
     return MEDIA_ERROR_KINDS[error?.name] || "denied";
 }
 

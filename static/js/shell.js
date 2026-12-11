@@ -86,8 +86,8 @@ function hasParenthetical(text) {
         const settingsMenuBtn = document.getElementById('settingsMenuBtn');
         const settingsPanel = document.getElementById('settingsPanel');
         const settingsMenuContainer = document.getElementById('settingsMenuContainer');
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
-        const themeToggleLabel = document.getElementById('themeToggleLabel');
+        const themeSegmented = document.getElementById('themeSegmented');
+        const homeSearchLauncher = document.getElementById('homeSearchLauncher');
         const brandHomeBtn = document.getElementById('brandHomeBtn');
         const transliterationToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('transliterationToggle'));
         const shulModeToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('shulModeToggle'));
@@ -1351,8 +1351,15 @@ function hasParenthetical(text) {
 
         const THEME_PREFERENCE_OPTIONS = ['light', 'dark', 'system'];
 
+        // Older saves (and the account copy) may hold other spellings for "follow
+        // the device"; they read as System and are rewritten at boot.
+        const LEGACY_SYSTEM_THEME_VALUES = ['auto', 'os', 'default', 'device'];
+
         function normalizeThemePreference(value) {
             const normalized = String(value || '').trim().toLowerCase();
+            if (LEGACY_SYSTEM_THEME_VALUES.includes(normalized)) {
+                return 'system';
+            }
             if (THEME_PREFERENCE_OPTIONS.includes(normalized)) {
                 return normalized;
             }
@@ -1412,19 +1419,23 @@ function hasParenthetical(text) {
             });
         }
 
+        // Light / Dark / System radiogroup in Settings: the checked segment, the
+        // roving tabindex and the labels in the language on screen.
         function updateThemeToggleUi(lang = getCurrentLanguage()) {
-            if (!themeToggleLabel) return;
+            if (!themeSegmented) return;
 
             const pref = normalizeThemePreference(appState?.prefs?.theme);
-            const say = (key, values) => window.ShelahI18n.translate(lang, key, values);
+            const say = (key) => window.ShelahI18n.translate(lang, key);
             const modeKeys = { light: 'shell.theme_mode_light', dark: 'shell.theme_mode_dark', system: 'shell.theme_mode_system' };
-            const mode = say(modeKeys[pref] || modeKeys.light);
-            themeToggleLabel.textContent = say('shell.theme_appearance', { mode });
-
-            if (themeToggleBtn) {
-                themeToggleBtn.dataset.theme = pref;
-                themeToggleBtn.title = say('shell.theme_change_mode');
-            }
+            themeSegmented.dataset.theme = pref;
+            themeSegmented.setAttribute('aria-label', say('shell.theme_group_label'));
+            themeSegmented.querySelectorAll('[data-theme-option]').forEach((opt) => {
+                const value = opt.getAttribute('data-theme-option') || '';
+                const checked = value === pref;
+                opt.setAttribute('aria-checked', checked ? 'true' : 'false');
+                opt.tabIndex = checked ? 0 : -1;
+                opt.textContent = say(modeKeys[value]);
+            });
         }
 
         function setThemePreference(themePreference, options = {}) {
@@ -1440,13 +1451,6 @@ function hasParenthetical(text) {
             if (persist) {
                 savePrefs();
             }
-        }
-
-        function cycleThemePreference() {
-            const current = normalizeThemePreference(appState?.prefs?.theme);
-            const currentIndex = THEME_PREFERENCE_OPTIONS.indexOf(current);
-            const nextIndex = (currentIndex + 1) % THEME_PREFERENCE_OPTIONS.length;
-            setThemePreference(THEME_PREFERENCE_OPTIONS[nextIndex]);
         }
 
         const systemThemeMediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -2471,7 +2475,7 @@ function hasParenthetical(text) {
                 .replaceAll('<', '&lt;')
                 .replaceAll('>', '&gt;')
                 .replaceAll('"', '&quot;')
-                .replaceAll("'", '&#039;');
+                .replaceAll("'", '&#39;');
         }
 
         // static/js/zmanim.js's installZmanim()/refreshZmanimDisplay()/
@@ -8448,9 +8452,34 @@ function hasParenthetical(text) {
             });
         }
 
-        if (themeToggleBtn) {
-            themeToggleBtn.addEventListener('click', () => {
-                cycleThemePreference();
+        if (themeSegmented) {
+            const themeOptions = () => Array.from(themeSegmented.querySelectorAll('[data-theme-option]'));
+            themeSegmented.addEventListener('click', (event) => {
+                const opt = /** @type {Element} */ (event.target).closest?.('[data-theme-option]');
+                if (opt) setThemePreference(opt.getAttribute('data-theme-option'));
+            });
+            // Arrow keys move and select together (radio-group behaviour); Home / End jump.
+            themeSegmented.addEventListener('keydown', (event) => {
+                const opts = themeOptions();
+                const index = opts.findIndex((opt) => opt === document.activeElement);
+                if (index < 0) return;
+                const rtl = document.documentElement.dir === 'rtl';
+                const step = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[event.key];
+                let target = -1;
+                if (step) target = (index + step + opts.length) % opts.length;
+                else if (event.key === 'Home') target = 0;
+                else if (event.key === 'End') target = opts.length - 1;
+                if (target < 0) return;
+                event.preventDefault();
+                setThemePreference(opts[target].getAttribute('data-theme-option'));
+                opts[target].focus();
+            });
+        }
+
+        // Phone home: the search launcher does what the bottom Search tab does.
+        if (homeSearchLauncher) {
+            homeSearchLauncher.addEventListener('click', () => {
+                /** @type {HTMLElement | null} */ (mobileBottomTabs?.querySelector('[data-mobile-tab="search"]') || null)?.click();
             });
         }
 
@@ -12262,6 +12291,11 @@ function hasParenthetical(text) {
         try {
             const bootPrefs = JSON.parse(localStorage.getItem(APP_PREFS_KEY) || '{}');
             appState.prefs.theme = normalizeThemePreference(bootPrefs.theme || appState.prefs.theme);
+            // Silent migration: an old spelling is saved back in its current form.
+            if (bootPrefs.theme && bootPrefs.theme !== appState.prefs.theme && typeof bootPrefs === 'object') {
+                bootPrefs.theme = appState.prefs.theme;
+                localStorage.setItem(APP_PREFS_KEY, JSON.stringify(bootPrefs));
+            }
         } catch {
             appState.prefs.theme = normalizeThemePreference(appState.prefs.theme);
         }
@@ -13516,7 +13550,7 @@ function hasParenthetical(text) {
         // whose buttons manage the search state themselves) closes it again.
         document.addEventListener('click', (e) => {
             if (!document.body.classList.contains('mobile-search-open')) return;
-            if (/** @type {Element} */ (e.target).closest?.('.topbar-search-wrap, .mobile-search-tray, #convHistoryPop') || mobileBottomTabs?.contains(/** @type {Node} */ (e.target))) return;
+            if (/** @type {Element} */ (e.target).closest?.('.topbar-search-wrap, .mobile-search-tray, #convHistoryPop, #homeSearchLauncher') || mobileBottomTabs?.contains(/** @type {Node} */ (e.target))) return;
             hideSearchSuggestions();
             setMobileSearchExpanded(false);
         });

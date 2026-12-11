@@ -888,7 +888,7 @@ _supabase_loaded = False
 # cleanup above -- re-imported as a back-compat shim (search: "Re-import
 # shims"). Still used directly below and at this file's own call sites.
 # Deliberate: kept beside the config block it serves, not hoisted.
-from backend.rag import _env_int  # noqa: E402
+from backend.utils.env import env_int as _env_int  # noqa: E402
 
 
 # Retrieval-tuning constants, not per-deployment config -- changing how many

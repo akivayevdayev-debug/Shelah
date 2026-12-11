@@ -80,7 +80,7 @@ export function subscribe(listener) {
 // (tests/test_minhag.py compares them).
 export const MINHAGIM = Object.freeze(["sephardi", "mizrahi", "ashkenazi"]);
 export const DEFAULT_MINHAG = "sephardi";
-export const MINHAG_CHANGE_EVENT = "shelah:minhagchange";
+const MINHAG_CHANGE_EVENT = "shelah:minhagchange";
 
 export function normalizeMinhag(value) {
     const key = String(value ?? "").trim().toLowerCase();

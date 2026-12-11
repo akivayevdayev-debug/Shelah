@@ -45,6 +45,8 @@
  * (transform/opacity only, and none at all with reduced motion).
  */
 
+import { escapeHtml } from "./dom-utils.js";
+
 // Below this bar width the phone layouts are used.
 const COMPACT_BELOW_PX = 600;
 const DOUBLE_TAP_MS = 350;
@@ -113,14 +115,6 @@ const HEBREW_MARKS = [
 const pageLanguage = (doc) => doc.documentElement.getAttribute("lang") || "en";
 const isLatinLetter = (ch) => /^[a-z]$/i.test(ch);
 const isHebrewChar = (ch) => /[֐-׿]/.test(ch);
-
-function escapeHtml(text) {
-    return String(text)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-}
 
 function charKey(text, sub = "") {
     const lang = isHebrewChar(text) ? ' lang="he"' : "";

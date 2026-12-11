@@ -14,7 +14,7 @@
 #                                clean `git archive HEAD` plus the changed files,
 #                                never from the dirty checkout
 #   4. graphify update + cluster-only (graphify-out is not tracked)
-#   5. ruff check, mypy + tsc typecheck, pytest (no -n, no coverage), npm test
+#   5. ruff check, mypy + tsc typecheck, then pytest (no -n, no coverage) and npm test side by side
 #   6. what is staged, with warnings for files that must never be committed
 #
 # Plain bash 3 (macOS /bin/bash): no mapfile, no associative arrays.
@@ -109,17 +109,25 @@ if [[ "$RUN_TESTS" = 1 ]]; then
     npm run -s typecheck:js 2>&1 | tail -10
     [[ "${PIPESTATUS[0]}" = 0 ]] || fail "typecheck:js"
 
-    step "pytest"
+    # pytest and npm test share nothing, so they run side by side (about
+    # 30-40 s saved) and their output is printed in order afterwards.
+    TEST_TMP="$(mktemp -d)"
     # The fixture test compares against a server render that differs on
     # this machine only; CI runs it.
-    "$PY" -m pytest -q -p no:cacheprovider --no-cov \
+    ( "$PY" -m pytest -q -p no:cacheprovider --no-cov \
         --deselect tests/test_shell_dom_fixture.py::test_fixture_is_the_page_the_server_renders \
-        2>&1 | tail -3
-    [[ "${PIPESTATUS[0]}" = 0 ]] || fail "pytest"
+        > "$TEST_TMP/pytest.log" 2>&1; echo $? > "$TEST_TMP/pytest.rc" ) &
+    ( npm test --silent > "$TEST_TMP/npm.log" 2>&1; echo $? > "$TEST_TMP/npm.rc" ) &
+    wait
+
+    step "pytest"
+    tail -3 "$TEST_TMP/pytest.log"
+    [[ "$(cat "$TEST_TMP/pytest.rc")" = 0 ]] || { grep -E '^(FAILED|ERROR) ' "$TEST_TMP/pytest.log" | head -12; fail "pytest"; }
 
     step "npm test"
-    npm test --silent 2>&1 | grep -E '^ℹ (pass|fail)|^✖ ' | grep -v 'failing tests' | head -12
-    [[ "${PIPESTATUS[0]}" = 0 ]] || fail "npm test"
+    grep -E '^ℹ (pass|fail)|^✖ ' "$TEST_TMP/npm.log" | grep -v 'failing tests' | head -12
+    [[ "$(cat "$TEST_TMP/npm.rc")" = 0 ]] || fail "npm test"
+    rm -rf "$TEST_TMP"
 fi
 
 # 6. Staged files

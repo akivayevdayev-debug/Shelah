@@ -169,6 +169,7 @@
   "theme_mode_system": "מערכת",
   "theme_appearance": "מראה: {mode}",
   "theme_change_mode": "שנה מצב תצוגה",
+  "theme_group_label": "מראה",
   "open_settings_menu": "פתח תפריט הגדרות",
   "ask_shelah_query": "שאל את שאלה: {query}",
   "parasha_starts_at": "מתחילה ב{start}",

@@ -22,8 +22,8 @@
  *
  * Usage:
  *   const page = await openShellPage({ fetch: { '/api/parasha': { name: 'Bereshit' } } });
- *   page.click('#themeToggleBtn');
- *   assert.equal(page.document.documentElement.classList.contains('dark'), true);
+ *   page.click('[data-theme-option="dark"]');
+ *   assert.equal(page.document.documentElement.dataset.theme, 'dark');
  *   page.close();
  */
 'use strict';

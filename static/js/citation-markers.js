@@ -10,6 +10,10 @@
 // the answer already shows it. Pure string functions, no DOM, so
 // tests_js/citation_markers.test.js can exercise them directly.
 
+import { escapeAttr } from "./dom-utils.js";
+
+export { escapeAttr };
+
 // A marker is "[1]", "[1, 2]" or "[1-3]" -- digits only, so "[2a]" and
 // "[the Rema]" stay text -- and a run of adjacent ones is one group.
 const ONE = String.raw`\[\d{1,2}(?:\s*[,;]\s*\d{1,2}|\s*[-–]\s*\d{1,2})*\]`;
@@ -17,16 +21,7 @@ const RUN = new RegExp(String.raw`([ \t]*)((?:${ONE})+)`, "g");
 const NUMBER_OR_RANGE = /(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?/g;
 
 // The conversation UI shows at most this many sources.
-export const MAX_MARKER = 10;
-
-export function escapeAttr(value) {
-    return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-}
+const MAX_MARKER = 10;
 
 // The source numbers a run of markers names, ascending and without repeats:
 // "[3][1]" -> [1, 3], "[1-3]" -> [1, 2, 3].

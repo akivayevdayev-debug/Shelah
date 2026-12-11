@@ -38,6 +38,7 @@ from starlette.responses import JSONResponse
 from backend.auth import extract_user_id_from_bearer_value
 from backend.helpers import _resolve_client_ip
 from backend.ip_hash import keyed_hash
+from backend.utils.env import env_bool
 from backend.logging_setup import _capture_backend_error, log_mitigation
 
 logger = logging.getLogger(__name__)
@@ -437,7 +438,7 @@ RATE_LIMIT_REDIS_URL = (os.environ.get("RATE_LIMIT_REDIS_URL") or "").strip()
 # tests/conftest.py and ci.yml) -- was previously scoped to Flask-Limiter's
 # own `enabled` kwarg only, so it silently protected nothing on the ASGI
 # /ask path it was meant to cover. Now a single switch for the one limiter.
-RATELIMIT_ENABLED = (os.environ.get("RATELIMIT_ENABLED") or "true").strip().lower() == "true"
+RATELIMIT_ENABLED = env_bool("RATELIMIT_ENABLED", True)
 
 
 def _build_store() -> _RateLimitStore:

@@ -41,6 +41,7 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
 from backend import text_trust
+from backend.utils.env import env_float
 
 logger = logging.getLogger(__name__)
 
@@ -107,10 +108,10 @@ def allowed(preference: Optional[bool]) -> bool:
 
 
 def _timeout_seconds() -> float:
-    try:
-        return max(5.0, float(os.environ.get("AI_WEB_SEARCH_TIMEOUT_SECONDS", _DEFAULT_TIMEOUT_SECONDS)))
-    except ValueError:
+    value = env_float("AI_WEB_SEARCH_TIMEOUT_SECONDS", None)
+    if value is None:
         return _DEFAULT_TIMEOUT_SECONDS
+    return max(5.0, value)
 
 
 def requested_query(result: Optional[Dict[str, Any]]) -> str:

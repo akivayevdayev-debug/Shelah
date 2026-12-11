@@ -557,12 +557,17 @@
                             </template>
 
                             <div class="border-t border-slate-100 pt-2">
-                                <button id="themeToggleBtn" type="button"
-                                    class="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition font-semibold text-xs text-start"
-                                    aria-live="polite">
-                                    {{ phosphor('moon', size=14, class='h-3.5 w-3.5 shrink-0') }}
-                                    <span id="themeToggleLabel" {{ lang_attrs('home.appearance_light') }}>{{ _('home.appearance_light') }}</span>
-                                </button>
+                                <!-- Appearance: Light / Dark / System (radiogroup; shell.js wires keys + live system follow) -->
+                                <div id="themeSegmented" class="theme-seg" role="radiogroup"
+                                    aria-label="{{ _('shell.theme_group_label') }}" {{ aria_attrs('shell.theme_group_label') }}>
+                                    <span class="theme-seg__thumb" aria-hidden="true"></span>
+                                    <button type="button" role="radio" class="theme-seg__opt" data-theme-option="light"
+                                        aria-checked="false" tabindex="-1" {{ lang_attrs('shell.theme_mode_light') }}>{{ _('shell.theme_mode_light') }}</button>
+                                    <button type="button" role="radio" class="theme-seg__opt" data-theme-option="dark"
+                                        aria-checked="false" tabindex="-1" {{ lang_attrs('shell.theme_mode_dark') }}>{{ _('shell.theme_mode_dark') }}</button>
+                                    <button type="button" role="radio" class="theme-seg__opt" data-theme-option="system"
+                                        aria-checked="true" tabindex="0" {{ lang_attrs('shell.theme_mode_system') }}>{{ _('shell.theme_mode_system') }}</button>
+                                </div>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2 border-t border-slate-100 pt-2">
@@ -1272,6 +1277,14 @@
                     </div>
                     <script defer src="{{ asset_url('js/home-hero.js') }}"></script>
                 </section>
+
+                <!-- Phone only: the header search is tucked away until the Search tab opens
+                     it, so home carries a field-shaped launcher (same action as that tab).
+                     Fixed height, so nothing shifts when scripts load. -->
+                <button id="homeSearchLauncher" type="button" class="home-search-launcher">
+                    <span class="home-search-launcher__icon" aria-hidden="true">{{ phosphor('magnifying-glass', size=20, class='h-5 w-5') }}</span>
+                    <span class="home-search-launcher__text" {{ lang_attrs('home.placeholder_ask_shelah_about_any_topic') }}>{{ _('home.placeholder_ask_shelah_about_any_topic') }}</span>
+                </button>
 
                 <div class="home-main-layout grid grid-cols-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] gap-10">
                     <section>

@@ -38,6 +38,8 @@ from backend.logging_setup import (
     log_security_block,
     submit_with_context,
 )
+from backend.utils.hebrew import HEBREW_BLOCK_RE
+from backend.utils.env import env_bool, env_int
 from backend.query_guard import attack_categories
 from backend.retrieval_guard import withhold_injected
 
@@ -118,11 +120,7 @@ def get_dispatchable_models() -> set[str]:
     return {_DEFAULT_GEMINI_MODEL, gemini_model, _CLAUDE_FALLBACK_MODEL}
 
 
-def _int_env(name: str, default: int) -> int:
-    try:
-        return int(os.environ.get(name, default))
-    except Exception:
-        return default
+_int_env = env_int
 
 
 # Prompt-shaping constants, not per-deployment config -- these are tuned
@@ -251,7 +249,7 @@ def _gemini_call_timeout() -> float:
 # Anthropic SDK code path) rather than just gating an auth requirement, so
 # rollout is opt-in only until a deliberate follow-up enables it after soak.
 AI_AGENTIC_TOOLS: bool = (
-    os.environ.get("AI_AGENTIC_TOOLS", "false").strip().lower() == "true"
+    env_bool("AI_AGENTIC_TOOLS", False)
 )
 
 WEB_LAST_RESORT_WARNING = "**Warning:** No matches found in Sefaria or verified customs. The following info is from the general web and may not be Halakhically accurate. Consult a Rabbi."
@@ -321,7 +319,7 @@ PERMISSION_SIGNAL_RE = re.compile(
     re.IGNORECASE,
 )
 
-HEBREW_LETTER_RE = re.compile(r"[\u0590-\u05FF]")
+HEBREW_LETTER_RE = HEBREW_BLOCK_RE
 DOMAIN_MARKER_RE = re.compile(
     r"(\bhalakh(?:a|ic)?\b|\bhalacha\b|\bminhag(?:im)?\b|\bzman(?:im)?\b|"
     r"\btanakh\b|\btanach\b|\btorah\b|\bmishnah?\b|\bgemara\b|\btalmud\b|"

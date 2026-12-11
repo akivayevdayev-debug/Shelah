@@ -27,13 +27,14 @@ with all services assumed healthy and builds evidence at runtime.
 from __future__ import annotations
 
 import logging
-import os
 import threading
 import time
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Optional
 
 import requests
+
+from backend.utils.env import env_float
 
 logger = logging.getLogger(__name__)
 
@@ -65,10 +66,7 @@ _SHARED_CHECK_INTERVAL_SECONDS = 20
 def gemini_cooldown_seconds() -> float:
     """GEMINI_COOLDOWN_SECONDS, defaulting to 45 minutes and clamped to the
     30-60 minute window the cooldown is specified for."""
-    try:
-        value = float(os.environ.get("GEMINI_COOLDOWN_SECONDS", ""))
-    except ValueError:
-        value = GEMINI_COOLDOWN_DEFAULT_SECONDS
+    value = env_float("GEMINI_COOLDOWN_SECONDS", GEMINI_COOLDOWN_DEFAULT_SECONDS)
     return min(GEMINI_COOLDOWN_MAX_SECONDS, max(GEMINI_COOLDOWN_MIN_SECONDS, value))
 
 

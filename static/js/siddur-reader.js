@@ -85,7 +85,7 @@ export function setHebrewNameLookup(lookup) {
     ownHebrewName = typeof lookup === "function" ? lookup : () => "";
 }
 
-export function hebrewName(english) {
+function hebrewName(english) {
     return english ? ownHebrewName(english) || "" : "";
 }
 
@@ -206,7 +206,7 @@ export function landingMarkup(toc, { t, escapeHtml, isHebrew = false }) {
 // Hasidic Ashkenazi rite, not a Sephardi one). The checked-in data has no
 // Nusach Ashkenaz, so an Ashkenazi reader is told so rather than shown
 // another rite silently.
-export const MINHAG_RITES = Object.freeze({
+const MINHAG_RITES = Object.freeze({
     sephardi: "edot-hamizrach",
     mizrahi: "edot-hamizrach",
     ashkenazi: "ashkenaz",

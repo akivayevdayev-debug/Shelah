@@ -3,9 +3,9 @@
 
 import { ERROR_CODES } from "./conversation-api.js";
 
-export const SIZES = Object.freeze(["mini", "overlay", "full"]);
-export const DEFAULT_SIZE = "overlay";
-export const CORNERS = Object.freeze(["br", "bl", "tr", "tl"]);
+const SIZES = Object.freeze(["mini", "overlay", "full"]);
+const DEFAULT_SIZE = "overlay";
+const CORNERS = Object.freeze(["br", "bl", "tr", "tl"]);
 
 // Interface text by key (locales/<code>/conversation.json) in `lang`, through
 // static/js/i18n.js; a language without its own text reads its fallback, then
@@ -249,7 +249,7 @@ export function logicalCorner(corner, rtl) {
 // MINI_HISTORY_RATIO of that on top (conversation.css --conv-hist-w uses the
 // same ratio), so a wider widget gets a proportionally wider list.
 export const MINI_BOUNDS = Object.freeze({ minW: 300, maxW: 520, minH: 320, maxH: 720 });
-export const MINI_HISTORY_RATIO = 0.6;
+const MINI_HISTORY_RATIO = 0.6;
 export const MINI_STEP_PX = 24;
 // What the viewport keeps free around the widget: the CSS gutter on both
 // sides (--sp-4 each) and, vertically, the top bar plus the --sp-8 margins.

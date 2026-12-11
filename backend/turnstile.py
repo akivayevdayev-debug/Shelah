@@ -31,12 +31,13 @@ import logging
 import os
 
 from backend.ip_hash import keyed_hash
+from backend.utils.env import env_bool
 
 logger = logging.getLogger(__name__)
 
 _SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 
-TURNSTILE_ENABLED = (os.environ.get("TURNSTILE_ENABLED") or "").strip().lower() == "true"
+TURNSTILE_ENABLED = env_bool("TURNSTILE_ENABLED", False)
 # Server secret -- never sent to the browser. Required once TURNSTILE_ENABLED
 # is true; if the flag is on but this is empty, verify_turnstile_token()
 # fails CLOSED (see its docstring) rather than silently granting a bypass.

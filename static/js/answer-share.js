@@ -45,7 +45,7 @@ export class NothingToShareError extends Error {
     }
 }
 
-export const ANSWER_SHARE_PATH = "/api/user/history";
+const ANSWER_SHARE_PATH = "/api/user/history";
 export const CONVERSATION_SHARE_PATH = "/api/conversations";
 
 function defaultTranslate(key, values) {

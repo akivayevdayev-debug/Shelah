@@ -86,15 +86,14 @@ test('shul mode collapses the library, and its auto-scroll starts and stops with
     }
 });
 
-test('the theme button cycles the theme and the choice is saved', async () => {
+test('picking a theme segment applies it and the choice is saved', async () => {
     const page = await openShellPage({ fetch: routes() });
     try {
-        const seen = new Set();
-        for (let i = 0; i < 4; i += 1) {
-            page.click(el(page, 'themeToggleBtn'));
-            seen.add(page.eval('appState.prefs.theme'));
-        }
-        assert.ok(seen.size >= 2, [...seen].join(','));
+        page.click(page.$('[data-theme-option="dark"]'));
+        assert.equal(page.eval('appState.prefs.theme'), 'dark');
+        assert.equal(page.document.documentElement.dataset.theme, 'dark');
+        page.click(page.$('[data-theme-option="light"]'));
+        assert.equal(prefs(page).theme, 'light');
         assert.deepEqual(page.errors, []);
     } finally {
         page.close();

@@ -8,6 +8,9 @@
 // inline script.
 
 import { icon } from "./icons.js";
+import { escapeHtml } from "./dom-utils.js";
+
+export { escapeHtml };
 
 // "Samuel", "I Samuel", "2 Kings": the books that come in numbered pairs. (These two
 // lists are joined into one pattern each, since one literal this long is more
@@ -46,15 +49,6 @@ const SITE_LABELS_HE = {
     HebrewBooks: "היברובוקס",
 };
 
-
-export function escapeHtml(value) {
-    return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-}
 
 // Transliteration varies by style guide ("Aruch"/"Arukh", "Tanach"/"Tanakh"),
 // and the AI and Sefaria don't always agree, so classification runs against
@@ -183,7 +177,7 @@ function isTractateDaf(ref) {
 
 // "1 Samuel" / "2 Kings" -> "I Samuel" / "II Kings", the form AlHaTorah reads.
 const ROMAN = { 1: "I", 2: "II" };
-export function alhatorahBook(name) {
+function alhatorahBook(name) {
     return String(name || "").trim().replace(/^([12])\s+(?=[A-Za-z])/, (_, n) => `${ROMAN[n]} `);
 }
 

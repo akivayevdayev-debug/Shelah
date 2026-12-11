@@ -56,7 +56,7 @@ export function safeCitationUrl(value) {
     }
 }
 
-export function normalizeCitations(citations) {
+function normalizeCitations(citations) {
     return (Array.isArray(citations) ? citations : [])
         .filter((c) => c && typeof c === "object")
         .map((c, i) => ({
@@ -71,7 +71,7 @@ export function normalizeCitations(citations) {
         .sort((a, b) => a.ordinal - b.ordinal);
 }
 
-export function normalizeMessage(raw) {
+function normalizeMessage(raw) {
     return {
         id: raw?.id ?? null,
         role: raw?.role === "assistant" ? "assistant" : "user",
@@ -185,7 +185,7 @@ function webPageUrl(ref, data) {
 
 // The one-shot /ask client (ai-service.js askAi) throws plain Errors carrying
 // .status / .code / .name; map them onto the codes the notices understand.
-export const SEARCH_ERROR_CODES = Object.freeze({
+const SEARCH_ERROR_CODES = Object.freeze({
     TURNSTILE: "turnstile_required",
     TIMEOUT: "timeout",
     GUEST_CAP: "guest_cap_reached",

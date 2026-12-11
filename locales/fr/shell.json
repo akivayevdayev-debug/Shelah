@@ -169,6 +169,7 @@
   "theme_mode_system": "Système",
   "theme_appearance": "Apparence : {mode}",
   "theme_change_mode": "Changer le mode d'apparence",
+  "theme_group_label": "Apparence",
   "open_settings_menu": "Ouvrir le menu des réglages",
   "ask_shelah_query": "Demander à Sh'elah : {query}",
   "parasha_starts_at": "Commence à {start}",

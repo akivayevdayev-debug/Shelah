@@ -21,7 +21,7 @@
 
 const HISTORY_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const PAGE_SIZE = 20;
+const PAGE_SIZE = 20;
 export const SEARCH_DEBOUNCE_MS = 300;
 // The search box's cap; the API trims queries to the same length.
 export const MAX_QUERY_CHARS = 200;
@@ -147,7 +147,7 @@ function skeletonHtml() {
 // Markup for the page frame; the list region is re-rendered on its own so
 // the search box keeps focus and its caret while results update.
 /** @param {{ t: (key: string, values?: Record<string, unknown>) => string, escapeHtml: (value: unknown) => string, icons?: Record<string, string> }} deps */
-export function shellHtml({ t, escapeHtml, icons = {} }) {
+function shellHtml({ t, escapeHtml, icons = {} }) {
     return `
         <section class="history-page not-prose" aria-labelledby="historyPageHeading">
             <h2 id="historyPageHeading" class="sr-only">${escapeHtml(t('ask_history.your_questions'))}</h2>

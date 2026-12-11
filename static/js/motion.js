@@ -713,7 +713,7 @@ export function slideTo(el, x, { animate: withMotion = true } = {}) {
 // (its update still runs, first); transitions never queue.
 let _activeVT = null;
 
-export function viewTransitionsOn() {
+function viewTransitionsOn() {
     return typeof document.startViewTransition === 'function'
         && document.documentElement.dataset.viewTransitions !== undefined
         && document.visibilityState === 'visible'

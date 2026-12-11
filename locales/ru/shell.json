@@ -169,6 +169,7 @@
   "theme_mode_system": "Системная",
   "theme_appearance": "Оформление: {mode}",
   "theme_change_mode": "Сменить оформление",
+  "theme_group_label": "Оформление",
   "open_settings_menu": "Открыть меню настроек",
   "ask_shelah_query": "Спросить Sh'elah: {query}",
   "parasha_starts_at": "Начало: {start}",

@@ -26,6 +26,7 @@ from flask import request as _flask_request
 # re-imported here to avoid the divergent-duplicate constants that previously
 # existed in both files.
 from backend.csp import DEFAULT_CONTENT_SECURITY_POLICY
+from backend.utils.hebrew import contains_hebrew
 from backend.utils.text_engine import HEBREW_DIACRITICS_RE, RABBI_FINAL_RULING_FOOTER
 # Backend refactor: HEBREW_WORD_GLOSSARY, _translate_text_google,
 # _translate_text_mymemory, _is_translation_echo, and _extract_google_translated_text
@@ -231,8 +232,7 @@ def _strip_hebrew_diacritics(text):
     return HEBREW_DIACRITICS_RE.sub("", str(text or ""))
 
 
-def _contains_hebrew_letters(text):
-    return bool(HEBREW_LETTER_RE.search(str(text or "")))
+_contains_hebrew_letters = contains_hebrew
 
 
 def _normalize_lookup_word(text):

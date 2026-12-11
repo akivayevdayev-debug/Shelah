@@ -61,7 +61,7 @@ const CODE_BY_BODY_CODE = Object.freeze({
     invalid_retry: ERROR_CODES.INVALID_RETRY,
 });
 
-export class ConversationApiError extends Error {
+class ConversationApiError extends Error {
     /** @param {string} message
      *  @param {{ code?: string, status?: number | null, retryAfter?: number | string | null, userMessage?: string | null }} [options] */
     constructor(message, { code, status = null, retryAfter = null, userMessage = null } = {}) {
@@ -274,7 +274,7 @@ export function restoreConversation(id) {
 //   -> { outcome: "answered", user_message, assistant_message }
 //   -> { outcome: "incomplete", user_message }   (saved, no reply yet)
 //   -> { outcome: "not_saved" }                  (safe to re-send)
-export async function reconcileAsk(id, question, knownMessageIds) {
+async function reconcileAsk(id, question, knownMessageIds) {
     const known = new Set(knownMessageIds || []);
     const thread = await getConversation(id);
     const messages = Array.isArray(thread?.messages) ? thread.messages : [];

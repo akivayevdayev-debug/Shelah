@@ -117,7 +117,7 @@ def _sentry_event_fingerprint(event: dict) -> str:
     return str(event.get("message") or "unknown")
 
 
-def _sentry_before_send(event: dict, hint: dict) -> dict | None:
+def _sentry_before_send(event: dict, _hint: dict) -> dict | None:
     """Drop a looping error's repeats and enforce a hard per-process cap
     before it counts against the 5,000-events/month free-tier quota
  — see the module comment above."""

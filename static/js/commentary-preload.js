@@ -16,11 +16,11 @@
 // the request budget are the parts worth testing (tests_js/commentary_preload
 // .test.js), and the page only supplies how to name a verse and how to load it.
 
-export const READING_LINE_RATIO = 0.3;
+const READING_LINE_RATIO = 0.3;
 export const SETTLE_MS = 220;
 export const NEIGHBOR_MS = 1500;
 export const BACKOFF_MS = 30000;
-export const LOOKAHEAD = 2;
+const LOOKAHEAD = 2;
 
 // Index of the row the reader is on, given `count` rows stacked top to bottom
 // and `rectAt(i)` returning row i's bounding rect: the row holding `lineY`,

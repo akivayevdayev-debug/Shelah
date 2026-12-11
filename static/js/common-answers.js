@@ -12,7 +12,7 @@
 // character; tests_js/common_answers.test.js checks the shared cases.
 
 export const TYPE_DELAY_MS = 200;
-export const MAX_ANSWERS = 24;
+const MAX_ANSWERS = 24;
 
 const HEBREW_MARKS_RE = /[֑-ֽֿ-ׇ]/g;
 const QUOTES_RE = /['‘’`"“”׳״]/g;

@@ -21,9 +21,9 @@ on every call after startup, so there is zero runtime cost difference.
 including the async path in ``asgi.py`` — keep working unchanged.
 """
 
-import os
 import re
 
+from backend.utils.env import env_int
 from backend.device_identity import current_history_owner
 from backend.logging_setup import _capture_backend_error, hash_user_id
 from backend.health_check import health
@@ -417,14 +417,7 @@ def _retrieve_community_knowledge(query, canonical_lens="All", max_rows=None):
 
 # ── RAG constants ─────────────────────────────────────────────────────────────
 
-def _env_int(name, default):
-    raw_value = os.environ.get(name)
-    if not raw_value:
-        return default
-    try:
-        return int(raw_value)
-    except Exception:
-        return default
+_env_int = env_int
 
 
 # Kept as a literal (not env-sourced) to match app.py's own copy of these
