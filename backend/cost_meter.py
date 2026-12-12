@@ -11,10 +11,11 @@ import asyncio
 import logging
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from backend.ip_hash import keyed_hash
+from backend.utils.env import env_float, env_int
 from backend.logging_setup import (
     _capture_backend_error,
     bind_budget_reservation,
@@ -254,6 +255,9 @@ def _daily_budget_usd() -> float:
 
 
 _USAGE_FETCH_PAGE_SIZE = 1000
+# The extra columns feed the admin cost tiles and the Claude-fallback alert
+# from the one read the budget check already makes.
+_USAGE_FETCH_COLUMNS = "cost_usd,provider,request_id,route,created_at"
 # Safety backstop against a pathological infinite loop (e.g. a broken/mocked
 # .range() that keeps returning full pages) — 200 pages * 1000 rows/page is
 # far beyond any realistic single-day call volume for this project.
@@ -281,7 +285,7 @@ def _fetch_today_usage_rows() -> list[dict[str, Any]]:
         for _ in range(_USAGE_FETCH_MAX_PAGES):
             result = (
                 client.table("ai_usage_log")
-                .select("cost_usd")
+                .select(_USAGE_FETCH_COLUMNS)
                 .gte("created_at", start_of_day)
                 .range(offset, offset + _USAGE_FETCH_PAGE_SIZE - 1)
                 .execute()
@@ -340,6 +344,7 @@ async def check_daily_budget_and_alert() -> dict[str, Any]:
     total_usd = sum(float(row.get("cost_usd") or 0.0) for row in valid_rows)
     call_count = len(valid_rows)
     exceeded = total_usd >= threshold
+    await maybe_alert_claude_fallback_share(valid_rows)
 
     if exceeded:
         await asyncio.to_thread(
@@ -456,6 +461,7 @@ async def is_global_cost_breaker_tripped() -> dict[str, Any]:
     except Exception as exc:
         logger.debug("cost breaker cache write skipped: %s", exc)
 
+    await maybe_alert_claude_fallback_share(valid_rows, store)
     tripped = total_usd >= threshold
     if tripped and await _first_breaker_alert_today(store):
         # Off the event loop: the alert posts to Discord and Sentry over
@@ -471,6 +477,150 @@ async def is_global_cost_breaker_tripped() -> dict[str, Any]:
         )
 
     return {"tripped": tripped, "total_usd": round(total_usd, 8), "threshold_usd": threshold, "configured": True}
+
+
+# ── Guests are paused first ──────────────────────────────────────────────────
+# Before the global breaker stops everyone at DAILY_BUDGET_USD, anonymous
+# askers are stopped at this fraction of it, so the last of the day's budget
+# goes to signed-in readers. Uses the breaker's own cached daily total (no extra
+# Supabase read on the hot path).
+GUEST_PAUSE_BUDGET_FRACTION = env_float("GUEST_PAUSE_BUDGET_FRACTION", 0.8)
+
+
+async def guests_paused() -> bool:
+    """True once today's AI spend has passed GUEST_PAUSE_BUDGET_FRACTION of
+    DAILY_BUDGET_USD. False when no budget is configured; fails open exactly
+    as is_global_cost_breaker_tripped() does."""
+    try:
+        state = await is_global_cost_breaker_tripped()
+    except Exception as exc:
+        logger.debug("guest pause check skipped: %s", exc)
+        return False
+    if not state.get("configured"):
+        return False
+    threshold = float(state.get("threshold_usd") or 0.0)
+    if threshold <= 0:
+        return False
+    return float(state.get("total_usd") or 0.0) >= threshold * GUEST_PAUSE_BUDGET_FRACTION
+
+
+# ── Admin cost tiles and the Claude-fallback share ──────────────────────────
+# Derived from ai_usage_log rows (no schema change). A "paid answer" is one
+# /ask request_id that billed at least one call. A request that billed both
+# Gemini and Anthropic is a Claude fallback (Gemini answered badly or too
+# slowly, Claude took over); an anthropic-only request is Haiku-first routing
+# and is not. A Gemini call that failed before billing leaves no row, so such
+# a fallback looks Claude-only: the share is a floor, not an exact figure.
+# Rows without a request_id (old rows, cron calls) are skipped for shares.
+CLAUDE_FALLBACK_ALERT_SHARE = env_float("CLAUDE_FALLBACK_ALERT_SHARE", 0.4)
+CLAUDE_FALLBACK_ALERT_MIN_ANSWERS = env_int("CLAUDE_FALLBACK_ALERT_MIN_ANSWERS", 10, minimum=1)
+_FALLBACK_ALERT_KEY = "cost_breaker:claude_fallback:alerted"
+_FALLBACK_ALERT_TTL_SECONDS = 60 * 60
+
+
+def _row_time(row: dict[str, Any]) -> datetime | None:
+    raw = row.get("created_at")
+    if not isinstance(raw, str) or not raw:
+        return None
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+def claude_fallback_share(rows: list[dict[str, Any]], *, since: datetime | None = None) -> dict[str, Any]:
+    """{"answers", "fallbacks", "share"} over the /ask requests in ``rows``
+    (optionally only those logged at or after ``since``). share is None when
+    there are no answers to measure."""
+    providers: dict[str, set[str]] = {}
+    for row in rows:
+        if not isinstance(row, dict) or row.get("route") != "/ask":
+            continue
+        request_id = str(row.get("request_id") or "")
+        if not request_id:
+            continue
+        if since is not None:
+            when = _row_time(row)
+            if when is None or when < since:
+                continue
+        providers.setdefault(request_id, set()).add(str(row.get("provider") or ""))
+    answers = len(providers)
+    fallbacks = sum(1 for p in providers.values() if "anthropic" in p and "gemini" in p)
+    return {
+        "answers": answers,
+        "fallbacks": fallbacks,
+        "share": (fallbacks / answers) if answers else None,
+    }
+
+
+async def maybe_alert_claude_fallback_share(rows: list[dict[str, Any]], store=None) -> bool:
+    """Post one alert (through the error-bot webhook helper) when more than
+    CLAUDE_FALLBACK_ALERT_SHARE of the last hour's answers were Claude
+    fallbacks, at most once an hour (a marker in the shared store). Needs
+    CLAUDE_FALLBACK_ALERT_MIN_ANSWERS answers in the hour so one slow answer
+    cannot page anyone. Never raises. True when an alert was sent."""
+    try:
+        hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
+        stats = claude_fallback_share(rows, since=hour_ago)
+        share = stats["share"]
+        if share is None or stats["answers"] < CLAUDE_FALLBACK_ALERT_MIN_ANSWERS:
+            return False
+        if share <= CLAUDE_FALLBACK_ALERT_SHARE:
+            return False
+        if store is None:
+            from backend.rate_limit import get_shared_store
+
+            store = get_shared_store()
+        try:
+            if await store.get(_FALLBACK_ALERT_KEY) is not None:
+                return False
+            await store.setex(_FALLBACK_ALERT_KEY, _FALLBACK_ALERT_TTL_SECONDS, "1")
+        except Exception as exc:
+            logger.debug("claude fallback alert marker skipped: %s", exc)
+        await asyncio.to_thread(
+            _capture_backend_error,
+            "claude_fallback_share_high",
+            RuntimeError(
+                f"{share:.0%} of the last hour's {stats['answers']} AI answers came from the "
+                f"Claude fallback (alert above {CLAUDE_FALLBACK_ALERT_SHARE:.0%}). "
+                "Gemini may be failing or slow."
+            ),
+            {"share": round(share, 3), "answers": stats["answers"], "fallbacks": stats["fallbacks"]},
+        )
+        return True
+    except Exception as exc:
+        logger.debug("claude fallback alert skipped: %s", exc)
+        return False
+
+
+def cost_tiles(rows: list[dict[str, Any]], history_answers_today: int | None = None) -> dict[str, Any]:
+    """The four admin tiles from today's usage rows. Any figure that cannot be
+    worked out is None (the page shows "n/a"):
+
+    * usd_today: sum of cost_usd.
+    * usd_per_answer: usd_today over the paid /ask answers.
+    * cache_share: share of answers served from the common-answer cache. A
+      cache hit bills nothing and so has no usage row, so it is the answers
+      stored in ask_history today beyond the paid ones; None without that count.
+    * fallback_share: see claude_fallback_share().
+    """
+    valid = [row for row in rows if isinstance(row, dict)]
+    usd = sum(float(row.get("cost_usd") or 0.0) for row in valid)
+    fb = claude_fallback_share(valid)
+    paid = fb["answers"]
+    cache_share = None
+    if history_answers_today is not None and history_answers_today > 0:
+        cached = max(0, history_answers_today - paid)
+        cache_share = cached / history_answers_today
+    return {
+        "usd_today": round(usd, 4),
+        "paid_answers": paid,
+        "usd_per_answer": round(usd / paid, 4) if paid else None,
+        "cache_share": cache_share,
+        "fallback_share": fb["share"],
+        "fallback_answers": fb["fallbacks"],
+    }
 
 
 # ── Per-caller budget ceiling (request-path circuit breaker) ────────────────

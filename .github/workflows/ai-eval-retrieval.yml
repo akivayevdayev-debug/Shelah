@@ -1,0 +1,54 @@
+# Nightly retrieval-only check of the golden AI questions (docs/evals/README.md).
+#
+# Runs the app's real source search with the AI search planner switched off, so
+# no model is called and nothing costs money. It reads Sefaria (GET) only. The
+# paid model run (--with-model) is never scheduled; the owner runs it by hand.
+name: AI eval retrieval
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-eval-retrieval
+  cancel-in-progress: true
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          pip install --require-hashes --only-binary=:all: --no-binary=julian,memoization \
+            -r requirements.lock.txt
+
+      - name: Validate the case file
+        run: python scripts/eval_golden.py --validate-only
+
+      # The threshold is a floor, not a target: raise it once a few nightly
+      # runs show the real hit rate.
+      - name: Run retrieval eval
+        run: python scripts/eval_golden.py --min-hit-rate 0.5 --out build/eval/golden-retrieval.json
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: golden-retrieval
+          path: build/eval/golden-retrieval.json
+          if-no-files-found: ignore

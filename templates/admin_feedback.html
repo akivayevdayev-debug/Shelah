@@ -89,6 +89,54 @@
                     </dl>
                 </section>
 
+                <section aria-labelledby="costTitle">
+                    <h2 id="costTitle" class="visually-hidden">AI cost today</h2>
+                    <dl class="admin-tiles">
+                        <div class="admin-tile">
+                            <dt>AI spend today</dt>
+                            <dd id="costUsd" class="admin-tile-value"></dd>
+                            <dd id="costUsdNote" class="admin-tile-note"></dd>
+                        </div>
+                        <div class="admin-tile">
+                            <dt>Cost per answer</dt>
+                            <dd id="costPerAnswer" class="admin-tile-value"></dd>
+                            <dd id="costPerAnswerNote" class="admin-tile-note"></dd>
+                        </div>
+                        <div class="admin-tile">
+                            <dt>From the common-answer cache</dt>
+                            <dd id="costCache" class="admin-tile-value"></dd>
+                            <dd id="costCacheNote" class="admin-tile-note"></dd>
+                        </div>
+                        <div class="admin-tile">
+                            <dt>Answered by the Claude fallback</dt>
+                            <dd id="costFallback" class="admin-tile-value"></dd>
+                            <dd id="costFallbackNote" class="admin-tile-note"></dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="admin-card" aria-labelledby="promptTitle">
+                    <div class="admin-card-head">
+                        <div>
+                            <h2 id="promptTitle" class="admin-card-title">Helpful rate by prompt version</h2>
+                            <p id="promptNote" class="admin-card-sub">Ratings on stored answers, by the prompt that wrote them</p>
+                        </div>
+                    </div>
+                    <div class="admin-mini-wrap" role="region" aria-label="Helpful rate by prompt version" tabindex="0">
+                        <table class="admin-mini">
+                            <caption class="visually-hidden">Helpful rate by prompt version</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Prompt version</th>
+                                    <th scope="col">Rated</th>
+                                    <th scope="col">Helpful rate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="promptBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
                 <div class="admin-charts">
 
                     <section class="admin-card" aria-labelledby="splitTitle">

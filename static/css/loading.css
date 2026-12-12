@@ -113,8 +113,8 @@ html[dir="rtl"] .reader-skeleton { align-items: flex-end; }
 
 /* The last view's category badge would sit under the new title while it
    loads: held unseen, its box kept, so nothing moves when the new one comes. */
-#reader.is-loading header nav[aria-label="breadcrumb"],
-html[data-cold-view] #reader header nav[aria-label="breadcrumb"] {
+#reader.is-loading #readerKindBadge,
+html[data-cold-view] #reader #readerKindBadge {
     visibility: hidden;
 }
 

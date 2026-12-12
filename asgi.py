@@ -1026,7 +1026,20 @@ def _attach_guest_usage(guest, result):
 
 async def _enforce_ask_async_budget(user_id, client_ip):
     """Raise 402 once the caller's daily AI usage budget is exhausted.
-    Split out of ask_async() (SonarCloud python:S3776)."""
+    Split out of ask_async() (SonarCloud python:S3776). Guests also stop at
+    the per-IP daily ceiling, or while the global budget is past 80%."""
+    if not user_id:
+        detail = await guest_cap.ceiling_refusal(client_ip)
+        if detail:
+            raise HTTPException(status_code=403, detail=detail)
+    elif await guest_cap.user_daily_ceiling_reached(user_id):
+        raise HTTPException(
+            status_code=402,
+            detail=(
+                f"Daily AI question limit reached for this account ({guest_cap.USER_DAILY_QUESTIONS} a day). "
+                "Please try again after midnight UTC."
+            ),
+        )
     budget = await check_user_budget_and_enforce(user_id, client_ip)
     if not budget["allowed"]:
         raise HTTPException(

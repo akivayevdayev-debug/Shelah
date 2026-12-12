@@ -489,3 +489,58 @@ def get_parasha():
             "ref": "Genesis 1",
             "source": "default-fallback",
         })
+
+
+# ── Customisable calendar feed (backend/ics_feed.py) ─────────────────────────
+
+# s-maxage is one day: the feed only changes with the date, and a subscribing
+# calendar re-reads it daily (REFRESH-INTERVAL:P1D).
+_FEED_CACHE_CONTROL = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400"
+
+
+def _feed_query_args():
+    """The request's query as a flat dict, or None when a key repeats."""
+    flat = {}
+    for key in request.args:
+        values = request.args.getlist(key)
+        if len(values) != 1:
+            return None
+        flat[key] = values[0]
+    return flat
+
+
+@routes_calendar.route('/api/calendar/feed.ics', methods=['GET'])
+def calendar_feed():
+    """An iCalendar feed built from short query options (see
+    backend/ics_feed.py). Pure function of the URL and the date: no session, no
+    outbound call. ``download=1`` sends it as a one-time file instead.
+
+    Flask runs this handler on a worker thread (never the ASGI event loop), so
+    the solar-time computation may block here."""
+    from datetime import datetime, timezone
+
+    from backend import ics_feed
+
+    args = _feed_query_args()
+    if args is None:
+        return jsonify({"error": "Each option may appear once."}), 400
+    download = args.pop('download', '0')
+    if download not in ('0', '1'):
+        return jsonify({"error": "download must be 0 or 1"}), 400
+    try:
+        options = ics_feed.parse_options(args)
+        body = ics_feed.render_cached(options, datetime.now(timezone.utc).date())
+    except ics_feed.FeedOptionError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    etag = ics_feed.etag_for(body)
+    headers = {"ETag": etag, "Cache-Control": _FEED_CACHE_CONTROL}
+    if request.if_none_match.contains(etag.strip('"')):
+        from flask import Response
+        return Response(status=304, headers=headers)
+    from flask import Response
+    response = Response(body, mimetype='text/calendar', headers=headers)
+    response.headers["Content-Type"] = "text/calendar; charset=utf-8"
+    if download == '1':
+        response.headers["Content-Disposition"] = 'attachment; filename="shelah-calendar.ics"'
+    return response

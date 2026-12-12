@@ -7035,3 +7035,121 @@ html[dir="rtl"] .theme-seg__thumb {
         transform: none;
     }
 }
+
+/* Continue reading ---------------------------------------------------------
+   Top of the Library drawer / left sidebar: the last two places read. Each is
+   one card row (the zmanim card's surface: elevated fill, 12px radius, the
+   3:1 control edge) with the text in the serif and its place and time under
+   it. Hidden (the [hidden] attribute) until there is history. */
+.continue-reading {
+    margin-block-end: var(--sp-6);
+}
+
+.continue-reading[hidden] {
+    display: none;
+}
+
+#continueReadingHeading {
+    color: var(--ink-secondary);
+}
+
+.continue-reading-list {
+    display: grid;
+    gap: 0;
+    border-block-start: 1px solid var(--surface-border);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.continue-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    inline-size: 100%;
+    min-block-size: 4rem;
+    padding: var(--sp-3) 0;
+    border: 0;
+    border-block-end: 1px solid var(--surface-border);
+    border-radius: 0;
+    background: transparent;
+    text-align: start;
+    cursor: pointer;
+    transition: scale var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+.continue-row:active {
+    scale: 0.97;
+}
+
+.continue-row__text {
+    display: grid;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    gap: 0.125rem;
+}
+
+.continue-row__title {
+    overflow: hidden;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+    color: var(--ink-heading);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.continue-row__meta {
+    font-size: var(--text-xs);
+    line-height: 1.3;
+    color: var(--ink-secondary);
+}
+
+.continue-row__chev {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    color: var(--ink-secondary);
+    transition: translate var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+html[dir="rtl"] .continue-row__chev,
+html.rtl .continue-row__chev {
+    transform: scaleX(-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .continue-row:hover .continue-row__title {
+        text-decoration: underline;
+        text-decoration-color: var(--ink-secondary);
+        text-underline-offset: 4px;
+    }
+    .continue-row:hover .continue-row__chev {
+        translate: 2px 0;
+    }
+    html[dir="rtl"] .continue-row:hover .continue-row__chev,
+    html.rtl .continue-row:hover .continue-row__chev {
+        translate: -2px 0;
+    }
+}
+
+.continue-row:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .continue-row,
+    .continue-row__chev {
+        transition: none;
+    }
+    .continue-row:active {
+        scale: none;
+    }
+    .continue-row:hover .continue-row__chev {
+        translate: none;
+    }
+}
+

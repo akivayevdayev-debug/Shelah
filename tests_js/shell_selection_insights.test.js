@@ -66,7 +66,7 @@ test('selecting a phrase lists the commentators linked to that verse, best-known
         await lookup(page);
         assert.equal(panelHidden(page), false);
         assert.equal(hint(page), 'Selected text: God created');
-        assert.match(body(page), /Linked Commentaries/);
+        assert.match(body(page), /commentaries on this verse/);
         assert.match(body(page), /Rashi/);
         assert.match(body(page), /Ramban/);
         assert.doesNotMatch(body(page), /Word Meaning/);
@@ -89,7 +89,7 @@ test('selecting one word also shows its meaning and the other renderings, once, 
         assert.match(body(page), /start · origin · source/);
         assert.doesNotMatch(body(page), /The Start/);
         assert.doesNotMatch(body(page), /root/);
-        assert.match(body(page), /Linked Commentaries/);
+        assert.match(body(page), /commentaries on this verse/);
         const meaningCall = page.calls.find((call) => call.url.startsWith('/api/word/meaning'));
         assert.equal(meaningCall.url, '/api/word/meaning?word=beginning&lang=en');
     } finally {
@@ -116,7 +116,7 @@ test('a lookup that fails or answers nothing for the word still shows the commen
             select(page, 'beginning');
             await lookup(page);
             assert.doesNotMatch(body(page), /Word Meaning/);
-            assert.match(body(page), /Linked Commentaries/);
+            assert.match(body(page), /commentaries on this verse/);
         } finally {
             page.close();
         }
@@ -131,7 +131,7 @@ test('a word the lexicon does not know says "No definition found" beside the com
         await lookup(page);
         assert.match(body(page), /Word Meaning/);
         assert.match(body(page), /beginning: No definition found/);
-        assert.match(body(page), /Linked Commentaries/);
+        assert.match(body(page), /commentaries on this verse/);
     } finally {
         page.close();
     }
@@ -160,7 +160,7 @@ test('the commentators appear without waiting for a slow word meaning, which joi
     try {
         select(page, 'beginning');
         await lookup(page);
-        assert.match(body(page), /Linked Commentaries/);
+        assert.match(body(page), /commentaries on this verse/);
         assert.doesNotMatch(body(page), /Word Meaning/);
 
         release();
@@ -207,7 +207,7 @@ test('with no commentary to show, the meaning of the word waits for and is shown
         assert.equal(panelHidden(page), false);
         assert.match(body(page), /Word Meaning/);
         assert.match(body(page), /From: the start/);
-        assert.doesNotMatch(body(page), /Linked Commentaries/);
+        assert.doesNotMatch(body(page), /commentaries on this verse/);
     } finally {
         page.close();
     }
@@ -316,7 +316,7 @@ test('a lookup that a newer selection overtook never paints', async () => {
         const slow = page.eval('updateSelectionInsights()');
         await page.settle(2);
         assert.equal(page.$('#selectionInsightsBody').getAttribute('aria-busy'), 'true');
-        assert.match(hint(page), /Loading selected passage tools/);
+        assert.match(hint(page), /Loading commentary/);
 
         page.window.getSelection().removeAllRanges();
         await lookup(page);
@@ -345,13 +345,14 @@ test('the first lookup of a verse shows a loading skeleton and opens the panel; 
         release();
         await first;
         await page.settle();
-        assert.match(body(page), /Linked Commentaries/);
+        assert.match(body(page), /commentaries on this verse/);
 
         // Cached now: the second lookup goes straight to the list.
         select(page, 'God created');
         await page.eval('updateSelectionInsights()');
         await page.settle();
-        assert.equal(page.$$('#selectionInsightsBody .sk-reader-para').length, 0);
+        assert.equal(page.$$('#selectionInsightsBody > .rounded-lg .sk-reader-para').length, 0, 'no panel skeleton');
+        assert.equal(page.$$('#selectionInsightsBody .cm-card').length, 3);
     } finally {
         page.close();
     }

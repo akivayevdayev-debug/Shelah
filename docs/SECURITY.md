@@ -370,7 +370,12 @@ caller bounded:
    concurrent requests cannot all slip under the cap) and a global cost
    breaker (`DAILY_BUDGET_USD`, opt-in, and a no-op until the operator sets it;
    `is_global_cost_breaker_tripped` pauses `/ask` once total daily spend
-   reaches it, regardless of account count).
+   reaches it, regardless of account count). Guests are paused first: past
+   80% of `DAILY_BUDGET_USD` (`GUEST_PAUSE_BUDGET_FRACTION`,
+   `cost_meter.guests_paused`) anonymous `/ask` is refused while signed-in
+   readers are still served. The same read feeds the Claude-fallback alert
+   (over 40% of the last hour's answers, at most one Discord post an hour) and
+   the cost tiles on `/admin/feedback`.
 
    Both are computed from the price table in `backend/cost_meter.py`. Gemini
    calls are priced at $0.00 because the project runs on Gemini's free tier
@@ -705,6 +710,12 @@ knowing when reviewing it:
   (`guest_cap_lookup_failed`, Sentry) and the question is allowed: the same outage
   means nothing is being stored, and "guests cannot ask" is worse than a skipped
   limit. The per-IP rate limit, the global breaker and the WAF still apply.
+- **Per-IP daily ceiling.** Beside the per-device counters, an anonymous caller
+  gets at most `GUEST_DAILY_QUESTIONS_PER_IP` (50) AI questions per hashed IP per
+  UTC day, counted in the rate limiter's shared store (Redis across instances,
+  per-process when it is unreachable) and refused with the same
+  `guest_cap_reached` / `daily` payload (`guest_cap.ceiling_refusal`). Signed-in
+  users are not counted. Shared NAT addresses (a school, an office) share the 50.
 - **Not an anti-abuse control on its own.** Clearing cookies mints a new device and
   resets the count. That is the same ceiling as the per-user budget (DECISIONS.md,
   "Per-user AI spend ceiling"): the cap makes a casual visitor sign in, and the

@@ -862,7 +862,7 @@ test('the download is the server\'s copy plus what this browser keeps, saved as 
         assert.equal(request.init.headers.Accept, 'application/json');
         assert.equal(request.init.headers.Authorization, 'Bearer tok-1');
         assert.match(clicked[0][0], /^shelah-data-export-\d{4}-\d{2}-\d{2}\.json$/);
-        assert.equal(page.document.querySelector('a[download]'), null, 'the link is removed again');
+        assert.equal(page.document.querySelector('a[download^="shelah-data-export"]'), null, 'the link is removed again');
         const [blob] = page.objectUrls;
         const saved = JSON.parse(await blob.text());
         assert.deepEqual(saved.account, { id: 'user_1' });

@@ -459,8 +459,7 @@ test('swapContent fades replaced content in, or just replaces it without the mot
 test('commentators are grouped by author, best-known first, and a group fills in when it opens', async () => {
     const page = await readGenesis({ [LINKS_URL]: RASHI_LINKS });
     try {
-        page.eval(`selectionCommentaryState.groupedCommentaries = groupCommentaryRefsByAuthor(['Ramban on Genesis 1:1', 'Rashi on Genesis 1:2', 'Rashi on Genesis 1:1'])`);
-        page.eval('renderSelectionInsightsChooser()');
+        drawCommentatorList(page, ['Ramban on Genesis 1:1', 'Rashi on Genesis 1:2', 'Rashi on Genesis 1:1']);
         const rows = page.$$('#selectionInsightsBody .commentary-group');
         assert.deepEqual(rows.map((row) => row.querySelector('span').textContent), ['Rashi', 'Ramban']);
         // Two passages make a group to open; one passage is a single button.
@@ -534,10 +533,16 @@ test("on a Shulchan Arukh page Sephardi readers see the Kaf HaChayim before the 
 
 // --- intent prefetch -----------------------------------------------------------------
 
+// The plain list of commentators (what "More commentaries" holds), drawn on its own.
+function drawCommentatorList(page, refs) {
+    page.eval(`selectionInsightsBody.innerHTML = renderCommentaryChooser(groupCommentaryRefsByAuthor(${JSON.stringify(refs)})); wireCommentaryIntentPrefetch();`);
+}
+
+const LIST_REFS = ['Rashi on Genesis 1:1', 'Rashi on Genesis 1:2', 'Ramban on Genesis 1:1'];
+
 async function openChooser(routes = {}, pageOptions = {}) {
     const page = await readGenesis({ [LINKS_URL]: RASHI_LINKS, ...routes }, pageOptions);
-    page.eval(`selectionCommentaryState.groupedCommentaries = groupCommentaryRefsByAuthor(['Rashi on Genesis 1:1', 'Rashi on Genesis 1:2', 'Ramban on Genesis 1:1'])`);
-    page.eval('renderSelectionInsightsChooser()');
+    drawCommentatorList(page, LIST_REFS);
     const group = page.$('#selectionInsightsBody details');
     page.window.__details = group;
     page.eval('fillCommentaryGroup(window.__details)');
@@ -615,8 +620,8 @@ test('a one-passage commentator loads on press; opening a group fills it and loa
 test('the prefetch is wired once however often the chooser is redrawn', async () => {
     const { page, button } = await openChooser({ '/api/text/Rashi%20on%20Genesis%201%3A1': RASHI_1 });
     try {
-        page.eval('renderSelectionInsightsChooser()');
-        page.eval('renderSelectionInsightsChooser()');
+        drawCommentatorList(page, LIST_REFS);
+        drawCommentatorList(page, LIST_REFS);
         page.window.__details = page.$('#selectionInsightsBody details');
         page.eval('fillCommentaryGroup(window.__details)');
         const redrawn = page.$('#selectionInsightsBody button');
@@ -642,7 +647,8 @@ test('the Commentary button lists the commentary on the verse the reader is on',
         assert.equal(panelHidden(page), false);
         assert.equal(plain(page.eval('selectionCommentaryState.mode')), 'reading');
         assert.equal(plain(page.eval('selectionCommentaryState.readingRef')), 'Genesis 1:1');
-        assert.match(body(page), /Linked Commentaries/);
+        assert.match(body(page), /Genesis 1:1/);
+        assert.match(body(page), /2 commentaries on this verse/);
         assert.match(body(page), /Rashi/);
         assert.equal(hint(page), 'Commentary on Genesis 1:1');
         assert.equal(page.window.localStorage.getItem('shelahCommentaryHintSeen'), '1', 'the one-time pulse is retired');
@@ -664,7 +670,7 @@ test('the first look at a verse shows a skeleton; a repeat does not', async () =
         release();
         await started;
         await page.eval(`renderReadingCommentary('Genesis 1:1')`);
-        assert.equal(page.$$('#selectionInsightsBody .sk-reader-para').length, 0);
+        assert.equal(page.$$('#selectionInsightsBody .cm-card').length, 2, 'the feed, not the panel skeleton');
     } finally {
         page.close();
     }

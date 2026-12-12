@@ -23,19 +23,32 @@ since 24 hours ago (index ``(user_id, created_at DESC)``). The estimate is
 deliberately a little pessimistic (``CHARS_PER_TOKEN``), and these are limits to
 nudge a sign-in, not billing.
 
+Two ceilings sit beside those and need no device: ``GUEST_DAILY_QUESTIONS_PER_IP``
+(50) AI questions per hashed IP per UTC day, counted in the shared rate-limit
+store (Redis across instances, in-process when it is down or unset, as
+backend/rate_limit.py does), and the global cost breaker's early stage: once
+the day's AI spend passes ``GUEST_PAUSE_BUDGET_FRACTION`` (80%) of
+DAILY_BUDGET_USD, guests are paused first and signed-in readers are still
+served (backend/cost_meter.py::guests_paused). Both refuse with the daily
+reason, so the client shows the same "sign in to keep asking" copy.
+
 What this does not stop: clearing cookies mints a new device, so the counter
 starts over. The backstops there are the per-IP rate limit, the global budget
 and the WAF. Every lookup here fails open: a database that is down must not turn
 into "guests can't ask", and the same outage means nothing is being stored.
 """
 
+import logging
 import math
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from backend.logging_setup import _capture_backend_error
+from backend.ip_hash import keyed_hash
 from backend.utils.env import env_int
+
+logger = logging.getLogger(__name__)
 
 CAP_CODE = "guest_cap_reached"
 
@@ -48,6 +61,14 @@ THREAD_MAX_QUESTIONS = _env_int("GUEST_THREAD_MAX_QUESTIONS", 8)
 THREAD_MAX_TOKENS = _env_int("GUEST_THREAD_MAX_TOKENS", 24000)
 DOC_EXTRA_TOKENS = _env_int("GUEST_DOC_EXTRA_TOKENS", 6000)
 DAILY_MAX_QUESTIONS = _env_int("GUEST_DAILY_MAX_QUESTIONS", 24)
+
+# Anonymous AI questions per hashed IP per UTC day (see the module docstring).
+GUEST_DAILY_QUESTIONS_PER_IP = _env_int("GUEST_DAILY_QUESTIONS_PER_IP", 30)
+# Signed-in readers: questions per account per UTC day (owner's choice,
+# 2026-12-11), on top of the per-account dollar budget in cost_meter.
+USER_DAILY_QUESTIONS = _env_int("USER_DAILY_QUESTIONS", 80)
+_IP_DAY_KEY_PREFIX = "guest_cap:ip_day:"
+_IP_DAY_WINDOW_SECONDS = 26 * 60 * 60  # a UTC day plus slack; the key carries the date
 
 # A conversation older than this many answers can't be a guest one that is still
 # allowed to continue; ids past it are ignored (and bound the lookup).
@@ -238,4 +259,64 @@ def refusal_payload(thread: GuestThread, reason: str) -> dict:
         "code": CAP_CODE,
         "reason": reason,
         "usage": usage_payload(thread, stored=False),
+    }
+
+
+async def ip_daily_ceiling_reached(client_ip, *, now=None) -> bool:
+    """Count this anonymous question against its IP's UTC day and say whether
+    the ceiling (GUEST_DAILY_QUESTIONS_PER_IP) is now exceeded.
+
+    Uses the rate limiter's shared store, so the count holds across serverless
+    instances. A store that is down falls back to a per-process counter (the
+    limit still applies, per instance) and never turns into "guests can't
+    ask". No IP, no count."""
+    if not client_ip:
+        return False
+    now = now or datetime.now(timezone.utc)
+    key = f"{_IP_DAY_KEY_PREFIX}{now.strftime('%Y-%m-%d')}:{keyed_hash(client_ip)}"
+    return await _day_count(key) > GUEST_DAILY_QUESTIONS_PER_IP
+
+
+async def user_daily_ceiling_reached(user_id, *, now=None) -> bool:
+    """Count this signed-in question against the account's UTC day and say
+    whether USER_DAILY_QUESTIONS is now exceeded. Same store and fallback as
+    the guest IP count."""
+    if not user_id:
+        return False
+    now = now or datetime.now(timezone.utc)
+    key = f"{_IP_DAY_KEY_PREFIX}user:{now.strftime('%Y-%m-%d')}:{keyed_hash(str(user_id))}"
+    return await _day_count(key) > USER_DAILY_QUESTIONS
+
+
+async def _day_count(key) -> int:
+    from backend import rate_limit  # lazy: rate_limit imports half the backend
+
+    try:
+        count = await rate_limit.get_shared_store().incr(key, _IP_DAY_WINDOW_SECONDS)
+    except Exception as exc:
+        logger.debug("guest ip ceiling store unavailable, using the local counter: %s", exc)
+        count = await rate_limit._fallback_store.incr(key, _IP_DAY_WINDOW_SECONDS)
+    return count
+
+
+async def ceiling_refusal(client_ip) -> dict | None:
+    """The ``/ask`` refusal detail for a signed-out caller who may not ask
+    right now, or None. Checks the budget pause first (it costs no counter),
+    then the per-IP daily ceiling. Call only for guests: signed-in readers are
+    never subject to either. Same shape as :func:`refusal_payload` with the
+    daily reason, plus ``cause`` for logs and tests."""
+    from backend import cost_meter  # lazy: cost_meter imports the AI stack
+
+    if await cost_meter.guests_paused():
+        cause = "budget_pause"
+    elif await ip_daily_ceiling_reached(client_ip):
+        cause = "ip_daily"
+    else:
+        return None
+    return {
+        "error": "You've used today's guest questions. Sign in to keep asking.",
+        "code": CAP_CODE,
+        "reason": "daily",
+        "cause": cause,
+        "usage": {"daily_limit": GUEST_DAILY_QUESTIONS_PER_IP, "remaining": 0, "binding": "daily"},
     }

@@ -12,6 +12,7 @@ files at the root is not an option.
 
 import json
 import os
+from datetime import datetime, timezone
 from functools import lru_cache
 from xml.sax.saxutils import escape
 
@@ -22,7 +23,7 @@ from app import (
     CLERK_ENFORCE_AUTH,
     SIDDUR_SECTION_MAP,
 )
-from backend import page_meta, siddur_data
+from backend import i18n, page_meta, siddur_data
 from backend.helpers import COMMUNITIES
 
 routes_pages = Blueprint("pages", __name__)
@@ -117,23 +118,128 @@ def _library_sitemap_paths():
         yield page_meta.community_path(name), "monthly", "0.5"
 
 
+# The Mishnah, Talmud Bavli and Mishneh Torah pages: static/data/sitemap_leaves.json,
+# written by scripts/generate_sitemap_leaves.py (section counts from Sefaria's
+# index, so it needs the network and is run by hand, not at build time).
+_SITEMAP_LEAVES_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "data", "sitemap_leaves.json")
+
+# The sitemap protocol allows 50,000 URLs per file; past that /sitemap.xml
+# becomes an index of /sitemap-<n>.xml files.
+SITEMAP_MAX_URLS = 50000
+
+# English-only pages: no language alternates to point at.
+_NO_ALTERNATES = frozenset(
+    ("/terms", "/privacy", "/ai-disclosure", "/acceptable-use", "/dmca", "/accessibility", "/licenses"))
+
+
 @lru_cache(maxsize=1)
-def _sitemap_body():
-    entries = [*_SITEMAP_PATHS, *_library_sitemap_paths()]
-    urls = [
-        "  <url>\n"
-        f"    <loc>{escape(_SITE_BASE_URL + path)}</loc>\n"
-        f"    <changefreq>{changefreq}</changefreq>\n"
-        f"    <priority>{priority}</priority>\n"
-        "  </url>"
-        for path, changefreq, priority in entries
+def _sitemap_leaves():
+    try:
+        with open(_SITEMAP_LEAVES_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _talmud_pages(title, sections):
+    """"Berakhot 2a" ... : Sefaria counts a tractate's sections from 1 with the
+    first two empty, so section 3 is 2a, 4 is 2b and so on up to ``sections``."""
+    for index in range(3, int(sections) + 1):
+        yield f"{title} {(index + 1) // 2}{'a' if index % 2 else 'b'}"
+
+
+def _leaf_sitemap_paths():
+    """Mishnah chapters, Talmud pages and Rambam chapters from the checked-in
+    list; nothing at all when the file is missing."""
+    leaves = _sitemap_leaves()
+    for title, chapters in leaves.get("mishnah", []):
+        for chapter in range(1, int(chapters) + 1):
+            yield page_meta.text_path(f"{title} {chapter}"), "yearly", "0.4"
+    for title, sections in leaves.get("talmud", []):
+        for ref in _talmud_pages(title, sections):
+            yield page_meta.text_path(ref), "yearly", "0.4"
+    for title, chapters in leaves.get("rambam", []):
+        for chapter in range(1, int(chapters) + 1):
+            yield page_meta.text_path(f"{title} {chapter}"), "yearly", "0.4"
+
+
+@lru_cache(maxsize=1)
+def _sitemap_lastmod():
+    """The build date: the newest of the page list's own files (a deploy
+    checks them out together, so this moves with each release)."""
+    mtimes = []
+    for path in (_SITEMAP_LEAVES_PATH, os.path.abspath(__file__)):
+        try:
+            mtimes.append(os.path.getmtime(path))
+        except OSError:
+            pass
+    stamp = max(mtimes) if mtimes else 0
+    return datetime.fromtimestamp(stamp, tz=timezone.utc).strftime("%Y-%m-%d")
+
+
+def _sitemap_entries():
+    return [*_SITEMAP_PATHS, *_library_sitemap_paths(), *_leaf_sitemap_paths()]
+
+
+def _url_element(path, changefreq, priority):
+    loc = escape(_SITE_BASE_URL + path)
+    rows = [
+        "  <url>",
+        f"    <loc>{loc}</loc>",
+        f"    <lastmod>{_sitemap_lastmod()}</lastmod>",
+        f"    <changefreq>{changefreq}</changefreq>",
+        f"    <priority>{priority}</priority>",
     ]
+    if path not in _NO_ALTERNATES:
+        # The site's own ?lang= form (backend/i18n.py::locale_head): English is
+        # the bare canonical, the others add ?lang=<code>.
+        for code in i18n.CATALOGS.enabled:
+            href = loc if code == i18n.CATALOGS.default else escape(f"{_SITE_BASE_URL}{path}?lang={code}")
+            rows.append(f'    <xhtml:link rel="alternate" hreflang="{code}" href="{href}"/>')
+        rows.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{loc}"/>')
+    rows.append("  </url>")
+    return "\n".join(rows)
+
+
+def _sitemap_chunks():
+    entries = _sitemap_entries()
+    return [entries[i:i + SITEMAP_MAX_URLS] for i in range(0, len(entries), SITEMAP_MAX_URLS)] or [[]]
+
+
+def _urlset(entries):
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "\n".join(urls)
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "\n".join(_url_element(*entry) for entry in entries)
         + "\n</urlset>\n"
     )
+
+
+def _sitemap_index(count):
+    items = "\n".join(
+        f"  <sitemap>\n    <loc>{_SITE_BASE_URL}/sitemap-{n}.xml</loc>\n"
+        f"    <lastmod>{_sitemap_lastmod()}</lastmod>\n  </sitemap>"
+        for n in range(1, count + 1))
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{items}\n</sitemapindex>\n"
+    )
+
+
+def _sitemap_body():
+    chunks = _sitemap_chunks()
+    return _urlset(chunks[0]) if len(chunks) == 1 else _sitemap_index(len(chunks))
+
+
+def _sitemap_part(number):
+    chunks = _sitemap_chunks()
+    if len(chunks) == 1 or not 1 <= number <= len(chunks):
+        return None
+    return _urlset(chunks[number - 1])
 
 
 @routes_pages.route("/about", methods=["GET"])
@@ -234,6 +340,15 @@ def robots_txt():
 @routes_pages.route("/sitemap.xml", methods=["GET"])
 def sitemap_xml():
     return Response(_sitemap_body(), mimetype="application/xml")
+
+
+@routes_pages.route("/sitemap-<int:number>.xml", methods=["GET"])
+def sitemap_part_xml(number):
+    """One file of a split sitemap; 404 while the whole thing fits in /sitemap.xml."""
+    body = _sitemap_part(number)
+    if body is None:
+        return Response("Not found\n", status=404, mimetype="text/plain")
+    return Response(body, mimetype="application/xml")
 
 
 # What /llms.txt says about each of the site's own pages: (section, title,

@@ -290,8 +290,9 @@ test('signed out: a Sign in link to /signin, and the API is never called', async
 
 test('the digest is requested with the Clerk token as a Bearer header, never in the URL', async () => {
     const page = await openAdmin({ digest: response(200, { rows: [row()] }), token: 'tok_secret' });
-    assert.equal(page.calls.length, 1);
-    const { url, init } = page.calls[0];
+    const digestCalls = page.calls.filter((call) => call.url.includes('feedback-digest'));
+    assert.equal(digestCalls.length, 1);
+    const { url, init } = digestCalls[0];
     assert.equal(url, '/api/devtools/feedback-digest?limit=200');
     assert.ok(!url.includes('tok_secret'));
     assert.equal(init.headers.Authorization, 'Bearer tok_secret');
@@ -655,4 +656,16 @@ test('the page shows readers first, and the AI notes behind their own filter wit
     assert.match(html, /Written by the AI/);
     assert.equal(page.$('adminVerdictGroup').disabled, true, 'a rating filter means nothing for notes');
     page.close();
+});
+
+test('cost tiles: money and shares format, unknowns read n/a', () => {
+    assert.equal(api.formatUsd(12.345), '$12.35');
+    assert.equal(api.formatUsd(0.0421), '$0.042');
+    assert.equal(api.formatUsd(null), 'n/a');
+    assert.equal(api.formatShare(0.4567), '45.7%');
+    assert.equal(api.formatShare(null), 'n/a');
+    const text = api.costTileText({ tiles: { usd_today: 3, paid_answers: 1, usd_per_answer: 3, cache_share: null, fallback_share: 0.5, fallback_answers: 1 } });
+    assert.deepEqual(text.cache.slice(0, 1), ['n/a']);
+    assert.equal(text.perAnswer[1], 'over 1 billed answer');
+    assert.equal(api.costTileText(null).usd[0], 'n/a');
 });

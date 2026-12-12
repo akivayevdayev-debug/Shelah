@@ -1,0 +1,744 @@
+{
+"mishnah": [
+[
+"Mishnah Berakhot",
+9
+],
+[
+"Mishnah Peah",
+8
+],
+[
+"Mishnah Demai",
+7
+],
+[
+"Mishnah Kilayim",
+9
+],
+[
+"Mishnah Sheviit",
+10
+],
+[
+"Mishnah Terumot",
+11
+],
+[
+"Mishnah Maasrot",
+5
+],
+[
+"Mishnah Maaser Sheni",
+5
+],
+[
+"Mishnah Challah",
+4
+],
+[
+"Mishnah Orlah",
+3
+],
+[
+"Mishnah Bikkurim",
+4
+],
+[
+"Mishnah Shabbat",
+24
+],
+[
+"Mishnah Eruvin",
+10
+],
+[
+"Mishnah Pesachim",
+10
+],
+[
+"Mishnah Shekalim",
+8
+],
+[
+"Mishnah Yoma",
+8
+],
+[
+"Mishnah Sukkah",
+5
+],
+[
+"Mishnah Beitzah",
+5
+],
+[
+"Mishnah Rosh Hashanah",
+4
+],
+[
+"Mishnah Ta'anit",
+4
+],
+[
+"Mishnah Megillah",
+4
+],
+[
+"Mishnah Moed Katan",
+3
+],
+[
+"Mishnah Chagigah",
+3
+],
+[
+"Mishnah Yevamot",
+16
+],
+[
+"Mishnah Ketubot",
+13
+],
+[
+"Mishnah Nedarim",
+11
+],
+[
+"Mishnah Nazir",
+9
+],
+[
+"Mishnah Sotah",
+9
+],
+[
+"Mishnah Gittin",
+9
+],
+[
+"Mishnah Kiddushin",
+4
+],
+[
+"Mishnah Bava Kamma",
+10
+],
+[
+"Mishnah Bava Metzia",
+10
+],
+[
+"Mishnah Bava Batra",
+10
+],
+[
+"Mishnah Sanhedrin",
+11
+],
+[
+"Mishnah Makkot",
+3
+],
+[
+"Mishnah Shevuot",
+8
+],
+[
+"Mishnah Eduyot",
+8
+],
+[
+"Mishnah Avodah Zarah",
+5
+],
+[
+"Pirkei Avot",
+6
+],
+[
+"Mishnah Horayot",
+3
+],
+[
+"Mishnah Zevachim",
+14
+],
+[
+"Mishnah Menachot",
+13
+],
+[
+"Mishnah Chullin",
+12
+],
+[
+"Mishnah Bekhorot",
+9
+],
+[
+"Mishnah Arakhin",
+9
+],
+[
+"Mishnah Temurah",
+7
+],
+[
+"Mishnah Keritot",
+6
+],
+[
+"Mishnah Meilah",
+6
+],
+[
+"Mishnah Tamid",
+7
+],
+[
+"Mishnah Middot",
+5
+],
+[
+"Mishnah Kinnim",
+3
+],
+[
+"Mishnah Kelim",
+30
+],
+[
+"Mishnah Oholot",
+18
+],
+[
+"Mishnah Negaim",
+14
+],
+[
+"Mishnah Parah",
+12
+],
+[
+"Mishnah Tahorot",
+10
+],
+[
+"Mishnah Mikvaot",
+10
+],
+[
+"Mishnah Niddah",
+10
+],
+[
+"Mishnah Makhshirin",
+6
+],
+[
+"Mishnah Zavim",
+5
+],
+[
+"Mishnah Tevul Yom",
+4
+],
+[
+"Mishnah Yadayim",
+4
+],
+[
+"Mishnah Oktzin",
+3
+]
+],
+"talmud": [
+[
+"Berakhot",
+127
+],
+[
+"Shabbat",
+314
+],
+[
+"Eruvin",
+209
+],
+[
+"Pesachim",
+242
+],
+[
+"Rosh Hashanah",
+69
+],
+[
+"Yoma",
+175
+],
+[
+"Sukkah",
+112
+],
+[
+"Beitzah",
+80
+],
+[
+"Taanit",
+61
+],
+[
+"Megillah",
+63
+],
+[
+"Moed Katan",
+57
+],
+[
+"Chagigah",
+53
+],
+[
+"Yevamot",
+244
+],
+[
+"Ketubot",
+224
+],
+[
+"Nedarim",
+182
+],
+[
+"Nazir",
+132
+],
+[
+"Sotah",
+98
+],
+[
+"Gittin",
+180
+],
+[
+"Kiddushin",
+164
+],
+[
+"Bava Kamma",
+238
+],
+[
+"Bava Metzia",
+237
+],
+[
+"Bava Batra",
+352
+],
+[
+"Sanhedrin",
+226
+],
+[
+"Makkot",
+48
+],
+[
+"Shevuot",
+98
+],
+[
+"Avodah Zarah",
+152
+],
+[
+"Horayot",
+27
+],
+[
+"Zevachim",
+240
+],
+[
+"Menachot",
+219
+],
+[
+"Chullin",
+283
+],
+[
+"Bekhorot",
+121
+],
+[
+"Arakhin",
+67
+],
+[
+"Temurah",
+67
+],
+[
+"Keritot",
+56
+],
+[
+"Meilah",
+43
+],
+[
+"Tamid",
+66
+],
+[
+"Niddah",
+145
+]
+],
+"rambam": [
+[
+"Mishneh Torah, Foundations of the Torah",
+10
+],
+[
+"Mishneh Torah, Human Dispositions",
+7
+],
+[
+"Mishneh Torah, Torah Study",
+7
+],
+[
+"Mishneh Torah, Foreign Worship and Customs of the Nations",
+12
+],
+[
+"Mishneh Torah, Repentance",
+10
+],
+[
+"Mishneh Torah, Reading the Shema",
+4
+],
+[
+"Mishneh Torah, Prayer and the Priestly Blessing",
+15
+],
+[
+"Mishneh Torah, Tefillin, Mezuzah and the Torah Scroll",
+10
+],
+[
+"Mishneh Torah, Fringes",
+3
+],
+[
+"Mishneh Torah, Blessings",
+11
+],
+[
+"Mishneh Torah, Circumcision",
+3
+],
+[
+"Mishneh Torah, The Order of Prayer",
+5
+],
+[
+"Mishneh Torah, Sabbath",
+30
+],
+[
+"Mishneh Torah, Eruvin",
+8
+],
+[
+"Mishneh Torah, Rest on the Tenth of Tishrei",
+3
+],
+[
+"Mishneh Torah, Rest on a Holiday",
+8
+],
+[
+"Mishneh Torah, Leavened and Unleavened Bread",
+9
+],
+[
+"Mishneh Torah, Shofar, Sukkah and Lulav",
+8
+],
+[
+"Mishneh Torah, Sheqel Dues",
+4
+],
+[
+"Mishneh Torah, Sanctification of the New Month",
+19
+],
+[
+"Mishneh Torah, Fasts",
+5
+],
+[
+"Mishneh Torah, Scroll of Esther and Hanukkah",
+4
+],
+[
+"Mishneh Torah, Marriage",
+25
+],
+[
+"Mishneh Torah, Divorce",
+13
+],
+[
+"Mishneh Torah, Levirate Marriage and Release",
+8
+],
+[
+"Mishneh Torah, Virgin Maiden",
+3
+],
+[
+"Mishneh Torah, Woman Suspected of Infidelity",
+4
+],
+[
+"Mishneh Torah, Forbidden Intercourse",
+22
+],
+[
+"Mishneh Torah, Forbidden Foods",
+17
+],
+[
+"Mishneh Torah, Ritual Slaughter",
+14
+],
+[
+"Mishneh Torah, Oaths",
+12
+],
+[
+"Mishneh Torah, Vows",
+13
+],
+[
+"Mishneh Torah, Nazariteship",
+10
+],
+[
+"Mishneh Torah, Appraisals and Devoted Property",
+8
+],
+[
+"Mishneh Torah, Diverse Species",
+10
+],
+[
+"Mishneh Torah, Gifts to the Poor",
+10
+],
+[
+"Mishneh Torah, Heave Offerings",
+15
+],
+[
+"Mishneh Torah, Tithes",
+14
+],
+[
+"Mishneh Torah, Second Tithes and Fourth Year's Fruit",
+11
+],
+[
+"Mishneh Torah, First Fruits and other Gifts to Priests Outside the Sanctuary",
+12
+],
+[
+"Mishneh Torah, Sabbatical Year and the Jubilee",
+13
+],
+[
+"Mishneh Torah, The Chosen Temple",
+8
+],
+[
+"Mishneh Torah, Vessels of the Sanctuary and Those Who Serve Therein",
+10
+],
+[
+"Mishneh Torah, Admission into the Sanctuary",
+9
+],
+[
+"Mishneh Torah, Things Forbidden on the Altar",
+7
+],
+[
+"Mishneh Torah, Sacrificial Procedure",
+19
+],
+[
+"Mishneh Torah, Daily Offerings and Additional Offerings",
+10
+],
+[
+"Mishneh Torah, Sacrifices Rendered Unfit",
+19
+],
+[
+"Mishneh Torah, Service on the Day of Atonement",
+5
+],
+[
+"Mishneh Torah, Trespass",
+8
+],
+[
+"Mishneh Torah, Paschal Offering",
+10
+],
+[
+"Mishneh Torah, Festival Offering",
+3
+],
+[
+"Mishneh Torah, Firstlings",
+8
+],
+[
+"Mishneh Torah, Offerings for Unintentional Transgressions",
+15
+],
+[
+"Mishneh Torah, Offerings for Those with Incomplete Atonement",
+5
+],
+[
+"Mishneh Torah, Substitution",
+4
+],
+[
+"Mishneh Torah, Defilement by a Corpse",
+25
+],
+[
+"Mishneh Torah, Red Heifer",
+15
+],
+[
+"Mishneh Torah, Defilement by Leprosy",
+16
+],
+[
+"Mishneh Torah, Those Who Defile Bed or Seat",
+13
+],
+[
+"Mishneh Torah, Other Sources of Defilement",
+20
+],
+[
+"Mishneh Torah, Defilement of Foods",
+16
+],
+[
+"Mishneh Torah, Vessels",
+28
+],
+[
+"Mishneh Torah, Immersion Pools",
+11
+],
+[
+"Mishneh Torah, Damages to Property",
+14
+],
+[
+"Mishneh Torah, Theft",
+9
+],
+[
+"Mishneh Torah, Robbery and Lost Property",
+18
+],
+[
+"Mishneh Torah, One Who Injures a Person or Property",
+8
+],
+[
+"Mishneh Torah, Murderer and the Preservation of Life",
+13
+],
+[
+"Mishneh Torah, Sales",
+30
+],
+[
+"Mishneh Torah, Ownerless Property and Gifts",
+12
+],
+[
+"Mishneh Torah, Neighbors",
+14
+],
+[
+"Mishneh Torah, Agents and Partners",
+10
+],
+[
+"Mishneh Torah, Slaves",
+9
+],
+[
+"Mishneh Torah, Hiring",
+13
+],
+[
+"Mishneh Torah, Borrowing and Deposit",
+8
+],
+[
+"Mishneh Torah, Creditor and Debtor",
+27
+],
+[
+"Mishneh Torah, Plaintiff and Defendant",
+16
+],
+[
+"Mishneh Torah, Inheritances",
+11
+],
+[
+"Mishneh Torah, The Sanhedrin and the Penalties within Their Jurisdiction",
+26
+],
+[
+"Mishneh Torah, Testimony",
+22
+],
+[
+"Mishneh Torah, Rebels",
+7
+],
+[
+"Mishneh Torah, Mourning",
+14
+],
+[
+"Mishneh Torah, Kings and Wars",
+12
+]
+]
+}

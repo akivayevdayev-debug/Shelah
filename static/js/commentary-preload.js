@@ -1,16 +1,15 @@
-// Preloads the commentary sidebar for the verse the reader is on.
+// Knows which verse the reader is on, and warms the commentary sidebar for it
+// once the sidebar is wanted.
 //
-// The sidebar used to start fetching only after a text selection: the
-// commentary list (a ~700 KB payload for Genesis 1:1), then the chosen
-// commentator's text, then its translation, one after the other. This module
-// finds the verse in view -- the one at a reading line a little below the top
-// of the scroll area, or the one the reader just clicked -- once scrolling
-// settles, and asks the page's loaders for that verse's commentary links and
-// the text of its main commentators. The loaders fill the sidebar's caches, so
-// selecting a passage or opening the sidebar paints from memory. The next two
-// verses are requested after the reader lingers, so reading on stays ahead too
-// (steady state costs two requests per verse advanced, whatever the look-ahead:
-// every verse but the newest is already cached).
+// It finds the verse in view -- the one at a reading line a little below the
+// top of the scroll area, or the one the reader just pressed -- once scrolling
+// settles. Merely reading fetches nothing: opening a chapter used to pull the
+// links and texts of three verses (~450 KB) before anyone asked for
+// commentary. Now the loaders run only for a verse the reader pressed on, or
+// while the sidebar is open (`isPanelOpen`): then its commentary links, the
+// text of its main commentators, and, after the reader lingers, the links of
+// the next verse, so stepping on stays ahead. The loaders fill the sidebar's
+// caches, so the panel paints from memory.
 //
 // Deliberately not part of the page script: the "which verse is this" rule and
 // the request budget are the parts worth testing (tests_js/commentary_preload
@@ -20,7 +19,7 @@ const READING_LINE_RATIO = 0.3;
 export const SETTLE_MS = 220;
 export const NEIGHBOR_MS = 1500;
 export const BACKOFF_MS = 30000;
-const LOOKAHEAD = 2;
+const LOOKAHEAD = 1;
 
 // Index of the row the reader is on, given `count` rows stacked top to bottom
 // and `rectAt(i)` returning row i's bounding rect: the row holding `lineY`,
@@ -66,6 +65,8 @@ export function readingLineY(scrollEl, doc, win, ratio = READING_LINE_RATIO) {
 //   loadLinks(ref)   -> Promise: fetch + cache that verse's commentary links
 //   loadTexts(ref)   -> Promise: fetch + cache its main commentators' text
 //   isEligible()     -> whether the open text has commentary at all
+//   isPanelOpen()    -> whether the commentary sidebar is open (texts and the
+//                       next verse are only fetched then)
 //   onReadingRef(ref, row) -> called when the verse in view changes
 //   getScrollEl()    -> the element the reader scrolls
 // A loader rejecting with `status === 429` pauses the speculative requests
@@ -78,6 +79,7 @@ export function createCommentaryPreloader(options) {
         getScrollEl = () => doc.scrollingElement,
         resolveRef,
         isEligible = () => true,
+        isPanelOpen = () => true,
         loadLinks,
         loadTexts,
         onReadingRef = () => { },
@@ -111,16 +113,16 @@ export function createCommentaryPreloader(options) {
 
     const staleFor = (ref) => destroyed || currentRef !== ref || backedOff();
 
-    // Links first -- they are what the sidebar lists and are small -- then the
-    // text of the main commentators, then (after a pause) the next verses:
-    // links and text for the first, links for the second. Every step first
-    // checks the reader is still on `ref`.
+    // Links first -- they are what the sidebar lists and are small -- then,
+    // with the sidebar open, the text of the main commentators and (after a
+    // pause) the next verse's links. Every step first checks the reader is
+    // still on `ref`.
     async function run(ref, nextRows) {
         clearTimer(neighborTimer);
         await guarded(loadLinks, ref);
-        if (staleFor(ref) || saveData()) return;
+        if (staleFor(ref) || saveData() || !isPanelOpen()) return;
         await guarded(loadTexts, ref);
-        if (staleFor(ref) || saveData()) return;
+        if (staleFor(ref) || saveData() || !isPanelOpen()) return;
 
         const nextRefs = nextRows
             .map((row) => resolveRef(row))
@@ -129,7 +131,6 @@ export function createCommentaryPreloader(options) {
         const preloadNeighbor = async (i) => {
             if (i >= nextRefs.length || staleFor(ref)) return;
             await guarded(loadLinks, nextRefs[i]);
-            if (i === 0 && !staleFor(ref)) await guarded(loadTexts, nextRefs[i]);
             await preloadNeighbor(i + 1);
         };
         neighborTimer = setTimer(() => preloadNeighbor(0), neighborMs);
@@ -158,7 +159,8 @@ export function createCommentaryPreloader(options) {
         if (ref === currentRef) return;
         currentRef = ref;
         onReadingRef(ref, row);
-        void run(ref, rows.slice(index + 1, index + 1 + LOOKAHEAD));
+        // A verse that is merely in view costs nothing until it is asked for.
+        if (focusedRow || isPanelOpen()) void run(ref, rows.slice(index + 1, index + 1 + LOOKAHEAD));
     }
 
     // Re-evaluate once scrolling (or whatever else moved the text) settles, so

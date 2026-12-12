@@ -579,6 +579,9 @@ function pushPath(url, { replace = false } = {}) {
     if (parsed.origin !== "https://router.invalid" && parsed.origin !== window.location.origin) return null;
     if (!isRouterPath(parsed.pathname)) return null;
     const next = routeFrom(parsed.pathname, parsed.search);
+    // The language on screen goes with the visitor through an in-app link.
+    const language = readRoute().lang;
+    if (!next.lang && language) next.lang = language;
     writeHistory(next, replace);
     onRouteChange?.(next);
     return next;

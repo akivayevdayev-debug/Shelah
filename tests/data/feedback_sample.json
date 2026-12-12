@@ -1,0 +1,15 @@
+{
+  "feedback": [
+    {"id": "f1", "verdict": "not_helpful", "comment": "Wrong source, see https://example.com/x or mail me a@b.com", "language": "en", "history_id": "11111111-aaaa-bbbb-cccc-000000000001", "created_at": "2026-12-01T10:00:00Z"},
+    {"id": "f2", "verdict": "helpful", "comment": "", "language": "en", "history_id": "11111111-aaaa-bbbb-cccc-000000000002", "created_at": "2026-12-02T10:00:00Z"},
+    {"id": "f3", "verdict": "not_helpful", "comment": "", "language": "en", "history_id": null, "created_at": "2026-12-03T10:00:00Z"},
+    {"id": "f4", "verdict": "not_helpful", "comment": "Answered in English", "language": "he", "history_id": "11111111-aaaa-bbbb-cccc-000000000004", "created_at": "2026-12-04T10:00:00Z"},
+    {"id": "f5", "verdict": "not_helpful", "comment": "again", "language": "he", "history_id": "11111111-aaaa-bbbb-cccc-000000000005", "created_at": "2026-12-05T10:00:00Z"},
+    {"id": "f6", "verdict": "ai_note", "comment": "note", "language": "en", "history_id": "11111111-aaaa-bbbb-cccc-000000000001", "created_at": "2026-12-06T10:00:00Z"}
+  ],
+  "history": [
+    {"id": "11111111-aaaa-bbbb-cccc-000000000001", "question": "Can I wear a wool and linen coat?", "language": "en", "community": "ashkenazi", "ai_cited_sources": ["Leviticus 19:19"]},
+    {"id": "11111111-aaaa-bbbb-cccc-000000000004", "question": "מה הברכה על שוקולד?", "language": "he", "community": "Sefardic", "ai_cited_sources": []},
+    {"id": "11111111-aaaa-bbbb-cccc-000000000005", "question": "מה הברכה על שוקולד?", "language": "he", "community": "Sefardic", "ai_cited_sources": []}
+  ]
+}

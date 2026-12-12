@@ -1293,6 +1293,11 @@ function hasParenthetical(text) {
             // as they read (see startReadingCommentary).
             mode: 'selection',
             readingRef: '',
+            // The verse the panel is about (the header, the prev/next steps) and
+            // whether the reader chose it -- pressed it or stepped to it -- so
+            // reading on must not move the panel away from it.
+            pasukRef: '',
+            pinned: false,
         };
         let commentaryAvailableForCurrentSelection = false;
         let syncedPrefsUserId = null;
@@ -1645,7 +1650,6 @@ function hasParenthetical(text) {
             'Bilingual': 'דו-לשוני',
             'English': 'אנגלית',
             'Hebrew': 'עברית',
-            'Selected Passage Tools': 'כלים לקטע שנבחר',
             'Highlight a passage to load linked commentaries. Highlight one word to see its meaning.': 'סמן קטע כדי לטעון מפרשים מקושרים. סמן מילה אחת כדי לראות את פירושה.',
             'Answer': 'תשובה',
             'Trust & Method': 'אמינות ושיטה',
@@ -3345,6 +3349,7 @@ function hasParenthetical(text) {
                 bookmarks: [],
                 notes: {},
                 tracks: { 'Daily Study': [] },
+                positions: {},
             };
             if (!value || typeof value !== 'object') return base;
 
@@ -3352,6 +3357,7 @@ function hasParenthetical(text) {
             const bookmarks = Array.isArray(value.bookmarks) ? value.bookmarks : [];
             const notes = value.notes && typeof value.notes === 'object' ? value.notes : {};
             const tracks = value.tracks && typeof value.tracks === 'object' ? value.tracks : { 'Daily Study': [] };
+            const positions = value.positions && typeof value.positions === 'object' && !Array.isArray(value.positions) ? value.positions : {};
 
             if (!Array.isArray(tracks['Daily Study'])) {
                 tracks['Daily Study'] = [];
@@ -3362,6 +3368,7 @@ function hasParenthetical(text) {
                 bookmarks,
                 notes,
                 tracks,
+                positions,
             };
         }
 
@@ -3426,7 +3433,20 @@ function hasParenthetical(text) {
                 // language again, as with the reader keys above.
                 toggleLanguage(savedLanguage(), { auto: true });
             }
+            // A visitor's own non-English language belongs in the address too
+            // (on arrival without it, and on Back to an older entry).
+            if (!route.lang) writeLanguageRoute(getCurrentLanguage());
             return changed;
+        }
+
+        // The address carries the language on screen: ?lang=<code>, left out
+        // for English. Written in place (no history entry) through the router.
+        function writeLanguageRoute(lang) {
+            const router = window.ShelahRouter;
+            if (!router) return;
+            const want = lang && lang !== 'en' ? lang : null;
+            if ((router.readRoute().lang || null) === want) return;
+            router.pushRoute({ lang: want }, { replace: true });
         }
 
         // The visitor just changed `routeKey`'s setting themselves: it's
@@ -4119,6 +4139,7 @@ function hasParenthetical(text) {
 
             const openLeft = panel === 'left';
             const openRight = panel === 'right';
+            if (openLeft) renderContinueReading(); // its "yesterday" may have gone stale
             _panelOpenToken += 1;
             document.body.classList.add('mobile-panel-open');
             setMobileDrawerState(leftSidebar, openLeft);
@@ -5348,6 +5369,129 @@ function hasParenthetical(text) {
             renderPersonalShelf();
         }
 
+        // ─── CONTINUE READING ────────────────────────────────────────────────
+        // The last place read in each text (the topmost verse on screen),
+        // kept in the shelf as shelf.positions[ref] = { ref, verse, at }. The
+        // shelf is already what the account syncs (debouncedPushPrefsToServer),
+        // so signed-in readers get their places on every device and guests
+        // keep them in localStorage. The Library drawer lists the latest two.
+        const CONTINUE_READING_SHOWN = 2;
+        const READING_POSITIONS_KEPT = 20;
+        const READING_POSITION_THROTTLE_MS = 1500;
+        let readingTracker = null;
+
+        function readingPositionList() {
+            return Object.values(getShelfData().positions)
+                .filter((p) => p && typeof p.ref === 'string' && p.ref && Number.isFinite(p.at))
+                .sort((a, b) => b.at - a.at);
+        }
+
+        function saveReadingPosition(ref, segment, now = Date.now()) {
+            const key = String(ref || '').trim();
+            if (!key) return;
+            const shelf = getShelfData();
+            shelf.positions[key] = { ref: key, verse: /^\d+$/.test(String(segment || '')) ? String(segment) : '', at: now };
+            const keep = Object.values(shelf.positions).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, READING_POSITIONS_KEPT);
+            shelf.positions = Object.fromEntries(keep.map((p) => [p.ref, p]));
+            saveShelfData(shelf);
+            renderContinueReading();
+        }
+
+        // "yesterday", "3 hours ago", ... in the language on screen.
+        function relativeTimeLabel(at, now = Date.now()) {
+            const seconds = Math.round((at - now) / 1000);
+            const sameDay = new Date(at).toDateString() === new Date(now).toDateString();
+            let value;
+            let unit;
+            if (Math.abs(seconds) < 60) { value = 0; unit = 'second'; }
+            else if (Math.abs(seconds) < 3600) { value = Math.round(seconds / 60); unit = 'minute'; }
+            else if (sameDay) { value = Math.round(seconds / 3600); unit = 'hour'; }
+            else {
+                const startOf = (ms) => new Date(new Date(ms).setHours(0, 0, 0, 0)).getTime();
+                const days = Math.round((startOf(at) - startOf(now)) / 86400000);
+                if (Math.abs(days) < 30) { value = days; unit = 'day'; }
+                else { value = Math.round(days / 30); unit = 'month'; }
+            }
+            try {
+                return new Intl.RelativeTimeFormat(getCurrentLanguage(), { numeric: 'auto' }).format(value, /** @type {Intl.RelativeTimeFormatUnit} */ (unit));
+            } catch {
+                return '';
+            }
+        }
+
+        const CONTINUE_CHEVRON = '<svg class="continue-row__chev" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>';
+
+        // The section sits above "Table of contents" in the Library drawer
+        // (phone) and the left sidebar (desktop); hidden while there is no history.
+        function renderContinueReading() {
+            const section = document.getElementById('continueReading');
+            const list = document.getElementById('continueReadingList');
+            if (!section || !list) return;
+            const rows = readingPositionList().slice(0, CONTINUE_READING_SHOWN);
+            section.hidden = rows.length === 0;
+            list.innerHTML = rows.map((place) => {
+                const meta = [
+                    place.verse ? t('shell.continue_verse', { verse: place.verse }) : '',
+                    relativeTimeLabel(place.at),
+                ].filter(Boolean).join(' · ');
+                return `<li><button type="button" class="continue-row" data-continue-ref="${escapeHtml(place.ref)}" data-continue-verse="${escapeHtml(place.verse)}">`
+                    + `<span class="continue-row__text"><span class="continue-row__title">${escapeHtml(localizeReferenceLabel(place.ref))}</span>`
+                    + `<span class="continue-row__meta">${escapeHtml(meta)}</span></span>${CONTINUE_CHEVRON}</button></li>`;
+            }).join('');
+        }
+
+        // A tap opens the text at the verse left on (verse 1 is the chapter's top).
+        function openContinueReading(ref, verse) {
+            if (!ref) return;
+            closeMobilePanels();
+            void readText(verse && verse !== '1' && !ref.includes(':') ? `${ref}:${verse}` : ref);
+        }
+
+        document.getElementById('continueReading')?.addEventListener('click', (event) => {
+            const row = /** @type {HTMLElement | null} */ (/** @type {Element} */ (event.target).closest?.('[data-continue-ref]'));
+            if (row) openContinueReading(row.dataset.continueRef || '', row.dataset.continueVerse || '');
+        });
+
+        // The topmost verse on screen, by IntersectionObserver (never scroll
+        // events), written at most once per READING_POSITION_THROTTLE_MS.
+        // Rows come and go as chapters render or load on, so a
+        // MutationObserver hands the new ones to the observer.
+        function startReadingTracker() {
+            const host = document.getElementById('readerSources');
+            if (readingTracker || !host || typeof IntersectionObserver === 'undefined') return;
+            const visible = new Set();
+            const seen = new WeakSet();
+            let flushTimer = 0;
+            let scanTimer = 0;
+            const flush = () => {
+                flushTimer = 0;
+                if (appState.currentView?.type !== 'text') return;
+                const rows = Array.from(visible).filter((row) => row.isConnected);
+                rows.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+                const row = rows[0];
+                const chunk = row?.closest('.reader-source-clean[data-text-chunk-index]');
+                if (!row || !chunk || chunk.dataset.textChunkKind === 'haftarah') return;
+                const payload = getCurrentTextPayloadChain()[Number(chunk.dataset.textChunkIndex)];
+                if (payload?.ref) saveReadingPosition(payload.ref, row.dataset.segment);
+            };
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
+                if (!flushTimer) flushTimer = window.setTimeout(flush, READING_POSITION_THROTTLE_MS);
+            });
+            const scan = () => {
+                scanTimer = 0;
+                host.querySelectorAll('.segment-row[data-segment]').forEach((row) => {
+                    if (seen.has(row)) return;
+                    seen.add(row);
+                    io.observe(row);
+                });
+            };
+            new MutationObserver(() => { if (!scanTimer) scanTimer = window.setTimeout(scan, 200); })
+                .observe(host, { childList: true, subtree: true });
+            scan();
+            readingTracker = { io, visible, flush };
+        }
+
         // Views this maps route the URL when the caller switches to them;
         // 'ask' is deliberately excluded -- AI answers are routed by their
         // own history_id (see handleAiSearch), not by question text.
@@ -5417,6 +5561,7 @@ function hasParenthetical(text) {
                 last_opened_at: new Date().toISOString(),
             };
             if (!VIEWS_KEPT_OUT_OF_RECENT.has(type)) addRecentItem(appState.currentView);
+            if (type === 'text') startReadingTracker();
             updateBookmarkButton();
 
             const routeKey = ROUTE_TYPE_FOR_VIEW[type];
@@ -5626,6 +5771,7 @@ function hasParenthetical(text) {
                     </div>
                 </div>
             `;
+            renderContinueReading();
         }
 
         function getNormalizedReaderLayout(layout = appState.prefs.readerLayout) {
@@ -5816,6 +5962,9 @@ function hasParenthetical(text) {
             selectionCommentaryState.activeCommentaryRef = '';
             selectionCommentaryState.mode = 'selection';
             selectionCommentaryState.readingRef = '';
+            selectionCommentaryState.pasukRef = '';
+            selectionCommentaryState.pinned = false;
+            clearCommentarySelectedRow();
             setCommentaryAvailability(false);
         }
 
@@ -5929,7 +6078,14 @@ function hasParenthetical(text) {
                     items.forEach((item) => {
                         const raw = String(item?.ref || '').trim();
                         if (!raw) return;
-                        const { ref, depth, passages } = splitCommentaryPassage(raw);
+                        const split = splitCommentaryPassage(raw);
+                        const { ref, depth } = split;
+                        // The sidebar endpoint folds a commentary's passage links
+                        // into its section and lists the linked numbers.
+                        const listed = !depth && Array.isArray(item?.passages)
+                            ? item.passages.map(Number).filter(Number.isFinite)
+                            : null;
+                        const passages = listed?.length ? listed : split.passages;
                         noteLinkedPassages(linked, ref, passages);
                         const key = ref.toLowerCase();
                         if (seen.has(key)) return;
@@ -6331,8 +6487,9 @@ function hasParenthetical(text) {
             if (!selectionInsightsBody) return;
 
             // "Back to list" after the reader has read on: list the verse they
-            // are on now, not the one the list was first opened for.
-            if (selectionCommentaryState.mode === 'reading') {
+            // are on now, not the one the list was first opened for. A verse the
+            // reader pressed or stepped to stays: it is theirs, not the scroll's.
+            if (selectionCommentaryState.mode === 'reading' && !selectionCommentaryState.pinned) {
                 const liveRef = commentaryPreloader?.currentRef() || '';
                 if (liveRef && liveRef !== selectionCommentaryState.readingRef) {
                     void renderReadingCommentary(liveRef);
@@ -6352,25 +6509,569 @@ function hasParenthetical(text) {
                 return;
             }
 
+            const restoreFocus = captureCommentaryFocus();
             let html = wordMeaningCardHtml(selectionCommentaryState.wordInfo);
 
             if (Array.isArray(groupedCommentaries) && groupedCommentaries.length) {
-                html += `
-                    <div class="commentary-list">
-                        <p class="text-sm font-semibold text-slate-700">${t('shell.linked_commentaries')}</p>
-                        <p class="text-xs text-slate-500 mt-1 mb-3">${t('shell.choose_a_commentator_to_load_the')}</p>
-                        <div class="space-y-1.5">${renderCommentaryChooser(groupedCommentaries)}</div>
-                    </div>
-                `;
+                html += pasukFeedHtml(groupedCommentaries);
             }
 
             selectionInsightsBody.innerHTML = html;
             selectionInsightsBody.setAttribute('aria-busy', 'false');
             wireCommentaryIntentPrefetch();
+            wirePasukFeed();
             showSelectionInsights();
             selectionInsightsHint.textContent = selectionCommentaryState.mode === 'reading'
                 ? t('shell.commentary_on') + ` ${readingRefLabel(selectionCommentaryState.readingRef)}`
                 : t('shell.selected_text') + ` ${selectionCommentaryState.selectedText}`;
+            restoreFocus();
+            hydratePasukFeed();
+        }
+
+        // ── The commentary of one verse: header, chips, feed ─────────────────
+        // Every commentator the links name for the verse gets a card; the most
+        // read ones also get a chip (a jump link to the card), the rest wait
+        // under "More commentaries". The remembered commentator opens in full,
+        // the others show three lines and a "Read more".
+        const COMMENTARY_LAST_KEY = 'shelahLastCommentator';
+        const COMMENTARY_FIRST_DEFAULT = 'rashi';
+        const COMMENTARY_FEATURED_MAX = 12;
+        const COMMENTARY_FEATURED_FALLBACK = 6;
+        // The server preloads the text of this many of the most-read commentators
+        // (backend/sidebar_bundle.py PRELOAD_AUTHORS).
+        const COMMENTARY_BUNDLED_AUTHORS = 4;
+        // Previews fetched at once after the open card, one after another.
+        const COMMENTARY_EAGER_PREVIEWS = 3;
+        // Height of a three-line preview (sidebar.css .cm-card__body).
+        const COMMENTARY_PREVIEW_PX = 104;
+        // Later commentators (and the halachic Acharonim): the chip row lists
+        // the classic commentators first, then the Targum, then these.
+        const COMMENTARY_LATER = new Set([
+            'or hachaim', 'kli yakar', 'malbim', 'haamek davar', 'torah temimah', 'rav hirsch', 'shadal',
+            'steinsaltz', 'siftei chakhamim', 'mizrachi', 'gur aryeh', 'mishnah berurah', 'magen avraham',
+            'turei zahav', "ba'er hetev", 'beur hagra', "sha'arei teshuvah",
+        ]);
+
+        // The model of the feed on screen: its verse, its cards and chips.
+        let pasukFeed = null;
+        let pasukFeedSeq = 0;
+        let pasukFeedShownRef = '';
+        let commentaryFocusRow = null;
+        let commentaryCardObserver = null;
+
+        function readLastCommentator() {
+            try {
+                return String(localStorage.getItem(COMMENTARY_LAST_KEY) || '').toLowerCase();
+            } catch {
+                return '';
+            }
+        }
+
+        function rememberLastCommentator(key) {
+            try {
+                localStorage.setItem(COMMENTARY_LAST_KEY, key);
+            } catch {
+                // Storage off: the choice just isn't remembered.
+            }
+        }
+
+        function commentaryGroupOrder(entry) {
+            if (entry.bucket === 1) return 1;
+            return COMMENTARY_LATER.has(entry.base) ? 2 : 0;
+        }
+
+        // Which commentators get a chip (and the card the feed opens with), in
+        // chip order, and which wait under "More commentaries".
+        function buildPasukModel(grouped) {
+            const entries = grouped.map((group, index) => {
+                const ref = group.refs[0];
+                const base = getCommentaryAuthorBase(ref).toLowerCase();
+                return {
+                    index,
+                    group,
+                    ref,
+                    base,
+                    key: base,
+                    author: group.author,
+                    bucket: commentaryBucket(ref),
+                    rank: commentaryRank(base),
+                };
+            });
+            let featured = entries.filter((entry) => Number.isFinite(entry.rank) || entry.bucket === 1);
+            if (!featured.length) featured = entries.slice(0, COMMENTARY_FEATURED_FALLBACK);
+            featured = featured.slice(0, COMMENTARY_FEATURED_MAX)
+                .sort((a, b) => (commentaryGroupOrder(a) - commentaryGroupOrder(b)) || (a.index - b.index));
+            const shown = new Set(featured);
+            const rest = entries.filter((entry) => !shown.has(entry)).map((entry) => entry.group);
+            const remembered = readLastCommentator() || COMMENTARY_FIRST_DEFAULT;
+            const expanded = featured.find((entry) => entry.key === remembered) || featured[0];
+            return {
+                ref: selectionCommentaryState.pasukRef || selectionCommentaryState.readingRef || '',
+                featured,
+                rest,
+                expandedKey: expanded.key,
+                total: grouped.length,
+                dropped: 0,
+            };
+        }
+
+        const CARET_PATH_NEXT = 'M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z';
+        const CARET_PATH_PREV = 'M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z';
+
+        // The element of `root` matching `selector` whose data-cm-key is `key`.
+        function commentaryByKey(root, selector, key) {
+            return Array.from(root?.querySelectorAll(selector) || []).find((el) => el.dataset.cmKey === key) || null;
+        }
+
+        // Whether the commentary is on screen: the sheet is up on a phone, the
+        // sidebar showing on a desktop.
+        function isCommentaryPanelOpen() {
+            if (!selectionInsights || selectionInsights.classList.contains('hidden')) return false;
+            return isMobileViewport()
+                ? Boolean(rightSidebar?.classList.contains('mobile-open'))
+                : Boolean(rightSidebar) && rightSidebar.style.display !== 'none';
+        }
+
+        function commentaryRows() {
+            return Array.from(document.querySelectorAll('#readerSources .segment-row[data-segment]'));
+        }
+
+        // Index of the verse the panel is about among the rows on screen, -1
+        // when it has no row (a chapter-level lookup).
+        function pasukRowIndex(rows = commentaryRows()) {
+            const ref = selectionCommentaryState.pasukRef;
+            if (commentaryFocusRow && (!ref || commentaryRefForRow(commentaryFocusRow) === ref)) {
+                const index = rows.indexOf(commentaryFocusRow);
+                if (index !== -1) return index;
+            }
+            return ref ? rows.findIndex((row) => commentaryRefForRow(row) === ref) : -1;
+        }
+
+        function pasukHeaderHtml() {
+            const ref = selectionCommentaryState.pasukRef || selectionCommentaryState.readingRef;
+            if (!ref) return '';
+            const rows = commentaryRows();
+            const index = pasukRowIndex(rows);
+            const step = (action, label, path, disabled) => `
+                    <button type="button" class="cm-step" data-cm-action="${action}" aria-label="${escapeHtml(label)}"${disabled ? ' disabled' : ''}>
+                        <svg viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>
+                    </button>`;
+            return `
+                <div class="cm-head">
+                    ${step('prev', t('shell.previous_verse'), CARET_PATH_PREV, index <= 0)}
+                    <h4 class="cm-title" dir="auto">${escapeHtml(readingRefLabel(ref))}</h4>
+                    ${step('next', t('shell.next_verse'), CARET_PATH_NEXT, index === -1 || index >= rows.length - 1)}
+                </div>`;
+        }
+
+        function pasukCountText() {
+            return pasukFeed ? t('shell.commentaries_on_this_verse', { count: pasukFeed.total - pasukFeed.dropped }) : '';
+        }
+
+        function commentarySkeletonHtml() {
+            return `<div class="cm-skel" aria-hidden="true">
+                        <div class="sk-reader-para" style="width:92%"></div>
+                        <div class="sk-reader-para"></div>
+                        <div class="sk-reader-para" style="width:68%"></div>
+                    </div>`;
+        }
+
+        function pasukFeedHtml(grouped) {
+            const model = buildPasukModel(grouped);
+            pasukFeed = model;
+            const swap = Boolean(model.ref) && pasukFeedShownRef !== model.ref;
+            pasukFeedShownRef = model.ref;
+
+            const chips = [];
+            model.featured.forEach((entry, position) => {
+                if (position && commentaryGroupOrder(entry) !== commentaryGroupOrder(model.featured[position - 1])) {
+                    chips.push('<span class="cm-chips__sep" aria-hidden="true"></span>');
+                }
+                const pressed = entry.key === model.expandedKey;
+                chips.push(`<button type="button" class="cm-chip" data-cm-action="chip" data-cm-key="${escapeHtml(entry.key)}" aria-pressed="${pressed}" tabindex="${pressed ? 0 : -1}">${escapeHtml(entry.author)}</button>`);
+            });
+
+            // The remembered commentator first, then the rest in chip order.
+            const ordered = [
+                ...model.featured.filter((entry) => entry.key === model.expandedKey),
+                ...model.featured.filter((entry) => entry.key !== model.expandedKey),
+            ];
+            const cards = ordered.map((entry) => {
+                const open = entry.key === model.expandedKey;
+                const also = entry.group.refs.length > 1
+                    ? `<div class="cm-card__also space-y-1">${renderCommentaryGroupRefs({ refs: entry.group.refs.slice(1) })}</div>`
+                    : '';
+                return `
+                    <article class="cm-card" data-cm-key="${escapeHtml(entry.key)}" data-cm-ref="${escapeHtml(entry.ref)}" data-cm-state="${open ? 'expanded' : 'preview'}">
+                        <h5 class="cm-card__name">${escapeHtml(entry.author)}</h5>
+                        <div class="cm-card__body" data-cm-body aria-busy="true">${commentarySkeletonHtml()}</div>
+                        <button type="button" class="cm-card__more" data-cm-action="more" aria-expanded="${open}" hidden>${t(open ? 'shell.show_less' : 'shell.read_more')}</button>
+                        ${also}
+                    </article>`;
+            }).join('');
+
+            const more = model.rest.length
+                ? `<details class="cm-more space-y-1.5">
+                        <summary class="cm-more__summary"><span>${t('shell.more_commentaries')}</span><span class="cm-more__count">${model.rest.length}</span></summary>
+                        <div class="space-y-1.5 mt-2">${renderCommentaryChooser(model.rest)}</div>
+                    </details>`
+                : '';
+
+            return `
+                <div class="cm-pasuk" data-cm-root>
+                    ${pasukHeaderHtml()}
+                    <p class="cm-count" role="status" data-cm-count>${escapeHtml(pasukCountText())}</p>
+                    <div class="cm-chips" role="group" aria-label="${escapeHtml(t('shell.commentators'))}">${chips.join('')}</div>
+                    <div class="cm-feed${swap ? ' cm-feed--swap' : ''}">${cards}</div>
+                    ${more}
+                </div>`;
+        }
+
+        // Re-render replaces the buttons; keep a keyboard user on the one they
+        // were on (a step, a chip) instead of dropping them to the page.
+        function captureCommentaryFocus() {
+            const active = document.activeElement;
+            if (!active || !selectionInsightsBody?.contains(active)) return () => { };
+            const action = active.getAttribute?.('data-cm-action') || '';
+            const key = active.getAttribute?.('data-cm-key') || '';
+            if (!action) return () => { };
+            return () => {
+                const root = selectionInsightsBody.querySelector('[data-cm-root]');
+                const matches = Array.from(root?.querySelectorAll(`[data-cm-action="${action}"]`) || []);
+                let next = matches.find((el) => el.dataset.cmKey === key) || matches[0] || null;
+                if (next?.hasAttribute('disabled')) next = root?.querySelector('.cm-chip[aria-pressed="true"]') || null;
+                next?.focus?.({ preventScroll: true });
+            };
+        }
+
+        function commentaryCached(ref) {
+            return commentaryTextCache.get(`${ref}\u0000t`) || commentaryTextCache.get(ref) || null;
+        }
+
+        // Whether a commentary has anything to read on this verse: a verse a
+        // commentator is linked to can still come back with no text.
+        function commentaryHasText(data, passages) {
+            const lines = Array.isArray(data?.lines) ? data.lines : [];
+            const linked = passages?.size ? lines.filter((line) => passages.has(Number(line?.segment))) : [];
+            const pool = linked.length ? linked : lines;
+            if (pool.some((line) => normalizeDisplayText(line?.he || '') || normalizeDisplayText(line?.en || ''))) return true;
+            const flat = [...(Array.isArray(data?.he) ? data.he : []), ...(Array.isArray(data?.en) ? data.en : [])];
+            return flat.some((part) => normalizeDisplayText(part || ''));
+        }
+
+        function dropCommentaryCard(card) {
+            if (!pasukFeed || !card?.isConnected) return;
+            const key = card.dataset.cmKey;
+            const wasExpanded = card.dataset.cmState === 'expanded';
+            commentaryCardObserver?.unobserve(card);
+            card.remove();
+            commentaryByKey(selectionInsightsBody, '.cm-chip', key)?.remove();
+            pasukFeed.dropped += 1;
+            const count = selectionInsightsBody.querySelector('[data-cm-count]');
+            if (count) count.textContent = pasukCountText();
+            if (wasExpanded) {
+                const next = selectionInsightsBody.querySelector('.cm-card');
+                if (next) setExpandedCommentaryCard(next.dataset.cmKey, { scroll: false, remember: false });
+            }
+        }
+
+        // Whether the card's text is taller than its three-line preview.
+        function syncCardMoreButton(card) {
+            const button = card.querySelector('[data-cm-action="more"]');
+            const body = card.querySelector('[data-cm-body]');
+            if (!button || !body) return;
+            const expanded = card.dataset.cmState === 'expanded';
+            const height = body.scrollHeight;
+            // No layout (or not yet laid out): a preview may be cut, so offer
+            // the button; an open card has nothing to fold back.
+            const overflows = height ? height > COMMENTARY_PREVIEW_PX + 4 : !expanded;
+            button.hidden = !overflows;
+            button.setAttribute('aria-expanded', String(expanded));
+            button.textContent = t(expanded ? 'shell.show_less' : 'shell.read_more');
+        }
+
+        function paintCommentaryCard(card, data) {
+            if (!card?.isConnected || !data) return;
+            const ref = card.dataset.cmRef;
+            const passages = commentaryLinkedPassages.get(ref);
+            if (!commentaryHasText(data, passages)) {
+                dropCommentaryCard(card);
+                return;
+            }
+            const body = card.querySelector('[data-cm-body]');
+            if (!body) return;
+            body.innerHTML = renderInlineCommentaryLines(data, passages);
+            body.setAttribute('aria-busy', 'false');
+            card.dataset.cmLoaded = '1';
+            syncCardMoreButton(card);
+        }
+
+        // Fetch one card's text (the plain text first so it paints at once, the
+        // translation after, when some lines lack English) and paint it. A
+        // failure leaves a retry button in its place.
+        async function loadCommentaryCard(card) {
+            if (!card?.isConnected || card.dataset.cmLoading === '1') return;
+            const ref = card.dataset.cmRef;
+            const cached = commentaryCached(ref);
+            if (cached) {
+                paintCommentaryCard(card, cached);
+                if (card.dataset.cmState === 'expanded') void translateCommentaryCard(card, cached);
+                return;
+            }
+            card.dataset.cmLoading = '1';
+            try {
+                const translatedRequest = fetchCommentaryText(ref, { translate: true });
+                translatedRequest.catch(() => { });
+                const data = await fetchCommentaryText(ref);
+                card.dataset.cmLoading = '';
+                paintCommentaryCard(card, data);
+                if (card.dataset.cmState === 'expanded' && data !== commentaryTextCache.get(`${ref}\u0000t`)
+                    && commentaryNeedsTranslation(data)) {
+                    try {
+                        paintCommentaryCard(card, await translatedRequest);
+                    } catch {
+                        // The untranslated text is already on screen.
+                    }
+                }
+            } catch {
+                card.dataset.cmLoading = '';
+                const body = card.querySelector('[data-cm-body]');
+                if (body?.isConnected) {
+                    body.innerHTML = `<p class="text-xs text-slate-500 italic">${t('shell.unable_to_load_commentary_text_right')}</p>`;
+                    body.setAttribute('aria-busy', 'false');
+                }
+            }
+        }
+
+        async function translateCommentaryCard(card, data) {
+            const ref = card.dataset.cmRef;
+            if (!commentaryNeedsTranslation(data) || commentaryTextCache.has(`${ref}\u0000t`)) return;
+            try {
+                paintCommentaryCard(card, await fetchCommentaryText(ref, { translate: true }));
+            } catch {
+                // Keep the text that is showing.
+            }
+        }
+
+        function observeCommentaryCard(card) {
+            if (typeof window.IntersectionObserver !== 'function') return false;
+            if (!commentaryCardObserver) {
+                commentaryCardObserver = new window.IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        commentaryCardObserver.unobserve(entry.target);
+                        void loadCommentaryCard(entry.target);
+                    });
+                }, { root: rightSidebar || null, rootMargin: '240px 0px' });
+            }
+            commentaryCardObserver.observe(card);
+            return true;
+        }
+
+        // Paint what is cached, bring the verse's commentary texts in one
+        // request (only now that the panel is open), then load the open card
+        // and let the previews load as they near the screen.
+        async function hydratePasukFeed() {
+            const root = selectionInsightsBody?.querySelector('[data-cm-root]');
+            if (!root || !pasukFeed) return;
+            const seq = ++pasukFeedSeq;
+            const feed = pasukFeed;
+            const current = () => seq === pasukFeedSeq && root.isConnected;
+            commentaryCardObserver?.disconnect();
+
+            const cards = () => Array.from(root.querySelectorAll('.cm-card'));
+            const paintCached = () => cards().forEach((card) => {
+                const cached = card.dataset.cmLoaded ? null : commentaryCached(card.dataset.cmRef);
+                if (cached) paintCommentaryCard(card, cached);
+            });
+            paintCached();
+
+            const bundled = [...feed.featured]
+                .filter((entry) => Number.isFinite(entry.rank))
+                .sort((a, b) => a.rank - b.rank)
+                .slice(0, COMMENTARY_BUNDLED_AUTHORS)
+                .some((entry) => entry.key === feed.expandedKey);
+            const open = () => root.querySelector('.cm-card[data-cm-state="expanded"]');
+            if (feed.ref && pasukRowIndex() !== -1 && cards().some((card) => !card.dataset.cmLoaded)) {
+                const bundle = loadSidebarTexts(feed.ref).catch(() => { });
+                // The open card waits for the bundle only when its text is in it.
+                if (bundled && !open()?.dataset.cmLoaded) await bundle;
+                if (!current()) return;
+                paintCached();
+            }
+            if (!current()) return;
+
+            const openCard = open();
+            if (openCard) await loadCommentaryCard(openCard);
+            if (!current()) return;
+            await bundleSettled(feed.ref);
+            if (!current()) return;
+            paintCached();
+            const previews = cards().filter((card) => !card.dataset.cmLoaded && card.dataset.cmLoading !== '1');
+            // The first few load in turn (their text is mostly in the bundle
+            // already, and a commentary with nothing to read drops out of the
+            // list early); the rest load as they near the screen.
+            for (const card of previews.slice(0, COMMENTARY_EAGER_PREVIEWS)) {
+                if (!current()) return;
+                await loadCommentaryCard(card);
+            }
+            previews.slice(COMMENTARY_EAGER_PREVIEWS).forEach((card) => {
+                if (!observeCommentaryCard(card) && current()) void loadCommentaryCard(card);
+            });
+        }
+
+        // Resolves once the verse's text bundle is in (or has failed).
+        function bundleSettled(ref) {
+            return (sidebarTextsInflight.get(ref) || Promise.resolve()).catch(() => { });
+        }
+
+        function setExpandedCommentaryCard(key, { scroll = true, remember = true } = {}) {
+            const root = selectionInsightsBody?.querySelector('[data-cm-root]');
+            const target = commentaryByKey(root, '.cm-card', key);
+            if (!root || !target) return;
+            root.querySelectorAll('.cm-card').forEach((card) => {
+                card.dataset.cmState = card === target ? 'expanded' : 'preview';
+                syncCardMoreButton(card);
+            });
+            root.querySelectorAll('.cm-chip').forEach((chip) => {
+                const pressed = chip.dataset.cmKey === key;
+                chip.setAttribute('aria-pressed', String(pressed));
+                chip.tabIndex = pressed ? 0 : -1;
+                if (pressed && scroll) chip.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: scrollBehavior('smooth') });
+            });
+            if (pasukFeed) pasukFeed.expandedKey = key;
+            if (remember) rememberLastCommentator(key);
+            void loadCommentaryCard(target);
+            if (scroll) target.scrollIntoView?.({ block: 'start', behavior: scrollBehavior('smooth') });
+        }
+
+        // Left/right (mirrored in RTL), Home and End move between the chips.
+        function moveCommentaryChipFocus(chip, event) {
+            const chips = Array.from(chip.parentElement?.querySelectorAll('.cm-chip') || []);
+            const at = chips.indexOf(chip);
+            const forward = isRtlMode() ? 'ArrowLeft' : 'ArrowRight';
+            const back = isRtlMode() ? 'ArrowRight' : 'ArrowLeft';
+            let to = -1;
+            if (event.key === forward) to = Math.min(chips.length - 1, at + 1);
+            else if (event.key === back) to = Math.max(0, at - 1);
+            else if (event.key === 'Home') to = 0;
+            else if (event.key === 'End') to = chips.length - 1;
+            if (to === -1) return;
+            event.preventDefault();
+            chips.forEach((other, index) => { other.tabIndex = index === to ? 0 : -1; });
+            chips[to]?.focus();
+            chips[to]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: scrollBehavior('smooth') });
+        }
+
+        function wirePasukFeed() {
+            if (!selectionInsightsBody || selectionInsightsBody.dataset.pasukBound === '1') return;
+            selectionInsightsBody.dataset.pasukBound = '1';
+            selectionInsightsBody.addEventListener('click', (event) => {
+                const control = /** @type {Element} */ (event.target)?.closest?.('[data-cm-action]');
+                if (!control || !selectionInsightsBody.contains(control) || control.hasAttribute('disabled')) return;
+                const action = control.getAttribute('data-cm-action');
+                if (action === 'prev') stepCommentaryPasuk(-1);
+                else if (action === 'next') stepCommentaryPasuk(1);
+                else if (action === 'chip') setExpandedCommentaryCard(control.getAttribute('data-cm-key') || '');
+                else if (action === 'more') {
+                    const card = control.closest('.cm-card');
+                    if (!card) return;
+                    if (card.dataset.cmState === 'expanded') {
+                        card.dataset.cmState = 'preview';
+                        syncCardMoreButton(card);
+                    } else {
+                        setExpandedCommentaryCard(card.dataset.cmKey || '');
+                    }
+                }
+            });
+            selectionInsightsBody.addEventListener('keydown', (event) => {
+                const chip = /** @type {Element} */ (event.target)?.closest?.('.cm-chip');
+                if (chip) moveCommentaryChipFocus(chip, event);
+            });
+        }
+
+        // Prev/next verse: the panel stays open and follows the reader's row.
+        function stepCommentaryPasuk(delta) {
+            const rows = commentaryRows();
+            const target = rows[pasukRowIndex(rows) + delta];
+            if (target) void openPasukCommentary(target, { step: true });
+        }
+
+        function clearCommentarySelectedRow() {
+            document.querySelectorAll?.('.segment-row.commentary-selected')
+                .forEach((row) => row.classList.remove('commentary-selected'));
+        }
+
+        function markCommentarySelectedRow(row) {
+            clearCommentarySelectedRow();
+            commentaryFocusRow = row || null;
+            row?.classList.add('commentary-selected');
+        }
+
+        function scrollCommentaryRowIntoView(row) {
+            row?.scrollIntoView?.({
+                block: isMobileViewport() ? 'start' : 'nearest',
+                behavior: scrollBehavior('smooth'),
+            });
+        }
+
+        // The panel closed: the reader's place is the verse they were on.
+        function restoreCommentaryFocus() {
+            const row = commentaryFocusRow;
+            clearCommentarySelectedRow();
+            if (!row?.isConnected) return;
+            row.setAttribute('tabindex', '-1');
+            row.focus?.({ preventScroll: true });
+        }
+
+        // A verse the reader pressed (or stepped to): select it and show its
+        // commentary, in the bottom sheet on a phone or the right sidebar.
+        async function openPasukCommentary(row, { step = false } = {}) {
+            const ref = commentaryRefForRow(row);
+            if (!ref || !selectionInsightsBody) return;
+            markCommentarySelectedRow(row);
+            const state = selectionCommentaryState;
+            state.mode = 'reading';
+            state.pinned = true;
+            state.wordInfo = null;
+            state.selectedText = '';
+            state.pasukRef = ref;
+            setCommentaryAvailability(true);
+            showSelectionInsights();
+            ensureCommentaryPreloader()?.focusRow(row);
+            scrollCommentaryRowIntoView(row);
+
+            // On a phone the sheet starts rising first and the commentary is
+            // built once its first frame is on screen (see the Commentary button).
+            if (isMobileViewport() && !rightSidebar?.classList.contains('mobile-open')) {
+                openMobilePanel('right');
+                await new Promise((resolve) => afterFirstFrame(resolve));
+                if (state.pasukRef !== ref) return;
+            } else if (!step) {
+                revealCommentarySidebar();
+                applySidebarVisibility();
+            }
+            await renderReadingCommentary(ref);
+        }
+
+        // A tap on the verse text (not on a link or button, not a text
+        // selection, which has its own lookup).
+        function handleCommentaryPasukTap(event) {
+            if (appState.currentView?.type !== 'text' || !isCommentaryEligiblePrimaryText()) return;
+            const target = /** @type {Element} */ (event.target);
+            if (target?.closest?.('a, button, input, select, textarea, summary, [data-onclick], [role="button"]')) return;
+            const row = target?.closest?.('.segment-row[data-segment]');
+            if (!row || String(window.getSelection()?.toString() || '').trim()) return;
+            if (isCommentaryPanelOpen() && row === commentaryFocusRow && selectionCommentaryState.mode === 'reading') return;
+            void openPasukCommentary(row);
+        }
+
+        // The next verse's links, so stepping on finds them in memory.
+        function prefetchAdjacentPesukim() {
+            const rows = commentaryRows();
+            const next = rows[pasukRowIndex(rows) + 1];
+            const ref = next ? commentaryRefForRow(next) : '';
+            if (ref) void fetchCommentaryLinks(ref);
         }
 
         function readingRefLabel(ref) {
@@ -6408,16 +7109,21 @@ function hasParenthetical(text) {
                 getScrollEl: getPrimaryScrollElement,
                 resolveRef: commentaryRefForRow,
                 isEligible: () => appState.currentView?.type === 'text' && isCommentaryEligiblePrimaryText(),
+                // Texts and the next verse are fetched only for an open panel.
+                isPanelOpen: isCommentaryPanelOpen,
                 loadLinks: (ref) => requestCommentaryLinks(ref),
                 // A verse with no commentary has no text to preload either.
                 loadTexts: async (ref) => {
                     if (commentaryLinksCache.get(ref)) await loadSidebarTexts(ref);
                 },
-                onReadingRef: (ref) => {
+                onReadingRef: (ref, row) => {
                     const following = selectionCommentaryState.mode === 'reading'
+                        && !selectionCommentaryState.pinned
                         && !selectionCommentaryState.activeCommentaryRef
                         && !selectionInsights?.classList.contains('hidden');
-                    if (following) void renderReadingCommentary(ref);
+                    if (!following) return;
+                    markCommentarySelectedRow(row);
+                    void renderReadingCommentary(ref);
                 },
             });
             return commentaryPreloader;
@@ -6447,6 +7153,7 @@ function hasParenthetical(text) {
             const isCurrent = () => lookupSeq === selectionInsightsSeq && selectionCommentaryState.mode === 'reading';
 
             selectionCommentaryState.readingRef = ref;
+            selectionCommentaryState.pasukRef = ref;
             selectionCommentaryState.activeCommentaryRef = '';
             selectionCommentaryState.wordInfo = null;
             selectionCommentaryState.selectedText = '';
@@ -6467,21 +7174,34 @@ function hasParenthetical(text) {
             const grouped = buildGroupedCommentaries(links, ref);
             selectionCommentaryState.groupedCommentaries = grouped;
             if (!grouped.length) {
-                selectionInsightsBody.innerHTML = `<p class="text-xs text-slate-500 italic">${t('shell.no_linked_commentaries_found_for_this')}</p>`;
+                // The steps stay, so the reader can move on to a verse that has some.
+                pasukFeed = null;
+                pasukFeedShownRef = ref;
+                const restoreFocus = captureCommentaryFocus();
+                selectionInsightsBody.innerHTML = `<div class="cm-pasuk" data-cm-root>${pasukHeaderHtml()}
+                    <p class="text-xs text-slate-500 italic">${t('shell.no_linked_commentaries_found_for_this')}</p></div>`;
                 selectionInsightsBody.setAttribute('aria-busy', 'false');
+                wirePasukFeed();
+                restoreFocus();
+                prefetchAdjacentPesukim();
                 return;
             }
             renderSelectionInsightsChooser();
+            prefetchAdjacentPesukim();
         }
 
         async function startReadingCommentary() {
             selectionCommentaryState.mode = 'reading';
             setCommentaryAvailability(true);
             showSelectionInsights();
+            selectionCommentaryState.pinned = false;
             const preloader = ensureCommentaryPreloader();
             preloader?.refresh({ immediate: true });
             const ref = preloader?.currentRef() || '';
-            if (ref) await renderReadingCommentary(ref);
+            if (ref) {
+                markCommentarySelectedRow(preloader.currentRow?.() || null);
+                await renderReadingCommentary(ref);
+            }
             else resetSelectionInsights();
         }
 
@@ -6722,6 +7442,9 @@ function hasParenthetical(text) {
             const keepReadingPanel = selectionCommentaryState.mode === 'reading';
             if (!selectedText) {
                 if (keepReadingPanel) return '';
+                // A tap on a verse: its click (handleCommentaryPasukTap) opens
+                // the panel a moment after the pointer is released.
+                if (Date.now() - lastSegmentPressAt < COMMENTARY_TAP_GRACE_MS) return '';
                 resetSelectionInsights();
                 collapseCommentaryPanel();
                 return '';
@@ -6738,6 +7461,9 @@ function hasParenthetical(text) {
             }
             return selectedText;
         }
+
+        let lastSegmentPressAt = 0;
+        const COMMENTARY_TAP_GRACE_MS = 700;
 
         // The ref the selection sits in and the refs to try for its commentary,
         // most specific first (verse, passage, chapter, daf).
@@ -6768,7 +7494,7 @@ function hasParenthetical(text) {
             if (talmudDafBaseMatch?.[1]) {
                 candidates.push(String(talmudDafBaseMatch[1]).trim());
             }
-            return { currentRef, candidates };
+            return { currentRef, candidates, segmentRow };
         }
 
         // Skeleton feedback as soon as we know this lookup won't resolve
@@ -6863,13 +7589,15 @@ function hasParenthetical(text) {
             const selectedText = selectedTextForLookup();
             if (!selectedText) return;
 
-            const { currentRef, candidates } = commentaryRefCandidatesForSelection(window.getSelection());
+            const { currentRef, candidates, segmentRow } = commentaryRefCandidatesForSelection(window.getSelection());
             selectionCommentaryState.mode = 'selection';
             selectionCommentaryState.readingRef = '';
+            selectionCommentaryState.pinned = false;
+            markCommentarySelectedRow(segmentRow);
 
             const cleanWord = singleWordOf(selectedText);
 
-            selectionInsightsHint.textContent = t('shell.loading_selected_passage_tools');
+            selectionInsightsHint.textContent = t('shell.loading_commentary');
             if (selectionInsightsBody && !commentaryLinksCache.has(candidates[0])) showSelectionLoadingSkeleton();
 
             const commentaryPromise = fetchCommentaryLinksWithFallback(candidates);
@@ -6878,8 +7606,9 @@ function hasParenthetical(text) {
             // Don't hold the commentary list hostage to the word lookup (it can
             // fall back to an online translation): if the links arrive first,
             // render them now and merge the meaning in when it lands.
-            const { links } = await commentaryPromise;
+            const { links, resolvedRef } = await commentaryPromise;
             if (!isCurrent()) return;
+            selectionCommentaryState.pasukRef = resolvedRef || '';
             const groupedCommentaries = buildGroupedCommentaries(links, currentRef);
             const { wordInfo, pending } = await settledWordInfo(wordPromise, groupedCommentaries.length > 0);
             if (!isCurrent()) return;
@@ -6915,6 +7644,7 @@ function hasParenthetical(text) {
             if (appState.currentView?.type !== 'text' || !isCommentaryEligiblePrimaryText()) return;
             const segmentRow = /** @type {Element} */ (event.target)?.closest?.('.segment-row');
             if (!segmentRow?.dataset?.segment) return;
+            lastSegmentPressAt = Date.now();
             // The verse the reader pressed on is the verse they are on: the
             // preloader loads its commentary and text (and, if the panel is
             // following the reading, lists it).
@@ -6946,6 +7676,7 @@ function hasParenthetical(text) {
                 if (!target || target.dataset.selectionBound === '1') return;
                 target.dataset.selectionBound = '1';
                 target.addEventListener('pointerdown', prefetchSegmentCommentaryLinks, { passive: true });
+                target.addEventListener('click', handleCommentaryPasukTap);
                 target.addEventListener('mouseup', scheduleSelectionInsightsUpdate);
                 target.addEventListener('touchend', scheduleSelectionInsightsUpdate);
                 target.addEventListener('keyup', scheduleSelectionInsightsUpdate);
@@ -8563,6 +9294,11 @@ function hasParenthetical(text) {
         if (closeLeftSidebarBtn) {
             closeLeftSidebarBtn.addEventListener('click', closeMobilePanels);
         }
+        // Closing the commentary puts the reader back on the verse it was about.
+        [closeRightSidebarBtn, hideRightSidebarBtn].forEach((button) => {
+            button?.addEventListener('click', restoreCommentaryFocus);
+        });
+
         if (closeRightSidebarBtn) {
             closeRightSidebarBtn.addEventListener('click', closeMobilePanels);
         }
@@ -12223,9 +12959,10 @@ function hasParenthetical(text) {
             languageFromRoute = Boolean(options.fromRoute);
             delete document.documentElement.dataset.langPending;
             if (!options.auto && !options.fromRoute) {
-                // A manual switch is saved, so a link's ?lang= has nothing
-                // left to override: it leaves the address bar (U-8).
-                releaseRouteDisplayPref('lang');
+                // A manual switch is saved and written to the address bar
+                // (?lang=<code>, none for English), so a refresh or a shared
+                // link renders in this language.
+                writeLanguageRoute(lang);
             }
 
             setHtmlLanguage(lang);
@@ -12251,6 +12988,7 @@ function hasParenthetical(text) {
                 populateCommunitiesListHTML(textsCache.communitiesList);
             }
             renderLibraryIndexViews({ modal: textsMenuIsOpen() });
+            renderContinueReading();
             relabelOpenLibraryCategory();
             relabelOpenChapterGrid();
             void populatePopularTexts();

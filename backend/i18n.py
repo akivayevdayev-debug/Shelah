@@ -33,7 +33,9 @@ language, so the browser fetches one language's table when it is shown
 ``names_version`` so a deploy that changes a name gets a fresh copy.
 
 Namespaces listed under ``client_namespaces`` in meta.json belong to the
-browser scripts; only those are sent to the page.
+browser scripts; only those are sent. The page writes in English and its own
+language; any other language's strings come from GET /api/i18n/catalog/<code>
+(``client_strings``) when it is shown, at a URL named by ``catalog_versions``.
 
 A key whose English meaning changes gets a new key, so every other language
 is forced to be looked at again; typo fixes keep the key.
@@ -50,8 +52,9 @@ import logging
 import os
 import re
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
 from markupsafe import Markup, escape
 
@@ -138,23 +141,49 @@ class Catalogs:
         logger.error("i18n_missing_key", extra={"key": key, "locale": code})
         return ""
 
-    def client_catalog(self, with_strings: bool = True) -> dict[str, Any]:
+    def client_strings(self, code: str) -> dict[str, str]:
+        """``code``'s own client-namespace strings (the text static/js/i18n.js
+        looks up), no fallback."""
+        prefixes = tuple(f"{ns}." for ns in self.client_namespaces)
+        if not prefixes:
+            return {}
+        return {k: v for k, v in self.strings.get(code, {}).items() if k.startswith(prefixes)}
+
+    @cached_property
+    def catalog_versions(self) -> dict[str, str]:
+        """Language code -> a short fingerprint of its client strings. It is
+        the ``?v=`` of GET /api/i18n/catalog/<code>, so an edited catalog is
+        a new URL and the old one can be cached for good."""
+        return {
+            code: hashlib.sha256(
+                json.dumps(self.client_strings(code), sort_keys=True, ensure_ascii=False).encode()
+            ).hexdigest()[:12]
+            for code in self.enabled
+        }
+
+    def client_catalog(self, with_strings: bool = True, inline: Iterable[str] | None = None) -> dict[str, Any]:
         """What static/js/i18n.js needs: the switched-on languages and their
         client-namespace strings. Without strings it is just the language
         list, for pages whose scripts only switch the language (the legal
-        pages)."""
-        prefixes = tuple(f"{ns}." for ns in self.client_namespaces) if with_strings else ()
+        pages).
+
+        Strings are written in only for the default language and the codes in
+        ``inline`` (a page's own language); every other language is fetched
+        by the browser when it is shown (``catalog_versions`` names the URL's
+        ``v``). ``inline=None`` writes every language (tests, tooling)."""
+        wanted = None if inline is None else {self.default, *inline}
         return {
             "default": self.default,
             "strict": self.strict,
             "names_version": self.names_version,
+            "catalog_versions": dict(self.catalog_versions) if with_strings else {},
             "locales": [
                 {"code": code, "name": self.locales[code].name,
                  "dir": self.locales[code].dir, "fallback": self.locales[code].fallback}
                 for code in self.enabled
             ],
             "strings": {
-                code: {k: v for k, v in self.strings.get(code, {}).items() if prefixes and k.startswith(prefixes)}
+                code: (self.client_strings(code) if with_strings and (wanted is None or code in wanted) else {})
                 for code in self.enabled
             },
         }
@@ -205,8 +234,17 @@ def load(directory: Path = LOCALES_DIR, strict: bool | None = None) -> Catalogs:
 
 
 CATALOGS = load()
-_CLIENT_CATALOG = CATALOGS.client_catalog()
 _LANGUAGE_LIST = CATALOGS.client_catalog(with_strings=False)
+_CLIENT_CATALOGS: dict[str, dict[str, Any]] = {}
+
+
+def page_client_catalog(code: str) -> dict[str, Any]:
+    """The page block for a page in language ``code``: English and ``code``
+    inline, the other languages left to GET /api/i18n/catalog/<code>."""
+    code = CATALOGS.normalize(code)
+    if code not in _CLIENT_CATALOGS:
+        _CLIENT_CATALOGS[code] = CATALOGS.client_catalog(inline=(code,))
+    return _CLIENT_CATALOGS[code]
 
 
 def translate(code: str, key: str, **values: Any) -> str:
@@ -325,7 +363,7 @@ def register(app: Any) -> None:
         html_lang_attrs=html_lang_attrs,
         meta_text=meta_text,
         locale_head=locale_head,
-        i18n_client_catalog=lambda with_strings=True: _CLIENT_CATALOG if with_strings else _LANGUAGE_LIST,
+        i18n_client_catalog=lambda with_strings=True: page_client_catalog(request_lang()) if with_strings else _LANGUAGE_LIST,
         i18n_head_languages=lambda: {code: CATALOGS.locales[code].dir for code in CATALOGS.enabled},
         locales=[CATALOGS.locales[code] for code in CATALOGS.enabled],
     )

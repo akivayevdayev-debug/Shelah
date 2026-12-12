@@ -252,6 +252,6 @@
   "tab_home": "Accueil",
   "tab_search": "Chercher",
   "tab_library": "Textes",
-  "tab_daily": "Du jour",
-  "start_from_todays_anchor_text_then": "Partez du texte central du jour, puis passez aux commentaires voisins et aux sources associées."
+  "start_from_todays_anchor_text_then": "Partez du texte central du jour, puis passez aux commentaires voisins et aux sources associées.",
+  "continue_reading": "Reprendre la lecture"
 }

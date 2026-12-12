@@ -88,4 +88,6 @@ def test_only_the_conversation_module_switches_the_bar_cues_on():
         for script in scripts
         if re.search(r"classList\.(add|toggle)\(\s*[\"']search-loading[\"']", script.read_text(encoding="utf-8"))
     ]
-    assert setters == ["conversation-ui.js"]
+    # lazy-modules.js shows the same cue while the AI chunk itself loads on
+    # the first ask (a wait the reader caused by asking).
+    assert setters == ["conversation-ui.js", "lazy-modules.js"]

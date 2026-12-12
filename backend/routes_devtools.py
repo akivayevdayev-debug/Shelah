@@ -427,6 +427,106 @@ def report_segment_issue():
     return jsonify({"ok": True, "logged": True})
 
 
+_PROMPT_RATE_FEEDBACK_LIMIT = 2000
+_PROMPT_RATE_ID_CHUNK = 100
+
+
+def _helpful_by_prompt_version(supabase):
+    """Helpful rate per prompt version: reader ratings that point at a stored
+    answer (``history_id``) joined to that answer's ``prompt_version``
+    (ask_history, set on every stored answer). Ratings with no link, or whose
+    answer has no version (older rows), are counted as ``unattributed``."""
+    ratings = (
+        supabase.table(SUPABASE_ANSWER_FEEDBACK_TABLE)
+        .select("verdict,history_id")
+        .in_("verdict", ["helpful", "not_helpful"])
+        .order("created_at", desc=True)
+        .limit(_PROMPT_RATE_FEEDBACK_LIMIT)
+        .execute()
+    ).data or []
+    ids = sorted({str(r["history_id"]) for r in ratings if r.get("history_id")})
+    versions = {}
+    for start in range(0, len(ids), _PROMPT_RATE_ID_CHUNK):
+        chunk = ids[start:start + _PROMPT_RATE_ID_CHUNK]
+        rows = (
+            supabase.table(SUPABASE_ASK_HISTORY_TABLE)
+            .select("id,prompt_version")
+            .in_("id", chunk)
+            .execute()
+        ).data or []
+        versions.update({str(r.get("id")): r.get("prompt_version") for r in rows})
+    tally: dict[str, dict[str, int]] = {}
+    unattributed = 0
+    for r in ratings:
+        version = versions.get(str(r.get("history_id"))) if r.get("history_id") else None
+        if not version:
+            unattributed += 1
+            continue
+        entry = tally.setdefault(str(version), {"helpful": 0, "not_helpful": 0})
+        entry[r["verdict"]] += 1
+    out = []
+    for version, c in sorted(tally.items(), reverse=True):
+        rated = c["helpful"] + c["not_helpful"]
+        out.append({
+            "prompt_version": version,
+            "helpful": c["helpful"],
+            "not_helpful": c["not_helpful"],
+            "rated": rated,
+            "helpful_rate": (c["helpful"] / rated) if rated else None,
+        })
+    return out, unattributed
+
+
+def _answers_stored_today(supabase):
+    """Answers saved to ask_history since 00:00 UTC (the cache-share
+    denominator), or None when it cannot be counted."""
+    from datetime import datetime, timezone
+
+    start = datetime.now(timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
+    result = (
+        supabase.table(SUPABASE_ASK_HISTORY_TABLE)
+        .select("id", count="exact")
+        .gte("created_at", start)
+        .limit(1)
+        .execute()
+    )
+    count = getattr(result, "count", None)
+    return count if isinstance(count, int) else None
+
+
+@routes_devtools.route("/api/devtools/ai-costs", methods=["GET"])
+@require_clerk_auth
+@require_admin
+def ai_costs():
+    """The AI cost tiles and the helpful rate per prompt version for
+    /admin/feedback. Every figure that cannot be worked out is null (the page
+    shows "n/a"); a half-failed read degrades to nulls instead of a 500."""
+    supabase = _get_supabase_client()
+    if not supabase:
+        return jsonify({"error": "Supabase not configured"}), 503
+
+    try:
+        rows = cost_meter._fetch_today_usage_rows()
+    except Exception as e:
+        _capture_backend_error("ai_costs_usage_failed", e, {})
+        rows = []
+    try:
+        stored = _answers_stored_today(supabase)
+    except Exception as e:
+        _capture_backend_error("ai_costs_history_count_failed", e, {})
+        stored = None
+    try:
+        versions, unattributed = _helpful_by_prompt_version(supabase)
+    except Exception as e:
+        _capture_backend_error("ai_costs_prompt_rate_failed", e, {})
+        versions, unattributed = [], None
+    return jsonify({
+        "tiles": cost_meter.cost_tiles(rows, stored),
+        "prompt_versions": versions,
+        "unattributed_ratings": unattributed,
+    })
+
+
 # ─── Backward-compat route alias ──────────────────────────────────────────────
 @routes_devtools.route("/api/health")
 @require_clerk_auth

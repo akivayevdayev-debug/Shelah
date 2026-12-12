@@ -540,8 +540,8 @@ test('pushPath pushes the canonical URL and hands the route to the handler', asy
     assert.deepEqual(window.history.calls.at(-1), ['push', { shelahRoute: { chat: 'h1' } }, '/answer/h1']);
     assert.deepEqual(router.pushPath('/?text=Genesis.1&lang=he', { replace: true }), { text: 'Genesis.1', lang: 'he' });
     assert.deepEqual(window.history.calls.at(-1), ['replace', { shelahRoute: { text: 'Genesis.1', lang: 'he' } }, '/text/Genesis.1?lang=he']);
-    assert.deepEqual(router.pushPath('/history'), { history: '1' });
-    assert.deepEqual(seen, [{ chat: 'h1' }, { text: 'Genesis.1', lang: 'he' }, { history: '1' }]);
+    assert.deepEqual(router.pushPath('/history'), { history: '1', lang: 'he' });
+    assert.deepEqual(seen, [{ chat: 'h1' }, { text: 'Genesis.1', lang: 'he' }, { history: '1', lang: 'he' }]);
 });
 
 test('pushPath ignores URLs the router does not own', async () => {
@@ -962,4 +962,32 @@ test('a siddur page keeps its own canonical', async () => {
     const router = (await loadEsmModule('static/js/router.js', { window })).namespace;
     router.pushRoute({ siddur: 'edot-hamizrach/shacharit/amida' }, { exclusive: true });
     assert.equal(head[0].getAttribute('href'), 'https://shelah-app.vercel.app/siddur/edot-hamizrach/shacharit/amida');
+});
+
+// ── the language in the address (?lang=<code>, none for English) ──────────
+
+test('lang round-trips: written in place, kept across pushes and clears, removed for English', async () => {
+    const first = await loadRouter('', '/text/Genesis.1');
+    first.router.pushRoute({ lang: 'he' }, { replace: true });
+    assert.equal(urlOf(first.window), '/text/Genesis.1?lang=he');
+    assert.equal(first.window.history.calls.at(-1)[0], 'replace', 'a language switch adds no history entry');
+
+    // A refresh reads it back.
+    const reloaded = await loadRouter(first.window.location.search, first.window.location.pathname);
+    assert.deepEqual(reloaded.router.readRoute(), { text: 'Genesis 1', lang: 'he' });
+
+    // In-app navigation keeps it: a view push, going home, and an internal link.
+    reloaded.router.pushRoute({ prayer: 'Shema' }, { exclusive: true });
+    assert.equal(urlOf(reloaded.window), '/prayer/Shema?lang=he');
+    reloaded.router.clearRoute({ replace: false });
+    assert.equal(urlOf(reloaded.window), '/?lang=he');
+    reloaded.router.pushPath('/text/Exodus.2');
+    assert.equal(urlOf(reloaded.window), '/text/Exodus.2?lang=he');
+    reloaded.router.pushPath('/text/Exodus.3?lang=en');
+    assert.equal(urlOf(reloaded.window), '/text/Exodus.3?lang=en', 'a link that names a language keeps its own');
+
+    // English takes it out again.
+    reloaded.router.pushRoute({ lang: null }, { replace: true });
+    assert.equal(urlOf(reloaded.window), '/text/Exodus.3');
+    assert.equal(reloaded.router.readRoute().lang, undefined);
 });

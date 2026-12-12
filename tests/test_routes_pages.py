@@ -83,7 +83,7 @@ class TestTanakhHub:
 
         sitemap = test_client.get("/sitemap.xml").get_data(as_text=True)
         listed = {loc[len("https://shelah.org"):] for loc in re.findall(r"<loc>(.*?)</loc>", sitemap)
-                  if loc.startswith("https://shelah.org/text/")}
+                  if loc.startswith("https://shelah.org/text/") and _is_tanakh_loc(loc)}
         assert set(self._chapter_links(test_client.get("/tanakh").get_data(as_text=True))) == listed
 
     def test_every_link_names_its_book_for_readers_and_crawlers(self, test_client):
@@ -147,6 +147,17 @@ class TestRobotsTxtRoute:
         assert "sitemap.xml" in body
 
 
+def _is_tanakh_loc(loc):
+    """True for a /text/ URL of a Tanakh chapter (the sitemap also lists the
+    Mishnah, Talmud and Rambam)."""
+    from urllib.parse import unquote
+
+    from backend.routes_pages import _TANAKH_CHAPTERS
+
+    books = {book.replace(" ", "_") for book, _ in _TANAKH_CHAPTERS}
+    return unquote(loc.rsplit("/", 1)[-1]).rsplit(".", 1)[0] in books
+
+
 class TestSitemapXmlRoute:
     def test_sitemap_returns_200(self, test_client):
         response = test_client.get("/sitemap.xml")
@@ -174,7 +185,7 @@ class TestSitemapXmlRoute:
         body = test_client.get("/sitemap.xml").get_data(as_text=True)
         locs = re.findall(r"<loc>(.*?)</loc>", body)
         base = "https://shelah.org"
-        texts = [loc for loc in locs if loc.startswith(f"{base}/text/")]
+        texts = [loc for loc in locs if loc.startswith(f"{base}/text/") and _is_tanakh_loc(loc)]
         assert len(texts) == 929, "every Tanakh chapter, once"
         for path in (
             "/text/Genesis.1", "/text/Genesis.50", "/text/I_Samuel.31",
@@ -195,7 +206,8 @@ class TestSitemapXmlRoute:
         body = test_client.get("/sitemap.xml").get_data(as_text=True)
         base = "https://shelah.org"
         locs = [loc for loc in re.findall(r"<loc>(.*?)</loc>", body)
-                if loc.startswith((f"{base}/text/", f"{base}/prayer/", f"{base}/community/"))]
+                if loc.startswith((f"{base}/text/", f"{base}/prayer/", f"{base}/community/"))
+                and (not loc.startswith(f"{base}/text/") or _is_tanakh_loc(loc))]
         sample = [loc for loc in locs if "/text/" not in loc] + [
             loc for loc in locs if "/text/" in loc][::60]
         for loc in sample:
@@ -365,3 +377,67 @@ class TestCanonicalHost:
             # (index.html's is filled in per URL from page_meta.canonical.)
             for url in re.findall(r'<link rel="canonical" href="(https?://[^"]+)"', template.read_text(encoding="utf-8")):
                 assert url.startswith(page_meta.SITE_BASE_URL + "/") or url == page_meta.SITE_BASE_URL, (template.name, url)
+
+
+class TestSitemapLeavesAndAlternates:
+    def _body(self, test_client):
+        return test_client.get("/sitemap.xml").get_data(as_text=True)
+
+    def test_lists_mishnah_talmud_and_rambam_leaves(self, test_client):
+        body = self._body(test_client)
+        for path in (
+            "/text/Mishnah_Berakhot.9", "/text/Berakhot.2a", "/text/Berakhot.64a",
+            "/text/Shabbat.157b", "/text/Mishneh_Torah,_Foundations_of_the_Torah.10",
+        ):
+            assert f"<loc>https://shelah.org{path}</loc>" in body, path
+        assert "<loc>https://shelah.org/text/Berakhot.1a</loc>" not in body
+        assert "<loc>https://shelah.org/text/Berakhot.64b</loc>" not in body
+
+    def test_every_url_has_lastmod(self, test_client):
+        import re
+
+        body = self._body(test_client)
+        assert body.count("<url>") == body.count("<lastmod>")
+        assert re.search(r"<lastmod>\d{4}-\d{2}-\d{2}</lastmod>", body)
+
+    def test_hreflang_alternates_use_the_lang_query_form(self, test_client):
+        body = self._body(test_client)
+        block = body.split("<loc>https://shelah.org/about</loc>")[1].split("</url>")[0]
+        for code in ("en", "he", "es", "ru", "fr", "de", "ar"):
+            assert f'hreflang="{code}"' in block
+        assert 'hreflang="he" href="https://shelah.org/about?lang=he"' in block
+        assert 'hreflang="en" href="https://shelah.org/about"' in block
+        assert 'hreflang="x-default" href="https://shelah.org/about"' in block
+        assert 'xmlns:xhtml="http://www.w3.org/1999/xhtml"' in body
+
+    def test_english_only_legal_pages_have_no_alternates(self, test_client):
+        block = self._body(test_client).split("<loc>https://shelah.org/terms</loc>")[1].split("</url>")[0]
+        assert "xhtml:link" not in block
+
+    def test_talmud_pages_run_from_2a_to_the_last_amud(self):
+        from backend.routes_pages import _talmud_pages
+
+        assert list(_talmud_pages("Berakhot", 6)) == ["Berakhot 2a", "Berakhot 2b", "Berakhot 3a", "Berakhot 3b"]
+
+    def test_stays_one_file_under_the_limit(self, test_client):
+        assert "<urlset" in self._body(test_client)
+        assert test_client.get("/sitemap-1.xml").status_code == 404
+
+    def test_splits_into_an_index_over_the_limit(self, test_client, monkeypatch):
+        import re
+
+        from backend import routes_pages
+
+        total = len(routes_pages._sitemap_entries())
+        monkeypatch.setattr(routes_pages, "SITEMAP_MAX_URLS", total // 2 + 1)
+        index = self._body(test_client)
+        assert "<sitemapindex" in index
+        parts = re.findall(r"<loc>https://shelah.org/(sitemap-\d+\.xml)</loc>", index)
+        assert len(parts) == 2
+        urls = 0
+        for part in parts:
+            response = test_client.get(f"/{part}")
+            assert response.status_code == 200
+            urls += response.get_data(as_text=True).count("<url>")
+        assert urls == total
+        assert test_client.get("/sitemap-3.xml").status_code == 404

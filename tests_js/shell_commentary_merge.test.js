@@ -134,8 +134,7 @@ test('in Hebrew the entry is named by the Hebrew ref of the verse, not of the fi
 test('the chooser draws one button per commentary', async () => {
     const page = await readGenesis();
     try {
-        page.eval(`selectionCommentaryState.groupedCommentaries = groupCommentaryRefsByAuthor(extractCommentaryRefs(${JSON.stringify(LINKS)}))`);
-        page.eval('renderSelectionInsightsChooser()');
+        page.eval(`selectionInsightsBody.innerHTML = renderCommentaryChooser(groupCommentaryRefsByAuthor(extractCommentaryRefs(${JSON.stringify(LINKS)})))`);
         // Rashi links one passage here, so its row is that passage's button.
         const rashi = page.$$('#selectionInsightsBody .commentary-single').find((row) => row.querySelector('span').textContent === 'Rashi');
         assert.equal(rashi.dataset.commentaryRef, 'Rashi on Genesis 1:1');

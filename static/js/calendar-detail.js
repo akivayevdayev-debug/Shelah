@@ -927,3 +927,33 @@ function open({ anchor, dateKey, events = [], allEvents = events, event = null, 
 }
 
 window.ShelahCalendarDetail = { open, close, isOpen: () => state.open };
+
+// ── "Add to my calendar" (static/js/calendar-feed-panel.js) ─────────────────
+// The panel's code is fetched on the first tap of the header button, so the
+// calendar overlay's own load is unchanged.
+
+function bindFeedButton() {
+    const button = document.getElementById?.('calFeedBtn');
+    if (!button) return;
+    let panel = null;
+    button.addEventListener('click', async () => {
+        const i18n = window.ShelahI18n;
+        const lang = () => i18n?.normalize?.(document.documentElement.getAttribute('lang')) || 'en';
+        try {
+            if (i18n && !i18n.hasCatalog?.(lang())) await i18n.loadCatalog(lang());
+            const { createFeedPanel } = await import('./calendar-feed-panel.js');
+            panel ||= createFeedPanel({
+                doc: document,
+                win: window,
+                t: (key, values) => i18n.translate(lang(), key, /** @type {Record<string, unknown>} */ (values ?? {})),
+                getLang: lang,
+                getLocation: () => window.ShelahModules?.getZmanimLocation?.() ?? null,
+            });
+            panel?.open();
+        } catch {
+            // The module could not load (offline): the button simply does nothing.
+        }
+    }, { once: true });
+}
+
+bindFeedButton();

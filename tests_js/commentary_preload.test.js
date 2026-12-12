@@ -125,7 +125,7 @@ test('readingLineY sits a third of the way down the page or the scrolling elemen
 
 // ── preloader ──────────────────────────────────────────────────────────────
 
-test('loads links then text for the verse in view, then the next verses after a pause', async () => {
+test('loads links then text for the verse in view, then the next verse after a pause', async () => {
     const ns = await load();
     const env = makeEnv();
     const { preloader, calls, readingRefs } = setup(env, ns);
@@ -139,9 +139,41 @@ test('loads links then text for the verse in view, then the next verses after a 
     await env.timers.advance(ns.NEIGHBOR_MS - 1);
     assert.equal(calls.length, 2, 'the next verses wait for the reader to linger');
     await env.timers.advance(1);
-    assert.deepEqual(calls.slice(2), [
-        'links:Genesis 1:5', 'texts:Genesis 1:5', 'links:Genesis 1:6',
-    ], 'text for the first next verse, links only for the second');
+    assert.deepEqual(calls.slice(2), ['links:Genesis 1:5'], 'only the next verse, and only its links');
+});
+
+test('with the sidebar closed, a verse that is merely in view loads nothing', async () => {
+    const ns = await load();
+    const env = makeEnv();
+    const { preloader, calls, readingRefs } = setup(env, ns, { isPanelOpen: () => false });
+    preloader.refresh({ immediate: true });
+    await env.timers.advance(ns.NEIGHBOR_MS * 3);
+    assert.deepEqual(readingRefs, ['Genesis 1:4'], 'it still knows the verse the reader is on');
+    assert.equal(preloader.currentRef(), 'Genesis 1:4');
+    assert.deepEqual(calls, [], 'opening a chapter fetches no commentary');
+});
+
+test('a pressed verse loads its links even with the sidebar closed, but not its text or the next verse', async () => {
+    const ns = await load();
+    const env = makeEnv();
+    const { preloader, calls } = setup(env, ns, { isPanelOpen: () => false });
+    preloader.focusRow(env.rows[1]);
+    await env.timers.advance(ns.NEIGHBOR_MS * 3);
+    assert.deepEqual(calls, ['links:Genesis 1:2']);
+});
+
+test('the sidebar opening part-way through a verse still gets its text and the next verse', async () => {
+    const ns = await load();
+    const env = makeEnv();
+    let open = false;
+    const { preloader, calls } = setup(env, ns, { isPanelOpen: () => open });
+    preloader.focusRow(env.rows[1]);
+    await flush();
+    open = true;
+    preloader.focusRow(env.rows[2]);
+    await flush();
+    await env.timers.advance(ns.NEIGHBOR_MS);
+    assert.deepEqual(calls, ['links:Genesis 1:2', 'links:Genesis 1:3', 'texts:Genesis 1:3', 'links:Genesis 1:4']);
 });
 
 test('a scroll is re-evaluated once, after it settles, not on every event', async () => {
@@ -184,7 +216,7 @@ test('moving to another verse before the pause cancels the old look-ahead', asyn
     preloader.refresh({ immediate: true });
     await flush();
     assert.deepEqual(calls, ['links:Genesis 1:4', 'texts:Genesis 1:4']);
-    assert.equal(env.timers.pending(), 1, 'the look-ahead for 1:5 and 1:6 is waiting');
+    assert.equal(env.timers.pending(), 1, 'the look-ahead for 1:5 is waiting');
 
     // Scroll on to the last verse before the reader has lingered.
     env.rows.forEach((row, i) => { row.top = i * 100 - 600; });
@@ -193,9 +225,9 @@ test('moving to another verse before the pause cancels the old look-ahead', asyn
     assert.equal(preloader.currentRef(), 'Genesis 1:7');
     await env.timers.advance(ns.NEIGHBOR_MS * 2);
     assert.deepEqual(
-        calls.filter((c) => /1:(5|6)$/.test(c)),
+        calls.filter((c) => /1:5$/.test(c)),
         [],
-        'the verses after the old position are never requested',
+        'the verse after the old position is never requested',
     );
     assert.deepEqual(calls.slice(2), ['links:Genesis 1:7', 'texts:Genesis 1:7']);
 });

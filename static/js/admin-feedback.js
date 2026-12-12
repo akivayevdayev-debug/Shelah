@@ -510,6 +510,67 @@
 
     // ── Page ─────────────────────────────────────────────────────────────
 
+    // -- AI cost tiles ----------------------------------------------------
+
+    const NA = 'n/a';
+
+    function formatUsd(value) {
+        if (typeof value !== 'number' || Number.isNaN(value)) return NA;
+        const digits = value !== 0 && Math.abs(value) < 1 ? 3 : 2;
+        return `$${value.toFixed(digits)}`;
+    }
+
+    /** `value` is a 0..1 share. */
+    function formatShare(value) {
+        return typeof value === 'number' && !Number.isNaN(value) ? `${(value * 100).toFixed(1)}%` : NA;
+    }
+
+    function costTileText(data) {
+        const tiles = data?.tiles;
+        const paid = tiles?.paid_answers;
+        return {
+            usd: [formatUsd(tiles?.usd_today), tiles ? 'since 00:00 UTC' : 'could not load'],
+            perAnswer: [
+                formatUsd(tiles?.usd_per_answer),
+                typeof paid === 'number' ? `over ${paid} billed ${paid === 1 ? 'answer' : 'answers'}` : '',
+            ],
+            cache: [formatShare(tiles?.cache_share), 'estimated from saved answers'],
+            fallback: [
+                formatShare(tiles?.fallback_share),
+                typeof tiles?.fallback_answers === 'number' ? `${tiles.fallback_answers} today \u00b7 alert above 40% in an hour` : '',
+            ],
+        };
+    }
+
+    function renderCosts(costs, data) {
+        const text = costTileText(data);
+        for (const key of Object.keys(text)) {
+            costs[key][0].textContent = text[key][0];
+            costs[key][1].textContent = text[key][1];
+        }
+        const versions = Array.isArray(data?.prompt_versions) ? data.prompt_versions : [];
+        const body = costs.promptBody;
+        body.replaceChildren();
+        const doc = body.ownerDocument;
+        for (const entry of versions) {
+            const tr = doc.createElement('tr');
+            const cells = [String(entry.prompt_version), String(entry.rated), formatShare(entry.helpful_rate)];
+            for (const cell of cells) tr.append(make(doc, 'td', '', cell));
+            body.append(tr);
+        }
+        if (!versions.length) {
+            const tr = doc.createElement('tr');
+            const td = make(doc, 'td', '', data ? 'No rated answers are linked to a prompt version yet.' : NA);
+            td.colSpan = 3;
+            tr.append(td);
+            body.append(tr);
+        }
+        const loose = data?.unattributed_ratings;
+        costs.promptNote.textContent = typeof loose === 'number' && loose > 0
+            ? `${loose} ${loose === 1 ? 'rating has' : 'ratings have'} no prompt version (older answers)`
+            : 'Ratings on stored answers, by the prompt that wrote them';
+    }
+
     function init(doc) {
         const $ = (id) => doc.getElementById(id);
         const refs = {
@@ -529,6 +590,14 @@
                 helpful: [$('tileHelpful'), $('tileHelpfulNote')],
                 notHelpful: [$('tileNotHelpful'), $('tileNotHelpfulNote')],
                 rate: [$('tileRate'), $('tileRateNote')],
+            },
+            costs: {
+                usd: [$('costUsd'), $('costUsdNote')],
+                perAnswer: [$('costPerAnswer'), $('costPerAnswerNote')],
+                cache: [$('costCache'), $('costCacheNote')],
+                fallback: [$('costFallback'), $('costFallbackNote')],
+                promptNote: $('promptNote'),
+                promptBody: $('promptBody'),
             },
             split: {
                 bar: $('splitBar'),
@@ -714,6 +783,25 @@
             if (restoreFocus) refs.content.focus({ preventScroll: true });
         }
 
+        /** The cost tiles and the prompt-version table. Best effort: the digest
+         *  is the page, so a failure here leaves "n/a" and nothing else. */
+        async function loadCosts(token) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+            try {
+                const response = await root.fetch('/api/devtools/ai-costs', {
+                    headers: { Authorization: 'Bearer ' + token },
+                    cache: 'no-store',
+                    signal: controller.signal,
+                });
+                renderCosts(refs.costs, response.ok ? await response.json() : null);
+            } catch {
+                renderCosts(refs.costs, null);
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
         async function load() {
             if (ui.loading) return;
             ui.loading = true;
@@ -735,6 +823,7 @@
                 if (response.status === 403) return showState('forbidden');
                 if (!response.ok) return failHttp(response.status);
                 showDigest(await response.json(), restoreFocus);
+                void loadCosts(token);
             } catch (error) {
                 fail('error', error?.name === 'AbortError' ? 'The request took too long.' : undefined);
             } finally {
@@ -986,6 +1075,10 @@
         niceScale,
         truncationNote,
         relativeTime,
+        formatUsd,
+        formatShare,
+        costTileText,
+        renderCosts,
         csvCell,
         toCsv,
         renderRows,

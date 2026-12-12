@@ -836,6 +836,12 @@
                     class="text-xs text-slate-500 hover:text-slate-800 font-semibold uppercase tracking-wide"
                     {{ lang_attrs('home.hide') }}>{{ _('home.hide') }}</button>
             </div>
+            <!-- Continue reading: the last two places read (text + verse), drawn by
+                 shell.js renderContinueReading; hidden until there is history. -->
+            <section id="continueReading" class="continue-reading" aria-labelledby="continueReadingHeading" hidden>
+                <h3 id="continueReadingHeading" class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3" {{ lang_attrs('home.continue_reading') }}>{{ _('home.continue_reading') }}</h3>
+                <ul id="continueReadingList" class="continue-reading-list"></ul>
+            </section>
             <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6" {{ lang_attrs('home.table_of_contents') }}>{{ _('home.table_of_contents') }}</h3>
             <div class="space-y-4 text-sm text-slate-700">
                 <details class="group cursor-pointer" open>
@@ -1659,11 +1665,12 @@
                     {{ lang_attrs('home.hide') }}>{{ _('home.hide') }}</button>
             </div>
 
-            <section id="selectionInsights" class="hidden mb-6">
-                <h3 class="text-sm font-semibold text-slate-800" {{ lang_attrs('home.selected_passage_tools') }}>{{ _('home.selected_passage_tools') }}</h3>
-                <output id="selectionInsightsHint" class="block text-xs text-slate-500 mt-2" aria-live="polite"
+            <section id="selectionInsights" class="hidden mb-6" aria-label="{{ _('home.commentary') }}" {{ aria_attrs('home.commentary') }}>
+                {# The panel's own header (the verse, its steps, the count) is drawn with
+                   the commentary; this line is the screen-reader status only. #}
+                <output id="selectionInsightsHint" class="sr-only" aria-live="polite"
                     {{ lang_attrs('home.highlight_a_passage_to_load_linked') }}>{{ _('home.highlight_a_passage_to_load_linked') }}</output>
-                <output id="selectionInsightsBody" class="block mt-3 space-y-3" aria-live="polite"
+                <output id="selectionInsightsBody" class="block space-y-3"
                     aria-busy="false"></output>
             </section>
         </aside>
@@ -1694,7 +1701,7 @@
         </button>
         <button type="button" class="mobile-tab-btn" data-mobile-tab="daily">
             <span class="mobile-tab-btn__icon">{{ phosphor('sun', size=20) }}</span>
-            <span class="mobile-tab-btn__label" {{ lang_attrs('home.tab_daily') }}>{{ _('home.tab_daily') }}</span>
+            <span class="mobile-tab-btn__label" {{ lang_attrs('home.zmanim') }}>{{ _('home.zmanim') }}</span>
         </button>
     </nav>
 
@@ -1727,7 +1734,7 @@
     <dialog id="calendarModal"
         class="hidden fixed inset-0 z-100 m-0 w-full h-full max-w-none max-h-none bg-slate-900/55 backdrop-blur-[3px] flex items-start justify-center px-4 pb-4 pt-14"
         aria-labelledby="calendarModalTitle">
-        <div class="bg-[#faf7f0] rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col relative border border-[#d7cebc]"
+        <div tabindex="-1" autofocus class="bg-[#faf7f0] rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col relative border border-[#d7cebc]"
             style="box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 4px 12px rgba(78,64,30,0.12);">
             <!-- Modal Header -->
             <div class="cal-modal-header flex items-center justify-between px-6 py-3 border-b border-[#d7cebc]">
@@ -1740,9 +1747,17 @@
                             {{ lang_attrs('home.monthly_jewish_holiday_calendar') }}>{{ _('home.monthly_jewish_holiday_calendar') }}</h2>
                     </div>
                 </div>
-                <div class="flex items-center">
+                <div class="flex items-center gap-2">
+                    <!-- "Add to my calendar": opens #calFeed below (static/js/calendar-feed-panel.js,
+                         fetched on the first tap). A calendar glyph with Phosphor's plus as its badge. -->
+                    <button id="calFeedBtn" type="button" class="cal-feed-btn"
+                        aria-haspopup="dialog" aria-expanded="false" aria-controls="calFeed"
+                        aria-label="{{ _('calendar_detail.feed_open') }}" {{ aria_attrs('calendar_detail.feed_open') }}>
+                        <span class="contents" aria-hidden="true">{{ phosphor('calendar-blank', size=16) }}</span>
+                        <span class="cal-feed-btn__plus" aria-hidden="true">{{ phosphor('plus', size=9) }}</span>
+                    </button>
                     <button data-onclick="closeCalendarModal" type="button"
-                        class="w-8 h-8 flex items-center justify-center rounded-full border border-[#c8b88a] bg-white/70 hover:bg-white text-[#566175] hover:text-[#1f3f63] transition"
+                        class="cal-icon-btn w-8 h-8 flex items-center justify-center rounded-full"
                         aria-label="{{ _('home.aria_close_calendar') }}" {{ aria_attrs('home.aria_close_calendar') }}>
                         <span class="contents" aria-hidden="true">{{ phosphor('x', size=16) }}</span>
                     </button>
@@ -1763,6 +1778,63 @@
                     <ul id="calendarAgendaList" class="cal-agenda-list" aria-live="polite"></ul>
                 </section>
             </div>
+            <!-- Add to my calendar: covers the card; filled by static/js/calendar-feed-panel.js. -->
+            <section id="calFeed" class="cal-feed" role="dialog" aria-modal="true" aria-labelledby="calFeedTitle" hidden>
+                <div class="cal-feed__card">
+                <template data-feed-pin>{{ phosphor('map-pin', size=18) }}</template>
+                <div class="cal-feed__bar">
+                    <button type="button" class="cal-feed__back cal-icon-btn w-8 h-8 flex items-center justify-center rounded-full" data-feed-close
+                        aria-label="{{ _('calendar_detail.back') }}" {{ aria_attrs('calendar_detail.back') }}>
+                        <span class="contents" aria-hidden="true">{{ phosphor('arrow-left', size=16) }}</span>
+                    </button>
+                    <h3 id="calFeedTitle" class="cal-feed__title" data-feed-t="feed_title" {{ lang_attrs('calendar_detail.feed_title') }}>{{ _('calendar_detail.feed_title') }}</h3>
+                </div>
+                <div class="cal-feed__layout">
+                    <div class="cal-feed__body" data-feed-body></div>
+                    <aside class="cal-feed__aside">
+                        <div class="cal-feed__actions-wrap">
+                            <div class="cal-feed__actions">
+                                <a class="cal-feed__btn cal-feed__btn--primary" data-feed-subscribe href="#">
+                                    <span class="contents" aria-hidden="true">{{ phosphor('calendar-blank', size=16) }}</span>
+                                    <span data-feed-t="feed_subscribe">{{ _('calendar_detail.feed_subscribe') }}</span>
+                                </a>
+                                <div class="cal-feed__more">
+                                    <button type="button" class="cal-feed__btn cal-feed__btn--more" data-feed-more
+                                        aria-haspopup="menu" aria-expanded="false" aria-controls="calFeedMenu">
+                                        <span data-feed-t="feed_more_actions">{{ _('calendar_detail.feed_more_actions') }}</span>
+                                    </button>
+                                    <div class="cal-feed__menu" id="calFeedMenu" role="menu" data-feed-menu hidden>
+                                        <a class="cal-feed__item" role="menuitem" data-feed-google href="#">
+                                            <span class="contents" aria-hidden="true">{{ phosphor('calendar-blank', size=16) }}</span>
+                                            <span data-feed-t="feed_google">{{ _('calendar_detail.feed_google') }}</span>
+                                        </a>
+                                        <button type="button" class="cal-feed__item" role="menuitem" data-feed-copy>
+                                            <span class="cal-feed__ico" aria-hidden="true">
+                                                <span class="cal-feed__icon-link">{{ phosphor('link-simple', size=16) }}</span>
+                                                <span class="cal-feed__icon-done">{{ phosphor('check', size=16) }}</span>
+                                            </span>
+                                            <span data-feed-copy-label data-feed-t="feed_copy">{{ _('calendar_detail.feed_copy') }}</span>
+                                        </button>
+                                        <a class="cal-feed__item" role="menuitem" data-feed-download href="#" download="shelah-calendar.ics">
+                                            <span class="contents" aria-hidden="true">{{ phosphor('download-simple', size=16) }}</span>
+                                            <span data-feed-t="feed_download">{{ _('calendar_detail.feed_download') }}</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="cal-feed__hint" data-feed-hint></p>
+                            <p class="cal-feed__status" data-feed-status role="status" aria-live="polite"></p>
+                        </div>
+                        <div class="cal-feed__next" data-feed-next>
+                            <button type="button" class="cal-feed__next-head" data-feed-next-toggle aria-expanded="false" aria-controls="calFeedNextList">
+                                <span data-feed-t="feed_sec_preview">{{ _('calendar_detail.feed_sec_preview') }}</span>
+                            </button>
+                            <ul class="cal-feed__preview" id="calFeedNextList" data-feed-preview aria-live="polite"></ul>
+                        </div>
+                    </aside>
+                </div>
+                </div>
+            </section>
         </div>
     </dialog>
 

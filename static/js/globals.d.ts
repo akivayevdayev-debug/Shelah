@@ -64,6 +64,8 @@ interface ShelahI18nApi {
     name(lang: string, english: string): string | null;
     localName(lang: string, english: string): string;
     loadNames(lang: string): Promise<boolean>;
+    loadCatalog(lang: string): Promise<boolean>;
+    hasCatalog(lang: string): boolean;
     hasNames(lang: string): boolean;
     direction(lang: string): "ltr" | "rtl";
     normalize(value: unknown): string;
@@ -166,13 +168,15 @@ interface Window {
     appState: any;
     ShelahMotion?: Record<string, any>;
     ShelahModules?: Record<string, any>;
-    ShelahConversationUI?: ReturnType<typeof import("./conversation-ui.js").installConversationUI>;
+    // A lazy-modules.js proxy until the panel chunk is installed, then installConversationUI()'s API.
+    ShelahConversationUI?: Record<string, any>;
     ShelahConversationEntry?: typeof import("./conversation-entry.js");
     ShelahSourceCards?: typeof import("./source-cards.js");
     ShelahCommentaryPreload?: typeof import("./commentary-preload.js");
     ShelahAskHistory?: typeof import("./ask-history.js");
     ShelahTextVersions?: ReturnType<typeof import("./text-versions.js").installTextVersionPicker>;
-    ShelahSiddur?: ReturnType<typeof import("./siddur.js").createSiddur>;
+    // A lazy-modules.js proxy until the siddur chunk loads, then createSiddur()'s API.
+    ShelahSiddur?: Record<string, any>;
     ShelahAnswerLink?: { panel: any };
     ShelahCalendarDetail?: Record<string, any>;
     ShelahClerkAppearance?: (...args: any[]) => any;

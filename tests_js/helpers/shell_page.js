@@ -53,8 +53,23 @@ const PAGE_SCRIPTS = [
 
 let fixtureHtml = null;
 function readFixture() {
-    if (fixtureHtml === null) fixtureHtml = fs.readFileSync(FIXTURE_PATH, 'utf8');
+    if (fixtureHtml === null) fixtureHtml = withEveryLanguage(fs.readFileSync(FIXTURE_PATH, 'utf8'));
     return fixtureHtml;
+}
+
+// The server inlines only English and the page's own language; the browser
+// fetches the rest on a switch. Tests switch languages without a network, so
+// fill every language's strings in from locales/ (same source as the server).
+function withEveryLanguage(html) {
+    const { catalog } = require('./i18n');
+    return html.replace(
+        /(<script type="application\/json" id="i18n-catalog">)([\s\S]*?)(<\/script>)/,
+        (whole, open, json, close) => {
+            const data = JSON.parse(json);
+            data.strings = { ...data.strings, ...catalog.strings };
+            return open + JSON.stringify(data).replace(/</g, '\\u003c') + close;
+        },
+    );
 }
 
 /** A Response-like object whose json() parses inside the window (same-realm arrays/objects). */

@@ -48,6 +48,7 @@ _IMMUTABLE_EXACT = {
     "/api/i18n/names",  # a pure function of ?lang=&v= (v changes with every edit to a names catalog)
 }
 _IMMUTABLE_PREFIXES = (
+    "/api/i18n/catalog/",  # one language's client strings; ?v= is their fingerprint
     "/api/text/",        # by-ref text + /links + /graph (commentary/source graph)
     # Commentary sidebar bundle (links / preloaded texts) for one verse. An empty
     # answer may be Sefaria failing, so the route opts that out itself.
@@ -66,6 +67,7 @@ _IMMUTABLE_CATEGORY_PREFIX = "/api/library/category/"
 _DATED_EXACT = {
     "/api/zmanim",         # ONLY public when lat+lon are both explicit query params -- see module docstring
     "/api/zmanim/month",   # same caveat
+    "/api/calendar/feed.ics",  # a pure function of the URL and the date; no session
     "/api/zmanim/days",    # lat+lon are REQUIRED here (no session fallback), so always a pure function of the URL
     "/api/daily-study",    # date-only; verified location-independent (backend/data_service.py::get_daily_learning)
     "/api/holidays",       # location-independent on its primary + pyluach-fallback paths; last-resort branch opts out itself

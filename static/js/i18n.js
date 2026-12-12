@@ -2,8 +2,8 @@
  * Interface text for the browser, from the same catalogs the server uses
  * (locales/<code>/<namespace>.json, registry in locales/meta.json).
  *
- * The server writes the client namespaces of every switched-on language into
- * the page as a data block, <script type="application/json" id="i18n-catalog">
+ * The server writes the client namespaces of English and the page's own language
+ * into the page as a data block, <script type="application/json" id="i18n-catalog">
  * (backend/i18n.py client_catalog). This file reads it once and exposes
  * window.ShelahI18n:
  *
@@ -22,6 +22,14 @@
  *                                        "Genèse"), or null when it has none or the
  *                                        table hasn't arrived
  *   localName(lang, english)             the same, with the English name as fallback
+ *
+ *   loadCatalog(lang)                    the page inlines only English and its own
+ *                                        language's strings; this fetches any other
+ *                                        language's (GET /api/i18n/catalog/<lang>?v=).
+ *                                        Resolves true when they are here, false when
+ *                                        the request failed (logged once). loadNames
+ *                                        starts it too, so a menu's prefetch covers both.
+ *   hasCatalog(lang)                     whether lang's strings are here
  *
  * Names (books, parashot, holidays, prayers) are keyed by the English name, so
  * text that arrives in English from Sefaria, Hebcal or the siddur data can be
@@ -63,7 +71,9 @@
 
     function createTranslator(catalog) {
         const source = catalog || {};
+        // Mutable: a language the page did not inline is added by loadCatalog.
         const strings = source.strings || {};
+        const catalogVersions = source.catalog_versions || {};
         const fallbackLang = source.default || 'en';
         const locales = Array.isArray(source.locales) ? source.locales : [];
         const byCode = new Map(locales.map((loc) => [loc.code, loc]));
@@ -141,8 +151,52 @@
             return name(lang, english) || nameKey(english);
         }
 
+        // A language needs its strings fetched when the page did not inline
+        // them and the server named a version for them (a page built without
+        // catalog_versions, like the tests', holds everything it will use).
+        function needsCatalog(lang) {
+            return byCode.has(lang) && lang !== fallbackLang
+                && Object.keys(strings[lang] || {}).length === 0
+                && typeof catalogVersions[lang] === 'string';
+        }
+
+        const catalogRequests = new Map();
+        let catalogFailureLogged = false;
+
+        // Fetch lang's strings (GET /api/i18n/catalog/<lang>?v=<hash>, cached for
+        // good). Resolves true when they are here (at once if the page inlined
+        // them), false when the request failed: the caller keeps the language
+        // on screen. A failure is logged once; a later call asks again. On
+        // arrival 'shelah:names' fires with detail.catalog, so a page already
+        // showing lang redraws with its text.
+        function loadCatalog(lang) {
+            if (!needsCatalog(lang)) return Promise.resolve(true);
+            if (catalogRequests.has(lang)) return catalogRequests.get(lang);
+            if (typeof root.fetch !== 'function') return Promise.resolve(false);
+            const url = `/api/i18n/catalog/${encodeURIComponent(lang)}?v=${encodeURIComponent(catalogVersions[lang])}`;
+            const request = root.fetch(url, { credentials: 'same-origin' })
+                .then((response) => (response.ok ? response.json() : null))
+                .then((body) => {
+                    if (!body || typeof body.strings !== 'object' || body.strings === null) throw new Error('no strings');
+                    strings[lang] = body.strings;
+                    root.document?.dispatchEvent?.(new root.CustomEvent('shelah:names', { detail: { lang, catalog: true } }));
+                    return true;
+                })
+                .catch((error) => {
+                    catalogRequests.delete(lang);
+                    if (!catalogFailureLogged && root.console) {
+                        catalogFailureLogged = true;
+                        root.console.error(`i18n: could not load the ${lang} text`, error);
+                    }
+                    return false;
+                });
+            catalogRequests.set(lang, request);
+            return request;
+        }
+
         function loadNames(lang) {
             if (!byCode.has(lang) || lang === fallbackLang) return Promise.resolve(false);
+            void loadCatalog(lang);
             if (nameTables.has(lang)) return Promise.resolve(true);
             if (nameRequests.has(lang)) return nameRequests.get(lang);
             const doc = root.document;
@@ -170,6 +224,8 @@
             name,
             localName,
             loadNames,
+            loadCatalog,
+            hasCatalog: (lang) => !needsCatalog(lang),
             hasNames: (lang) => lang === fallbackLang || nameTables.has(lang),
             direction,
             normalize,

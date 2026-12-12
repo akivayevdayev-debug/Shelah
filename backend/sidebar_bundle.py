@@ -124,6 +124,47 @@ def _slim_link(item):
     return entry
 
 
+# "...Genesis 1:1:2" / "...Genesis 1:1:9-11": a section plus passage numbers.
+_PASSAGE_SPLIT_RE = re.compile(r"^(\d+[ab]?:\d+)((?::\d+(?:-\d+)?)+)$")
+PASSAGE_RANGE_LIMIT = 1000
+
+
+def _split_passage(entry):
+    """Collapse a passage link ("Rashi on Genesis 1:1:2") onto its section.
+
+    Sefaria links a commentary one passage at a time, so a verse with a long
+    commentary lists the same work dozens of times (Genesis 1:1: ~700 links for
+    ~100 commentaries) -- most of the payload. The sidebar lists a commentary
+    once, under its section, and needs only which passage numbers were linked.
+    Returns ``(entry, passages)``: the entry re-pointed at the section (its
+    Hebrew ref trimmed the same way) and the linked numbers -- ``None`` when
+    the ref is not a passage, or is nested deeper than one number (linked
+    whole, as the client has always treated it). Mirrors splitCommentaryPassage
+    and hebrewRefWithoutPassages in static/js/shell.js.
+    """
+    ref = entry["ref"]
+    head, space, tail = ref.rpartition(" ")
+    match = _PASSAGE_SPLIT_RE.match(tail)
+    if not match:
+        return entry, None
+    numbers = match.group(2)[1:].split(":")
+    depth = len(numbers)
+    passages = None
+    if depth == 1:
+        first, _, last = numbers[0].partition("-")
+        low = int(first)
+        high = int(last) if last else low
+        passages = list(range(low, high + 1)) if 0 <= high - low < PASSAGE_RANGE_LIMIT else [low]
+    section = dict(entry)
+    section["ref"] = f"{head}{space}{match.group(1)}"
+    he_parts = str(entry.get("heRef") or "").split(":")
+    if len(he_parts) > depth:
+        section["heRef"] = ":".join(he_parts[: len(he_parts) - depth])
+    else:
+        section.pop("heRef", None)
+    return section, passages
+
+
 def _ranked_categories(grouped):
     """The commentary/targum/midrash categories of ``grouped``, in list order."""
     ranked = []
@@ -135,37 +176,64 @@ def _ranked_categories(grouped):
     return ranked
 
 
-def _keep_links(items, seen, room):
-    """Up to ``room`` links from ``items`` whose ref is not in ``seen`` yet
-    (which is updated), slimmed."""
+def _note_passages(entry, passages):
+    """Fold one link's passage numbers into its section's entry: a link to the
+    whole section wins over any list of passages (the client's
+    noteLinkedPassages)."""
+    if passages is None:
+        entry["_whole"] = True
+        return
+    entry.setdefault("_numbers", set()).update(passages)
+
+
+def _finish_entry(entry):
+    numbers = entry.pop("_numbers", None)
+    whole = entry.pop("_whole", False)
+    if numbers and not whole:
+        entry["passages"] = sorted(numbers)
+    return entry
+
+
+def _keep_links(items, index, room):
+    """Slimmed links from ``items``, one per section, appended to ``index``
+    (section ref, lower-cased -> entry; first appearance fixes the order) until
+    it holds ``room`` entries. Returns the entries first seen here."""
     kept: list[dict[str, Any]] = []
     for item in items:
-        if len(kept) >= room:
-            break
         entry = _slim_link(item) if isinstance(item, dict) else None
         if entry is None:
             continue
+        entry, passages = _split_passage(entry)
         key = entry["ref"].lower()
-        if key not in seen:
-            seen.add(key)
+        known = index.get(key)
+        if known is None:
+            if len(kept) >= room:
+                continue
+            index[key] = known = entry
             kept.append(entry)
+        _note_passages(known, passages)
     return kept
 
 
 def slim_links(grouped):
     """Reduce Sefaria's grouped links to the commentary/targum/midrash refs
-    the sidebar lists, in the order and with the de-duplication the client's
-    extractCommentaryRefs applies, in the same ``{category: [item]}`` shape."""
+    the sidebar lists, in the order the client's extractCommentaryRefs applies,
+    in the same ``{category: [item]}`` shape. Passage links of one commentary
+    are folded into a single entry carrying ``passages`` (the linked numbers;
+    absent when the whole section is linked)."""
     if not isinstance(grouped, dict):
         return {}
     slim = {}
-    seen: set[str] = set()
+    index: dict[str, dict[str, Any]] = {}
     total = 0
     for _, category, items in _ranked_categories(grouped):
-        kept = _keep_links(items, seen, LINK_REF_LIMIT - total)
+        kept = _keep_links(items, index, LINK_REF_LIMIT - total)
         if kept:
             slim[category] = kept
             total += len(kept)
+    for entries in slim.values():
+        for entry in entries:
+            _finish_entry(entry)
     return slim
 
 

@@ -121,6 +121,7 @@ _ROUTE_CLASSES: list[tuple[str, str]] = [
     ("/ask", "llm"),
     ("/api/export/chapter", "heavy"),
     ("/api/siddur/full/", "heavy"),
+    ("/api/calendar/feed.ics", "heavy"),
     ("/api/library/search", "fanout"),
     ("/api/search/verses", "fanout"),
     ("/api/sidebar/", "sidebar"),

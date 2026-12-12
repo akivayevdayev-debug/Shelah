@@ -138,7 +138,9 @@ async function buildModules(manifest, files, modules) {
         entryPoints: MODULE_ENTRIES.map((name) => path.join(STATIC, "js", name)),
         outdir: path.join(MIN, "js"),
         entryNames: "[name]",
-        chunkNames: "chunks/[name]-[hash]",
+        // Always chunk-<hash>: the service worker's immutable-cache rule matches
+        // that shape, and lazy (dynamic import) chunks would otherwise carry a module name.
+        chunkNames: "chunks/chunk-[hash]",
         bundle: true,
         splitting: true,
         format: "esm",

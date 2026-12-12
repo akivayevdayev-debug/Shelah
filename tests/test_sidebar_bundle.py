@@ -14,6 +14,7 @@ Covers:
 
 from __future__ import annotations
 
+import json
 import re
 import threading
 import time
@@ -79,9 +80,10 @@ class TestSlimLinks:
             "category": "Commentary",
         }]})
         assert slim == {"Commentary": [{
-            "ref": "Rashi on Genesis 1:1:1",
-            "heRef": 'רש"י על בראשית א:א:א',
+            "ref": "Rashi on Genesis 1:1",
+            "heRef": 'רש"י על בראשית א:א',
             "collectiveTitle": {"en": "Rashi", "he": 'רש"י'},
+            "passages": [1],
         }]}
 
     def test_deduplicates_across_categories_case_insensitively(self):
@@ -90,7 +92,7 @@ class TestSlimLinks:
             "Midrash": [link("RASHI ON GENESIS 1:1:1"), link("Bereshit Rabbah 1:1")],
         })
         assert slim == {
-            "Commentary": [{"ref": "Rashi on Genesis 1:1:1"}],
+            "Commentary": [{"ref": "Rashi on Genesis 1:1", "passages": [1]}],
             "Midrash": [{"ref": "Bereshit Rabbah 1:1"}],
         }
 
@@ -100,7 +102,43 @@ class TestSlimLinks:
             "Targum": [{"ref": ""}],
             "Midrash": "not a list",
         })
-        assert slim == {"Commentary": [{"ref": "Rashi on Genesis 1:1:1"}]}
+        assert slim == {"Commentary": [{"ref": "Rashi on Genesis 1:1", "passages": [1]}]}
+
+    def test_the_passages_of_one_commentary_become_one_entry(self):
+        slim = sb.slim_links({"Commentary": [
+            link("Rashi on Genesis 1:1:3", heRef="רש״י על בראשית א׳:א׳:ג׳"),
+            link("Rashi on Genesis 1:1:1"),
+            link("Rashi on Genesis 1:1:9-11"),
+            link("Ramban on Genesis 1:1:1"),
+            link("Rashi on Genesis 1:1:1"),
+        ]})
+        assert slim == {"Commentary": [
+            {"ref": "Rashi on Genesis 1:1", "heRef": "רש״י על בראשית א׳:א׳", "passages": [1, 3, 9, 10, 11]},
+            {"ref": "Ramban on Genesis 1:1", "passages": [1]},
+        ]}
+
+    def test_a_commentary_linked_whole_is_listed_whole(self):
+        slim = sb.slim_links({"Commentary": [
+            link("Rashi on Genesis 1:1:2"), link("Rashi on Genesis 1:1"),
+            link("Ibn Ezra on Genesis 1:1:2:1"),
+        ]})
+        assert slim == {"Commentary": [
+            {"ref": "Rashi on Genesis 1:1"},
+            {"ref": "Ibn Ezra on Genesis 1:1"},
+        ]}
+
+    def test_a_talmud_passage_collapses_to_its_section(self):
+        slim = sb.slim_links({"Commentary": [link("Rashi on Berakhot 2a:3:1"), link("Rashi on Berakhot 2a:3:2")]})
+        assert slim == {"Commentary": [{"ref": "Rashi on Berakhot 2a:3", "passages": [1, 2]}]}
+
+    def test_a_verse_with_hundreds_of_passage_links_is_a_small_payload(self):
+        raw = {"Commentary": [
+            link(f"Work{work} on Genesis 1:1:{n}", collectiveTitle={"en": f"Work{work}"})
+            for work in range(40) for n in range(1, 18)
+        ]}
+        slim = sb.slim_links(raw)
+        assert len(slim["Commentary"]) == 40
+        assert len(json.dumps(slim)) < len(json.dumps(raw)) / 4
 
     def test_not_a_dict_is_empty(self):
         assert sb.slim_links(None) == {}
@@ -186,7 +224,9 @@ class TestBuildSidebarLinks:
 
         monkeypatch.setattr("backend.sefaria_library.get_linked_texts", fake_links)
         first = sb.build_sidebar_links("Genesis 1:1")
-        assert first == {"ref": "Genesis 1:1", "links": {"Commentary": [{"ref": "Rashi on Genesis 1:1:1"}]}}
+        assert first == {
+            "ref": "Genesis 1:1", "links": {"Commentary": [{"ref": "Rashi on Genesis 1:1", "passages": [1]}]},
+        }
         assert sb.build_sidebar_links("genesis 1:1") == first
         assert calls == ["Genesis 1:1"]
 
@@ -450,7 +490,7 @@ class TestSidebarRoute:
         response = test_client.get("/api/sidebar/Genesis%201:1")
         assert response.status_code == 200
         assert response.get_json() == {
-            "ref": "Genesis 1:1", "links": {"Commentary": [{"ref": "Rashi on Genesis 1:1:1"}]},
+            "ref": "Genesis 1:1", "links": {"Commentary": [{"ref": "Rashi on Genesis 1:1", "passages": [1]}]},
         }
 
     def test_texts_stage(self, test_client, stub_upstream):

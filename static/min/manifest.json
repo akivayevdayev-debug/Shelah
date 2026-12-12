@@ -3,36 +3,36 @@
   "esbuild": "0.28.2",
   "css": {
     "sources": {
-      "css/tokens.css": "sha256:bebc506cc7fbb3defb120641970a3e778e0e1b3e9ead1f03c38ca6c8bde8b8d8",
-      "style.css": "sha256:2dc09a2c84366401e8c140b588e0dd4467fa7ab800b407d94e2795683ed1a4b7",
+      "css/tokens.css": "sha256:1c6666c47455c820b007d20c3ed5afc8c12ba53c8f7fc3b4dfe8564e411eea1a",
+      "style.css": "sha256:d956a71a2f1ae0881462a1db8cbc02f56ebf901b3226f66e47680b9eed21b97f",
       "css/typography.css": "sha256:000d5096d5c7322aff99d2fd1ef679d209f50c963a21f37fa38b28ed03ded543",
       "css/reader.css": "sha256:ea4e149a2e2da65dbe0edcf8b5d56717b226ea71e41b9605580e146099e05699",
-      "css/sidebar.css": "sha256:9010fb1344237d3de2f5d99d5e3f96b5e6ebd482eba374c44d4b7eeba638947e",
+      "css/sidebar.css": "sha256:034dc59a25a0ef0bca5b656cd6ab550e7b67020d84c42f85434dabecc0156bc2",
       "css/halacha.css": "sha256:e37303edb46bb09db66973132b72d8356ecffbcb4a60ec860a5dba6780bcb42b",
       "css/prayer.css": "sha256:70cf28909030c0816176889df96729aca7618f9088de74d324f9c9a38812c78d",
       "css/siddur.css": "sha256:07139e6a3116ce1ef5ec0dd5fcb596b293cd90f18db926bf07393b206e274db6",
       "css/ai.css": "sha256:e249f0e6f2b2a2af06cf672e21af36a6ae6170d99ae5f66420bb86acd028aaa0",
       "css/conversation.css": "sha256:1abff703cea25caa64bf59e1fb4fb83d4b886887c6752e37081127094983757f",
       "css/history.css": "sha256:4ba9e82824fc37c27a12c9c85765f6a2abeb0f1666cb2b25835096b9b99bd52b",
-      "css/calendar.css": "sha256:6a1ae32dcfe5b0d154ba70c677b30fb94f1084e595dbec2abd8ad74c5df2d9e4",
+      "css/calendar.css": "sha256:3e12973ea0e9e2b59483f3478397b26a117d23da50ec042593f080ad448a7408",
       "css/calendar-detail.css": "sha256:4c5b8bc52ff5f383f3a2cf1ba312b3337db4884e8a486f1255de4cf93496a963",
-      "css/loading.css": "sha256:a77745f67cd45511d26a3d55fe58b68b77270a49eb29147210986078585cac4f",
+      "css/loading.css": "sha256:e67aabdd3c75e2a23482c254d60bfe146bda2584e743a661c38f35a7d0a50a8e",
       "css/site-footer.css": "sha256:e09ea2c2279851091fbddcb6868e54d47de7a111aeeb364f63a06374420242b6",
-      "css/tailwind.css": "sha256:7038c0d6010d6c74b2d6fbe1ce5d335933ebace1e84760419963183763306d56"
+      "css/tailwind.css": "sha256:789ff04b71516ad06974c091ea9cd8034ba4be5c26dceeec273dea405f7a5bd3"
     },
-    "sourcesHash": "a17ac47040d8173dae30ba69576fa614419c680ecc848f3a10d83aeaa44f739f",
+    "sourcesHash": "ff224e48c576b9a72ea20c6b51ab8fd27556534fd84eab9f40c72fccd0769abd",
     "bundle": "css/app.css",
     "critical": {
       "home": {
         "file": "css/critical-home.css",
-        "sourcesHash": "a17ac47040d8173dae30ba69576fa614419c680ecc848f3a10d83aeaa44f739f",
+        "sourcesHash": "ff224e48c576b9a72ea20c6b51ab8fd27556534fd84eab9f40c72fccd0769abd",
         "routes": [
           "/"
         ]
       },
       "text": {
         "file": "css/critical-text.css",
-        "sourcesHash": "a17ac47040d8173dae30ba69576fa614419c680ecc848f3a10d83aeaa44f739f",
+        "sourcesHash": "ff224e48c576b9a72ea20c6b51ab8fd27556534fd84eab9f40c72fccd0769abd",
         "routes": [
           "/text/Genesis.1",
           "/text/Berakhot.2a"
@@ -40,7 +40,7 @@
       },
       "app": {
         "file": "css/critical-app.css",
-        "sourcesHash": "a17ac47040d8173dae30ba69576fa614419c680ecc848f3a10d83aeaa44f739f",
+        "sourcesHash": "ff224e48c576b9a72ea20c6b51ab8fd27556534fd84eab9f40c72fccd0769abd",
         "routes": [
           "/?text=Genesis.1",
           "/prayer/Shacharit",
@@ -58,7 +58,7 @@
         "source": "sha256:c004d5816b18d90b086efcec00025a2a780855d832f6d23590b0cd035c85478d"
       },
       "admin-feedback.js": {
-        "source": "sha256:d7fee0143ad8d90d26fa60417b1830e5c3f80ecac64e50f14064778471f10ec2"
+        "source": "sha256:84cdcd46cc335692eead18c0469851859986385931b1d041cba475670b8fa0af"
       },
       "clerk-appearance.js": {
         "source": "sha256:eb424c8d70e0bbc2f1791ca785d8c2d06c3ca5af41155a5fd23d694229006e02"
@@ -70,7 +70,7 @@
         "source": "sha256:aba22fca9dcbf2b1c583f1b37f98e324c7d9d32f02c1f6ece7e3a07fb5650486"
       },
       "i18n.js": {
-        "source": "sha256:2c731a968ef375a835ad39d54b1b9a75ae751bae3d458358638da83a9ffd4400"
+        "source": "sha256:79c0de032f804422d5b48b314c6fbdcaa15897ae8334efc4e176d561943a1167"
       },
       "language-menu.js": {
         "source": "sha256:f3603a6988ea48dc41c2e4f84a85fe3961186d7dc667067af69bbd45ca36d8c9"
@@ -85,10 +85,10 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:4e874a7dea1ff850c4ea96c1cfdf9e4f5d13a12cdc3e4ddc678cdfbe1300b9b9"
+        "source": "sha256:34f0b83f12f50073323beb2e5c5540eb8d088b1a1aff1148325f93af6859c2ff"
       },
       "topbar_shared.js": {
-        "source": "sha256:9716bb378d1fd2539c2e442b96b5435d167a42352b5954bd8c236397ee020016"
+        "source": "sha256:fc7b16fc863752550edddeab126dad911a0d80ecba1faaf465de7402c15e734a"
       }
     },
     "modules": {
@@ -103,10 +103,12 @@
         "answer-share.js": "sha256:61c8fc73f329205a9822db7e1a0a7834e7a1d5c69bdc38048b9ae9626aa8100f",
         "ask-history.js": "sha256:315a469e4cc4425efa7e02617f668751fcb5bcb45e2d277613e5b8c202c73743",
         "ask-progress.js": "sha256:dacc3d27490dc48fc752e89e1b0d36643580ec02099d6e0f734fd87a941a385e",
-        "calendar-detail.js": "sha256:fa47ce3ba949659391c255d902d6d51feeeb92f6975332e8b57374d654d25e81",
+        "calendar-detail.js": "sha256:b8fade058ca2b20b4f8c24637bb199397ae80b922ae5c52813ecd2244840e1b9",
+        "calendar-feed-panel.js": "sha256:fff1ed73d38614cf2695c0edfc4b41bfd7f0388d29ee56c39bf3582f17a067a7",
+        "calendar-feed.js": "sha256:af5c3f192720143254cf0a11dcd92cfe2c07a1adab187e815bfd99a3dd9c7b8a",
         "citation-markers.js": "sha256:587c508e4f633ac23eeccb910acc478662e9e35db000379c9dd6e974abe16bd5",
         "citation-popover.js": "sha256:f75664f4b3a90721d426f3bbc4324eaf7abfcc6a9d0be5491719e9bec2791174",
-        "commentary-preload.js": "sha256:07e3dcc7b9440ad0c12aafb155e7a1946089a21f3faf3446b77b3f65a2ca7e52",
+        "commentary-preload.js": "sha256:1da7052c34dc44c06e7d1bfa667d8efd64db68a2306710eaad7f430c6a20e612",
         "common-answers.js": "sha256:f07f9d6e9658510ec2da47b3424ca119e002f42d698d7e60baa4bc0b32ff7878",
         "conversation-api.js": "sha256:5bf2a0ecd23fb5d4c27ec3ef35c1e78b3dadf3c68cc427721cd76c5d8aa9c66b",
         "conversation-entry.js": "sha256:68156bc5e4943ae8f86ee998a5a31c1b6e74a19b3fc011f6d237964321cd3fa9",
@@ -120,11 +122,12 @@
         "dom-utils.js": "sha256:0f7fc246a084d57758bb48848f6157f23503a7d636d757e13ccc0e3e02163b3d",
         "hebrew-keyboard.js": "sha256:b4d98e480ecbf2162464f12e6d4f197208938d2ead4a1e2ec1c56eec550f113c",
         "icons.js": "sha256:849e07bad74ea893eb2c8e5cfe1a5e211d64820d342ce52163c879517d2dca28",
-        "main.js": "sha256:75badb45db95a027a202db6c1b8fdb7d6e3ffdbaf6400b408b53effc5380beaf",
+        "lazy-modules.js": "sha256:40e95e1971d74deb8c4b90c6f2f8aa035d2e78b081dadba7255ef97846b35b80",
+        "main.js": "sha256:c32c37895e7f6ad778c354f35cb5cdae0184790d25bcb2927f2f073567676990",
         "minhag-setting.js": "sha256:2cc9af49d25fa2eda21cbe7cbabdc735d72ecf3ae736a4c82ef59d83cabbacf1",
         "motion.js": "sha256:24253dec439297c58e628da1d6b8b4771e50e2cb474eeaaa596e61ce03d09c91",
         "reader-ui.js": "sha256:eeceb4ce7aac6746eb3ee59fe55b0781d7430e0da22d8a80e64316c9b73010e9",
-        "router.js": "sha256:0d047c46ceafc74c94158d9e13994ff59a61db4b5a0c56d2d5f331fe73a50ff8",
+        "router.js": "sha256:b9998beb4202c634d0751a5422a24c3af81db51f32b75070c77e2e0691276d36",
         "siddur-day.js": "sha256:f44a011365960604a645ca4351b98eef517639c05e0fa5749ff8ea5a3da12a32",
         "siddur-reader.js": "sha256:c09faf29c29e6e34f16edea336a6545a0ad5b92db09570dec2c875f81188a389",
         "siddur.js": "sha256:fc819524b60dd94de479138acf6d91158911d829ed1447cac249b2db14c305f5",
@@ -135,22 +138,37 @@
       },
       "outputs": {
         "js/actions.js": "0a36da624da2",
-        "js/admin-feedback.js": "ce94acb7a44b",
-        "js/calendar-detail.js": "d2a9c9960b77",
+        "js/admin-feedback.js": "2cf1f39230a7",
+        "js/calendar-detail.js": "7486f81e201d",
+        "js/chunks/chunk-3Q6K6OZP.js": "b6178802a1a1",
+        "js/chunks/chunk-5DYVD2IT.js": "01e75873baad",
+        "js/chunks/chunk-EFCZ4EX7.js": "f7e03ba49e47",
+        "js/chunks/chunk-FOYGDQIV.js": "3c17580c9f37",
+        "js/chunks/chunk-FXFBE27X.js": "720a7ab46ab3",
         "js/chunks/chunk-GI7XZAIM.js": "7f7dabe88234",
-        "js/chunks/chunk-WMDSRZDW.js": "fdb57c2a35ac",
+        "js/chunks/chunk-JEVX7GGS.js": "cee3de86a8a7",
+        "js/chunks/chunk-NKWPFZTZ.js": "3f6ffdca1acb",
+        "js/chunks/chunk-OKBP3B4A.js": "6147819acf8a",
+        "js/chunks/chunk-PJC6NT7B.js": "4331b9c9c5f9",
+        "js/chunks/chunk-ULTAFU34.js": "4ac52f09b9c6",
+        "js/chunks/chunk-VYPZD2O3.js": "83a724fe7ed6",
+        "js/chunks/chunk-WEK2NRNO.js": "0bb65dd3f36e",
+        "js/chunks/chunk-YKOUPSMQ.js": "747259cb0b87",
+        "js/chunks/chunk-YLWKIRJ2.js": "17e8152b1e23",
+        "js/chunks/chunk-YO7W2DAE.js": "e561d70f6820",
+        "js/chunks/chunk-ZMSTELXV.js": "cca615675d09",
         "js/clerk-appearance.js": "5ed5c5d6256b",
         "js/community-labels.js": "fc5afe825dc9",
         "js/hebrew-ref.js": "4799562e7020",
-        "js/i18n.js": "38bab958c3cc",
+        "js/i18n.js": "f0af0d3bab6e",
         "js/language-menu.js": "9d3499425f19",
         "js/load-region.js": "04fd5ad7b6e6",
-        "js/main.js": "f4e0966297b6",
+        "js/main.js": "0e05d5cfbde0",
         "js/motion.js": "80c38d33655c",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
-        "js/shell.js": "c109d75c8430",
-        "js/topbar_shared.js": "eca991196111"
+        "js/shell.js": "192b2e7a5e40",
+        "js/topbar_shared.js": "685cb71aa1b0"
       },
       "unreached": []
     }

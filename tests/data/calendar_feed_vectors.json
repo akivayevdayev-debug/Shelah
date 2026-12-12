@@ -1,0 +1,100 @@
+[
+  {
+    "name": "new york, everything on",
+    "state": {
+      "lat": 40.7128,
+      "lon": -74.006,
+      "tz": "America/New_York",
+      "il": false,
+      "holidays": [
+        "major",
+        "minor",
+        "modern",
+        "roshchodesh",
+        "fast",
+        "special"
+      ],
+      "candles": 18,
+      "havdalah": "t",
+      "parasha": true,
+      "hebrewDate": true,
+      "omer": true,
+      "study": [
+        "daf",
+        "mishnah"
+      ],
+      "zmanim": [
+        "al",
+        "sr",
+        "ss",
+        "tz"
+      ],
+      "zmanimAllDay": true,
+      "reminder": 10,
+      "zmanimReminder": true,
+      "lang": "fr",
+      "back": 7,
+      "ahead": 90,
+      "fastTimes": true,
+      "chanukah": true
+    },
+    "query": "lat=40.7128&lon=-74.006&tz=America/New_York&h=MNORFS&c=18&hm=t&fs=1&hc=1&p=1&d=1&o=1&s=DM&z=al,sr,ss,tz&zf=a&r=10&zr=1&lg=fr&wb=7&wf=90"
+  },
+  {
+    "name": "jerusalem, israel days, havdalah minutes",
+    "state": {
+      "lat": 31.778,
+      "lon": 35.2354,
+      "tz": "Asia/Jerusalem",
+      "il": true,
+      "holidays": [
+        "major"
+      ],
+      "candles": 40,
+      "havdalah": 50,
+      "parasha": true,
+      "lang": "he"
+    },
+    "query": "lat=31.778&lon=35.2354&tz=Asia/Jerusalem&il=1&h=M&c=40&hm=50&p=1&lg=he"
+  },
+  {
+    "name": "no place, text only",
+    "state": {
+      "holidays": [
+        "special",
+        "major"
+      ],
+      "parasha": true,
+      "study": [
+        "mishnah"
+      ],
+      "lang": "en"
+    },
+    "query": "h=MS&p=1&s=M"
+  },
+  {
+    "name": "negative and zero coordinates, unusual zone",
+    "state": {
+      "lat": -33.8688,
+      "lon": 0,
+      "tz": "Etc/GMT+5",
+      "candles": 18,
+      "zmanim": [
+        "mn",
+        "al"
+      ]
+    },
+    "query": "lat=-33.8688&lon=0&tz=Etc/GMT%2B5&c=18&z=al,mn"
+  },
+  {
+    "name": "fasts and chanukah only",
+    "state": {
+      "lat": 40.7128,
+      "lon": -74.006,
+      "tz": "America/New_York",
+      "fastTimes": true,
+      "chanukah": true
+    },
+    "query": "lat=40.7128&lon=-74.006&tz=America/New_York&fs=1&hc=1"
+  }
+]

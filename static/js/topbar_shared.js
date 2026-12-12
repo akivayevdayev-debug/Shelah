@@ -321,6 +321,13 @@
             toggle(lang);
             return;
         }
+        // Only English and the page's language ship inline; fetch the rest
+        // first, and stay on the current language if that fails.
+        const i18n = root.ShelahI18n;
+        if (i18n?.hasCatalog && i18n.loadCatalog && !i18n.hasCatalog(lang)) {
+            i18n.loadCatalog(lang).then((ok) => { if (ok) chooseLanguage(lang); }, () => {});
+            return;
+        }
         const names = root.ShelahI18n?.loadNames?.(lang);
         if (!names || typeof names.then !== 'function') {
             withThemeFade(() => toggle(lang));
