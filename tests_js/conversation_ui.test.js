@@ -187,6 +187,35 @@ test('the sizes set the dialog semantics, lock the page behind a modal, and Esca
     }
 });
 
+test('a modal panel makes the rest of the page inert and gives it back on close', async () => {
+    const page = await openConversationPage();
+    try {
+        const doc = page.document;
+        const already = doc.createElement('div');
+        already.setAttribute('inert', '');
+        doc.body.appendChild(already);
+        const pageNodes = () => [...doc.body.children].filter((n) => n !== already && !n.matches('[id^="conv"], script, style, template'));
+        await page.ui.open({ size: 'overlay' });
+        await page.flush();
+        assert.ok(pageNodes().length > 0);
+        assert.ok(pageNodes().every((n) => n.hasAttribute('inert') || n.matches('[aria-live], [role="status"], [role="alert"], .conv-citepop, #aiDiscoveryTip')));
+        assert.equal(panel(page).closest('[inert]'), null);
+        assert.equal(page.$('#convScrim').hasAttribute('inert'), false);
+
+        page.ui.setSize('mini');
+        await page.flush();
+        assert.equal(doc.querySelectorAll('body > [inert]').length, 1, 'only the node inert before the panel stays inert');
+
+        page.ui.setSize('overlay');
+        await page.flush();
+        page.ui.close();
+        await page.flush();
+        assert.deepEqual([...doc.querySelectorAll('body > [inert]')], [already]);
+    } finally {
+        page.close();
+    }
+});
+
 test('the scrim, the Close action and the size buttons drive the panel', async () => {
     const page = await openConversationPage();
     try {

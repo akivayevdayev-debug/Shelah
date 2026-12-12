@@ -97,7 +97,7 @@ async function fetchAskWithRetry(requestBody, headers, onRetry) {
                 continue;
             }
             return response;
-        } catch (error) {
+        } catch (/** @type {any} */ error) {
             lastError = error;
             if (isRetryableNetworkError(error) && attempt < AI_MAX_ATTEMPTS) {
                 continue;
@@ -221,7 +221,7 @@ export async function askAi(question, options = {}) {
         });
 
         return payload;
-    } catch (error) {
+    } catch (/** @type {any} */ error) {
         setState({
             ai: {
                 pending: false,

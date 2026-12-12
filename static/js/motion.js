@@ -86,7 +86,6 @@ function _springTransition(config, extra = {}) {
 const SPRING_ENTER  = appleSpring(0.32, 0.06);
 const SPRING_EXIT   = appleSpring(0.24, 0);
 const SPRING_MOVE   = appleSpring(0.36, 0.1);
-const TWEEN_OPACITY = { duration: 0.24, ease: [0.25, 0, 0.3, 1] };
 
 
 // ── Core primitives ─────────────────────────────────────────────────────────

@@ -105,7 +105,7 @@ export function createCommentaryPreloader(options) {
         try {
             await load(ref);
             return true;
-        } catch (err) {
+        } catch (/** @type {any} */ err) {
             if (err?.status === 429) backoffUntil = now() + BACKOFF_MS;
             return false;
         }

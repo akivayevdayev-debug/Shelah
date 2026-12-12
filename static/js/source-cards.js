@@ -305,7 +305,7 @@ function trailingPunctuation(path) {
 const NO_LINK_TAGS = new Set(["a", "code", "pre"]);
 
 function linkNamesInText(text) {
-    return text.replace(SITE_NAME, (match, before, host, path = "") => {
+    return text.replace(SITE_NAME, (_match, before, host, path = "") => {
         const tail = trailingPunctuation(path);
         const shown = path.slice(0, path.length - tail.length);
         const href = `https://${host.toLowerCase()}${shown.replaceAll("&amp;", "&")}`;

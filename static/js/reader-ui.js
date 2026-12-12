@@ -212,7 +212,7 @@ export function installSemanticBookmarking() {
             pulseButton(button, say("saved"), "bg-emerald-700");
             button.classList.add("text-white");
             window.setTimeout(() => button.classList.remove("text-white"), 1200);
-        } catch (error) {
+        } catch (/** @type {any} */ error) {
             pulseButton(button, say("retry"), "bg-rose-700");
             button.classList.add("text-white");
             window.setTimeout(() => button.classList.remove("text-white"), 1200);

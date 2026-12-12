@@ -346,7 +346,7 @@ async function readAskStream(response, onProgress) {
         const terminal = await readProgressStream(response, onProgress, { timeoutMs: REQUEST_TIMEOUT_MS });
         if (terminal.type === "result") return { done: true, value: terminal.body };
         return { failure: streamTerminalToApiError(terminal) };
-    } catch (streamError) {
+    } catch (/** @type {any} */ streamError) {
         return {
             failure: new ConversationApiError(streamError?.message || "Network request failed", {
                 code: ERROR_CODES.NETWORK,

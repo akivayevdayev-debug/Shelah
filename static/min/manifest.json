@@ -58,7 +58,7 @@
         "source": "sha256:c004d5816b18d90b086efcec00025a2a780855d832f6d23590b0cd035c85478d"
       },
       "admin-feedback.js": {
-        "source": "sha256:84cdcd46cc335692eead18c0469851859986385931b1d041cba475670b8fa0af"
+        "source": "sha256:6fb0e887a278c2e146a87e326be9ae1918d35fd22020fe6eded61868090eba6a"
       },
       "clerk-appearance.js": {
         "source": "sha256:eb424c8d70e0bbc2f1791ca785d8c2d06c3ca5af41155a5fd23d694229006e02"
@@ -85,10 +85,10 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:34f0b83f12f50073323beb2e5c5540eb8d088b1a1aff1148325f93af6859c2ff"
+        "source": "sha256:f0d4f2c6e5f1ff80400676d0249163ecb1281e28b5111eddf1ac1c438a77f846"
       },
       "topbar_shared.js": {
-        "source": "sha256:fc7b16fc863752550edddeab126dad911a0d80ecba1faaf465de7402c15e734a"
+        "source": "sha256:10b49337735ff978c32a30832971eb3458baee36b47f91f9e83c40233d6907b6"
       }
     },
     "modules": {
@@ -98,25 +98,25 @@
         "calendar-detail.js": "js/calendar-detail.js"
       },
       "sources": {
-        "ai-service.js": "sha256:d56e82d088047746f349508e24c84b767624c2426e8798b95969e2299872218e",
+        "ai-service.js": "sha256:9205565da2b73d364ef2f1163d94187f5d5f168a2fb070549873f9fe9d8fb73c",
         "answer-link.js": "sha256:df9ade0b160eaa11d6d4afa7690a262b2850922c4028fe8d69b7ccedfe14ff96",
         "answer-share.js": "sha256:61c8fc73f329205a9822db7e1a0a7834e7a1d5c69bdc38048b9ae9626aa8100f",
         "ask-history.js": "sha256:315a469e4cc4425efa7e02617f668751fcb5bcb45e2d277613e5b8c202c73743",
         "ask-progress.js": "sha256:dacc3d27490dc48fc752e89e1b0d36643580ec02099d6e0f734fd87a941a385e",
         "calendar-detail.js": "sha256:b8fade058ca2b20b4f8c24637bb199397ae80b922ae5c52813ecd2244840e1b9",
-        "calendar-feed-panel.js": "sha256:fff1ed73d38614cf2695c0edfc4b41bfd7f0388d29ee56c39bf3582f17a067a7",
+        "calendar-feed-panel.js": "sha256:dc83a91f3ac247c16644416a817db4344fd76dbb6a5a3b7da82bf0f1146019bf",
         "calendar-feed.js": "sha256:af5c3f192720143254cf0a11dcd92cfe2c07a1adab187e815bfd99a3dd9c7b8a",
         "citation-markers.js": "sha256:587c508e4f633ac23eeccb910acc478662e9e35db000379c9dd6e974abe16bd5",
         "citation-popover.js": "sha256:f75664f4b3a90721d426f3bbc4324eaf7abfcc6a9d0be5491719e9bec2791174",
-        "commentary-preload.js": "sha256:1da7052c34dc44c06e7d1bfa667d8efd64db68a2306710eaad7f430c6a20e612",
+        "commentary-preload.js": "sha256:44cb71d6bee5df67e4b02264e2cc00e1218807d2653f85b876b9252e1cc9ece7",
         "common-answers.js": "sha256:f07f9d6e9658510ec2da47b3424ca119e002f42d698d7e60baa4bc0b32ff7878",
-        "conversation-api.js": "sha256:5bf2a0ecd23fb5d4c27ec3ef35c1e78b3dadf3c68cc427721cd76c5d8aa9c66b",
+        "conversation-api.js": "sha256:8c750649f10ef3d7550be26043c40f3d401aa420cf2043829b1cb67baac6aab9",
         "conversation-entry.js": "sha256:68156bc5e4943ae8f86ee998a5a31c1b6e74a19b3fc011f6d237964321cd3fa9",
         "conversation-mini.js": "sha256:5582fa9bf2df33f72d47e6b970fa757d47cfa3ba5b29528b5403bf0c8b456603",
         "conversation-share.js": "sha256:558e3e593caba8f29042c936d285ff8eb1564712f1d44255b92d651f3b0faa08",
-        "conversation-store.js": "sha256:44fa5b86db43abde6b833473e3f217ad86a89fe2778b7a85a3a0ff4465507e2f",
+        "conversation-store.js": "sha256:97f68587a8a539a8a38ab86aca3b234eef42853ae0e02f4c1d102a620510e910",
         "conversation-ui-helpers.js": "sha256:81017c11a21bc89ca58ec0da2b77204165c861f39501c3f5ed216e737e7795e1",
-        "conversation-ui.js": "sha256:c04eef90b75cb21ef23a554a08f3ef3d85b967c4bcdfe29374c6d72424198f75",
+        "conversation-ui.js": "sha256:e31b611da3fc7cb8952b863c2b5b1c21fae8c7c19efb9f092dbf9136f780e0df",
         "conversation-voice.js": "sha256:439b82e04d0e8cbb27b4cd4970c0acde5fa322430d71727b2c2b6d69dd92b8fe",
         "daily-suggestions.js": "sha256:dbae072e4c83396af25e6b901b278b74ea0784204dfd82e75ffe4d50f5fc36c4",
         "dom-utils.js": "sha256:0f7fc246a084d57758bb48848f6157f23503a7d636d757e13ccc0e3e02163b3d",
@@ -125,13 +125,13 @@
         "lazy-modules.js": "sha256:40e95e1971d74deb8c4b90c6f2f8aa035d2e78b081dadba7255ef97846b35b80",
         "main.js": "sha256:c32c37895e7f6ad778c354f35cb5cdae0184790d25bcb2927f2f073567676990",
         "minhag-setting.js": "sha256:2cc9af49d25fa2eda21cbe7cbabdc735d72ecf3ae736a4c82ef59d83cabbacf1",
-        "motion.js": "sha256:24253dec439297c58e628da1d6b8b4771e50e2cb474eeaaa596e61ce03d09c91",
-        "reader-ui.js": "sha256:eeceb4ce7aac6746eb3ee59fe55b0781d7430e0da22d8a80e64316c9b73010e9",
+        "motion.js": "sha256:83a7fe39e406394fdb7e9b9b358a32062a806abd3bacf25f89146b852afa8193",
+        "reader-ui.js": "sha256:f3f560447c5925697617a8bae48249a49b7804ea474f039c122ccdb2103bf0e7",
         "router.js": "sha256:b9998beb4202c634d0751a5422a24c3af81db51f32b75070c77e2e0691276d36",
         "siddur-day.js": "sha256:f44a011365960604a645ca4351b98eef517639c05e0fa5749ff8ea5a3da12a32",
         "siddur-reader.js": "sha256:c09faf29c29e6e34f16edea336a6545a0ad5b92db09570dec2c875f81188a389",
         "siddur.js": "sha256:fc819524b60dd94de479138acf6d91158911d829ed1447cac249b2db14c305f5",
-        "source-cards.js": "sha256:b7d60a4b6082b54bd64eea431f630d145d1f66d430f49de4d398868d4bd3d777",
+        "source-cards.js": "sha256:866b662d5bf9d3976660e34ff5fc40ded2cf0e39174f945befec4b9c47ff5da1",
         "state.js": "sha256:7a6d6ca62e8e2a257c25fd13d9bd602ee7ad392c2209e2b67b0fe8fbb8b19f8b",
         "text-versions.js": "sha256:b0255a90c46a14da217b9bb805bb1e82057f84dc461e9943b82cb18f931f2d7c",
         "zmanim.js": "sha256:94790c02ac6852631abcf53a48eff2ad2e466fa3319aad91fc30c57b038e090e"
@@ -139,36 +139,36 @@
       "outputs": {
         "js/actions.js": "0a36da624da2",
         "js/admin-feedback.js": "2cf1f39230a7",
-        "js/calendar-detail.js": "7486f81e201d",
-        "js/chunks/chunk-3Q6K6OZP.js": "b6178802a1a1",
-        "js/chunks/chunk-5DYVD2IT.js": "01e75873baad",
+        "js/calendar-detail.js": "94ba26a19954",
+        "js/chunks/chunk-2V34W5V7.js": "d441373f6533",
+        "js/chunks/chunk-6L4Q6VYS.js": "5859b22be341",
+        "js/chunks/chunk-AO7BQYK6.js": "6e78c199e164",
         "js/chunks/chunk-EFCZ4EX7.js": "f7e03ba49e47",
-        "js/chunks/chunk-FOYGDQIV.js": "3c17580c9f37",
-        "js/chunks/chunk-FXFBE27X.js": "720a7ab46ab3",
+        "js/chunks/chunk-EZGUMPXH.js": "abb151b39c97",
         "js/chunks/chunk-GI7XZAIM.js": "7f7dabe88234",
-        "js/chunks/chunk-JEVX7GGS.js": "cee3de86a8a7",
-        "js/chunks/chunk-NKWPFZTZ.js": "3f6ffdca1acb",
-        "js/chunks/chunk-OKBP3B4A.js": "6147819acf8a",
+        "js/chunks/chunk-GO6TZ24O.js": "a051304d3523",
+        "js/chunks/chunk-MRIYKNUE.js": "703f3294130f",
+        "js/chunks/chunk-N5V5TYMC.js": "0bc1167ea560",
         "js/chunks/chunk-PJC6NT7B.js": "4331b9c9c5f9",
-        "js/chunks/chunk-ULTAFU34.js": "4ac52f09b9c6",
-        "js/chunks/chunk-VYPZD2O3.js": "83a724fe7ed6",
-        "js/chunks/chunk-WEK2NRNO.js": "0bb65dd3f36e",
+        "js/chunks/chunk-SSFVT2BA.js": "441fb19f7b54",
+        "js/chunks/chunk-TM53SQHP.js": "8d6fdae8849d",
+        "js/chunks/chunk-WKRXRSSC.js": "005942fe8ff9",
+        "js/chunks/chunk-YA5NLO32.js": "3d0e225c70f3",
         "js/chunks/chunk-YKOUPSMQ.js": "747259cb0b87",
-        "js/chunks/chunk-YLWKIRJ2.js": "17e8152b1e23",
-        "js/chunks/chunk-YO7W2DAE.js": "e561d70f6820",
         "js/chunks/chunk-ZMSTELXV.js": "cca615675d09",
+        "js/chunks/chunk-ZSK2EA45.js": "e029e8a6ccb9",
         "js/clerk-appearance.js": "5ed5c5d6256b",
         "js/community-labels.js": "fc5afe825dc9",
         "js/hebrew-ref.js": "4799562e7020",
         "js/i18n.js": "f0af0d3bab6e",
         "js/language-menu.js": "9d3499425f19",
         "js/load-region.js": "04fd5ad7b6e6",
-        "js/main.js": "0e05d5cfbde0",
-        "js/motion.js": "80c38d33655c",
+        "js/main.js": "4fcd62843e8b",
+        "js/motion.js": "037a0902cb19",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
-        "js/shell.js": "192b2e7a5e40",
-        "js/topbar_shared.js": "685cb71aa1b0"
+        "js/shell.js": "8fce6670f226",
+        "js/topbar_shared.js": "63a25e343918"
       },
       "unreached": []
     }

@@ -714,7 +714,7 @@ export function createConversationStore({ api = defaultApi, getPrefs = () => ({}
             });
             upsertListItem(header);
             return true;
-        } catch (error) {
+        } catch (/** @type {any} */ error) {
             if (myGeneration !== generation) return false;
             if (error?.code === ERROR_CODES.ANSWER_INCOMPLETE && error.userMessage) {
                 setState({

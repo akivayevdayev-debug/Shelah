@@ -1387,6 +1387,33 @@ function applyAiRoute(route) {
 function lockBody() {
     const modal = ui.open && isModalSize(ui.size) && !(ui.layout === "mobile" && ui.size === "mini");
     document.body.classList.toggle("conv-modal-open", modal);
+    syncInert(modal);
+}
+
+// A modal panel makes the rest of the page inert, so a screen reader's
+// browse mode and stray clicks stay with the chat too (Tab is already kept
+// inside by trapTab). The chat's own layers stay live, and only nodes this
+// marked are cleared again: one already inert for another reason stays so.
+const KEEP_LIVE = '[id^="conv"], .conv-citepop, #aiDiscoveryTip, script, style, template, [aria-live], [role="status"], [role="alert"]';
+let inertedByPanel = [];
+function syncInert(modal) {
+    if (!modal) {
+        for (const node of inertedByPanel) node.removeAttribute("inert");
+        inertedByPanel = [];
+        return;
+    }
+    if (inertedByPanel.length) return;
+    inertedByPanel = [...document.body.children].filter((node) => !node.hasAttribute("inert")
+        && !node.matches(KEEP_LIVE) && !node.contains(els.panel));
+    for (const node of inertedByPanel) node.setAttribute("inert", "");
+}
+
+// Where focus goes back to on close: the control that opened the panel, or,
+// when that is gone or hidden (a phone search tray that closed meanwhile),
+// whichever Ask button is on screen.
+function closeFocusTarget(origin) {
+    const visible = (node) => node && document.contains(node) && node.offsetParent !== null && !node.closest("[inert]");
+    return [origin, els.topAsk, els.phoneAsk].find(visible) || null;
 }
 
 // Desktop mini/overlay: motion.js's "window" cross-fade, the same as every
@@ -1599,9 +1626,9 @@ function closePanel({ fromRoute = false } = {}) {
     hide(els.scrim, "fade");
     hide(els.pip, "drawer");
     lockBody();
-    const target = ui.returnFocus;
+    const target = closeFocusTarget(ui.returnFocus);
     ui.returnFocus = null;
-    if (target && document.contains(target) && target.offsetParent !== null) target.focus({ preventScroll: true });
+    target?.focus({ preventScroll: true });
     // Back off the entry opening it pushed, so Back doesn't re-open it; a
     // cold-loaded /chat/<id> link is removed in place instead. An answer
     // (/answer/<id>, /a/<token>) closes the same way.
@@ -1673,6 +1700,7 @@ function askFromSearch(question, request = {}, { followUp = false, surface = "pa
     if (request.mode) ui.mode = request.mode;
     ui.routeMinhag = null;
     const fromBar = surface === "bar" && !followUp;
+    window.ShelahAnalytics?.track("ask", { surface: followUp ? "followup" : (fromBar ? "bar" : "panel") });
     const asked = followUp
         ? store.askGuestFollowUp(question, request)
         : store.askSearch(question, request, { surface: fromBar ? "bar" : "panel" });

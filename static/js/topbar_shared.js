@@ -328,6 +328,7 @@
             i18n.loadCatalog(lang).then((ok) => { if (ok) chooseLanguage(lang); }, () => {});
             return;
         }
+        root.ShelahAnalytics?.track?.('language_change', { to: lang });
         const names = root.ShelahI18n?.loadNames?.(lang);
         if (!names || typeof names.then !== 'function') {
             withThemeFade(() => toggle(lang));

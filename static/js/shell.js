@@ -1047,7 +1047,7 @@ function hasParenthetical(text) {
             return null;
         }
 
-        function libraryItemTypeLabel(item, isHe) {
+        function libraryItemTypeLabel(item, _isHe) {
             if (item.chapters && item.chapters > 0) return t('shell.library_chapter_count', { count: item.chapters });
             return t('shell.library_customs');
         }
@@ -2823,7 +2823,7 @@ function hasParenthetical(text) {
 
                 await navigator.serviceWorker.register('/service-worker.js?swv=3', { updateViaCache: 'none' });
                 logReliability('service-worker-registered');
-            } catch (error) {
+            } catch (/** @type {any} */ error) {
                 logReliability('service-worker-register-failed', { message: error.message });
             }
         }
@@ -4813,7 +4813,7 @@ function hasParenthetical(text) {
                 appState.reliability.lastHeartbeat = data.ts;
                 appState.reliability.stats = data.stats || null;
                 appendDevtoolsLog(`heartbeat ${JSON.stringify(data)}`);
-            } catch (error) {
+            } catch (/** @type {any} */ error) {
                 appendDevtoolsLog(`heartbeat-error ${error.message}`);
             }
         }
@@ -5348,7 +5348,7 @@ function hasParenthetical(text) {
                 }
 
                 await showVerseSuggestions(base, verseRequest, isCurrent);
-            } catch (error) {
+            } catch (/** @type {any} */ error) {
                 if (!isCurrent() || error?.name === 'AbortError') return;
                 hideSearchSuggestions();
                 logReliability('suggestions-error');
@@ -5449,7 +5449,9 @@ function hasParenthetical(text) {
 
         document.getElementById('continueReading')?.addEventListener('click', (event) => {
             const row = /** @type {HTMLElement | null} */ (/** @type {Element} */ (event.target).closest?.('[data-continue-ref]'));
-            if (row) openContinueReading(row.dataset.continueRef || '', row.dataset.continueVerse || '');
+            if (!row) return;
+            trackEvent('continue_reading');
+            openContinueReading(row.dataset.continueRef || '', row.dataset.continueVerse || '');
         });
 
         // The topmost verse on screen, by IntersectionObserver (never scroll
@@ -6216,7 +6218,7 @@ function hasParenthetical(text) {
                 const resp = await regionFetch(`/api/sidebar/${encodeURIComponent(normalized)}?stage=links`);
                 if (resp.ok) return (await resp.json())?.links || {};
                 if (resp.status === 429) throw httpStatusError(429);
-            } catch (err) {
+            } catch (/** @type {any} */ err) {
                 if (err?.status === 429) throw err;
             }
             const resp = await fetch(`/api/text/${encodeURIComponent(normalized)}/links`);
@@ -7029,6 +7031,7 @@ function hasParenthetical(text) {
         async function openPasukCommentary(row, { step = false } = {}) {
             const ref = commentaryRefForRow(row);
             if (!ref || !selectionInsightsBody) return;
+            if (!step) trackEvent('commentary_open');
             markCommentarySelectedRow(row);
             const state = selectionCommentaryState;
             state.mode = 'reading';
@@ -7968,7 +7971,7 @@ function hasParenthetical(text) {
                 if (nextRefKey && infiniteReaderState.seenRefs.has(nextRefKey)) {
                     infiniteReaderState.nextRef = '';
                 }
-            } catch (error) {
+            } catch (/** @type {any} */ error) {
                 logReliability('text-next-load-network-error', {
                     requested: requestedNextRef,
                     message: error.message,
@@ -8199,7 +8202,7 @@ function hasParenthetical(text) {
                     await ensurePayloadAdjacentRefs(prevData);
                     prevData.__resolvedRef = String(prevData.ref || fetched.resolvedRef || requestedPrevRef).trim();
                 }
-            } catch (error) {
+            } catch (/** @type {any} */ error) {
                 logReliability('text-prev-load-network-error', {
                     requested: requestedPrevRef,
                     message: error.message,
@@ -10805,7 +10808,7 @@ function hasParenthetical(text) {
             }
         }
 
-        function renderPrayerContent(content, prayerName = '') {
+        function renderPrayerContent(_content, prayerName = '') {
             let html = renderPrayerNavigation(prayerName);
             html += '<div class="prose prose-slate max-w-none font-serif leading-relaxed text-slate-800">';
             html += `<div id="prayer-display" class="prayer-clean-lines"></div>`;
@@ -11917,7 +11920,7 @@ function hasParenthetical(text) {
                 localStorage.removeItem('shelah-sw-v3-migrated');
                 logReliability('service-worker-recovered-for-text-load');
                 return true;
-            } catch (error) {
+            } catch (/** @type {any} */ error) {
                 logReliability('service-worker-recovery-failed', { message: error.message });
                 return false;
             }
@@ -14981,7 +14984,7 @@ function hasParenthetical(text) {
                     console.error('Post-deletion sign-out failed (account already deleted):', signOutErr);
                 }
                 window.location.assign('/');
-            } catch (err) {
+            } catch (/** @type {any} */ err) {
                 console.error('Account deletion failed:', err);
                 _setPrivacyStatus(statusEl, 'error', t('shell.privacy_delete_incomplete', { message: err.message }));
             } finally {
@@ -15036,6 +15039,20 @@ function hasParenthetical(text) {
             speed.defer = true;
             document.body.appendChild(speed);
         }
+
+        // Custom events (Vercel Web Analytics), sent only after the visitor
+        // accepted analytics. Every field is a fixed label: never question
+        // text, a place, or anything the visitor typed. Before the script
+        // arrives the calls queue in window.vaq, the way @vercel/analytics does.
+        function trackEvent(name, data = {}) {
+            try {
+                if (localStorage.getItem(ANALYTICS_CONSENT_KEY) !== 'granted') return;
+            } catch { return; }
+            const w = /** @type {any} */ (window);
+            w.va = w.va || function () { (w.vaq = w.vaq || []).push(arguments); };
+            w.va('event', { name, data });
+        }
+        window.ShelahAnalytics = { track: trackEvent };
 
         function initAnalyticsConsent() {
             const banner = document.getElementById('analyticsConsentBanner');

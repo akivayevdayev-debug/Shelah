@@ -824,7 +824,7 @@
                 if (!response.ok) return failHttp(response.status);
                 showDigest(await response.json(), restoreFocus);
                 void loadCosts(token);
-            } catch (error) {
+            } catch (/** @type {any} */ error) {
                 fail('error', error?.name === 'AbortError' ? 'The request took too long.' : undefined);
             } finally {
                 ui.loading = false;

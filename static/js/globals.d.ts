@@ -179,6 +179,8 @@ interface Window {
     ShelahSiddur?: Record<string, any>;
     ShelahAnswerLink?: { panel: any };
     ShelahCalendarDetail?: Record<string, any>;
+    /** Consent-gated custom analytics events (shell.js trackEvent). */
+    ShelahAnalytics?: { track: (name: string, data?: Record<string, string | number | boolean>) => void };
     ShelahClerkAppearance?: (...args: any[]) => any;
     ShelahClerkLocalization?: Record<string, any>;
 

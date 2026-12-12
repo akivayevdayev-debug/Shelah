@@ -527,7 +527,7 @@ export function createFeedPanel(env) {
             const response = await fetcher(`${FEED_PATH}?${query}`, { signal: previewAbort?.signal });
             if (!response.ok) throw new Error(String(response.status));
             setPreview(parseIcsEvents(await response.text(), PREVIEW_COUNT), t('calendar_detail.feed_preview_empty'));
-        } catch (error) {
+        } catch (/** @type {any} */ error) {
             if (error?.name !== 'AbortError') setPreview([], t('calendar_detail.feed_preview_error'));
         }
     }
@@ -570,6 +570,12 @@ export function createFeedPanel(env) {
     doc.addEventListener('click', (event) => {
         if (!menu.hidden && !menu.contains(/** @type {Node} */ (event.target)) && !moreBtn.contains(/** @type {Node} */ (event.target))) closeMenu();
     });
+    // Which way people add the calendar, and from which preset (fixed labels only).
+    const track = (method) => win.ShelahAnalytics?.track?.('calendar_add', { method, preset: state.preset });
+    subscribe.addEventListener('click', () => track('subscribe'));
+    google.addEventListener('click', () => track('google'));
+    download.addEventListener('click', () => track('download'));
+    copy.addEventListener('click', () => track('copy'));
     for (const link of [google, download]) link.addEventListener('click', () => closeMenu());
 
     async function copyLink() {

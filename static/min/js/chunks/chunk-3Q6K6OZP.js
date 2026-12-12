@@ -1,1 +1,0 @@
-import{a as l}from"./chunk-GI7XZAIM.js";function t(e){return String(e??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;")}var p,r=l(()=>{p=t});export{t as a,p as b,r as c};

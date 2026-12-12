@@ -65,6 +65,28 @@ test('Speed Insights waits for the same consent as Web Analytics', async () => {
     }
 });
 
+test('custom analytics events are sent only after the visitor accepts analytics', async () => {
+    const page = await openShellPage();
+    try {
+        const w = page.window;
+        const key = "Sh'elahAnalyticsConsent";
+        w.va = undefined;
+        w.vaq = undefined;
+        w.localStorage.removeItem(key);
+        w.ShelahAnalytics.track('ask', { surface: 'bar' });
+        w.localStorage.setItem(key, 'denied');
+        w.ShelahAnalytics.track('ask', { surface: 'bar' });
+        assert.equal(w.vaq, undefined, 'nothing queued without consent');
+
+        w.localStorage.setItem(key, 'granted');
+        w.ShelahAnalytics.track('calendar_add', { method: 'subscribe', preset: 'essentials' });
+        assert.equal(w.vaq.length, 1);
+        assert.equal(JSON.stringify([...w.vaq[0]]), JSON.stringify(['event', { name: 'calendar_add', data: { method: 'subscribe', preset: 'essentials' } }]));
+    } finally {
+        page.close();
+    }
+});
+
 test('ensureAnswerLibs asks the lazy loader for marked and DOMPurify before an answer renders', async () => {
     const page = await openShellPage();
     try {
