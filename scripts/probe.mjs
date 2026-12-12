@@ -11,6 +11,8 @@
 //                                      measure only what it opened
 //   npm run probe -- shot / --out /tmp/home.png [--dark] [--he] [--full]
 //                                      a screenshot (returning visitor)
+//   ... --eval check.js                 run a script in the page after --open
+//                                      and print its JSON result (shot only)
 //   ... --url http://localhost:5002    use a server that is already running
 //   ... --mobile                       375x812 phone viewport
 //   ... --size 1440x900                any other viewport (default 800x600)
@@ -28,7 +30,7 @@
 //   WCAG 2.5.8.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import puppeteer from 'puppeteer';
@@ -41,7 +43,7 @@ const option = (name) => {
     const at = args.indexOf(name);
     return at >= 0 ? args[at + 1] : null;
 };
-const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--url', '--open', '--out'].includes(args[i - 1])));
+const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--url', '--open', '--out', '--eval'].includes(args[i - 1])));
 const mode = positional[0] || 'smoke';
 const target = positional[1] || (mode === 'stall' ? '/api/zmanim' : '/');
 
@@ -215,6 +217,10 @@ async function shot(page, base) {
     const opener = option('--open');
     if (opener) await page.click(opener);
     await sleep(1500);
+    // --eval: a script file evaluated in the page (its last expression is the
+    // result), printed as one JSON line for the caller to read.
+    const evalFile = option('--eval');
+    if (evalFile) console.log(`eval ${JSON.stringify(await page.evaluate(readFileSync(evalFile, 'utf8')))}`);
     await page.screenshot({ path: out, fullPage: flag('--full') });
     console.log(`saved ${out}`);
     return [];

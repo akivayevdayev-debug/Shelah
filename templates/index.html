@@ -334,8 +334,10 @@
             window.__turnstileToken = token || '';
             window.hideTurnstileModal();
         };
-        // Expiry: drop the stale token. Turnstile refreshes on its own and
-        // re-opens the modal via before-interactive only if it needs the visitor.
+        // The widget runs only when the server asks for a check (shell.js
+        // resetTurnstileChallenge, on a turnstile_required answer): it never
+        // runs on page load, never retries itself and never refreshes an
+        // expired token, so the challenge can't come back on its own.
         window.onTurnstileExpired = function () {
             window.__turnstileToken = '';
         };
@@ -434,8 +436,9 @@
                                  the panel opens under the bar at its full width. Hidden until
                                  the script sees a keyboard-less touch screen in touch use. -->
                             <button type="button" id="hebrewKeyboardBtn" class="search-kbd-btn" hidden
-                                aria-label="Hebrew keyboard" aria-expanded="false" aria-controls="hebrewKeyboard"
-                                title="On-screen keyboard">{{ phosphor('keyboard', size=18, class='h-[18px] w-[18px]') }}</button>
+                                aria-label="{{ _('keyboard.hebrew_keyboard') }}" {{ aria_attrs('keyboard.hebrew_keyboard') }}
+                                aria-expanded="false" aria-controls="hebrewKeyboard"
+                                title="{{ _('keyboard.on_screen_keyboard') }}">{{ phosphor('keyboard', size=18, class='h-[18px] w-[18px]') }}</button>
                             <!-- Real submit control for keyboard/AT users -- WCAG 2.1 AA
                                  (SC 3.2.2 / H32.2, caught by pa11y-ci). The
                                  search icon above is decorative; submission already works via
@@ -1723,6 +1726,7 @@
                 {{ lang_attrs('home.please_confirm_youre_human_to_keep') }}>{{ _('home.please_confirm_youre_human_to_keep') }}</p>
             <div id="turnstileWidget" class="cf-turnstile turnstile-modal__widget"
                 data-sitekey="{{ turnstile_site_key }}" data-appearance="interaction-only"
+                data-execution="execute" data-retry="never" data-refresh-expired="never"
                 data-size="flexible" data-callback="onTurnstileToken"
                 data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError"
                 data-before-interactive-callback="onTurnstileBeforeInteractive"></div>
@@ -2094,7 +2098,8 @@
                     <!-- Shows the theme it switches to: the moon while the page is light,
                          the sun while it is dark (conversation.css .conv-theme-btn). -->
                     <button type="button" id="convThemeBtn" class="conv-icon-btn conv-theme-btn conv-only-full-desktop"
-                        aria-label="Switch to dark theme" title="Switch to dark theme">
+                        aria-label="{{ _('conversation.switch_to_dark_theme') }}" {{ aria_attrs('conversation.switch_to_dark_theme') }}
+                        title="{{ _('conversation.switch_to_dark_theme') }}">
                         <span class="conv-theme-btn__moon">{{ phosphor('moon', size=16, class='h-4 w-4') }}</span>
                         <span class="conv-theme-btn__sun">{{ phosphor('sun', size=16, class='h-4 w-4') }}</span>
                     </button>

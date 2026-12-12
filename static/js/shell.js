@@ -4288,7 +4288,7 @@ function hasParenthetical(text) {
         // Places the sliding pill behind the active tab. Geometry is read from the
         // button (offsetLeft/Top/Width/Height are physical, so this is the same in
         // LTR and RTL) and applied instantly; only the horizontal travel is
-        // animated, by a spring (ShelahMotion.slideTo). animate:false is for
+        // animated (slideTabIndicator, below). animate:false is for
         // resize / first paint, where the pill should simply be in the right place.
         function syncMobileTabIndicator({ animate = false } = {}) {
             const indicator = document.getElementById('mobileTabIndicator');
@@ -4304,11 +4304,46 @@ function hasParenthetical(text) {
             indicator.style.top = `${active.offsetTop}px`;
             const firstPlacement = !mobileBottomTabs.classList.contains('has-indicator');
             mobileBottomTabs.classList.add('has-indicator');
-            if (window.ShelahMotion?.slideTo) {
-                window.ShelahMotion.slideTo(indicator, active.offsetLeft, { animate: animate && !firstPlacement });
-            } else {
-                indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+            slideTabIndicator(indicator, active.offsetLeft, animate && !firstPlacement);
+        }
+
+        // The tab marker's slide runs on the compositor (Web Animations on
+        // transform), not frame by frame on the main thread: a tab tap builds
+        // the next screen in the same moment, and a JS-driven spring dropped
+        // frames then (the bar's lag). It needs no lazy motion module, so the
+        // first tap slides too. The curve is a sampled spring (response 0.44 s,
+        // light 0.14 bounce: it overshoots a hair and settles); a second tap
+        // mid-slide starts from wherever the marker is on screen now.
+        const TAB_SLIDE_MS = 440;
+        const TAB_SLIDE_EASE = (() => {
+            const zeta = 0.86;
+            const omega = (2 * Math.PI) / 0.44;
+            const wd = omega * Math.sqrt(1 - zeta * zeta);
+            const points = [];
+            for (let i = 0; i <= 24; i += 1) {
+                const t = (i / 24) * (TAB_SLIDE_MS / 1000);
+                const v = 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + (zeta * omega / wd) * Math.sin(wd * t));
+                points.push(i === 24 ? 1 : Math.round(v * 1000) / 1000);
             }
+            const curve = `linear(${points.join(', ')})`;
+            return globalThis.CSS?.supports?.('transition-timing-function', curve) ? curve : 'cubic-bezier(0.22, 1, 0.36, 1)';
+        })();
+        let tabSlide = null;
+        function slideTabIndicator(indicator, x, withMotion) {
+            const to = `translateX(${x}px)`;
+            const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            if (!withMotion || reduced || typeof indicator.animate !== 'function') {
+                tabSlide?.cancel();
+                tabSlide = null;
+                indicator.style.transform = to;
+                return;
+            }
+            const from = getComputedStyle(indicator).transform; // mid-slide position included
+            tabSlide?.cancel();
+            indicator.style.transform = to;
+            if (from === 'none' || from === new DOMMatrixReadOnly(to).toString()) return;
+            tabSlide = indicator.animate([{ transform: from }, { transform: to }], { duration: TAB_SLIDE_MS, easing: TAB_SLIDE_EASE });
+            tabSlide.onfinish = () => { tabSlide = null; };
         }
 
         // The search field replaces the brand + controls in the top bar while it is
@@ -11608,14 +11643,23 @@ function hasParenthetical(text) {
         // at passing without the visitor doing anything (interaction-only
         // appearance means this is often invisible; Cloudflare's risk
         // engine decides, not this code).
+        // The widget is in execute mode (index.html): this is the only place
+        // that runs it, and only once the server has asked for a check. Two
+        // asks inside the cooldown run it once, so a quick double submit can't
+        // stack challenges.
+        let turnstileRunAt = 0;
+        const TURNSTILE_COOLDOWN_MS = 10000;
         function resetTurnstileChallenge() {
             window.__turnstileToken = '';
-            // Re-running the widget pops the challenge modal up only if
-            // Cloudflare wants the visitor to interact.
             const turnstileWidget = document.getElementById('turnstileWidget');
-            if (window.turnstile && turnstileWidget) {
-                try { window.turnstile.reset(turnstileWidget); } catch { /* widget not ready yet */ }
-            }
+            const ts = /** @type {any} */ (window).turnstile;
+            if (!ts || !turnstileWidget || Date.now() - turnstileRunAt < TURNSTILE_COOLDOWN_MS) return;
+            turnstileRunAt = Date.now();
+            // A challenge pops the modal up only if Cloudflare wants the visitor to interact.
+            try {
+                ts.reset(turnstileWidget);
+                ts.execute(turnstileWidget);
+            } catch { /* widget not ready yet */ }
         }
 
         // The panel already shows the failure on the question's turn
@@ -13195,6 +13239,19 @@ function hasParenthetical(text) {
             ['pointerenter', 'focus', 'touchstart'].forEach((type) => {
                 btn?.addEventListener(type, warm, { once: true, passive: true });
             });
+            // A touchstart is too late on a phone: the library still has to
+            // download and parse inside the tap, and the first open froze for
+            // ~300ms on a throttled phone. Once the button is on screen, warm it
+            // in idle time instead -- visitors who never scroll to it pay nothing.
+            if (btn && 'IntersectionObserver' in window) {
+                const seen = new IntersectionObserver((entries) => {
+                    if (!entries.some((entry) => entry.isIntersecting)) return;
+                    seen.disconnect();
+                    const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 1200));
+                    idle(warm, { timeout: 4000 });
+                });
+                seen.observe(btn);
+            }
         })();
 
         // Hebcal files every festival, fast, minor and modern day under the one
@@ -13749,6 +13806,15 @@ function hasParenthetical(text) {
         // marked as the calendar overlay. A link or Back/Forward opening it
         // (hydrateCalendarDate) is already on that entry.
         let calendarClosing = null;
+        // The control that opened the calendar, when it was one of its buttons:
+        // the window grows out of it and folds back into it (motion.js origin).
+        // Recorded in the capture phase, before actions.js runs the handler.
+        let calendarTrigger = null;
+        document.addEventListener('click', (event) => {
+            const target = /** @type {Element | null} */ (event.target instanceof Element ? event.target : null);
+            calendarTrigger = target?.closest('[data-onclick="openCalendarModal"]') ?? null;
+        }, true);
+
         window.openCalendarModal = function ({ fromRoute = false } = {}) {
             const modal = /** @type {HTMLDialogElement | null} */ (document.getElementById('calendarModal'));
             const card = modal.querySelector(':scope > div');
@@ -13767,13 +13833,32 @@ function hasParenthetical(text) {
             // on it. Measuring mid-entrance (the old 80ms timer) left the grid
             // a fraction of the card's width until something else re-laid it out.
             if (card) card.style.transform = 'none';
-            ensureCalendarLibrary();
-            markCalendarDayKinds();
+            // The first build of the grid is the expensive part (~300-400ms on a
+            // throttled phone): done here it froze the tap before the window
+            // appeared. On a first open the window comes up at once and the grid
+            // is built right after its entrance settles -- at rest, so FullCalendar
+            // still measures the card unscaled. Later opens only re-mark the days.
+            // Without the motion module there is no entrance to keep clear of it.
+            const firstBuild = !holidaysCalendar && Boolean(window.ShelahMotion?.present) && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            if (!firstBuild) {
+                ensureCalendarLibrary();
+                markCalendarDayKinds();
+            }
             if (calendarSelectedKey) renderCalendarAgenda(); // re-localise if the language changed
             // Fades in like every other window (modalMotion). FullCalendar 7
             // follows the card's size itself (a ResizeObserver), so nothing
             // re-measures it afterwards.
-            presentEl(modal, { ...modalMotion(modal), replay: true });
+            const origin = fromRoute ? null : calendarTrigger;
+            calendarTrigger = null;
+            const shown = presentEl(modal, { ...modalMotion(modal), replay: true, origin });
+            if (firstBuild) {
+                void Promise.resolve(shown).then(() => {
+                    if (!modal.open) return; // closed before the entrance finished
+                    if (card) card.style.transform = 'none';
+                    ensureCalendarLibrary();
+                    markCalendarDayKinds();
+                });
+            }
         };
 
         // Closing steps Back off the calendar's entry when the app pushed it

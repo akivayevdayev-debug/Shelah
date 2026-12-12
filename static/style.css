@@ -4713,6 +4713,26 @@ html.theme-dark,
         padding-block: 6px;
     }
 
+    /* Tablets: the phone's 56px bars read heavy on a wide screen. Like
+       iPadOS, the bars drop to 48px and each tab sets its icon beside the
+       label instead of above it. */
+    @media (min-width: 600px) {
+        .library-shell {
+            --bar-height: 48px;
+        }
+
+        .mobile-tab-btn {
+            flex-direction: row;
+            gap: var(--sp-2);
+            padding-block: 0;
+        }
+
+        /* 1 + 44 (the touch minimum) + 2 + the 1px edge = 48. */
+        .mobile-bottom-tabs {
+            padding-block: 1px max(2px, env(safe-area-inset-bottom));
+        }
+    }
+
     /* The content row runs under the bars... */
     .library-shell > .app-row {
         z-index: 0;
@@ -5590,12 +5610,15 @@ html.theme-dark,
 }
 
 :is([data-theme="dark"], body.theme-dark) .home-calendar-btn {
-    --hc-bg: var(--surface-elevated);
-    --hc-bg-hover: color-mix(in srgb, white 7%, var(--surface-elevated));
+    /* One step above the black page (the layer the calendar it opens sits
+       on), not the warm grey "elevated" surface, which read as a brown slab
+       on near-black; a hairline edge and a faint top highlight. */
+    --hc-bg: color-mix(in srgb, var(--surface-base) 94%, #fff);
+    --hc-bg-hover: color-mix(in srgb, var(--surface-base) 89%, #fff);
     --hc-ink: var(--accent-cream, #f3eadd);
-    --hc-border: color-mix(in srgb, var(--surface-border) 75%, var(--ink-primary) 25%);
-    --hc-face: linear-gradient(to bottom, color-mix(in srgb, white 7%, var(--hc-bg)), var(--hc-bg));
-    --hc-lift: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.45);
+    --hc-border: rgb(255 255 255 / 0.14);
+    --hc-face: var(--hc-bg);
+    --hc-lift: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.45);
 }
 
 :is([data-theme="dark"], body.theme-dark) .home-calendar-btn:active {

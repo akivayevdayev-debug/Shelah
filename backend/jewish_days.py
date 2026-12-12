@@ -14,9 +14,12 @@ on Python 3.14; only that library's page and mishnah counts are reused.
 
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 from functools import lru_cache
+from pathlib import Path
 
 from pyluach import dates, parshios
 
@@ -341,10 +344,11 @@ TRACTATE_NAMES = {
 
 @dataclass(frozen=True)
 class Study:
-    kind: str        # "daf" | "mishnah"
-    title_name: str  # tractate, as the name catalog spells it
+    kind: str        # "daf" | "mishnah" | a LEARNING_KINDS key
+    title_name: str  # tractate / book, as the name catalog spells it
     label: str       # "2" / "1:1-2"
-    ref: str         # Sefaria ref the site opens
+    ref: str         # Sefaria ref the site opens, or a full URL for another site
+    hebrew: str = "" # the whole line in Hebrew, when the table has it
 
 
 def _daf_cycle(day: date) -> tuple[int, date]:
@@ -403,3 +407,66 @@ def mishnah_yomit(day: date) -> Study | None:
         label = f"{first[1]}:{first[2]} - {TRACTATE_NAMES[last[0]]} {last[1]}:{last[2]}"
         ref = f"{base} {first[1]}:{first[2]}"
     return Study("mishnah", name, label, ref)
+
+
+# ── Published learning schedules and calendar marks ─────────────────────────
+# Fixed tables (Daily Rambam stops at a book's end with fewer chapters, Nach
+# Yomi skips Shabbat, ...) copied from Hebcal into
+# data/learning_schedule.json.gz by scripts/generate_learning_schedule.py, for
+# a window of years ({"start", "end"}). Outside it every lookup is None; a
+# test fails a year before the window runs out, so it gets regenerated.
+
+_LEARNING_FILE = Path(__file__).resolve().parent.parent / "data" / "learning_schedule.json.gz"
+_TAIL = re.compile(r"^(.*?\D)\s(\d[\d:.\-]*)$")
+
+# Daily (or weekly) study tables, in the order the feed lists them.
+LEARNING_KINDS = (
+    "rambam3", "rambam1", "sefermitzvot", "dafweek", "yerushalmi", "nach", "tanakh", "tehillim",
+    "kitzur", "arukh", "chofetzchaim", "shemirat", "avot",
+)
+# Calendar marks: Yom Kippur Katan, the molad, Shabbat Mevarchim, Yizkor.
+MARK_KINDS = ("ykk", "molad", "mevarchim", "yizkor")
+
+
+@lru_cache(maxsize=1)
+def _learning_table() -> dict:
+    import gzip
+
+    try:
+        return json.loads(gzip.decompress(_LEARNING_FILE.read_bytes()).decode("utf-8"))
+    except FileNotFoundError:
+        return {"start": "1900-01-01", "end": "1900-01-01", "items": {}}
+
+
+def learning_window() -> tuple[date, date]:
+    table = _learning_table()
+    return date.fromisoformat(table["start"]), date.fromisoformat(table["end"])
+
+
+def _row(kind: str, day: date, israel: bool) -> list[str] | None:
+    items = _learning_table()["items"]
+    table = items.get(f"{kind}_il") if israel and f"{kind}_il" in items else items.get(kind)
+    return (table or {}).get(day.isoformat())
+
+
+def learning(kind: str, day: date, israel: bool = False) -> Study | None:
+    """The day's portion of one of the LEARNING_KINDS tables, or None (no
+    learning that day, or a day outside the table's window)."""
+    row = _row(kind, day, israel)
+    if not row:
+        return None
+    english, hebrew, ref = row
+    match = _TAIL.match(english)
+    book, label = (match.group(1), match.group(2)) if match else (english, "")
+    return Study(kind, book, label, ref, hebrew)
+
+
+def calendar_marks(kind: str, day: date, israel: bool = False) -> tuple[str, str] | None:
+    """(english, hebrew) title of one of the MARK_KINDS on `day`, or None."""
+    row = _row(kind, day, israel)
+    return (row[0], row[1]) if row else None
+
+
+def daily_rambam(day: date, chapters: int = 3) -> Study | None:
+    """The day's Rambam: three chapters a day or one."""
+    return learning("rambam3" if chapters == 3 else "rambam1", day)

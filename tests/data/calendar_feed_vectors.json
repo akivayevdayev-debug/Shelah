@@ -96,5 +96,35 @@
       "chanukah": true
     },
     "query": "lat=40.7128&lon=-74.006&tz=America/New_York&fs=1&hc=1"
+  },
+  {
+    "name": "every learning table and calendar mark",
+    "state": {
+      "holidays": [
+        "major",
+        "ykk",
+        "molad",
+        "mevarchim",
+        "yizkor"
+      ],
+      "study": [
+        "daf",
+        "mishnah",
+        "rambam3",
+        "rambam1",
+        "dafweek",
+        "yerushalmi",
+        "nach",
+        "tanakh",
+        "tehillim",
+        "sefermitzvot",
+        "kitzur",
+        "arukh",
+        "chofetzchaim",
+        "shemirat",
+        "avot"
+      ]
+    },
+    "query": "h=MKLBY&s=DMROWYNTPSKACLV"
   }
 ]

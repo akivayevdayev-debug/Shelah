@@ -462,3 +462,78 @@ def test_new_titles_are_translated():
         titles = {e["SUMMARY"][0][1] for e in parse_ics(feed({**args, "lg": lang}, date(2027, 12, 1)))[2]}
         assert not any("feed_" in t for t in titles), lang
         assert not (titles & english), lang
+
+
+# ── Hebcal's published learning tables and calendar marks ───────────────────
+
+def test_learning_table_has_a_year_left():
+    """data/learning_schedule.json.gz covers a window of years. Regenerate it
+    (scripts/generate_learning_schedule.py, after moving START/END on) before
+    this fails: a year out, so the feed's 15 months ahead stay covered."""
+    _, end = jewish_days.learning_window()
+    assert end - date.today() > timedelta(days=365), f"learning tables end {end}: regenerate them"
+
+
+def test_every_learning_kind_and_mark_has_entries():
+    start, end = jewish_days.learning_window()
+    assert start <= date(2026, 12, 12) <= end
+    for kind in jewish_days.LEARNING_KINDS:
+        days = [start + timedelta(days=n) for n in range(0, (end - start).days, 1)]
+        assert any(jewish_days.learning(kind, d) for d in days[:400]), kind
+    for kind in jewish_days.MARK_KINDS:
+        assert any(jewish_days.calendar_marks(kind, start + timedelta(days=n)) for n in range(400)), kind
+
+
+def test_daily_rambam_matches_the_published_cycle():
+    day = date(2026, 12, 12)
+    three, one = jewish_days.daily_rambam(day, 3), jewish_days.daily_rambam(day, 1)
+    assert (three.title_name, three.label) == ("The Sanhedrin and the Penalties within Their Jurisdiction", "1-3")
+    assert three.ref == "Mishneh Torah, The Sanhedrin and the Penalties within Their Jurisdiction 1-3"
+    assert (one.title_name, one.label) == ("Oaths", "1")
+
+
+def test_outside_the_window_there_is_no_learning():
+    assert jewish_days.learning("rambam3", date(1990, 1, 1)) is None
+    assert jewish_days.calendar_marks("molad", date(1990, 1, 1)) is None
+
+
+def test_new_letters_round_trip():
+    options = ics_feed.parse_options({"h": "YKM", "s": "VLD"})
+    assert ics_feed.encode_options(options) == "h=MKY&s=DLV"
+    with pytest.raises(ics_feed.FeedOptionError):
+        ics_feed.parse_options({"s": "DZ"})
+
+
+def _summaries(args: dict, today: date, kind: str) -> list[str]:
+    events = ics_feed.build_events(ics_feed.parse_options({"wb": "0", "wf": "60", **args}), today)
+    return [e.summary for e in events if e.uid.startswith(f"{kind}-")]
+
+
+def test_learning_titles_in_english_and_hebrew():
+    today = date(2026, 3, 10)
+    assert _summaries({"s": "N"}, today, "nach")[0] == "Nach Yomi: Judges 3"
+    assert _summaries({"s": "N", "lg": "he"}, today, "nach")[0].startswith("נ״ך יומי: ")
+    # The schedule that is the book itself is not named twice.
+    avot = _summaries({"s": "V"}, date(2026, 4, 10), "avot")
+    assert avot and avot[0] == "Pirkei Avot 1"
+
+
+def test_sefer_hamitzvot_links_to_its_own_site():
+    events = ics_feed.build_events(ics_feed.parse_options({"s": "S", "wb": "0", "wf": "30"}), date(2026, 3, 10))
+    study = [e for e in events if e.uid.startswith("sefermitzvot-")]
+    assert study and study[0].url.startswith("https://www.chabad.org/") and "utm_" not in study[0].url
+
+
+def test_calendar_mark_titles():
+    today = date(2026, 4, 1)
+    assert _summaries({"h": "L"}, today, "molad")[0] == "Molad Iyyar: Friday 05:18 and 14 chalakim"
+    assert _summaries({"h": "B"}, today, "mevarchim")[0] == "Shabbat Mevarchim Iyyar"
+    assert _summaries({"h": "B", "lg": "he"}, today, "mevarchim")[0] == "שבת מברכים אייר"
+    assert _summaries({"h": "K"}, date(2026, 5, 1), "ykk")[0] == "Yom Kippur Katan"
+
+
+def test_yizkor_follows_israel_or_the_diaspora():
+    outside = ics_feed.build_events(ics_feed.parse_options({"h": "Y", "wb": "0", "wf": "30"}), date(2026, 4, 1))
+    israel = ics_feed.build_events(ics_feed.parse_options({"h": "Y", "il": "1", "wb": "0", "wf": "30"}), date(2026, 4, 1))
+    assert [e.day for e in outside] == [date(2026, 4, 9)]
+    assert [e.day for e in israel] == [date(2026, 4, 8)]

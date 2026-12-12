@@ -22,9 +22,14 @@
 
 import {
     DEFAULT_AHEAD, DEFAULT_BACK, MAX_CANDLES, MAX_HAVDALAH, MAX_REMINDER, ZMANIM, HOLIDAY_LETTERS, PRESETS,
+    STUDY_GROUPS, STUDY_LETTERS,
     applyPreset, buildFeedQuery, defaultState, feedUrls, hasContent, parseIcsEvents, FEED_PATH,
 } from './calendar-feed.js';
 import { icon } from './icons.js';
+
+// Holiday families get full rows; the smaller calendar marks share one chip group.
+const HOLIDAY_MARKS = ['ykk', 'molad', 'mevarchim', 'yizkor'];
+const HOLIDAY_FAMILIES = Object.keys(HOLIDAY_LETTERS).filter((name) => !HOLIDAY_MARKS.includes(name));
 
 export const STORAGE_KEY = 'shelah:calendarFeed:v1';
 export const PLACE_KEY = 'shelah:calendarFeed:place:v1';
@@ -207,6 +212,26 @@ export function createFeedPanel(env) {
         sections = [];
         const L = (key, values) => t(`calendar_detail.${key}`, values);
 
+        // A labelled group of toggle chips (the Zmanim layout): `names` are the
+        // options, `labelOf` names one, `isOn` / `onToggle` read and set it.
+        const chipGroup = (label, names, labelOf, isOn, onToggle, dataKey) => {
+            const chips = names.map((name) => {
+                const chip = el('button', { type: 'button', class: 'cal-feed__chip', 'aria-pressed': String(isOn(name)), [`data-${dataKey}`]: name },
+                    Object.assign(el('span', { class: 'cal-feed__chip-check', 'aria-hidden': 'true' }), { innerHTML: icon('check', { size: 14 }) }),
+                    el('span', { text: labelOf(name) }));
+                chip.addEventListener('click', () => {
+                    const next = chip.getAttribute('aria-pressed') !== 'true';
+                    chip.setAttribute('aria-pressed', String(next));
+                    onToggle(name, next);
+                });
+                return chip;
+            });
+            const labelId = `calFeedG${uid += 1}`;
+            return el('div', { class: 'cal-feed__zgroup', role: 'group', 'aria-labelledby': labelId },
+                el('span', { class: 'cal-feed__zlabel', id: labelId, text: label }),
+                el('div', { class: 'cal-feed__chips' }, ...chips));
+        };
+
         // Holidays
         sections.push(section('holidays', L('feed_sec_holidays'), () => {
             const names = Object.keys(HOLIDAY_LETTERS).filter((family) => state.holidays.includes(family));
@@ -214,9 +239,12 @@ export function createFeedPanel(env) {
             const shown = names.slice(0, 2).map((family) => L(`feed_h_${family}`)).join(', ');
             return `${L('feed_sum_of', { n: names.length, total: Object.keys(HOLIDAY_LETTERS).length })} · ${shown}${names.length > 2 ? '…' : ''}`;
         }, () => [
-            ...Object.keys(HOLIDAY_LETTERS).map((family) => toggle(L(`feed_h_${family}`), state.holidays.includes(family), (on) => patch({
+            ...HOLIDAY_FAMILIES.map((family) => toggle(L(`feed_h_${family}`), state.holidays.includes(family), (on) => patch({
                 holidays: toggled(state.holidays, family, on),
             })).row),
+            // Smaller calendar marks as chips, so the list stays short.
+            chipGroup(L('feed_hg_more'), HOLIDAY_MARKS, (name) => L(`feed_h_${name}`), (name) => state.holidays.includes(name),
+                (name, on) => patch({ holidays: toggled(state.holidays, name, on) }), 'mark'),
             toggle(L('feed_israel'), state.il, (on) => patch({ il: on })).row,
         ]));
 
@@ -305,10 +333,14 @@ export function createFeedPanel(env) {
         }));
 
         // Daily study
+        // Daily study: chips in four groups (calendar-feed.js STUDY_GROUPS).
         sections.push(section('study', L('feed_sec_study'), () => {
-            const names = ['daf', 'mishnah'].filter((n) => state.study.includes(n)).map((n) => L(`feed_study_${n}`));
-            return names.length ? names.join(', ') : L('feed_sum_none');
-        }, () => ['daf', 'mishnah'].map((name) => toggle(L(`feed_study_${name}`), state.study.includes(name), (on) => patch({ study: toggled(state.study, name, on) })).row)));
+            const names = Object.keys(STUDY_LETTERS).filter((n) => state.study.includes(n)).map((n) => L(`feed_study_${n}`));
+            if (!names.length) return L('feed_sum_none');
+            return names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ');
+        }, () => STUDY_GROUPS.map(([group, members]) => chipGroup(L(`feed_study_group_${group}`), /** @type {string[]} */ (members),
+            (name) => L(`feed_study_${name}`), (name) => state.study.includes(name),
+            (name, on) => patch({ study: Object.keys(STUDY_LETTERS).filter((n) => (n === name ? on : state.study.includes(n))) }), 'study'))));
 
         // Options
         sections.push(section('options', L('feed_sec_options'), () => {

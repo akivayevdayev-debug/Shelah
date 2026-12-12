@@ -340,8 +340,10 @@ export function springValue(from, to, spring, { velocity = 0, onUpdate, onComple
 // into it on close (spatial consistency: what leaves the way it came).  The
 // mover scales about a transform-origin placed on the trigger, so no
 // translation is needed and the two ends share one transform function list.
-// Windows never morph: they appear where they live (the "window" preset).
-const _ORIGIN_SCALE = { popover: 0.5 };
+// Windows morph only when the caller names an origin: the calendar grows out
+// of the home page's calendar button and folds back into it; every other
+// window appears where it lives (no origin passed).
+const _ORIGIN_SCALE = { popover: 0.5, window: 0.92 };
 
 function _originMorph(mover, origin, preset) {
     const scale = _ORIGIN_SCALE[preset];

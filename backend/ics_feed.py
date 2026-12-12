@@ -7,7 +7,9 @@ by family, Shabbat candle lighting and havdalah, the weekly portion, the Hebrew
 date, the Omer, Daf Yomi and Mishnah Yomit, and any subset of the day's
 zmanim, titled in any of the site's languages. Nothing here calls Hebcal or
 any other service: dates come from pyluach (backend/jewish_days.py) and solar
-times from the zmanim library, as /api/zmanim does.
+times from the zmanim library, as /api/zmanim does. The published learning tables and a few
+calendar marks are copied from Hebcal once, offline (scripts/
+generate_learning_schedule.py), never fetched while serving a feed.
 
 The query string is the contract. ``parse_options`` reads it strictly,
 ``encode_options`` writes the one canonical spelling of an option set, and
@@ -21,13 +23,20 @@ defaults, below):
 lat, lon, tz   the place (decimal degrees; an IANA zone, found from the
                coordinates when missing)
 il    1 = Israel's festival days, 0 = the diaspora's (default)
-h     holiday families, letters from M N O R F S:
-      Major, miNor, mOdern, Rosh chodesh, minor Fasts, Special shabbatot
+h     holiday families, letters from M N O R F S K L B Y:
+      Major, miNor, mOdern, Rosh chodesh, minor Fasts, Special shabbatot,
+      yom Kippur katan, moLad, shaBbat mevarchim, Yizkor
 c     candle lighting, minutes before sunset (1-90; "d" = 18, or 40 in
       Jerusalem)
 hm    havdalah: "t" = nightfall at 8.5 degrees, or minutes after sunset
 p     the weekly portion        d   the Hebrew date, daily
-o     the Omer                  s   daily study: D = Daf Yomi, M = Mishnah Yomit
+o     the Omer                  s   daily study, letters of STUDY_LETTERS:
+      D Daf Yomi, M Mishnah Yomit, R Rambam 3 chapters, O Rambam 1 chapter,
+      W Daf a week, Y Yerushalmi Yomi, N Nach Yomi, T Tanakh Yomi, P daily
+      Psalms, S Sefer HaMitzvot, K Kitzur Shulchan Arukh Yomi, A Arukh
+      HaShulchan Yomi, C Chofetz Chaim, L Shemirat HaLashon, V pirkei aVot
+      (summer Shabbatot). All but D and M come from Hebcal's published tables
+      (data/learning_schedule.json.gz, a window of years; see jewish_days).
 z     zmanim, comma-separated codes (ZMANIM below)
 zf    "a" = zmanim as all-day items with the time in the title (default:
       15-minute events)
@@ -74,12 +83,22 @@ MAX_HAVDALAH_MINUTES = 120
 MAX_REMINDER_MINUTES = 120
 EVENT_MINUTES = 15
 
-HOLIDAY_LETTERS = "MNORFS"
+HOLIDAY_LETTERS = "MNORFSKLBY"
 _LETTER_FAMILY = {
     "M": jewish_days.FAMILY_MAJOR, "N": jewish_days.FAMILY_MINOR, "O": jewish_days.FAMILY_MODERN,
     "R": jewish_days.FAMILY_ROSH_CHODESH, "F": jewish_days.FAMILY_FAST, "S": jewish_days.FAMILY_SPECIAL,
 }
-STUDY_LETTERS = "DM"
+STUDY_LETTERS = "DMROWYNTPSKACLV"
+# Holiday letters that name a calendar mark (jewish_days.MARK_KINDS), not a family.
+_LETTER_MARK = {"K": "ykk", "L": "molad", "B": "mevarchim", "Y": "yizkor"}
+# Study letter -> (jewish_days learning kind, English name for the title).
+_LETTER_LEARNING = {
+    "R": ("rambam3", "Daily Rambam"), "O": ("rambam1", "Daily Rambam"),
+    "W": ("dafweek", "Daf a Week"), "Y": ("yerushalmi", "Yerushalmi Yomi"), "N": ("nach", "Nach Yomi"),
+    "T": ("tanakh", "Tanakh Yomi"), "P": ("tehillim", "Daily Tehillim"), "S": ("sefermitzvot", "Sefer HaMitzvot"),
+    "K": ("kitzur", "Kitzur Shulchan Arukh Yomi"), "A": ("arukh", "Arukh HaShulchan Yomi"),
+    "C": ("chofetzchaim", "Chofetz Chaim"), "L": ("shemirat", "Shemirat HaLashon"), "V": ("avot", "Pirkei Avot"),
+}
 DEFAULT_HOLIDAYS = "MNRFS"
 
 # code -> name used in the catalog (feed_z_<name>), in the order they appear.
@@ -325,8 +344,9 @@ def encode_options(options: FeedOptions) -> str:
 def options_from_state(state: Mapping[str, Any]) -> FeedOptions:
     """Options from the UI's state object (static/js/calendar-feed.js uses the
     same names), for the shared test vectors."""
-    holiday_names = {"major": "M", "minor": "N", "modern": "O", "roshchodesh": "R", "fast": "F", "special": "S"}
-    study_names = {"daf": "D", "mishnah": "M"}
+    holiday_names = {"major": "M", "minor": "N", "modern": "O", "roshchodesh": "R", "fast": "F", "special": "S",
+                     "ykk": "K", "molad": "L", "mevarchim": "B", "yizkor": "Y"}
+    study_names = {"daf": "D", "mishnah": "M", **{kind: letter for letter, (kind, _) in _LETTER_LEARNING.items()}}
     return FeedOptions(
         lat=state.get("lat"), lon=state.get("lon"), tz=state.get("tz") or None,
         il=bool(state.get("il")),
@@ -532,13 +552,51 @@ def holiday_title(lang: str, item: jewish_days.Holiday) -> str:
 
 
 def _holiday_events(options: FeedOptions, day: date) -> Iterable[Event]:
-    wanted = {_LETTER_FAMILY[ch] for ch in options.holidays}
-    for item in jewish_days.holidays_on(day, options.il):
+    wanted = {_LETTER_FAMILY[ch] for ch in options.holidays if ch in _LETTER_FAMILY}
+    for item in jewish_days.holidays_on(day, options.il) if wanted else ():
         if item.family in wanted:
             yield Event(
                 uid=_uid("holiday", day, item.key), summary=holiday_title(options.lang, item), day=day,
                 description=_kind(options.lang, item.family), category=_kind(options.lang, item.family),
             )
+
+
+_MOLAD = re.compile(r"^Molad (.+?): (\w+), (\d+):(\d+)(am|pm) and (\d+) chalak", re.I)
+_WEEKDAYS = ("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
+_MEVARCHIM = re.compile(r"^Mevarchim Chodesh (.+)$")
+
+
+def mark_title(lang: str, kind: str, english: str, hebrew: str) -> str:
+    """The title of a calendar mark (jewish_days.MARK_KINDS) in `lang`."""
+    if kind == "molad":
+        match = _MOLAD.match(english)
+        if match:
+            month, weekday, hour, minute, half, parts = match.groups()
+            hour = int(hour) % 12 + (12 if half.lower() == "pm" else 0)
+            day_name = tr(lang, f"zmanim.feed_weekday_{weekday.lower()}") if weekday.lower() in _WEEKDAYS else weekday
+            return tr(lang, "zmanim.feed_molad", month=name(lang, month), day=day_name,
+                      time=f"{hour:02d}:{int(minute):02d}", parts=parts)
+    if kind == "mevarchim":
+        match = _MEVARCHIM.match(english)
+        if match:
+            return tr(lang, "zmanim.feed_mevarchim", month=name(lang, match.group(1)))
+    if lang == "he" and hebrew:
+        return hebrew
+    return name(lang, english)
+
+
+def _mark_events(options: FeedOptions, day: date) -> Iterable[Event]:
+    for letter, kind in _LETTER_MARK.items():
+        if letter not in options.holidays:
+            continue
+        mark = jewish_days.calendar_marks(kind, day, options.il)
+        if mark is None:
+            continue
+        category = _kind(options.lang, jewish_days.FAMILY_FAST) if kind == "ykk" else tr(options.lang, "zmanim.feed_cat_marks")
+        yield Event(
+            uid=_uid(kind, day), summary=mark_title(options.lang, kind, *mark), day=day,
+            description=category, category=category,
+        )
 
 
 def _parasha_event(options: FeedOptions, day: date) -> Event | None:
@@ -572,17 +630,36 @@ def hebrew_date_title(lang: str, day: date) -> str:
 
 def _study_events(options: FeedOptions, day: date) -> Iterable[Event]:
     lang = options.lang
-    for letter, finder, kind in (("D", jewish_days.daf_yomi, "Daf Yomi"), ("M", jewish_days.mishnah_yomit, "Mishnah Yomi")):
+    finders = [
+        ("D", jewish_days.daf_yomi, "Daf Yomi"),
+        ("M", jewish_days.mishnah_yomit, "Mishnah Yomi"),
+    ] + [
+        (letter, lambda d, k=kind: jewish_days.learning(k, d, options.il), english)
+        for letter, (kind, english) in _LETTER_LEARNING.items()
+    ]
+    for letter, finder, kind in finders:
         if letter not in options.study:
             continue
         study = finder(day)
         if study is None:
             continue
-        title = tr(lang, "zmanim.feed_study_line", kind=name(lang, kind), name=name(lang, study.title_name), label=study.label)
+        if study.title_name == kind:
+            # The schedule is the book (Pirkei Avot 1): no "Pirkei Avot: Pirkei Avot 1".
+            title = f"{name(lang, kind)} {study.label}"
+        else:
+            if lang == "he" and study.hebrew:
+                line, label = study.hebrew, ""
+            else:
+                line, label = name(lang, study.title_name), study.label
+            title = tr(lang, "zmanim.feed_study_line", kind=name(lang, kind), name=line, label=label)
+        if study.ref.startswith("http"):
+            url, description = study.ref, study.ref
+        else:
+            url = _text_url(study.ref)
+            description = f"{tr(lang, 'zmanim.feed_read_on_site')} {url}"
         yield Event(
-            uid=_uid("daf" if letter == "D" else "mishnah", day), summary=title, day=day,
-            description=f"{tr(lang, 'zmanim.feed_read_on_site')} {_text_url(study.ref)}",
-            url=_text_url(study.ref), category=tr(lang, "zmanim.feed_cat_study"),
+            uid=_uid(study.kind, day), summary=title.rstrip(), day=day,
+            description=description, url=url, category=tr(lang, "zmanim.feed_cat_study"),
         )
 
 
@@ -843,6 +920,7 @@ def build_events(options: FeedOptions, today: date, zone_name: str | None = None
     while day <= end:
         if options.holidays:
             events.extend(_holiday_events(options, day))
+            events.extend(_mark_events(options, day))
         if options.parasha and day.weekday() == 5:
             event = _parasha_event(options, day)
             if event:

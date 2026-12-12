@@ -250,7 +250,7 @@ test('sections are accordion rows with a summary, and only one is open at a time
         assert.equal(head.getAttribute('aria-expanded'), 'false');
         assert.ok($(`#${head.getAttribute('aria-controls')}`));
     }
-    assert.match(heads[0].textContent, /3 of 6 · Major holidays, Rosh Chodesh…/);
+    assert.match(heads[0].textContent, /3 of 10 · Major holidays, Rosh Chodesh…/);
     assert.match(heads[1].textContent, /Candles 18 min · Havdalah at nightfall · Weekly portion/);
     heads[0].click();
     assert.equal(heads[0].getAttribute('aria-expanded'), 'true');
@@ -265,7 +265,7 @@ test('sections are accordion rows with a summary, and only one is open at a time
 test('zmanim are toggle chips grouped by part of the day', async () => {
     const { window, $ } = await setup();
     $('#calFeedBtn').click();
-    const groups = [...$('[data-feed-body]').querySelectorAll('.cal-feed__zgroup')];
+    const groups = [...$('[data-feed-body]').querySelectorAll('.cal-feed__zgroup')].filter((g) => g.querySelector('[data-zman]'));
     assert.deepEqual(groups.map((g) => g.querySelector('.cal-feed__zlabel').textContent), ['Morning', 'Afternoon', 'Night']);
     assert.equal(groups.reduce((n, g) => n + g.querySelectorAll('button[aria-pressed]').length, 0), 13);
     const sunrise = $('[data-zman="sr"]');
@@ -281,6 +281,30 @@ test('zmanim are toggle chips grouped by part of the day', async () => {
     change(window, switchFor($, /^Reminders/), false);
     assert.doesNotMatch($('[data-feed-subscribe]').getAttribute('href'), /zr=1|r=10/);
     assert.equal(switchFor($, /Remind me/).checked, false);
+});
+
+test('daily study is chips in four groups, each adding its letter to the feed URL', async () => {
+    const { $ } = await setup();
+    $('#calFeedBtn').click();
+    const groups = [...$('[data-feed-body]').querySelectorAll('.cal-feed__zgroup')].filter((g) => g.querySelector('[data-study]'));
+    assert.deepEqual(groups.map((g) => g.querySelector('.cal-feed__zlabel').textContent),
+        ['Talmud & Mishnah', 'Tanakh', 'Halakha & mussar', 'Rambam']);
+    assert.equal(groups.reduce((n, g) => n + g.querySelectorAll('button[aria-pressed]').length, 0), 15);
+    $('[data-study="rambam3"]').click();
+    $('[data-study="nach"]').click();
+    assert.match($('[data-feed-subscribe]').getAttribute('href'), /&s=RN(&|$)/);
+    $('[data-study="nach"]').click();
+    assert.match($('[data-feed-subscribe]').getAttribute('href'), /&s=R(&|$)/);
+});
+
+test('the smaller calendar marks are chips under Holidays, after the families', async () => {
+    const { $ } = await setup();
+    $('#calFeedBtn').click();
+    const marks = [...$('[data-feed-body]').querySelectorAll('[data-mark]')].map((b) => b.dataset.mark);
+    assert.deepEqual(marks, ['ykk', 'molad', 'mevarchim', 'yizkor']);
+    $('[data-mark="yizkor"]').click();
+    $('[data-mark="ykk"]').click();
+    assert.match($('[data-feed-subscribe]').getAttribute('href'), /[?&]h=MRFKY(&|$)/);
 });
 
 test('More opens a menu with the other actions; Escape closes just the menu', async () => {

@@ -18,8 +18,21 @@ export const MAX_CANDLES = 90;
 export const MAX_HAVDALAH = 120;
 export const MAX_REMINDER = 120;
 
-export const HOLIDAY_LETTERS = { major: 'M', minor: 'N', modern: 'O', roshchodesh: 'R', fast: 'F', special: 'S' };
-export const STUDY_LETTERS = { daf: 'D', mishnah: 'M' };
+export const HOLIDAY_LETTERS = {
+    major: 'M', minor: 'N', modern: 'O', roshchodesh: 'R', fast: 'F', special: 'S',
+    ykk: 'K', molad: 'L', mevarchim: 'B', yizkor: 'Y',
+};
+export const STUDY_LETTERS = {
+    daf: 'D', mishnah: 'M', rambam3: 'R', rambam1: 'O', dafweek: 'W', yerushalmi: 'Y', nach: 'N', tanakh: 'T',
+    tehillim: 'P', sefermitzvot: 'S', kitzur: 'K', arukh: 'A', chofetzchaim: 'C', shemirat: 'L', avot: 'V',
+};
+// The panel's Daily study chips, grouped (catalog: calendar_detail.feed_study_group_<group>).
+export const STUDY_GROUPS = [
+    ['talmud', ['daf', 'dafweek', 'yerushalmi', 'mishnah']],
+    ['tanakh', ['tanakh', 'nach', 'tehillim']],
+    ['halakha', ['kitzur', 'arukh', 'chofetzchaim', 'shemirat', 'avot']],
+    ['rambam', ['rambam3', 'rambam1', 'sefermitzvot']],
+];
 // code -> catalog name (zmanim.feed_z_<name>), in the feed's order.
 export const ZMANIM = [
     ['al', 'alos'], ['mi', 'misheyakir'], ['sr', 'sunrise'], ['sg', 'shema_gra'], ['sb', 'shema_bht'],
