@@ -324,16 +324,22 @@ def tanakh_hub():
     )
 
 
+# Crawlers asked to wait between pages. ClaudeBot and AhrefsBot walked the
+# 8,000-page sitemap at ~100 pages a minute (2026-12-13), every page a cache
+# miss, and pushed Vercel's Fast Origin Transfer past the free tier. Both
+# honour Crawl-delay; 120 s is ~720 pages a day each. A crawler that has its
+# own group ignores the "*" group, so each group repeats the shared rules.
+_SLOWED_CRAWLERS = ("ClaudeBot", "AhrefsBot")
+_CRAWL_DELAY_SECONDS = 120
+_ROBOTS_RULES = ("Allow: /", "Disallow: /api/", "Disallow: /devtools/")
+
+
 @routes_pages.route("/robots.txt", methods=["GET"])
 def robots_txt():
-    lines = [
-        "User-agent: *",
-        "Allow: /",
-        "Disallow: /api/",
-        "Disallow: /devtools/",
-        f"Sitemap: {_SITE_BASE_URL}/sitemap.xml",
-        "",
-    ]
+    lines = ["User-agent: *", *_ROBOTS_RULES, ""]
+    for crawler in _SLOWED_CRAWLERS:
+        lines += [f"User-agent: {crawler}", f"Crawl-delay: {_CRAWL_DELAY_SECONDS}", *_ROBOTS_RULES, ""]
+    lines += [f"Sitemap: {_SITE_BASE_URL}/sitemap.xml", ""]
     return Response("\n".join(lines), mimetype="text/plain")
 
 

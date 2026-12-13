@@ -146,6 +146,17 @@ class TestRobotsTxtRoute:
         assert "Sitemap: " in body
         assert "sitemap.xml" in body
 
+    def test_robots_slows_the_heavy_crawlers_and_keeps_their_rules(self, test_client):
+        body = test_client.get("/robots.txt").get_data(as_text=True)
+        groups = [g for g in body.split("\n\n") if g.startswith("User-agent:")]
+        by_agent = {g.splitlines()[0].split(":", 1)[1].strip(): g for g in groups}
+        for crawler in ("ClaudeBot", "AhrefsBot"):
+            assert "Crawl-delay: 120" in by_agent[crawler]
+            # Its own group replaces "*", so the private paths must be repeated.
+            assert "Disallow: /api/" in by_agent[crawler]
+            assert "Disallow: /devtools/" in by_agent[crawler]
+        assert "Crawl-delay" not in by_agent["*"]
+
 
 def _is_tanakh_loc(loc):
     """True for a /text/ URL of a Tanakh chapter (the sitemap also lists the

@@ -1087,7 +1087,10 @@ RESOURCE_RELOAD_SECONDS = 60 * 5
 # (confirmed 2026-11-12: an API answer cached for a day came back as a MISS
 # carrying the new X-Deploy-Hash right after a deploy). So a visitor almost
 # never waits for a cold start to see a page.
-HTML_EDGE_CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400"
+# A day at the edge, then up to a week served stale while one request
+# refreshes it: crawlers walking the sitemap kept missing an hour-long cache
+# and every miss ran the function (Fast Origin Transfer, 2026-12-13).
+HTML_EDGE_CACHE_CONTROL = "public, max-age=86400, stale-while-revalidate=604800"
 # Flask session cookie lifetime. NOT an auth control -- Clerk auth is
 # stateless JWT-per-request (backend/auth.py) and never touches Flask's
 # session. The only thing stored here is a last-known lat/lon for zmanim/

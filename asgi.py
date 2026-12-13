@@ -13,6 +13,7 @@ import time
 from typing import Annotated, Any
 
 from a2wsgi import WSGIMiddleware
+from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES as GZIP_DEFAULT_EXCLUDED, GZipMiddleware
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
@@ -216,6 +217,21 @@ fastapi_app = FastAPI(title="Shelah ASGI", version="1.0.0", docs_url=None, redoc
 # logged with a request_id like every other response, while rate limiting
 # still fully precedes route dispatch (FastAPI or Flask) either way.
 fastapi_app.add_middleware(RateLimitMiddleware)
+
+# Compress at the origin. Vercel bills "Fast Origin Transfer" on the bytes a
+# function sends to its CDN, and those went out uncompressed: a /text/ page
+# left the function at ~580 KB and was only shrunk to ~140 KB by the edge, so
+# every cache miss (a crawler walking the 8,000-page sitemap) cost the full
+# size. Level 5 keeps most of level 9's ratio at a fraction of the CPU (the
+# function's CPU allowance is nearly used up too). Streams stay
+# uncompressed so their lines still arrive one by one: SSE is excluded by
+# default, and the /ask NDJSON stream is added here.
+fastapi_app.add_middleware(
+    GZipMiddleware,
+    minimum_size=1024,
+    compresslevel=5,
+    exclude_content_types=(*GZIP_DEFAULT_EXCLUDED, "application/x-ndjson"),
+)
 
 _request_logger = get_logger("shelah.request.asgi")
 
