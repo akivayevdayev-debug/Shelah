@@ -83,3 +83,29 @@ def test_the_middleware_answers_429_with_retry_after():
     assert blocked.headers["Cache-Control"] == "no-store"
     assert client.get("/robots.txt", headers=agent).status_code == 200
     assert client.get("/about", headers={"User-Agent": "Mozilla/5.0 Chrome/131"}).status_code == 200
+
+
+def test_static_files_are_kept_at_the_edge(test_client):
+    response = test_client.get("/static/style.css")
+    assert response.status_code == 200
+    assert response.headers["Vercel-CDN-Cache-Control"] == "public, max-age=31536000"
+
+
+def test_a_missing_static_file_is_a_few_bytes_and_not_kept(test_client):
+    response = test_client.get("/static/no-such-file.css")
+    assert response.status_code == 404
+    assert response.data == b"Not found"
+    assert "Vercel-CDN-Cache-Control" not in response.headers
+
+
+def test_a_missing_page_still_gets_the_html_404(test_client):
+    response = test_client.get("/no-such-page")
+    assert response.status_code == 404
+    assert b"<html" in response.data.lower()
+
+
+@pytest.mark.parametrize("path", ["/sitemap.xml", "/robots.txt", "/manifest.webmanifest"])
+def test_crawl_files_are_kept_at_the_edge(test_client, path):
+    response = test_client.get(path)
+    assert response.status_code == 200
+    assert "Vercel-CDN-Cache-Control" in response.headers

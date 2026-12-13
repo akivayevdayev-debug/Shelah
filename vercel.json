@@ -30,16 +30,5 @@
             "path": "/api/devtools/retention-enforce",
             "schedule": "0 14 * * *"
         }
-    ],
-    "headers": [
-        {
-            "source": "/static/(.*)",
-            "headers": [
-                {
-                    "key": "Cache-Control",
-                    "value": "public, max-age=3600"
-                }
-            ]
-        }
     ]
 }

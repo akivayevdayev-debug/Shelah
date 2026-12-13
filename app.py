@@ -1114,6 +1114,7 @@ STATIC_IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable"
 # The fonts are requested by a fixed URL from CSS (no hash to put in it), and a
 # changed font ships under a new file name, so a month is safe.
 STATIC_FONT_CACHE_CONTROL = "public, max-age=2592000"
+STATIC_EDGE_CACHE_CONTROL = "public, max-age=31536000"
 STATIC_STALE_WHILE_REVALIDATE_SECONDS = max(
     60 * 60,
     min(60 * 60 * 24, RESOURCE_RELOAD_SECONDS // 2),
@@ -1257,6 +1258,12 @@ def apply_response_cache_policy(response):
 
     if path.startswith("/static/"):
         response.headers["Cache-Control"] = _static_cache_control(path, response)
+        if response.status_code == 200:
+            # Cache-Control's max-age is for browsers only: without this the
+            # edge kept no copy, so every visitor's first load ran the
+            # function and paid origin transfer for each CSS/JS/font file.
+            # Vercel starts each deployment with an empty edge cache.
+            response.headers["Vercel-CDN-Cache-Control"] = STATIC_EDGE_CACHE_CONTROL
         return response
 
     if path in {"/manifest.webmanifest", "/robots.txt", "/sitemap.xml"}:
@@ -1266,6 +1273,10 @@ def apply_response_cache_policy(response):
         response.headers["Cache-Control"] = (
             f"public, max-age={RESOURCE_RELOAD_SECONDS}, must-revalidate"
         )
+        if response.status_code == 200:
+            # The sitemap is ~8 MB (256 KB gzipped) and rebuilt per request;
+            # crawlers fetch it several times an hour. Let the edge keep it.
+            response.headers["Vercel-CDN-Cache-Control"] = HTML_EDGE_CACHE_CONTROL
         return response
 
     if response.mimetype in {"text/html", "application/xhtml+xml"}:
@@ -1503,6 +1514,10 @@ def service_worker():
 
 @app.errorhandler(404)
 def not_found(_error):
+    if request.path.startswith("/static/"):
+        # A missing asset (stale bundle name, a scanner probing paths) gets
+        # a few bytes, not the full HTML page.
+        return "Not found", 404, {"Content-Type": "text/plain; charset=utf-8"}
     return render_template(
         "404.html",
         clerk_publishable_key=CLERK_PUBLISHABLE_KEY,
