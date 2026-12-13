@@ -404,3 +404,55 @@ class TestHeading:
         serve_text(_payload())
         html = test_client.get("/text/Genesis.1").get_data(as_text=True)
         assert re.search(r'<h1 id="readerTitle"[^>]*>Genesis 1 · Parashat Bereshit</h1>', html)
+
+
+CLAUDEBOT = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)"
+
+
+class TestCrawlerLitePage:
+    """Bulk crawlers get the verses without the app (backend/crawler_lite.py)."""
+
+    @pytest.mark.parametrize("agent", [CLAUDEBOT, "Mozilla/5.0 (compatible; AhrefsBot/7.0)", "GPTBot/1.2", "CCBot/2.0"])
+    def test_bulk_crawlers_are_recognised(self, agent):
+        from backend import crawler_lite
+
+        assert crawler_lite.wants_lite(agent)
+
+    @pytest.mark.parametrize("agent", ["Mozilla/5.0 (compatible; Googlebot/2.1)", "Mozilla/5.0 (Macintosh) Chrome/131", "", None])
+    def test_search_engines_and_browsers_are_not(self, agent):
+        from backend import crawler_lite
+
+        assert not crawler_lite.wants_lite(agent)
+
+    def test_a_crawler_gets_the_text_head_and_links_and_no_app(self, test_client, serve_text):
+        serve_text(_payload())
+        response = test_client.get("/text/Genesis.1", headers={"User-Agent": CLAUDEBOT})
+        html = response.get_data(as_text=True)
+        assert response.status_code == 200
+        for verse in (HE_1[2:], HE_2, EN_1, EN_2, "English only", "עברית בלבד"):
+            assert verse in html
+        assert "a note" not in html
+        assert '<link rel="canonical" href="https://shelah.org/text/Genesis.1">' in html
+        assert 'application/ld+json' in html
+        assert '<a href="/text/Genesis.2" rel="next">Genesis 2</a>' in html
+        assert 'href="/licenses"' in html
+        assert "<script src" not in html and "<style" not in html and "ssrTextPayload" not in html
+        assert len(html.encode()) < 5000
+
+    def test_the_bare_page_is_never_stored_at_the_edge(self, test_client, serve_text):
+        serve_text(_payload())
+        response = test_client.get("/text/Genesis.1", headers={"User-Agent": CLAUDEBOT})
+        assert response.headers["Cache-Control"] == "private, no-store"
+        assert "Vercel-CDN-Cache-Control" not in response.headers
+
+    def test_a_browser_still_gets_the_full_page(self, test_client, serve_text):
+        serve_text(_payload())
+        response = test_client.get("/text/Genesis.1", headers={"User-Agent": "Mozilla/5.0 Chrome/131"})
+        assert 'id="ssrTextPayload"' in response.get_data(as_text=True)
+        assert "Vercel-CDN-Cache-Control" in response.headers
+
+    def test_markup_in_the_text_stays_escaped_for_crawlers(self, test_client, serve_text):
+        evil = _payload(lines=[{"he": "<script>alert(1)</script>שלום", "en": "<img src=x onerror=alert(1)>hi", "segment": "1"}])
+        serve_text(evil)
+        html = test_client.get("/text/Genesis.1", headers={"User-Agent": CLAUDEBOT}).get_data(as_text=True)
+        assert "<script>alert" not in html and "<img" not in html

@@ -40,7 +40,7 @@ from urllib.parse import quote, urlencode
 from flask import Blueprint, abort, g, make_response, redirect, request
 
 from app import render_spa_shell
-from backend import page_meta, sefaria_library, siddur_data, text_ssr
+from backend import crawler_lite, page_meta, sefaria_library, siddur_data, text_ssr
 
 routes_spa_paths = Blueprint("spa_paths", __name__)
 
@@ -200,6 +200,11 @@ def text_path(ref):
             g.html_cache_control = text_ssr.FALLBACK_CACHE_CONTROL
         return render_spa_shell(meta)
     meta["jsonld"] = page_meta.text_jsonld(ref, rendered["payload"].get("categories") or ())
+    if crawler_lite.wants_lite(request.headers.get("User-Agent")):
+        # Bulk crawlers get the verses without the app (~10 KB, not ~140 KB);
+        # never stored at the edge, so browsers can't be served it.
+        g.html_cache_control = crawler_lite.LITE_CACHE_CONTROL
+        return crawler_lite.page(rendered, meta)
     return render_spa_shell(meta, ssr_text=rendered)
 
 
