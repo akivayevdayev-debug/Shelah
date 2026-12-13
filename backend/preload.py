@@ -2,7 +2,7 @@
 instance answers its first request.
 
 Start-up skips the heavy libraries: the AI SDKs (anthropic, google-genai),
-timezonefinder with numpy, and PyJWT with cryptography. Each loads the first
+the tzfpy timezone lookup, and PyJWT with cryptography. Each loads the first
 time something needs it. On a new instance the visitor's next requests are
 likely to need them (the page asks for zmanim, a signed-in visitor sends a
 token, a question goes to the AI), so asgi.py calls start_once() after the

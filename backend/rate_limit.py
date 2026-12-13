@@ -33,8 +33,9 @@ from dataclasses import dataclass
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, PlainTextResponse
 
+from backend import crawler_policy
 from backend.auth import extract_user_id_from_bearer_value
 from backend.helpers import _resolve_client_ip
 from backend.ip_hash import keyed_hash
@@ -534,6 +535,25 @@ async def _fallback_allows(key: str, window_seconds: int, limit: int) -> bool:
     return await _fallback_store.incr(key, window_seconds) <= limit
 
 
+async def _check_crawler(user_agent: str | None, path: str) -> tuple[bool, int]:
+    """Per-bot-family hourly and daily caps (backend/crawler_policy.py).
+    Returns (allowed, retry_after_seconds). Browsers, /robots.txt and a down
+    store are always allowed through to the ordinary per-IP check."""
+    match = crawler_policy.classify(user_agent)
+    if match is None or path in crawler_policy.UNCAPPED_PATHS:
+        return True, 0
+    now = int(time.time())
+    try:
+        for window, limit in ((3600, match.tier.per_hour), (_DAILY_WINDOW_SECONDS, match.tier.per_day)):
+            key = f"crawler:{match.tier.name}:{match.family.lower()}:{window}:{now // window}"
+            if await _store.incr(key, window) > limit:
+                log_mitigation("middleware", f"crawler_{match.tier.name}", _hash_key(key), path)
+                return False, window - now % window
+    except _StoreUnavailable:
+        pass
+    return True, 0
+
+
 async def _check(route_class: str, client_ip: str, user_id: str | None, path: str) -> tuple[bool, int]:
     """Returns (allowed, retry_after_seconds)."""
     policy = _POLICIES[route_class]
@@ -595,6 +615,14 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         path = request.url.path
         if not RATELIMIT_ENABLED or is_exempt(path):
             return await call_next(request)
+
+        crawler_ok, crawler_retry = await _check_crawler(request.headers.get("user-agent"), path)
+        if not crawler_ok:
+            return PlainTextResponse(
+                "Crawl limit reached. See /robots.txt.",
+                status_code=429,
+                headers={"Retry-After": str(crawler_retry), "Cache-Control": "no-store"},
+            )
 
         route_class = classify_route(path)
 

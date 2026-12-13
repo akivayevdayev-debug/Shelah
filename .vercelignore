@@ -1,0 +1,11 @@
+# Not needed at runtime: kept out of every deployment's function bundle,
+# which counts toward Vercel's Functions Storage allowance.
+tests/
+tests_js/
+docs/
+.agents/
+.claude/
+.github/
+graphify-out/
+*.md
+!templates/**/*.md

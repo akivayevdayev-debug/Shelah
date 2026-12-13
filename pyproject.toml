@@ -27,7 +27,7 @@ dependencies = [
     "httpx==0.28.1",
     "pyluach==2.3.0",
     "tzdata==2026.6",
-    "timezonefinder==9.2.0",
+    "tzfpy==2.2.0",
     "zmanim==0.3.1",
     "anthropic==2.15.0",
     "google-genai==3.6.1",
@@ -35,7 +35,6 @@ dependencies = [
     "PyJWT==2.15.1",
     "cryptography==50.0.2",
     "supabase==2.34.1",
-    "python-docx==1.2.0",
     "reportlab==5.1.2",
     "sentry-sdk==2.75.0",
 ]

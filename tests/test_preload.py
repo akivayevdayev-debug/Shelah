@@ -14,7 +14,7 @@ import pytest
 from backend import preload
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-HEAVY_LIBRARIES = ("timezonefinder", "numpy", "jwt", "cryptography.hazmat", "anthropic", "google.genai")
+HEAVY_LIBRARIES = ("tzfpy", "jwt", "cryptography.hazmat", "anthropic", "google.genai")
 
 
 @pytest.fixture(scope="module")

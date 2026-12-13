@@ -55,19 +55,28 @@ _MINOR_FAST_HOLIDAYS = frozenset({'Tzom Gedalia', '10 of Teves', 'Taanis Esther'
 _MAJOR_FAST_HOLIDAYS = frozenset({'Yom Kippur', '9 of Av'})
 
 
-def get_timezone_finder():
-    """The shared TimezoneFinder, built on first use.
+class _TimezoneFinder:
+    """``timezone_at(lng=, lat=)`` over tzfpy: the same timezone-boundary
+    data timezonefinder used, ~4 MB with no numpy (timezonefinder and its
+    data were ~58 MB of every deployment and ~0.4 s of a cold start)."""
 
-    timezonefinder pulls in numpy and cffi and loads a boundary index (about
-    0.4 s of a cold start), so neither the import nor the build happens until
-    a request resolves a timezone or backend.preload warms it. The lock keeps
-    the preload thread and a request from building it twice."""
+    def __init__(self):
+        import tzfpy
+
+        self._get_tz = tzfpy.get_tz
+
+    def timezone_at(self, *, lng, lat):
+        return self._get_tz(float(lng), float(lat)) or None
+
+
+def get_timezone_finder():
+    """The shared timezone lookup, built on first use. The lock keeps the
+    preload thread and a request from building it twice."""
     global _tf
     if _tf is None:
         with _tf_lock:
             if _tf is None:
-                from timezonefinder import TimezoneFinder
-                _tf = TimezoneFinder()
+                _tf = _TimezoneFinder()
     return _tf
 
 

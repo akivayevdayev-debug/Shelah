@@ -5,7 +5,7 @@ free Fast Origin Transfer allowance (December 2026).
 A normal ``/text/<ref>`` page is ~140 KB gzipped: the app shell, the
 critical CSS, the language catalog and the SSR payload ride along with the
 verses. A crawler that only reads text needs none of that. For the user
-agents in ``LITE_CRAWLERS`` the route sends this page instead: the same
+agents crawler_policy marks ``lite`` the route sends this page instead: the same
 verses (Hebrew and English, through text_ssr's sanitizer), the same title,
 description, canonical and JSON-LD, prev/next links so the crawl can carry
 on, and the licence attribution the texts require. It is ~10 KB gzipped.
@@ -24,26 +24,16 @@ from html import escape
 from flask import render_template_string
 from markupsafe import Markup
 
-from backend import page_meta, text_ssr
-
-LITE_CRAWLERS = (
-    "ClaudeBot",
-    "AhrefsBot",
-    "GPTBot",
-    "CCBot",
-    "Bytespider",
-    "PerplexityBot",
-    "Amazonbot",
-    "meta-externalagent",
-)
+from backend import crawler_policy, page_meta, text_ssr
 
 LITE_CACHE_CONTROL = "private, no-store"
 
 
 def wants_lite(user_agent):
-    """Whether ``user_agent`` is one of the bulk crawlers served the bare page."""
-    agent = (user_agent or "").lower()
-    return any(name.lower() in agent for name in LITE_CRAWLERS)
+    """Whether ``user_agent`` gets the bare page: every automated tier except
+    search engines (backend/crawler_policy.py)."""
+    match = crawler_policy.classify(user_agent)
+    return bool(match and match.tier.lite)
 
 
 def _verse(line, index):

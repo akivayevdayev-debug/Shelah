@@ -660,22 +660,31 @@ class TestWordMeaningMachineTranslatedFlag:
 
 
 class TestExportChapterUnavailableFormats:
-    def test_docx_unavailable_returns_503(self, test_client, monkeypatch):
+    def test_docx_needs_no_optional_library(self, test_client, monkeypatch):
+        """docx_lite is standard library only: the export works with python-docx gone."""
         import builtins
+        import io
+        import zipfile
         real_import = builtins.__import__
 
         def fake_import(name, *args, **kwargs):
-            if name == "docx":
-                raise ImportError("docx not installed")
+            if name in ("docx", "lxml"):
+                raise ImportError(name + " not installed")
             return real_import(name, *args, **kwargs)
 
         monkeypatch.setattr(builtins, "__import__", fake_import)
         response = test_client.post("/api/export/chapter", json={
             "title": "Test", "ref": "Genesis 1:1", "format": "docx",
-            "lines": [{"segment": "1", "he": "x", "en": "y"}],
+            "lines": [{"segment": "1", "he": "בְּרֵאשִׁית", "en": "In the <beginning> & \x07end"}],
         })
-        assert response.status_code == 503
-        assert "DOCX" in response.get_json()["error"]
+        assert response.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(response.data)) as archive:
+            assert {"[Content_Types].xml", "_rels/.rels", "word/document.xml", "word/styles.xml"} <= set(archive.namelist())
+            body = archive.read("word/document.xml").decode()
+        assert "בְּרֵאשִׁית" in body and "<w:bidi/>" in body
+        assert "In the &lt;beginning&gt; &amp; end" in body
+        import xml.dom.minidom
+        xml.dom.minidom.parseString(body)
 
     def test_pdf_unavailable_returns_503(self, test_client, monkeypatch):
         import builtins

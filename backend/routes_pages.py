@@ -331,7 +331,7 @@ def tanakh_hub():
 # at the compressed page size), deliberately severe after the overage paused
 # the site. A crawler that has its own group ignores the "*" group, so each
 # group repeats the shared rules.
-_SLOWED_CRAWLERS = ("ClaudeBot", "AhrefsBot")
+_SLOWED_CRAWLERS = ("ClaudeBot", "Claude-SearchBot", "AhrefsBot")
 _CRAWL_DELAY_SECONDS = 600
 _ROBOTS_RULES = ("Allow: /", "Disallow: /api/", "Disallow: /devtools/")
 

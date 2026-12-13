@@ -59,7 +59,7 @@ pyluach==2.3.0
 # correct regardless of the host's OS-level tzdata (SonarCloud python:S6890
 # / security audit SonarCloud backlog: don't use pytz on Python 3.9+).
 tzdata==2026.6
-timezonefinder==9.2.0
+tzfpy==2.2.0
 zmanim==0.3.1
 anthropic==2.15.0
 google-genai==3.6.1
@@ -76,6 +76,5 @@ cryptography==50.0.2
 # resolves with wheel coverage for all packages on cp314-manylinux2014, and
 # the pytest suite passes against the bumped version.
 supabase==2.34.1
-python-docx==1.2.0
 reportlab==5.1.2
 sentry-sdk==2.75.0

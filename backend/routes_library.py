@@ -31,6 +31,7 @@ from backend.helpers import (
     _collect_word_meaning_alternatives,
     _is_machine_translated_source,
 )
+from backend import docx_lite
 from backend.auth import maybe_require_clerk_auth, require_admin, require_clerk_auth
 
 routes_library = Blueprint("library", __name__)
@@ -689,30 +690,9 @@ def _export_chapter_as_txt(title, ref, normalized_lines, file_safe):
 def _export_chapter_as_docx(title, ref, normalized_lines, file_safe):
     """The "docx" branch of export_chapter(). Split out (SonarCloud
     python:S3776) -- see _export_chapter_as_txt / _export_chapter_as_pdf.
+    Written with the standard library (backend/docx_lite.py), not python-docx.
     """
-    try:
-        from docx import Document as _docx_document_cls
-    except Exception:
-        _docx_document_cls = None  # type: ignore[assignment]  # optional dependency
-    if _docx_document_cls is None:
-        return jsonify({"error": "DOCX export is unavailable on this server"}), 503
-
-    document = _docx_document_cls()
-    document.add_heading(title or "Sh'elah Chapter", level=1)
-    if ref:
-        document.add_paragraph(ref)
-
-    for idx, line in enumerate(normalized_lines, start=1):
-        segment = line.get("segment") or idx
-        document.add_paragraph(f"Segment {segment}")
-        if line.get("he"):
-            document.add_paragraph(line["he"])
-        if line.get("en"):
-            document.add_paragraph(line["en"])
-
-    docx_buffer = io.BytesIO()
-    document.save(docx_buffer)
-    docx_buffer.seek(0)
+    docx_buffer = docx_lite.build(title, ref, normalized_lines)
     return send_file(
         docx_buffer,
         as_attachment=True,
