@@ -44,7 +44,7 @@ from backend.device_identity import filter_owner, history_owners
 from backend import answer_fallbacks
 from backend import answer_language as _answer_language
 from backend import small_talk
-from backend import ask_progress, claude, common_answers, flask_progress_stream, text_trust, web_lookup
+from backend import ask_progress, claude, common_answers, flask_progress_stream, reading_context, text_trust, web_lookup
 from backend.ai_notes import record_ai_note
 from backend.cost_gates import (
     bind_cost_attribution,
@@ -687,7 +687,7 @@ def _earlier_questions(conversation_history, limit=_MAX_RETRIEVAL_CONTEXT_QUESTI
 
 def _synthesize_and_store_assistant_reply(
     supabase, conversation_id, user_id, question, mode, canonical_lens,
-    answer_language, conversation_history, web_search=None,
+    answer_language, conversation_history, web_search=None, reading_ref=None,
 ):
     """Runs AI synthesis for one conversation turn and persists the
     assistant's reply as a message row, or a status="error" placeholder on
@@ -703,8 +703,8 @@ def _synthesize_and_store_assistant_reply(
         # "Hello", "shalom", "thanks": a short reply in the page's language
         # (backend/small_talk.py), else the off-topic refusal, else None.
         result = small_talk.result(question, answer_language) or claude.off_topic_block_result(
-            question, answer_language, in_thread=bool(conversation_history))
-        if result is None and not conversation_history:
+            question, answer_language, in_thread=bool(conversation_history or reading_ref))
+        if result is None and not conversation_history and not reading_ref:
             # A first question another reader already asked is answered at once.
             common_scope = common_answers.scope(
                 answer_language, mode, canonical_lens, web_search,
@@ -720,6 +720,10 @@ def _synthesize_and_store_assistant_reply(
                 question, canonical_lens, user_id, answer_language, engine,
                 retrieval_context=_earlier_questions(conversation_history))
             ctx["web_search"] = web_search
+            if reading_ref:
+                # The passage open in the reader (backend/reading_context.py).
+                reading_context.apply(
+                    ctx, reading_ref, reading_context.load_source(reading_ref, engine), answer_language)
             result = _dispatch_ask_ai_synthesis_call(
                 question, mode, canonical_lens, answer_language, ctx, engine,
                 conversation_history=conversation_history,
@@ -962,7 +966,8 @@ def _touch_conversation(supabase, conversation, conversation_id, user_id, questi
     return updates
 
 
-def _run_conversation_ask(supabase, conversation_id, user_id, question, retry_of, mode, answer_language, web_search=None):
+def _run_conversation_ask(supabase, conversation_id, user_id, question, retry_of, mode, answer_language, web_search=None,
+                          reading_ref=None):
     """ask_in_conversation()'s body once the request itself is validated:
     ownership, retry-target resolution, cost gates, then (fresh asks only)
     the user-turn insert -- in that order, so a refused ask writes nothing
@@ -1008,6 +1013,7 @@ def _run_conversation_ask(supabase, conversation_id, user_id, question, retry_of
         assistant_message = _synthesize_and_store_assistant_reply(
             supabase, conversation_id, user_id, question, mode, canonical_lens,
             answer_language, conversation_history, web_search=web_search,
+            reading_ref=reading_ref,
         )
     # The conversation header as it stands after this turn (title may have
     # just been auto-derived above), so the client can update its header and
@@ -1106,11 +1112,12 @@ def ask_in_conversation(conversation_id):
     answer_language = _answer_language.normalize(payload.get("language"))
 
     web_search = web_lookup.coerce_preference(payload.get("web_search"))
+    reading_ref = reading_context.clean_ref(payload.get("reading_ref"))
 
     def run():
         return _run_conversation_ask(
             supabase, conversation_id, user_id, question, retry_of, mode, answer_language,
-            web_search=web_search)
+            web_search=web_search, reading_ref=reading_ref)
 
     if ask_progress.wants_stream(request.headers.get("Accept")):
         return _stream_conversation_ask(run)

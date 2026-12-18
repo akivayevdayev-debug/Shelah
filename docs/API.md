@@ -125,7 +125,8 @@ Submit a halachic or Torah-study question and get back an answer drafted by the 
   "language": "string, the page's language, 'en' | 'he' | 'es' | 'ru' | 'fr' | 'de' | 'ar' (optional, default 'en'; a region tag such as 'fr-FR' is dropped and anything else is 'en'). The answer is written in it; source references stay in their English Sefaria form so they still link and become chips (backend/answer_language.py)",
   "turnstile_token": "string, Cloudflare Turnstile response token (optional; only read once an anonymous caller has crossed the hourly threshold, see Rate limiting)",
   "history_ids": "array of strings, the history_id of each earlier answer in this signed-out conversation, oldest first (optional; see Guest limits; ignored for a signed-in caller)",
-  "web_search": "boolean, optional; send false to forbid the AI's web lookup for this question (the reader's Web search switch). Omitted means allowed, subject to the server's AI_WEB_SEARCH switch"
+  "web_search": "boolean, optional; send false to forbid the AI's web lookup for this question (the reader's Web search switch). Omitted means allowed, subject to the server's AI_WEB_SEARCH switch",
+  "reading_ref": "string, optional; the passage open in the reader when the question was asked, e.g. 'Deuteronomy 5:17' or 'Berakhot 2a' (backend/reading_context.py). The server loads that text from the library, puts it first among the sources and tells the AI the reader is looking at it, so 'this pasuk' means it. A malformed value is ignored. A question with one is never served from or saved to the shared common answers, and its cache key includes the reference"
 }
 ```
 
@@ -259,7 +260,7 @@ The client (`static/js/citation-markers.js`, `citation-popover.js`) renders each
 ### `POST /api/conversations/<id>/ask`
 
 - **Rate-limit class:** `llm` (fails closed), carved out ahead of the `cheap` prefix by a route pattern, so a thread answer is metered exactly like `/ask`.
-- **Body:** `question` (required unless retrying), `mode`, `language` (the page's language, as for `/ask`), and optionally `retry_of`.
+- **Body:** `question` (required unless retrying), `mode`, `language` (the page's language, as for `/ask`), and optionally `retry_of`, `web_search` and `reading_ref` (as for `/ask`).
 - The thread's prior complete turns go into the prompt. The community comes from the conversation row, never from the request body (the minhag lock).
 - `retry_of`: the id of a `status: "error"` assistant message in this thread. The failed turn is re-answered without writing a new user turn, the body's `question` is ignored, and the error row is then superseded so `GET` stops returning it. The `201` body gains `superseded_message_id`.
 - Streams like `POST /ask` when the client sends `Accept: application/x-ndjson` (the terminal line carries `status` and `body`).

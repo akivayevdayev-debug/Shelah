@@ -552,3 +552,17 @@ test('askInConversation: a throwing progress sink never fails the answer', async
 
     assert.deepEqual(result, ASK_OK);
 });
+
+test('askInConversation sends the passage open in the reader, but not on a retry', async () => {
+    globalThis.ShelahReading = { currentRef: () => 'Berakhot 2a' };
+    try {
+        const fetchFn = makeRoutedFetch([['POST', ASK_RE, [jsonResponse(201, ASK_OK), jsonResponse(201, ASK_OK)]]]);
+        const api = await loadApi(fetchFn);
+        await api.askInConversation('c1', { question: 'Q?' });
+        assert.deepEqual(fetchFn.calls[0].body, { question: 'Q?', reading_ref: 'Berakhot 2a' });
+        await api.askInConversation('c1', { question: '', retryOf: 'm1' });
+        assert.equal('reading_ref' in fetchFn.calls[1].body, false);
+    } finally {
+        delete globalThis.ShelahReading;
+    }
+});

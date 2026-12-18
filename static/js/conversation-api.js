@@ -28,6 +28,15 @@
 
 import { ACCEPT_PROGRESS, isProgressResponse, readProgressStream } from "./ask-progress.js";
 
+// What the reader has open (shell.js currentReadingRef), or '' off the reader.
+function currentReadingRef() {
+    try {
+        return String(globalThis.ShelahReading?.currentRef?.() || "").trim().slice(0, 120);
+    } catch {
+        return "";
+    }
+}
+
 // Client abort ceiling: above the server's worst case (context 15 s +
 // AI_TOTAL_BUDGET_SECONDS 45 s + source fallback 15 s) and below Vercel's
 // maxDuration (90 s, vercel.json), same value ai-service.js's /ask client uses.
@@ -435,6 +444,10 @@ export async function askInConversation(id, { question, mode, language, retryOf,
     const body = { question: String(question || "").trim(), mode, language };
     if (retryOf) body.retry_of = String(retryOf);
     if (webSearch === false) body.web_search = false;
+    // The passage open in the reader (shell.js), so "this pasuk" means it.
+    // A retry re-asks the saved question and leaves it out.
+    const readingRef = retryOf ? "" : currentReadingRef();
+    if (readingRef) body.reading_ref = readingRef;
     const path = conversationPath(id, "/ask");
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
         if (attempt > 1) await waitBeforeRetry(attempt, onRetry);

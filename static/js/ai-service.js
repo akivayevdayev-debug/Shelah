@@ -162,6 +162,15 @@ function askError(payload, status) {
     return error;
 }
 
+// What the reader has open (shell.js currentReadingRef), or '' off the reader.
+export function currentReadingRef() {
+    try {
+        return String(globalThis.ShelahReading?.currentRef?.() || "").trim().slice(0, 120);
+    } catch {
+        return "";
+    }
+}
+
 export async function askAi(question, options = {}) {
     const q = String(question || "").trim();
     if (!q) {
@@ -169,6 +178,7 @@ export async function askAi(question, options = {}) {
     }
 
     const { mode, community, language, onRetry, onProgress, historyIds, webSearch } = askSettings(options);
+    const readingRef = currentReadingRef();
 
     setState({
         ai: {
@@ -193,6 +203,8 @@ export async function askAi(question, options = {}) {
             ...(historyIds.length ? { history_ids: historyIds } : {}),
             // Sent only when off, so a request with the default stays as it was.
             ...(webSearch === false ? { web_search: false } : {}),
+            // The passage open in the reader, so "this pasuk" means it.
+            ...(readingRef ? { reading_ref: readingRef } : {}),
         });
 
         const baseHeaders = { "Content-Type": "application/json", Accept: ACCEPT_PROGRESS };

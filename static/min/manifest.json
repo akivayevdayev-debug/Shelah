@@ -85,7 +85,7 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:889f903396bf99775a25021824f3f37517c3ea4d58b50a42fad8bd1c122ad113"
+        "source": "sha256:cb144c297c4d132da104d9ae6feb2a1bdf1325c52c1622dd5696192330f5873d"
       },
       "topbar_shared.js": {
         "source": "sha256:47c58f5b5dec49c8d013a053050354bdf90ad7901ed7618607a182af1a471069"
@@ -98,7 +98,7 @@
         "calendar-detail.js": "js/calendar-detail.js"
       },
       "sources": {
-        "ai-service.js": "sha256:9205565da2b73d364ef2f1163d94187f5d5f168a2fb070549873f9fe9d8fb73c",
+        "ai-service.js": "sha256:a44edb0a5e33ee84c115055f970166aeeb2d21da9086c8b8537dc2d16c721647",
         "answer-link.js": "sha256:df9ade0b160eaa11d6d4afa7690a262b2850922c4028fe8d69b7ccedfe14ff96",
         "answer-share.js": "sha256:61c8fc73f329205a9822db7e1a0a7834e7a1d5c69bdc38048b9ae9626aa8100f",
         "ask-history.js": "sha256:315a469e4cc4425efa7e02617f668751fcb5bcb45e2d277613e5b8c202c73743",
@@ -110,7 +110,7 @@
         "citation-popover.js": "sha256:f75664f4b3a90721d426f3bbc4324eaf7abfcc6a9d0be5491719e9bec2791174",
         "commentary-preload.js": "sha256:44cb71d6bee5df67e4b02264e2cc00e1218807d2653f85b876b9252e1cc9ece7",
         "common-answers.js": "sha256:f07f9d6e9658510ec2da47b3424ca119e002f42d698d7e60baa4bc0b32ff7878",
-        "conversation-api.js": "sha256:8c750649f10ef3d7550be26043c40f3d401aa420cf2043829b1cb67baac6aab9",
+        "conversation-api.js": "sha256:b56741c8e618ca4f2252b5a55a584bea26320ff25244b1ca50971092fdd7c23d",
         "conversation-entry.js": "sha256:68156bc5e4943ae8f86ee998a5a31c1b6e74a19b3fc011f6d237964321cd3fa9",
         "conversation-mini.js": "sha256:5582fa9bf2df33f72d47e6b970fa757d47cfa3ba5b29528b5403bf0c8b456603",
         "conversation-share.js": "sha256:558e3e593caba8f29042c936d285ff8eb1564712f1d44255b92d651f3b0faa08",
@@ -140,18 +140,18 @@
         "js/actions.js": "0a36da624da2",
         "js/admin-feedback.js": "2cf1f39230a7",
         "js/calendar-detail.js": "c30e5a8d3546",
-        "js/chunks/chunk-2V34W5V7.js": "d441373f6533",
         "js/chunks/chunk-AO7BQYK6.js": "6e78c199e164",
         "js/chunks/chunk-EFCZ4EX7.js": "f7e03ba49e47",
-        "js/chunks/chunk-EZGUMPXH.js": "abb151b39c97",
         "js/chunks/chunk-GI7XZAIM.js": "7f7dabe88234",
         "js/chunks/chunk-GO6TZ24O.js": "a051304d3523",
         "js/chunks/chunk-ICVWBASD.js": "3d67c472e086",
+        "js/chunks/chunk-IK3UECWB.js": "7a600a959d42",
         "js/chunks/chunk-MRIYKNUE.js": "703f3294130f",
         "js/chunks/chunk-PJC6NT7B.js": "4331b9c9c5f9",
         "js/chunks/chunk-SSFVT2BA.js": "441fb19f7b54",
         "js/chunks/chunk-TM53SQHP.js": "8d6fdae8849d",
         "js/chunks/chunk-WKRXRSSC.js": "005942fe8ff9",
+        "js/chunks/chunk-Y25KX4M3.js": "5eeacf817d7c",
         "js/chunks/chunk-YA5NLO32.js": "3d0e225c70f3",
         "js/chunks/chunk-YKOUPSMQ.js": "747259cb0b87",
         "js/chunks/chunk-ZMSTELXV.js": "cca615675d09",
@@ -163,11 +163,11 @@
         "js/i18n.js": "0008a21c7f90",
         "js/language-menu.js": "9d3499425f19",
         "js/load-region.js": "04fd5ad7b6e6",
-        "js/main.js": "d9c78c517d3b",
+        "js/main.js": "883050fb8c13",
         "js/motion.js": "ce7d9f70d652",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
-        "js/shell.js": "44245ee76d38",
+        "js/shell.js": "98052cafffaa",
         "js/topbar_shared.js": "28be6a3af760"
       },
       "unreached": []

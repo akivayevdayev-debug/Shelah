@@ -7131,6 +7131,27 @@ function hasParenthetical(text) {
             return String(chunkRef || window.currentTextPayload?.ref || appState.currentView?.value || '').trim();
         }
 
+        // The verse a link or an AI source opened (revealVerse): the passage
+        // the reader came for, until they tap another one.
+        let lastOpenedVerseRow = null;
+
+        // What the reader has open, for an AI question asked beside it
+        // (backend/reading_context.py): the verse they tapped or were sent
+        // to, else the chapter or daf at the top of the screen. '' when no
+        // text is on screen (home, a prayer, the calendar).
+        function currentReadingRef() {
+            const readerEl = document.getElementById('readerSources');
+            if (!readerEl || reader.classList.contains('hidden') || appState.currentView?.type !== 'text') return '';
+            const onScreen = (row) => row?.isConnected && readerEl.contains(row);
+            const verseRow = onScreen(commentaryFocusRow) ? commentaryFocusRow
+                : onScreen(lastOpenedVerseRow) ? lastOpenedVerseRow : null;
+            if (verseRow) return commentaryRefForRow(verseRow);
+            const rows = readerEl.querySelectorAll('.segment-row[data-segment]');
+            const topRow = Array.from(rows).find((row) => row.getBoundingClientRect().bottom > 80) || rows[0];
+            return topRow ? commentaryBaseRefForRow(topRow) : String(window.currentTextPayload?.ref || '').trim();
+        }
+        window.ShelahReading = { currentRef: currentReadingRef };
+
         function commentaryRefForRow(row) {
             if (!row) return '';
             return buildSegmentReference(commentaryBaseRefForRow(row), row.dataset?.segment || '')
@@ -11568,6 +11589,7 @@ function hasParenthetical(text) {
                 : null;
             if (!row) return false;
             restoreReaderChunkAnchor({ ...anchor, ref: chunk.dataset.textChunkRef });
+            lastOpenedVerseRow = row;
             row.classList.remove('verse-target');
             row.getBoundingClientRect(); // restart the fade when the same verse is opened twice
             row.classList.add('verse-target');

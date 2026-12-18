@@ -174,6 +174,8 @@ interface Window {
     ShelahSourceCards?: typeof import("./source-cards.js");
     ShelahCommentaryPreload?: typeof import("./commentary-preload.js");
     ShelahAskHistory?: typeof import("./ask-history.js");
+    /** What the reader has open, for an AI question (shell.js currentReadingRef). */
+    ShelahReading?: { currentRef: () => string };
     ShelahTextVersions?: ReturnType<typeof import("./text-versions.js").installTextVersionPicker>;
     // A lazy-modules.js proxy until the siddur chunk loads, then createSiddur()'s API.
     ShelahSiddur?: Record<string, any>;

@@ -114,7 +114,7 @@ class TestCollectAsyncContextDegrades:
 
     def test_every_stage_has_a_ceiling(self):
         assert set(asgi._ASK_CONTEXT_TIMEOUT_SECONDS) == {
-            "primary", "halachipedia", "wiki", "knowledge", "memory", "tool_context"}
+            "primary", "halachipedia", "wiki", "knowledge", "memory", "tool_context", "reading_ref"}
         assert all(v > 0 for v in asgi._ASK_CONTEXT_TIMEOUT_SECONDS.values())
 
 

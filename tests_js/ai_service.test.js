@@ -306,3 +306,24 @@ test('askAi passes a refusal that came before the stream straight through', asyn
         return true;
     });
 });
+
+test('askAi sends the passage open in the reader, and nothing off the reader', async () => {
+    for (const [provider, expected] of [
+        [{ currentRef: () => 'Deuteronomy 5:17' }, 'Deuteronomy 5:17'],
+        [{ currentRef: () => '' }, undefined],
+        [{ currentRef: () => { throw new Error('reader gone'); } }, undefined],
+        [undefined, undefined],
+    ]) {
+        const fetchFn = makeSequenceFetch([makeJsonResponse(200, { answer: 'a' })]);
+        const { mod } = await loadAiService({ fetch: fetchFn });
+        globalThis.ShelahReading = provider;
+        try {
+            await mod.namespace.askAi('What does this pasuk mean?');
+        } finally {
+            delete globalThis.ShelahReading;
+        }
+        const body = JSON.parse(fetchFn.calls[0].opts.body);
+        assert.equal(body.reading_ref, expected);
+        assert.equal('reading_ref' in body, expected !== undefined);
+    }
+});

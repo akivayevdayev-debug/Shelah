@@ -22,7 +22,7 @@ import app as flask_app_module
 from backend import answer_language as _answer_language
 from backend import small_talk
 from backend.compression import CompressionMiddleware
-from backend import ask_pipeline, ask_progress, claude, common_answers, guest_cap, search, text_trust, web_lookup
+from backend import ask_pipeline, ask_progress, claude, common_answers, guest_cap, reading_context, search, text_trust, web_lookup
 from backend.ask_payloads import (
     build_ai_answer_payload,
     build_source_fallback_payload,
@@ -93,6 +93,10 @@ class AskRequest(BaseModel):
     # The reader's "Web search" setting (backend/web_lookup.py): False keeps the
     # AI from looking anything up on the web; absent means the default, on.
     web_search: bool | None = None
+    # The passage open in the reader when the question was asked
+    # (backend/reading_context.py): only the reference travels; the text is
+    # loaded from the library here. Absent or malformed means no page context.
+    reading_ref: str | None = Field(default=None, max_length=200)
 
 
 def _select_source_line_text(line: dict[str, Any], use_hebrew: bool) -> str:
@@ -381,6 +385,7 @@ _ASK_CONTEXT_TIMEOUT_SECONDS = {
     "knowledge": 5.0,
     "memory": 3.0,
     "tool_context": 3.0,
+    "reading_ref": 6.0,
 }
 
 
@@ -1368,6 +1373,10 @@ async def _ask_async_impl(
     text_trust.use_community(text_trust.minhag_for_lens(canonical_lens))
     ask_cache_key = _ask_async_cache_key(
         question, answer_language, mode, canonical_lens, user_id, guest, payload.web_search)
+    reading_ref = reading_context.clean_ref(payload.reading_ref)
+    if reading_ref:
+        # "What does this mean?" on one page is not the same question elsewhere.
+        ask_cache_key = f"{ask_cache_key}|read:{reading_ref}"
 
     try:
         prayer_result = _ask_async_prayer_result(question, mode, canonical_lens)
@@ -1385,7 +1394,8 @@ async def _ask_async_impl(
             ))
 
         off_topic_result = claude.off_topic_block_result(
-            question, answer_language, in_thread=guest is not None and bool(guest.rows))
+            question, answer_language,
+            in_thread=bool(reading_ref) or (guest is not None and bool(guest.rows)))
         if off_topic_result is not None:
             return _attach_guest_usage(guest, await _security_blocked_ask_async_payload(
                 off_topic_result, mode, canonical_lens, answer_language, user_id,
@@ -1395,7 +1405,7 @@ async def _ask_async_impl(
 
         # A first question another reader already asked is answered at once.
         common_scope = asker = None
-        if not (guest is not None and guest.rows) and not question_was_sanitized:
+        if not (guest is not None and guest.rows) and not question_was_sanitized and not reading_ref:
             common_scope = _common_answer_scope(answer_language, mode, canonical_lens, payload.web_search)
             asker = common_answers.asker_id(user_id, client_ip)
             common = await _serve_common_answer(question, common_scope, asker, user_id)
@@ -1409,6 +1419,11 @@ async def _ask_async_impl(
         if guest is not None and guest.rows:
             ctx["conversation_history"] = guest.history
         ctx["web_search"] = payload.web_search
+        if reading_ref:
+            reading_source = await _within(
+                "reading_ref",
+                asyncio.to_thread(reading_context.load_source, reading_ref, ShelahEngine()), None)
+            reading_context.apply(ctx, reading_ref, reading_source, answer_language)
 
         strict_result = _ask_async_strict_block(mode, canonical_lens, ctx)
         if strict_result is not None:
