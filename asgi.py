@@ -388,6 +388,7 @@ async def _within(stage: str, awaitable, default):
     """Await one retrieval stage under its _ASK_CONTEXT_TIMEOUT_SECONDS
     ceiling, returning `default` if it runs out of time. Only the timeout is
     absorbed; any other failure propagates exactly as it did before."""
+    started = time.monotonic()
     try:
         return await asyncio.wait_for(awaitable, _ASK_CONTEXT_TIMEOUT_SECONDS[stage])
     except asyncio.TimeoutError:
@@ -395,6 +396,11 @@ async def _within(stage: str, awaitable, default):
             "ask context stage %r exceeded %.1fs; answering without it",
             stage, _ASK_CONTEXT_TIMEOUT_SECONDS[stage])
         return default
+    finally:
+        # How long each lookup took, so a slow first word can be traced to
+        # its stage (logged at debug-free INFO, one short line per lookup).
+        logger.info("ask_context_stage", extra={
+            "stage": stage, "stage_ms": round((time.monotonic() - started) * 1000)})
 
 
 def _report_used_context(halachipedia_list, wiki_list, has_customs) -> None:

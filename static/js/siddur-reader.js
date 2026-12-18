@@ -79,7 +79,7 @@ export function localName(english) {
 // "בהשכמה"), or "" when the catalog has none. A Hebrew page shows this
 // instead of the English line it used to carry under each Hebrew name.
 /** @type {(english: string) => string} */
-let ownHebrewName = () => "";
+let ownHebrewName = (_english) => "";
 
 export function setHebrewNameLookup(lookup) {
     ownHebrewName = typeof lookup === "function" ? lookup : () => "";

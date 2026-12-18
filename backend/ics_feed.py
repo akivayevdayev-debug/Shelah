@@ -51,6 +51,7 @@ wf    days ahead (30-456, default 456, about 15 months)
 from __future__ import annotations
 
 import hashlib
+import math
 import json
 import re
 from dataclasses import dataclass
@@ -168,7 +169,7 @@ def _number(raw: str, key: str, low: float, high: float) -> float:
         value = float(raw)
     except ValueError:
         raise FeedOptionError(f"{key} must be a number") from None
-    if value != value or not low <= value <= high:  # NaN fails both tests
+    if math.isnan(value) or not low <= value <= high:
         raise FeedOptionError(f"{key} must be between {low:g} and {high:g}")
     return value
 

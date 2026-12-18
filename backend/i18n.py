@@ -373,6 +373,16 @@ def html_lang_attrs() -> Markup:
     return Markup('lang="{}" dir="{}"').format(code, CATALOGS.locales[code].dir)
 
 
+def html_lang() -> str:
+    """The request's language code, for <html lang="...">."""
+    return request_lang()
+
+
+def html_dir() -> str:
+    """"rtl" or "ltr" for the request's language, for <html dir="...">."""
+    return CATALOGS.locales[request_lang()].dir
+
+
 def meta_text(key: str, **values: Any) -> Markup:
     """``key`` in the request's language, for <meta> contents."""
     return escape(translate(request_lang(), key, **values))
@@ -411,6 +421,8 @@ def register(app: Any) -> None:
         _=page_text,
         lang_attrs=lang_attrs,
         aria_attrs=aria_attrs,
+        html_lang=html_lang,
+        html_dir=html_dir,
         placeholder_attrs=placeholder_attrs,
         name_attrs=name_attrs,
         html_lang_attrs=html_lang_attrs,

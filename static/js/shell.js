@@ -6562,7 +6562,7 @@ function hasParenthetical(text) {
                 ? t('shell.commentary_on') + ` ${readingRefLabel(selectionCommentaryState.readingRef)}`
                 : t('shell.selected_text') + ` ${selectionCommentaryState.selectedText}`;
             restoreFocus();
-            hydratePasukFeed();
+            void hydratePasukFeed();
         }
 
         // ── The commentary of one verse: header, chips, feed ─────────────────

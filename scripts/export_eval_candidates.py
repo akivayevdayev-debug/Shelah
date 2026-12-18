@@ -112,7 +112,7 @@ def _existing_questions() -> list[dict[str, Any]]:
 
 
 def read_sample(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    data = json.loads(golden.inside_repo(path).read_text(encoding="utf-8"))
     return list(data.get("feedback") or []), list(data.get("history") or [])
 
 

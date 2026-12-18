@@ -1,7 +1,7 @@
 {% from "components/icons.html" import phosphor, phosphor_path %}
 {% from "components/language_menu.html" import language_menu with context %}
 {{- i18n_keyed_page() -}}<!DOCTYPE html>
-<html {{ html_lang_attrs() }} data-i18n-inline="{{ i18n_inline_codes()|join(' ') }}" data-theme="dark"{% if view_transitions %} data-view-transitions{% endif %}>
+<html lang="{{ html_lang() }}" dir="{{ html_dir() }}" data-i18n-inline="{{ i18n_inline_codes()|join(' ') }}" data-theme="dark"{% if view_transitions %} data-view-transitions{% endif %}>
 
 <head>
     <meta charset="UTF-8">

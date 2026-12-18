@@ -30,6 +30,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Iterable
@@ -38,6 +39,17 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 CASES_PATH = ROOT / "evals" / "golden_questions.json"
+
+
+def inside_repo(path: Path | str) -> Path:
+    """`path` resolved, refused unless it is inside the repository (or the
+    system temp folder, for test runs): the case, sample and output paths
+    come from the command line."""
+    resolved = Path(path).resolve()
+    allowed = (ROOT, Path(tempfile.gettempdir()).resolve())
+    if not any(resolved.is_relative_to(base) for base in allowed):
+        raise ValueError(f"path must be inside the repository: {path}")
+    return resolved
 RETRIEVAL_OUT = ROOT / "build" / "eval" / "golden-retrieval.json"
 MODEL_OUT_DIR = ROOT / "docs" / "evals"
 MODEL_ENV_FLAG = "SHELAH_EVAL_ALLOW_MODEL"
@@ -146,7 +158,7 @@ def _list_problems(case: dict[str, Any]) -> list[str]:
 
 def load_cases(path: Path = CASES_PATH, *, include_candidates: bool = False,
                categories: Iterable[str] = ()) -> list[dict[str, Any]]:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    data = json.loads(inside_repo(path).read_text(encoding="utf-8"))
     errors = validate_cases(data)
     if errors:
         raise ValueError("invalid case file:\n  " + "\n  ".join(errors))
@@ -412,6 +424,7 @@ def run_with_model(cases: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], s
 
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:
+    path = inside_repo(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 

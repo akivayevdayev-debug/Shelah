@@ -85,7 +85,7 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:026c7056120ef0542ff10bcd3b2dbe1f3ac5c9b67b6e5282c163d2b9c6cf3297"
+        "source": "sha256:889f903396bf99775a25021824f3f37517c3ea4d58b50a42fad8bd1c122ad113"
       },
       "topbar_shared.js": {
         "source": "sha256:47c58f5b5dec49c8d013a053050354bdf90ad7901ed7618607a182af1a471069"
@@ -129,7 +129,7 @@
         "reader-ui.js": "sha256:f3f560447c5925697617a8bae48249a49b7804ea474f039c122ccdb2103bf0e7",
         "router.js": "sha256:b9998beb4202c634d0751a5422a24c3af81db51f32b75070c77e2e0691276d36",
         "siddur-day.js": "sha256:f44a011365960604a645ca4351b98eef517639c05e0fa5749ff8ea5a3da12a32",
-        "siddur-reader.js": "sha256:c09faf29c29e6e34f16edea336a6545a0ad5b92db09570dec2c875f81188a389",
+        "siddur-reader.js": "sha256:9dfc14e8c6866d00aa8b724d15f24eec78e55d06011199f8cfae6b87bfe75b94",
         "siddur.js": "sha256:fc819524b60dd94de479138acf6d91158911d829ed1447cac249b2db14c305f5",
         "source-cards.js": "sha256:866b662d5bf9d3976660e34ff5fc40ded2cf0e39174f945befec4b9c47ff5da1",
         "state.js": "sha256:7a6d6ca62e8e2a257c25fd13d9bd602ee7ad392c2209e2b67b0fe8fbb8b19f8b",
@@ -148,7 +148,6 @@
         "js/chunks/chunk-GO6TZ24O.js": "a051304d3523",
         "js/chunks/chunk-ICVWBASD.js": "3d67c472e086",
         "js/chunks/chunk-MRIYKNUE.js": "703f3294130f",
-        "js/chunks/chunk-N5V5TYMC.js": "0bc1167ea560",
         "js/chunks/chunk-PJC6NT7B.js": "4331b9c9c5f9",
         "js/chunks/chunk-SSFVT2BA.js": "441fb19f7b54",
         "js/chunks/chunk-TM53SQHP.js": "8d6fdae8849d",
@@ -157,13 +156,14 @@
         "js/chunks/chunk-YKOUPSMQ.js": "747259cb0b87",
         "js/chunks/chunk-ZMSTELXV.js": "cca615675d09",
         "js/chunks/chunk-ZSK2EA45.js": "e029e8a6ccb9",
+        "js/chunks/chunk-ZZRUIABX.js": "99ee255c77ee",
         "js/clerk-appearance.js": "254e9ce4e7a8",
         "js/community-labels.js": "fc5afe825dc9",
         "js/hebrew-ref.js": "4799562e7020",
         "js/i18n.js": "0008a21c7f90",
         "js/language-menu.js": "9d3499425f19",
         "js/load-region.js": "04fd5ad7b6e6",
-        "js/main.js": "a72ac9c6d1f8",
+        "js/main.js": "d9c78c517d3b",
         "js/motion.js": "ce7d9f70d652",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
