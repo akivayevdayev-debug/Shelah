@@ -855,11 +855,8 @@ body.search-loading .search-liftoff-underlay::before {
     .search-live[data-active="true"] { transition-delay: 0s !important; }
 }
 
-/* .search-ai-sparkle's always-on ambient pulse lives in static/style.css
-   (shelah-warm-pulse 3.4s infinite) -- this compound selector's higher
-   specificity takes over for the liftoff window only, without editing that
-   element's markup, then hands back to the ambient rule once the class is
-   removed. */
+/* One pulse of the search star on liftoff (it is still at rest otherwise,
+   static/style.css .search-ai-sparkle). */
 #searchForm.search-liftoff .search-ai-sparkle {
     animation: shelah-warm-pulse 420ms ease-in-out 1;
 }
@@ -1542,10 +1539,10 @@ body.theme-dark .answer-link-btn {
     align-self: flex-start;
     min-height: 44px;
     padding: var(--sp-2) var(--sp-4);
-    border: none;
+    border: 1px solid var(--btn-primary-border);
     border-radius: var(--radius-md);
-    background: var(--accent-primary);
-    color: var(--ink-on-accent);
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-ink);
     font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
@@ -1554,7 +1551,7 @@ body.theme-dark .answer-link-btn {
 
 @media (hover: hover) and (pointer: fine) {
     .answer-feedback-submit:hover {
-        background: var(--accent-primary-hover);
+        background: var(--btn-primary-bg-hover);
     }
 }
 

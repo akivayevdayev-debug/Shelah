@@ -1188,3 +1188,26 @@ body.theme-dark {
 @keyframes cal-feed-pulse {
     50% { opacity: 0.45; }
 }
+
+/* ── Buttons: ink on paper, not filled slabs ─────────────────────────
+   The primary action is a hairline in the accent ink over a faint wash of
+   the same ink, its label in the accent's text-safe shade (--ink-link). It
+   reads as the strongest control on the page without a solid block of
+   colour. Light: label #1f3f63 ~10:1 on the washed cream, border ~10:1.
+   Dark: label #8ba8c4 ~7:1 on the washed charcoal, border #6888a8 ~5:1.
+   Declared on :root and again on body.theme-dark so color-mix() resolves
+   against whichever element carries the theme's accent values.
+   Danger is the same pattern in --accent-red. Selected toggles (answer
+   mode, web search, the mic while recording) are states, not actions, and
+   keep their fill. */
+:root,
+body.theme-dark {
+    --btn-primary-ink:      var(--ink-link);
+    --btn-primary-border:   var(--accent-primary);
+    --btn-primary-bg:       color-mix(in srgb, var(--accent-primary) 8%, transparent);
+    --btn-primary-bg-hover: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+    --btn-danger-ink:       var(--accent-red);
+    --btn-danger-border:    var(--accent-red);
+    --btn-danger-bg:        color-mix(in srgb, var(--accent-red) 8%, transparent);
+    --btn-danger-bg-hover:  color-mix(in srgb, var(--accent-red) 15%, transparent);
+}

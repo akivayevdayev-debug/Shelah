@@ -503,7 +503,7 @@
 
                         <div id="settingsPanel"
                             class="hidden absolute bg-slate-50 border border-slate-300 rounded-xl shadow-lg p-2.5 z-200 space-y-2.5 overflow-y-auto w-max max-w-[360px]">
-                            <p class="text-[11px] uppercase tracking-widest text-slate-500 font-bold" {{ lang_attrs('home.quick_settings') }}>{{ _('home.quick_settings') }}</p>
+                            <p class="text-[11px] text-slate-500 font-bold" {{ lang_attrs('home.quick_settings') }}>{{ _('home.quick_settings') }}</p>
 
                             <button id="openAiSettingsBtn" type="button"
                                 class="w-full px-3 py-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition font-semibold text-xs text-start">
@@ -575,7 +575,7 @@
 
                             <div class="grid grid-cols-2 gap-2 border-t border-slate-100 pt-2">
                                 <button id="bookmarkCurrentBtn" type="button"
-                                    class="px-2.5 py-1.5 rounded-lg bg-navy text-white hover:bg-blue-900 transition font-semibold text-xs">
+                                    class="px-2.5 py-1.5 rounded-lg transition font-semibold text-xs">
                                     {{ _('shell.save_current') }}
                                 </button>
                                 <button id="semanticBookmarkBtn" type="button"
@@ -825,7 +825,7 @@
             class="navigator-pane mobile-drawer mobile-drawer-left w-64 xl:w-72 border-r bg-white p-6 overflow-y-auto hidden lg:block shrink-0 custom-scrollbar">
             <div
                 class="library-sidebar-header flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-slate-200">
-                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest" {{ lang_attrs('home.library') }}>
+                <h3 class="text-xs font-bold text-slate-500" {{ lang_attrs('home.library') }}>
                     {{ _('home.library') }}</h3>
                 <button id="closeLeftSidebarBtn" type="button"
                     class="px-2 py-1 text-xs border border-slate-300 rounded-sm bg-white hover:bg-slate-100 transition"
@@ -833,19 +833,19 @@
             </div>
             <div
                 class="library-sidebar-header hidden lg:flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
-                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest" {{ lang_attrs('home.library') }}>
+                <h3 class="text-xs font-bold text-slate-500" {{ lang_attrs('home.library') }}>
                     {{ _('home.library') }}</h3>
                 <button id="hideLeftSidebarBtn" type="button"
-                    class="text-xs text-slate-500 hover:text-slate-800 font-semibold uppercase tracking-wide"
+                    class="text-xs text-slate-500 hover:text-slate-800 font-semibold"
                     {{ lang_attrs('home.hide') }}>{{ _('home.hide') }}</button>
             </div>
             <!-- Continue reading: the last two places read (text + verse), drawn by
                  shell.js renderContinueReading; hidden until there is history. -->
             <section id="continueReading" class="continue-reading" aria-labelledby="continueReadingHeading" hidden>
-                <h3 id="continueReadingHeading" class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3" {{ lang_attrs('home.continue_reading') }}>{{ _('home.continue_reading') }}</h3>
+                <h3 id="continueReadingHeading" class="text-xs font-bold text-slate-400 mb-3" {{ lang_attrs('home.continue_reading') }}>{{ _('home.continue_reading') }}</h3>
                 <ul id="continueReadingList" class="continue-reading-list"></ul>
             </section>
-            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6" {{ lang_attrs('home.table_of_contents') }}>{{ _('home.table_of_contents') }}</h3>
+            <h3 class="text-xs font-bold text-slate-400 mb-6" {{ lang_attrs('home.table_of_contents') }}>{{ _('home.table_of_contents') }}</h3>
             <div class="space-y-4 text-sm text-slate-700">
                 <details class="group cursor-pointer" open>
                     <summary class="font-semibold hover:text-[#004e5f] border-b pb-2 mb-2">
@@ -1157,7 +1157,7 @@
                     </ul>
                 </details>
 
-                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-6 mb-3"
+                <h3 class="text-xs font-bold text-slate-400 mt-6 mb-3"
                     {{ lang_attrs('home.prayer_services') }}>
                     {{ _('home.prayer_services') }}</h3>
                 <!-- The siddur (Edot HaMizrach): one curated tree, the same one the
@@ -1235,7 +1235,7 @@
                     </output>
                 </details>
 
-                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-10 mb-4"
+                <h3 class="text-xs font-bold text-slate-400 mt-10 mb-4"
                     {{ lang_attrs('home.active_synthesis') }}>
                     {{ _('home.active_synthesis') }}</h3>
                 <div id="sourcesDynamicContent" class="text-sm text-slate-600 pb-10">
@@ -1244,7 +1244,7 @@
                         {{ _('home.search_a_halacha_to_view_cross') }}</p>
                 </div>
 
-                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-2 mb-3"
+                <h3 class="text-xs font-bold text-slate-400 mt-2 mb-3"
                     {{ lang_attrs('home.personal_shelf') }}>{{ _('home.personal_shelf') }}</h3>
                 <div id="personalShelf" class="text-sm text-slate-600 pb-10">
                     <p class="italic text-slate-400" {{ lang_attrs('home.your_recent_reads_and_saved_items') }}>{{ _('home.your_recent_reads_and_saved_items') }}</p>
@@ -1252,7 +1252,7 @@
 
                 <div id="askHistorySection" class="hidden">
                     <div class="ask-history-head">
-                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest"
+                        <h3 class="text-xs font-bold text-slate-400"
                             {{ lang_attrs('home.ask_history') }}>{{ _('home.ask_history') }}</h3>
                         <a href="/history" id="askHistoryViewAll" class="ask-history-view-all"
                             {{ lang_attrs('home.view_all') }}>{{ _('home.view_all') }}</a>
@@ -1360,7 +1360,7 @@
                                 <!-- text-[#64748b] (Tailwind slate-500) was 4.45:1 against this popover's #faf7f0 bg,
                                      under the 4.5:1 AA text threshold; #566175 clears 5.5:1+ here and against the
                                      calendar-modal header gradient below that shares this same hardcoded hex. -->
-                                <p class="text-[11px] font-bold uppercase tracking-widest text-[#566175] mb-2"
+                                <p class="text-[11px] font-bold text-[#566175] mb-2"
                                     {{ lang_attrs('home.search_by_city') }}>{{ _('home.search_by_city') }}</p>
                                 <div class="flex gap-2">
                                     <input id="citySearchInput" type="text" aria-label="{{ _('home.search_by_city') }}" {{ aria_attrs('home.search_by_city') }} placeholder="{{ _('home.placeholder_e_g_jerusalem_new_york') }}"
@@ -1388,7 +1388,7 @@
                             </div>
 
                             <div id="nextZmanBadge"
-                                class="hidden mb-3 rounded-md border border-[#d7d0c0] bg-[#f8f4ea] px-3 py-2.5 text-sm text-[#183a5a] shadow-[0_1px_0_rgba(84,67,42,0.07)]">
+                                class="hidden mb-3 text-sm text-[#183a5a]">
                             </div>
 
                             <div id="todayZmanimList" class="space-y-1 text-sm today-zmanim-list">
@@ -1598,7 +1598,7 @@
                     <!-- Hidden until setCurrentView knows the page is Sh'elah's own
                          (a community page), never over Sefaria's text. -->
                     <nav id="readerKindBadge" aria-label="{{ _('siddur_reader.breadcrumb') }}" {{ aria_attrs('siddur_reader.breadcrumb') }}
-                        class="hidden flex justify-center items-center gap-2 text-sm text-slate-500 uppercase tracking-widest font-bold">
+                        class="hidden flex justify-center items-center gap-2 text-sm text-slate-500 font-bold">
                         <ol class="flex items-center gap-2">
                             <li><span class="bg-slate-100 px-3 py-1 rounded-sm" {{ lang_attrs('home.shelah_synthesis') }}>{{ _('home.shelah_synthesis') }}</span></li>
                         </ol>
@@ -1656,15 +1656,15 @@
             class="pulse-pane mobile-drawer mobile-drawer-right w-80 border-l bg-slate-50 p-6 hidden shrink-0 custom-scrollbar overflow-y-auto">
 
             <div class="flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-slate-200">
-                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest" {{ lang_attrs('home.commentary') }}>{{ _('home.commentary') }}</h3>
+                <h3 class="text-xs font-bold text-slate-500" {{ lang_attrs('home.commentary') }}>{{ _('home.commentary') }}</h3>
                 <button id="closeRightSidebarBtn" type="button"
                     class="px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white hover:bg-slate-100 transition"
                     {{ lang_attrs('home.close') }}>{{ _('home.close') }}</button>
             </div>
             <div class="hidden lg:flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
-                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest" {{ lang_attrs('home.commentary') }}>{{ _('home.commentary') }}</h3>
+                <h3 class="text-xs font-bold text-slate-500" {{ lang_attrs('home.commentary') }}>{{ _('home.commentary') }}</h3>
                 <button id="hideRightSidebarBtn" type="button"
-                    class="text-xs text-slate-500 hover:text-slate-800 font-semibold uppercase tracking-wide"
+                    class="text-xs text-slate-500 hover:text-slate-800 font-semibold"
                     {{ lang_attrs('home.hide') }}>{{ _('home.hide') }}</button>
             </div>
 

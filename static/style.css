@@ -211,11 +211,6 @@ html {
     }
 }
 
-.source-card.featured {
-    border-inline-start: 4px solid #002147;
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-}
-
 /* ═══════════════════════════════════════════════════════════════════ */
 /* HALACHA SECTIONS WITH VISUAL HIERARCHY */
 /* ═══════════════════════════════════════════════════════════════════ */
@@ -990,8 +985,6 @@ button.topbar-user-menu-item:focus-visible {
     font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.5;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--ink-secondary);
 }
 
@@ -1538,26 +1531,14 @@ html[dir="rtl"] .search-kbd-btn {
    positioned badge on the glass icon's corner, which read as clutter/
    overlap rather than a companion icon -- now a plain flex sibling (see
    #searchIcon's `gap` above), vertically centered alongside the glass icon
-   instead of layered on top of it. Reuses .ai-hint-icon's color/opacity
-   (see below) plus tokens.css's shelah-warm-pulse keyframe (already used
-   for the loading overlay's logo, ENGINEERING_RULES.md: "zero new
-   @keyframes outside the token layer") for the same ambient "something AI
-   is here" glow used elsewhere, rather than a new animation style. Kept
-   small and low-contrast at rest on purpose -- a hint, not a loading
-   spinner; body.search-loading (static/css/ai.css) swaps this to an actual
-   spin for the "asking AI" state.
-
-   Duration overridden to 3.4s here (vs. the 2.6s baseline the shared
-   keyframe is authored for): a solid filled star carries more "ink" than
-   the keyframe's original thin outline target, so the same opacity/scale
-   swing at the default pace reads more like an on/off blink than a gentle
-   fade. Slowing just this selector's pace (same keyframe, same 0.7
-   opacity floor) fixes that without touching sidebar.css's own separate
-   1.6s override of the same keyframe for an unrelated element. */
+   instead of layered on top of it. Reuses .ai-hint-icon's colour and
+   opacity (see below). */
+/* 2026-12-18: still at rest. The idle 3.4s pulse and the gold drop-shadow
+   glow drew the eye to a control that wasn't doing anything; the star now
+   moves only while a question is loading (body.search-loading, ai.css) and
+   once on liftoff, so motion here always means "working". */
 .search-ai-sparkle {
     display: inline-flex;
-    filter: drop-shadow(0 0 10px rgba(201, 168, 78, 0.4));
-    animation: shelah-warm-pulse 3.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1650,20 +1631,11 @@ html[dir="rtl"] .search-kbd-btn {
     color: var(--surface-base, #090a0c);
 }
 
-.navigator-pane {
-    background:
-        linear-gradient(180deg, rgba(250, 247, 239, 0.98) 0%, rgba(246, 241, 232, 0.98) 100%),
-        repeating-linear-gradient(45deg,
-            rgba(115, 94, 67, 0.015) 0,
-            rgba(115, 94, 67, 0.015) 4px,
-            transparent 4px,
-            transparent 10px);
-}
-
+/* The side panes are plain paper, a step off the page; the diagonal stripe
+   texture and the corner wash they used to carry are gone. */
+.navigator-pane,
 .pulse-pane {
-    background:
-        linear-gradient(180deg, #fbf7ef 0%, #f6f0e5 100%),
-        radial-gradient(circle at 85% 10%, rgba(125, 108, 85, 0.035) 0%, transparent 44%);
+    background: var(--surface-1);
 }
 
 .menu-parasha-quick-link {
@@ -1967,16 +1939,12 @@ html[dir="rtl"] .search-kbd-btn {
 
 .chapter-grid-parasha-meta {
     font-size: var(--text-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: #7f735f;
 }
 
 .chapter-grid-group-label {
     grid-column: 1 / -1;
     font-size: var(--text-xs);
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
     color: #7d705c;
     font-weight: 700;
     padding-top: 0.25rem;
@@ -2060,8 +2028,6 @@ html[dir="rtl"] .search-kbd-btn {
 
 .chapter-grid-item-label {
     font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: #64748b;
 }
 
@@ -2413,15 +2379,6 @@ html.theme-dark::-webkit-scrollbar-thumb,
 /* AI MODAL & SYNTHESIS STYLING */
 /* ═══════════════════════════════════════════════════════════════════ */
 
-.ai-synthesis {
-    background: linear-gradient(135deg, #f0f4f8 0%, #f4f8fc 100%);
-    border: 1px solid #cbd5e1;
-    border-radius: 12px;
-    padding: 2rem;
-    margin-bottom: 2rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
 .ai-sources {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -2455,8 +2412,6 @@ html.theme-dark::-webkit-scrollbar-thumb,
     padding-block: var(--sp-2) var(--sp-1);
     font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--text-muted);
     border-top: 1px solid var(--surface-border);
 }
@@ -3078,11 +3033,13 @@ html.rtl #readerTopBar .reader-topbar-settings-label {
     flex-shrink: 0;
 }
 
+/* Pinned to the icon's corner (the icon is centred in a larger hit area),
+   with logical insets so it mirrors in RTL. */
 .reader-topbar-commentary-hint-dot {
     display: none;
     position: absolute;
-    top: 0.2rem;
-    right: 0.2rem;
+    top: calc(50% - 0.75rem);
+    inset-inline-end: calc(50% - 0.75rem);
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -3090,15 +3047,9 @@ html.rtl #readerTopBar .reader-topbar-settings-label {
     pointer-events: none;
 }
 
+/* A still dot: a hint that pulses forever stops being a hint. */
 .reader-topbar-commentary-btn.has-hint .reader-topbar-commentary-hint-dot {
     display: block;
-    animation: shelah-warm-pulse 2.2s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .reader-topbar-commentary-btn.has-hint .reader-topbar-commentary-hint-dot {
-        animation: none !important;
-    }
 }
 
 .reader-topbar-settings-wrap {
@@ -3513,8 +3464,6 @@ body.mobile-panel-open {
 
 .home-section-label {
     font-size: var(--text-xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     /* Was a hardcoded #64748b (the pre-2026-08-15 --ink-secondary value,
        see docs/ACCESSIBILITY_AUDIT.md finding 3) that never picked up the
        token fix, leaving this at 4.45:1 on --surface-0 -- WCAG 2.1 AA
@@ -3725,8 +3674,6 @@ html.rtl .home-calendar-btn__caret {
 .home-daily-label {
     display: block;
     font-size: var(--text-xs);
-    letter-spacing: 0.17em;
-    text-transform: uppercase;
     /* Same stale-hardcoded-hex issue as .home-section-label above. */
     color: var(--ink-secondary);
     font-weight: 700;
@@ -3933,9 +3880,7 @@ html.rtl .home-calendar-btn__caret {
         /* Tracked a little less than other small caps: the tab labels are
            short words in every language (home.tab_*), and wider tracking cut
            the longer ones off on a 320px phone. */
-        letter-spacing: 0.03em;
         line-height: 1;
-        text-transform: uppercase;
         color: #645a49;
         padding: var(--sp-2) var(--sp-1);
         border-radius: var(--radius-md);
@@ -4351,7 +4296,6 @@ html.rtl .home-calendar-btn__caret {
 .library-shell #settingsMenuBtn,
 .library-shell #langMenuBtn,
 .library-shell #readerSettingsBtn,
-.library-shell #bookmarkCurrentBtn,
 .library-shell #openReaderSettingsFromMenu,
 .library-shell #importShelfBtn,
 .library-shell #exportCitationBtn,
@@ -4388,28 +4332,20 @@ html.rtl .home-calendar-btn__caret {
     }
 }
 
-/* The panel's one primary action: the same navy fill as the site's other
-   primary buttons (#analyticsConsentAccept), and the same AA-safe darker
-   navy in dark mode rather than the bright filled-control blue. */
+/* The panel's one primary action: the site's primary button (tokens.css,
+   "Buttons"), a hairline and a faint wash of the accent ink, in both themes.
+   !important because the shell's Tailwind remaps style every settings
+   button. */
 .library-shell #bookmarkCurrentBtn {
-    background-color: var(--accent-primary) !important;
-    border-color: var(--accent-primary) !important;
-    color: var(--ink-on-accent) !important;
-}
-
-:is([data-theme="dark"], body.theme-dark) .library-shell #bookmarkCurrentBtn {
-    background-color: #3d5470 !important;
-    border-color: #3d5470 !important;
+    border: 1px solid var(--btn-primary-border) !important;
+    background-color: var(--btn-primary-bg) !important;
+    color: var(--btn-primary-ink) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .library-shell #bookmarkCurrentBtn:hover {
-        background-color: var(--accent-primary-hover) !important;
+        background-color: var(--btn-primary-bg-hover) !important;
     }
-}
-
-:is([data-theme="dark"], body.theme-dark) .library-shell #bookmarkCurrentBtn:hover {
-    background-color: #4a6584 !important;
 }
 
 /* Every control in the quick settings menu gives under the finger, like the
@@ -4525,7 +4461,7 @@ html.rtl .library-shell #searchSuggestions .suggestion-item[aria-selected="true"
 
 /* Corpus accent tokens (--accent-menu, --accent-tanakh, etc.) defined in tokens.css dark block */
 :is([data-theme="dark"], body.theme-dark) {
-    background: radial-gradient(circle at 50% -40%, rgba(255, 255, 255, 0.06), transparent 48%), var(--surface-0);
+    background: var(--surface-0);
     color: var(--ink-primary);
     color-scheme: dark;
 }
@@ -4595,13 +4531,7 @@ html.theme-dark,
 
 :is([data-theme="dark"], body.theme-dark) .navigator-pane,
 :is([data-theme="dark"], body.theme-dark) .pulse-pane {
-    background:
-        linear-gradient(180deg, rgba(30, 29, 26, 0.98) 0%, rgba(25, 24, 22, 0.98) 100%),
-        repeating-linear-gradient(45deg,
-            rgba(255, 255, 255, 0.012) 0,
-            rgba(255, 255, 255, 0.012) 3px,
-            transparent 3px,
-            transparent 9px);
+    background: var(--surface-1);
 }
 
 :is([data-theme="dark"], body.theme-dark) .mobile-bottom-tabs {
@@ -5625,11 +5555,10 @@ html.theme-dark,
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
+/* The countdown is a line of text above the list, not a bordered box: the
+   box read as an input field. */
 :is([data-theme="dark"], body.theme-dark) #nextZmanBadge {
-    border-color: var(--surface-border);
-    background: var(--surface-pill);
     color: var(--text-main);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
 }
 
 :is([data-theme="dark"], body.theme-dark) #zmanimWarning {
@@ -5924,12 +5853,6 @@ html.theme-dark,
 }
 
 /* .ai-source-card / .ai-wiki-card / .ai-custom-card dark overrides — owned by static/css/ai.css */
-:is([data-theme="dark"], body.theme-dark) .ai-synthesis {
-    background: var(--surface-elevated);
-    border-color: var(--surface-border);
-    color: var(--text-main);
-}
-
 :is([data-theme="dark"], body.theme-dark) #textsMenuModal .bg-linear-to-r.from-navy.to-blue-900,
 :is([data-theme="dark"], body.theme-dark) #devtoolsInspectorModal .bg-linear-to-r.from-navy.to-blue-900 {
     background-image: linear-gradient(to right, var(--surface-elevated), var(--surface-pill));
@@ -6299,31 +6222,18 @@ html.rtl #readerTopBar #readerLibraryTopBarBtn {
 :is([data-theme="dark"], body.theme-dark) #settingsPanel .text-sm { color: var(--text-muted) !important; }
 
 /* #settingsPanel prefix boosts specificity past the button/select/input
-   catch-all just above, which was flattening this to plain --control-bg
-   and hiding the "Save Current" primary-action emphasis that light mode
-   keeps (--ctrl-filled-bg, #46688d bg, white text). Went through gold here
-   for a stretch (matching --accent-gold) but that read as an odd, out-of-
-   place accent next to the rest of the panel -- Save Current is the one
-   control the user actually wants to keep reading as light mode's blue
-   "primary action" identity, just re-tuned so it still clears contrast
-   against a dark panel (the light-mode fill itself would be a bit flat
-   here). #3d70ab is a warmer, softer blue than the earlier #4f7599 steel-
-   blue attempt (which was the original "harsh blue" complaint) -- fill
-   measures 3.29:1 against --surface-elevated (#1e1d1a) and white text
-   measures 5.12:1 against the fill, clearing the 3:1 / 4.5:1 AA floors.
-   Hover keeps the same fill and signals state via a brighter border. */
+   catch-all just above, so Save this page keeps the site's primary button
+   (tokens.css, "Buttons") in dark mode too: a hairline and a faint wash of
+   the accent ink, label --ink-link (~7:1), not a filled blue slab. */
 :is([data-theme="dark"], body.theme-dark) #settingsPanel button#bookmarkCurrentBtn {
-    background: #3d70ab !important;
-    border-color: #234a70 !important;
-    color: #ffffff !important;
+    background: var(--btn-primary-bg) !important;
+    border-color: var(--btn-primary-border) !important;
+    color: var(--btn-primary-ink) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
     :is([data-theme="dark"], body.theme-dark) #settingsPanel button#bookmarkCurrentBtn:hover {
-        background: #3d70ab !important;
-        border-color: #7fb0e0 !important;
-        color: #ffffff !important;
-        box-shadow: 0 0 0 2px rgba(127, 176, 224, 0.3);
+        background: var(--btn-primary-bg-hover) !important;
     }
 }
 
@@ -6420,29 +6330,12 @@ html[data-consent-set] #analyticsConsentBanner {
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out), scale var(--motion-dur-fast) var(--motion-ease-out);
 }
 
+/* Accept is the banner's primary action: the site's primary button
+   (tokens.css, "Buttons"). Its label is --ink-link, AA in both themes. */
 #analyticsConsentAccept {
-    background: var(--accent-primary);
-    border-color: var(--accent-primary);
-    color: var(--ink-on-accent);
-}
-
-/* Dark theme's --accent-primary (#6888a8) against --ink-on-accent (#f0ebe3) is
-   only 3.12:1 -- below WCAG AA's 4.5:1, caught by the pa11y-ci dark-theme scan
-   (npm run test:a11y:dark). Darkened for this one button rather than the shared
-   token, since --accent-primary is used broadly and a global dark-theme retune
-   needs its own reviewed pass. #3d5470 clears 4.5:1 with room (~6.5:1); the earlier #4e667e passed at 5.0:1 but read as a pale, weak button. */
-[data-theme="dark"] #analyticsConsentAccept,
-html.theme-dark #analyticsConsentAccept,
-body.theme-dark #analyticsConsentAccept {
-    background: #3d5470;
-    border-color: #3d5470;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) #analyticsConsentAccept {
-        background: #3d5470;
-        border-color: #3d5470;
-    }
+    background: var(--btn-primary-bg);
+    border-color: var(--btn-primary-border);
+    color: var(--btn-primary-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -6534,28 +6427,11 @@ body.theme-dark #analyticsConsentAccept {
     }
 }
 
-/* The consent banner's Accept fill is set by an #id rule, so the shared
-   .analytics-consent-actions hover never showed on it. Light: the
-   accent's hover shade. Dark: deepen the AA-tuned fill (its text is
-   light, so darker only widens the 6.5:1 margin). */
+/* The consent banner's Accept is set by an #id rule, so the shared
+   .analytics-consent-actions hover never showed on it. */
 @media (hover: hover) and (pointer: fine) {
     #analyticsConsentAccept:hover {
-        background: var(--accent-primary-hover);
-        border-color: var(--accent-primary-hover);
-    }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], html.theme-dark, body.theme-dark) #analyticsConsentAccept:hover {
-        background: color-mix(in srgb, #3d5470 82%, black);
-        border-color: color-mix(in srgb, #3d5470 82%, black);
-    }
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) #analyticsConsentAccept:hover {
-        background: color-mix(in srgb, #3d5470 82%, black);
-        border-color: color-mix(in srgb, #3d5470 82%, black);
+        background: var(--btn-primary-bg-hover);
     }
 }
 

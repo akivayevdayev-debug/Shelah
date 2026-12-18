@@ -47,7 +47,7 @@ ${devtoolsLog.textContent}`.slice(0,9e3)}function logReliability(e,n=null){const
                             <div class="text-sm text-slate-800 font-medium truncate">${escapeHtml(o)}</div>
                             ${l}
                         </div>
-                        ${c?`<span class="suggestion-badge text-[10px] uppercase tracking-widest text-slate-400">${escapeHtml(c)}</span>`:""}
+                        ${c?`<span class="suggestion-badge text-[10px] text-slate-400">${escapeHtml(c)}</span>`:""}
                     </div>
                 </div>
             `}const VERSE_SKELETON_HTML=Array.from({length:2},()=>`
@@ -65,19 +65,19 @@ ${devtoolsLog.textContent}`.slice(0,9e3)}function logReliability(e,n=null){const
                         data-shelf-bucket="${escapeHtml(n)}"
                         data-label="${escapeHtml(s.label||s.value)}">
                         <span class="shelf-label text-xs ${l?"text-[#4f4130] font-semibold":"text-slate-700"} block" title="${escapeHtml(c)}">${escapeHtml(c)}</span>
-                        <span class="text-[10px] uppercase tracking-widest ${l?"text-[#6f5e46]":"text-slate-400"}">${escapeHtml(uiTypeLabel(s.type))}</span>
+                        <span class="text-[10px] ${l?"text-[#6f5e46]":"text-slate-400"}">${escapeHtml(uiTypeLabel(s.type))}</span>
                     </button>
                 `}).join("")}function renderPersonalShelf(){const e=getShelfData();personalShelf.innerHTML=`
                 <div class="space-y-4">
                     <div>
                         <div class="flex justify-between items-center mb-2">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">${t("shell.bookmarks")}</h4>
+                            <h4 class="text-xs font-bold text-slate-500">${t("shell.bookmarks")}</h4>
                         </div>
                         <div class="space-y-1">${renderShelfList(e.bookmarks.slice(0,6),"bookmarks")}</div>
                     </div>
                     <div>
                         <div class="flex justify-between items-center mb-2">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">${t("shell.recent")}</h4>
+                            <h4 class="text-xs font-bold text-slate-500">${t("shell.recent")}</h4>
                             <button type="button" class="text-[10px] text-slate-400 hover:text-slate-700" data-action="clear-recents">${t("shell.clear")}</button>
                         </div>
                         <p class="text-[10px] text-slate-400 mb-1">${t("shell.right_click_an_item_to_remove")}</p>
@@ -108,7 +108,7 @@ ${devtoolsLog.textContent}`.slice(0,9e3)}function logReliability(e,n=null){const
                     </button>
                 `}).join("")}function wordMeaningCardHtml(e){const n=escapeHtml(e?.word||""),r=l=>`
                     <div class="rounded-lg border border-[#d7c8ad] bg-[#f2eadc] px-3 py-2">
-                        <p class="text-[11px] uppercase tracking-widest text-[#5d4c36] font-bold">${t("shell.word_meaning")}</p>
+                        <p class="text-[11px] text-[#5d4c36] font-bold">${t("shell.word_meaning")}</p>
                         ${l}
                     </div>
                 `;if(!e?.meaning)return e?.notFound?r(`<p class="text-sm text-[#4f4130] mt-1"><span class="font-semibold">${n}</span>: ${t("shell.no_definition_found")}</p>`):"";const a=String(e.meaning).trim().toLowerCase(),i=Array.isArray(e.alternatives)?e.alternatives.map(l=>String(l||"").trim()).filter(l=>l&&l.toLowerCase()!==a).slice(0,3):[],s=e.meaningLang&&e.meaningLang!==getCurrentLanguage()?` lang="${escapeHtml(e.meaningLang)}"`:"",o=i.length?`<p${s} class="text-xs text-[#6a5842] mt-1">${i.map(l=>escapeHtml(l)).join(" · ")}</p>`:"";return r(`<p class="text-sm text-[#4f4130] mt-1"><span class="font-semibold">${n}</span>: <span${s}>${escapeHtml(e.meaning)}</span></p>
@@ -152,7 +152,7 @@ ${devtoolsLog.textContent}`.slice(0,9e3)}function logReliability(e,n=null){const
 `,"<br>")}</p>`:"";return`<div class="commentary-part">${i}${o}</div>`}function renderInlineCommentaryLines(e,n=null){let r=Array.isArray(e?.lines)?e.lines:[];if(n?.size){const l=r.filter(c=>n.has(Number(c?.segment)));l.length&&(r=l)}const a=r.map(l=>renderCommentaryPart(l?.he||"",l?.en||"")).filter(Boolean);if(a.length)return a.join("");const i=Array.isArray(e?.he)?e.he:[],s=Array.isArray(e?.en)?e.en:[],o=Math.max(i.length,s.length);return o?Array.from({length:o},(l,c)=>renderCommentaryPart(i[c]||"",s[c]||"")).filter(Boolean).join(""):`<p class="text-xs text-slate-500 italic">${t("shell.no_commentary_text_found_for_this")}</p>`}function swapContent(e,n){if(!e){n();return}e.style.opacity="0",n();const r=window.ShelahMotion?.fadeOpacity;r?r(e,1,{duration:.22}):e.style.opacity=""}function renderCommentaryView(e,n){const r=String(n?.title||e).trim(),a=String(n?.heRef||commentaryRefMeta.get(e)?.heRef||n?.heTitle||"").trim(),i=a?` · <bdi lang="he">${escapeHtml(a)}</bdi>`:"",s=isHebrewMode()?escapeHtml(a||r):escapeHtml(r)+i,o=selectionInsightsBody.querySelector("[data-commentary-scroll]"),l=o?o.scrollTop:0;swapContent(selectionInsightsBody,()=>{if(selectionInsightsBody.innerHTML=`
                     <div class="rounded-lg border border-slate-200 bg-white px-3 py-3">
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <p class="text-[11px] uppercase tracking-widest text-slate-500 font-bold">${t("shell.commentary")}</p>
+                            <p class="text-[11px] text-slate-500 font-bold">${t("shell.commentary")}</p>
                             <button type="button" data-onclick="renderSelectionInsightsChooser"
                                 class="text-[11px] font-semibold text-[#004e5f] hover:underline">
                                 ${t("shell.back_to_list")}
@@ -287,7 +287,7 @@ ${devtoolsLog.textContent}`.slice(0,9e3)}function logReliability(e,n=null){const
                 </section>
             `).join("")}function referenceGridFlatMarkup(e,n,r){const a=[];let i="";return n.forEach((s,o)=>{if(r){const l=dafOfRemainder(referenceGridRemainder(e,s)),c=l?dafGroupLabel(l):"";c&&c!==i&&(a.push(`<div class="chapter-grid-group-label">${escapeHtml(c)}</div>`),i=c)}a.push(referenceGridItemMarkup(e,s,o))}),a.join("")}async function fetchIndexLeafRefs(e){const n=String(e||"").replace(/\s+/g," ").trim();if(!n)return[];const r=normalizeLibraryLookupKey(n)||n.toLowerCase();if(indexLeafRefCache.has(r))return indexLeafRefCache.get(r);try{const a=new URLSearchParams({title:n,max:"800"}),i=await fetch(`/api/library/leaf-refs?${a.toString()}`);if(!i.ok)return indexLeafRefCache.set(r,[]),indexSectionsCache.set(r,[]),[];const s=await i.json(),o=Array.isArray(s?.refs)?s.refs.map(c=>String(c||"").replace(/\s+/g," ").trim()).filter(Boolean):[],l=Array.isArray(s?.sections)?s.sections:[];return indexLeafRefCache.set(r,o),indexSectionsCache.set(r,l),o}catch{return indexLeafRefCache.set(r,[]),indexSectionsCache.set(r,[]),[]}}async function maybeOpenReferenceGrid(e){const n=shouldOpenReferenceGrid(e);if(!n)return!1;const r=await fetchIndexLeafRefs(n);if(!Array.isArray(r)||r.length<2)return!1;const a=normalizeLibraryLookupKey(n)||n.toLowerCase(),i=indexSectionsCache.get(a)||[];return openReferenceGrid(n,r,i),!0}async function ensurePrayerListLoaded({rethrow:e=!1}={}){if(Array.isArray(textsCache.prayersList)&&textsCache.prayersList.length)return textsCache.prayersList;try{const n=await regionFetch("/api/prayers/list");if(!n.ok)throw new Error("prayer list unavailable");const r=await n.json();textsCache.prayersList=Array.isArray(r)?r:[]}catch(n){if(textsCache.prayersList=[],e)throw n}return textsCache.prayersList}function normalizePrayerList(e){if(!Array.isArray(e))return[];const n=new Set,r=[];return e.forEach(a=>{const i=String(a?.name||a?.title||"").trim();if(!i)return;const s=normalizeLibraryLookupKey(i)||i.toLowerCase();n.has(s)||(n.add(s),r.push({name:i,source:String(a?.source||"").trim().toLowerCase()}))}),r.sort((a,i)=>a.name.localeCompare(i.name,"en",{sensitivity:"base"}))}function getPrayerNavigationContext(e){const n=normalizePrayerList(textsCache.prayersList||[]);if(!n.length)return null;const r=normalizeLibraryLookupKey(e),a=n.findIndex(i=>normalizeLibraryLookupKey(i.name)===r);return a<0?null:{total:n.length,index:a,current:n[a],prev:n[a-1]||null,next:n[a+1]||null}}function renderPrayerNavigation(e){const n=getPrayerNavigationContext(e);if(!n)return"";const r=getPrayerDisplayName(n.current?.name||e),a=`${n.index+1}/${n.total}`,i=n.prev?`<button data-onclick="displayPrayer" data-onclick-arg="${encodeURIComponent(n.prev.name)}" data-onclick-encoding="uri" class="px-3 py-2 bg-slate-100 rounded-sm hover:bg-slate-200 text-slate-700 text-sm font-medium">${t("shell.previous")}: ${escapeHtml(getPrayerDisplayName(n.prev.name))}</button>`:"<span></span>",s=n.next?`<button data-onclick="displayPrayer" data-onclick-arg="${encodeURIComponent(n.next.name)}" data-onclick-encoding="uri" class="px-3 py-2 bg-slate-100 rounded-sm hover:bg-slate-200 text-slate-700 text-sm font-medium">${t("shell.next")}: ${escapeHtml(getPrayerDisplayName(n.next.name))}</button>`:"<span></span>";return`
                 <div class="mb-6 space-y-2">
-                    <div class="flex items-center justify-between text-xs uppercase tracking-widest text-slate-500 font-semibold">
+                    <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
                         <span>${t("shell.prayer_navigation")}</span>
                         <span>${escapeHtml(a)}</span>
                     </div>

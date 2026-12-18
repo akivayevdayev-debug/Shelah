@@ -32,6 +32,6 @@ def test_daily_tab_reads_zmanim(test_client, lang, label):
 def test_library_drawer_has_a_hidden_continue_reading_section_above_the_contents(test_client):
     html = test_client.get("/").get_data(as_text=True)
     section = html.index('id="continueReading"')
-    contents = html.index("Table of Contents")
+    contents = html.index("Table of contents")
     assert section < contents
     assert re.search(r'<section id="continueReading"[^>]* hidden>', html)

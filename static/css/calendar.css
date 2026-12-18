@@ -1135,8 +1135,6 @@ html.rtl .fc .fc-daygrid-day {
     margin: 0;
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--ink-secondary);
 }
 
@@ -1459,18 +1457,13 @@ html.rtl .fc .fc-daygrid-day {
 }
 @media (hover: hover) and (pointer: fine) {
     .cal-feed__btn:hover { background: var(--ctrl-bg-hover); }
-    .cal-feed__btn--primary:hover { background: var(--ctrl-filled-hover); }
+    .cal-feed__btn--primary:hover { background: var(--btn-primary-bg-hover); }
 }
 .cal-feed__btn:active { transform: scale(0.97); }
 .cal-feed__btn--small { min-block-size: var(--hit-min); }
-/* The one filled button: the site's primary button (history.css), exactly. */
-.cal-feed__btn--primary { flex: 1; background: var(--ctrl-filled-bg); color: var(--ctrl-filled-ink); }
-/* Dark: the site's dark "primary action" blue (same fill as Settings > Save Current), white label 5.1:1. */
-:is([data-theme="dark"], body.theme-dark) .cal-feed__btn--primary { background: #3d70ab; color: #fff; }
+/* The panel's one primary action: the site's primary button (tokens.css, "Buttons"). */
+.cal-feed__btn--primary { flex: 1; border: 1px solid var(--btn-primary-border); background: var(--btn-primary-bg); color: var(--btn-primary-ink); }
 :is([data-theme="dark"], body.theme-dark) .cal-feed-btn__plus { background: var(--ink-heading); color: var(--surface-base); }
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) .cal-feed__btn--primary:hover { background: #4a7db8; }
-}
 
 .cal-feed__btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
 /* The menu is placed against the whole button row, so it lines up with Subscribe. */
@@ -1548,8 +1541,6 @@ html.rtl .fc .fc-daygrid-day {
     font: inherit;
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     cursor: pointer;
 }
 .cal-feed__next-head::after {
@@ -1612,7 +1603,6 @@ html.rtl .fc .fc-daygrid-day {
     :is([data-theme="dark"], body.theme-dark) .cal-feed__item:hover,
     :is([data-theme="dark"], body.theme-dark) .cal-feed__btn--more:hover { background: var(--feed-tint); }
 }
-:is([data-theme="dark"], body.theme-dark) .cal-feed__btn--primary { box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.12); }
 
 /* The calendar card takes focus when it opens, so no header button wears a ring a mouse user never asked for. */
 #calendarModal > div:focus { outline: none; }

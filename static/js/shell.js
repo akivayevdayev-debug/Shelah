@@ -5159,7 +5159,7 @@ function hasParenthetical(text) {
                             ${subtitleHtml}
                         </div>
                         ${typeBadge
-                    ? `<span class="suggestion-badge text-[10px] uppercase tracking-widest text-slate-400">${escapeHtml(typeBadge)}</span>`
+                    ? `<span class="suggestion-badge text-[10px] text-slate-400">${escapeHtml(typeBadge)}</span>`
                     : ''}
                     </div>
                 </div>
@@ -5782,7 +5782,7 @@ function hasParenthetical(text) {
                         data-shelf-bucket="${escapeHtml(bucket)}"
                         data-label="${escapeHtml(item.label || item.value)}">
                         <span class="shelf-label text-xs ${isActive ? 'text-[#4f4130] font-semibold' : 'text-slate-700'} block" title="${escapeHtml(displayLabel)}">${escapeHtml(displayLabel)}</span>
-                        <span class="text-[10px] uppercase tracking-widest ${isActive ? 'text-[#6f5e46]' : 'text-slate-400'}">${escapeHtml(uiTypeLabel(item.type))}</span>
+                        <span class="text-[10px] ${isActive ? 'text-[#6f5e46]' : 'text-slate-400'}">${escapeHtml(uiTypeLabel(item.type))}</span>
                     </button>
                 `;
             }).join('');
@@ -5794,13 +5794,13 @@ function hasParenthetical(text) {
                 <div class="space-y-4">
                     <div>
                         <div class="flex justify-between items-center mb-2">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">${t('shell.bookmarks')}</h4>
+                            <h4 class="text-xs font-bold text-slate-500">${t('shell.bookmarks')}</h4>
                         </div>
                         <div class="space-y-1">${renderShelfList(shelf.bookmarks.slice(0, 6), 'bookmarks')}</div>
                     </div>
                     <div>
                         <div class="flex justify-between items-center mb-2">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">${t('shell.recent')}</h4>
+                            <h4 class="text-xs font-bold text-slate-500">${t('shell.recent')}</h4>
                             <button type="button" class="text-[10px] text-slate-400 hover:text-slate-700" data-action="clear-recents">${t('shell.clear')}</button>
                         </div>
                         <p class="text-[10px] text-slate-400 mb-1">${t('shell.right_click_an_item_to_remove')}</p>
@@ -6493,7 +6493,7 @@ function hasParenthetical(text) {
             const word = escapeHtml(wordInfo?.word || '');
             const card = (body) => `
                     <div class="rounded-lg border border-[#d7c8ad] bg-[#f2eadc] px-3 py-2">
-                        <p class="text-[11px] uppercase tracking-widest text-[#5d4c36] font-bold">${t('shell.word_meaning')}</p>
+                        <p class="text-[11px] text-[#5d4c36] font-bold">${t('shell.word_meaning')}</p>
                         ${body}
                     </div>
                 `;
@@ -7354,7 +7354,7 @@ function hasParenthetical(text) {
                 selectionInsightsBody.innerHTML = `
                     <div class="rounded-lg border border-slate-200 bg-white px-3 py-3">
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <p class="text-[11px] uppercase tracking-widest text-slate-500 font-bold">${t('shell.commentary')}</p>
+                            <p class="text-[11px] text-slate-500 font-bold">${t('shell.commentary')}</p>
                             <button type="button" data-onclick="renderSelectionInsightsChooser"
                                 class="text-[11px] font-semibold text-[#004e5f] hover:underline">
                                 ${t('shell.back_to_list')}
@@ -10570,7 +10570,7 @@ function hasParenthetical(text) {
 
             return `
                 <div class="mb-6 space-y-2">
-                    <div class="flex items-center justify-between text-xs uppercase tracking-widest text-slate-500 font-semibold">
+                    <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
                         <span>${t('shell.prayer_navigation')}</span>
                         <span>${escapeHtml(progressLabel)}</span>
                     </div>

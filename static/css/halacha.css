@@ -103,11 +103,6 @@ body.theme-dark .source-card {
     }
 }
 
-body.theme-dark .source-card.featured {
-    background: linear-gradient(135deg, var(--surface-elevated) 0%, var(--surface-subtle) 100%);
-    border-left-color: var(--accent-cream, #f3eadd);
-}
-
 /* ═══════════════════════════════════════════════════════ */
 /* SOURCE CARDS GRID UTILITY */
 /* ═══════════════════════════════════════════════════════ */

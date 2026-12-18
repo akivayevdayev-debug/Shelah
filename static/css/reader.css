@@ -141,8 +141,6 @@ html.rtl #readerTitle {
 #readerSubtitle {
     color: var(--text-muted);
     font-size: 0.86rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
 }
 
 html.rtl #readerSubtitle {
@@ -215,8 +213,6 @@ html.rtl #readerSubtitle {
 .reader-source-title-ref {
     font-size: var(--text-xs);
     font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
     color: var(--text-muted);
 }
 
@@ -252,8 +248,6 @@ html.rtl .reader-source-title-ref {
     color: var(--text-main);
     font-size: var(--text-xs);
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--surface-border));
 }
 
@@ -399,8 +393,6 @@ body.theme-dark .reader-haftarah-heading {
     color: var(--ink-secondary);
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
 }
 
 .community-link {

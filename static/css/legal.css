@@ -222,7 +222,7 @@ html.rtl .prose ol {
 ═══════════════════════════════════════════════════════════════════ */
 
 .legal-hero {
-    background: linear-gradient(135deg, var(--surface-1) 0%, var(--surface-pill) 100%);
+    background: var(--surface-1);
     border-bottom: 1px solid var(--surface-border);
     padding: var(--sp-8) var(--sp-4) var(--sp-6);
     text-align: center;
@@ -708,4 +708,12 @@ body:not(.library-shell) #themeToggleBtn::before {
         translate: none !important;
         transition: none !important;
     }
+}
+
+/* 404: the explanation is the page's text, not a warning, so it sits on the
+   paper like any lead paragraph instead of in the gold info box. */
+.notfound-body {
+    text-align: center;
+    color: var(--ink-primary);
+    font-size: var(--text-base);
 }
