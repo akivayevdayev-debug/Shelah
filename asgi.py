@@ -1145,9 +1145,15 @@ async def _ask_stream_events(first_event, queue, started=None):
     line when the body ends: the real duration and how the stream ended
     ("result", "error" with its status, or "disconnected")."""
     event = first_event
-    outcome = {"terminal": "disconnected"}
+    outcome: dict[str, Any] = {"terminal": "disconnected"}
+    # Where an answer's time goes, from the stream itself: when each step
+    # finished and when the first words of the answer went out (ms since the
+    # request began), logged with ask_stream_complete.
+    marks: dict[str, float] = {}
     try:
         while True:
+            if started is not None:
+                _mark_ask_event(marks, event, started)
             yield ask_progress.encode_event(event)
             if event["type"] in ("result", "error"):
                 outcome = {"terminal": event["type"], "stream_status": event.get("status", 200)}
@@ -1161,7 +1167,18 @@ async def _ask_stream_events(first_event, queue, started=None):
     finally:
         if started is not None:
             outcome["duration_ms"] = round((time.monotonic() - started) * 1000, 2)
+            outcome.update(marks)
         _request_logger.info("ask_stream_complete", extra=outcome)
+
+
+def _mark_ask_event(marks: dict[str, float], event: dict, started: float) -> None:
+    """The first time each stage ended (``stage_<name>_ms``) and the first
+    non-empty answer text (``first_words_ms``)."""
+    kind = event.get("type")
+    if kind == "draft" and event.get("text") and "first_words_ms" not in marks:
+        marks["first_words_ms"] = round((time.monotonic() - started) * 1000)
+    elif kind == "stage" and event.get("state") in ("done", "none"):
+        marks.setdefault(f"stage_{event.get('stage')}_ms", round((time.monotonic() - started) * 1000))
 
 
 async def _ask_async_progress_response(request, payload, authorization):

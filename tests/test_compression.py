@@ -77,3 +77,16 @@ def test_the_app_serves_pages_with_brotli():
     r = TestClient(app).get("/about", headers={"Accept-Encoding": "br", "User-Agent": "Mozilla/5.0"})
     assert r.status_code == 200
     assert r.headers["content-encoding"] == "br"
+
+
+def test_the_ask_stream_logs_where_the_time_went():
+    import time as _time
+    from asgi import _mark_ask_event
+    marks = {}
+    started = _time.monotonic() - 1.5
+    _mark_ask_event(marks, {"type": "stage", "stage": "sources", "state": "done"}, started)
+    _mark_ask_event(marks, {"type": "draft", "text": ""}, started)
+    _mark_ask_event(marks, {"type": "draft", "text": "The"}, started)
+    _mark_ask_event(marks, {"type": "draft", "text": "The answer"}, started)
+    assert set(marks) == {"stage_sources_ms", "first_words_ms"}
+    assert 1400 <= marks["first_words_ms"] <= 3000

@@ -8167,6 +8167,21 @@ function hasParenthetical(text) {
                     void readText(adjacentRef(), { skipNavigationGrid: true });
                 }
             } : null;
+            // The neighbouring text loads before the tap: a finger or mouse
+            // on the button starts it (the click waits for it), and the next
+            // text also loads when the browser is idle, since reading forward
+            // is the common step. prefetchText skips Save-Data, cached texts
+            // and ones already on their way.
+            const neighbour = inPageIndex === null ? adjacentRef() : '';
+            button.onpointerdown = neighbour ? () => prefetchText(neighbour) : null;
+            button.onpointerenter = neighbour ? () => prefetchText(neighbour) : null;
+            if (neighbour && button === readerNextTopBarBtn) scheduleIdlePrefetch(neighbour);
+        }
+
+        function scheduleIdlePrefetch(ref) {
+            const run = () => prefetchText(ref);
+            if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 3000 });
+            else setTimeout(run, 1200);
         }
 
         // Phones show the text on screen (e.g. "Genesis 1") in the middle of

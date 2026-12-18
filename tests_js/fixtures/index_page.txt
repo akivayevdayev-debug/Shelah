@@ -2234,6 +2234,7 @@
     <!-- Phone "minimized" state: a now-playing style bar above the tab bar. -->
     <div id="convPip" class="conv-pip hidden">
         <button type="button" id="convPipOpen" class="conv-pip__open">
+            <span class="sr-only" data-en="Expand" data-he="הרחב" data-k="conversation.expand">Expand</span>
             <span class="conv-live-dot" aria-hidden="true"></span>
             <span class="conv-pip__text">
                 <span id="convPipTitle" class="conv-pip__title"></span>
