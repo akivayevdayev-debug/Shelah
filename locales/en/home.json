@@ -113,8 +113,8 @@
   "midnight_chatzot_halailah": "Midnight (Chatzot HaLailah)",
   "mishnah": "Mishnah",
   "mizrahi_edot_hamizrach": "Mizrahi (Edot HaMizrach)",
-  "monthly_holiday_calendar": "Jewish Calendar",
-  "monthly_jewish_holiday_calendar": "Jewish Calendar",
+  "monthly_holiday_calendar": "Jewish calendar",
+  "monthly_jewish_holiday_calendar": "Jewish calendar",
   "moroccan": "Moroccan",
   "mysticism_and_philosophy_on_divine_attributes": "Mysticism and philosophy on divine attributes, soul, and existence.",
   "new_conversation": "New conversation",
@@ -143,7 +143,7 @@
   "profile": "Profile",
   "quick_settings": "Quick settings",
   "quick_verification": "Quick verification",
-  "reader_settings": "Reader Settings",
+  "reader_settings": "Reader settings",
   "recent_conversations": "Recent conversations",
   "rema_and_the_mishnah_berurah": "Rema and the Mishnah Berurah",
   "rename": "Rename",
@@ -252,6 +252,6 @@
   "tab_home": "Home",
   "tab_search": "Search",
   "tab_library": "Library",
-  "start_from_todays_anchor_text_then": "Start from today's anchor text, then branch into side commentaries and related sources.",
+  "start_from_todays_anchor_text_then": "This week's parasha, with its commentaries and sources beside it.",
   "continue_reading": "Continue reading"
 }

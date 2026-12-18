@@ -5,17 +5,20 @@
   and look were settled on the 3.x hex values. Imported by tailwind.input.css.
 */
 @theme reference inline {
-  --color-slate-50: #f8fafc;
-  --color-slate-100: #f1f5f9;
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e1;
-  --color-slate-400: #94a3b8;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
-  --color-slate-700: #334155;
-  --color-slate-800: #1e293b;
-  --color-slate-900: #0f172a;
-  --color-slate-950: #020617;
+  /* Slate is warmed to the site's paper-and-ink hue (oklch hue 75,
+     low chroma) at the same or lower luminance, so slate text keeps or gains
+     contrast while losing the cool blue-grey cast (2026-12-18). */
+  --color-slate-50: #fff9f0;
+  --color-slate-100: #faf3ea;
+  --color-slate-200: #ede6dd;
+  --color-slate-300: #d9d3ca;
+  --color-slate-400: #a6a098;
+  --color-slate-500: #78726a;
+  --color-slate-600: #59534c;
+  --color-slate-700: #453f38;
+  --color-slate-800: #2d2821;
+  --color-slate-900: #1b1610;
+  --color-slate-950: #0a0603;
 
   --color-gray-50: #f9fafb;
   --color-gray-100: #f3f4f6;

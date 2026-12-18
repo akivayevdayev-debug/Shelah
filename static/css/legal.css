@@ -162,13 +162,22 @@ html.rtl .prose ol {
 ═══════════════════════════════════════════════════════════════════ */
 
 .info-box {
-    /* An even hairline all round and a faint gold wash, not a thick side stripe. */
-    border: 1px solid color-mix(in srgb, var(--accent-gold) 55%, transparent);
-    background: color-mix(in srgb, var(--accent-gold) 7%, var(--surface-pill));
-    border-radius: var(--radius-md);
-    padding: var(--sp-4) var(--sp-6);
+    /* A note set off by rules above and below, like a boxed aside in a
+       printed book, not a tinted card. */
+    border-block: 1px solid var(--surface-border);
+    padding: var(--sp-4) 0;
     margin: var(--sp-6) 0;
     color: var(--ink-primary);
+}
+
+/* The plain-English summary that opens a policy: a lede, not a callout. */
+.legal-lede {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    line-height: 1.55;
+    color: var(--ink-primary);
+    margin: 0 0 var(--sp-8);
+    text-wrap: pretty;
 }
 
 
@@ -222,16 +231,30 @@ html.rtl .prose ol {
 ═══════════════════════════════════════════════════════════════════ */
 
 .legal-hero {
-    background: var(--surface-1);
-    border-bottom: 1px solid var(--surface-border);
-    padding: var(--sp-8) var(--sp-4) var(--sp-6);
-    text-align: center;
+    /* The title sits on the text column it heads (start-aligned, no band),
+       the way the reader's chapter titles do. */
+    /* width: body is a flex column, where auto margins would shrink it. */
+    width: 100%;
+    max-width: calc(46rem + 2 * var(--sp-4));
+    margin: 0 auto;
+    padding: var(--sp-12) var(--sp-4) 0;
+    text-align: start;
+}
+
+@media (min-width: 900px) {
+    /* Pages with the contents column: line the title up with the article,
+       past the 230px contents column and the gap. */
+    body:has(#legalDocumentBody > h2 ~ h2 ~ h2) .legal-hero {
+        max-width: calc(230px + var(--sp-8) + 46rem + 2 * var(--sp-4));
+        padding-inline-start: calc(2 * var(--sp-4) + 230px + var(--sp-8));
+    }
 }
 
 .legal-hero h1 {
     font-family: var(--font-serif);
     font-size: var(--text-3xl);
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--ink-heading);
     margin-bottom: var(--sp-2);
     text-wrap: balance;
@@ -247,7 +270,10 @@ html.rtl .prose ol {
 }
 
 @media (min-width: 900px) {
-    #mainContent:has(> .legal-toc) {
+    /* Keyed on the article having 3+ sections (when buildLegalToc adds the
+       contents list), not on the list itself, so the column is laid out
+       before the script runs and nothing shifts when it arrives. */
+    #mainContent:has(> #legalDocumentBody > h2 ~ h2 ~ h2) {
         display: grid;
         grid-template-columns: 230px minmax(0, 46rem);
         justify-content: center;
@@ -258,14 +284,18 @@ html.rtl .prose ol {
     }
 
     /* 46rem keeps a line near 75 characters at the 18px body size. */
-    #mainContent:has(> .legal-toc) > .main-container {
+    #mainContent:has(> #legalDocumentBody > h2 ~ h2 ~ h2) > .main-container {
+        grid-column: 2;
+        grid-row: 1;
         margin: 0;
         max-width: none;
     }
 
     /* Starts level with the article's first line instead of touching the
        header band. */
-    #mainContent:has(> .legal-toc) > .legal-toc {
+    #mainContent:has(> #legalDocumentBody > h2 ~ h2 ~ h2) > .legal-toc {
+        grid-column: 1;
+        grid-row: 1;
         margin-top: var(--sp-8);
     }
 }
@@ -281,34 +311,40 @@ html.rtl .prose ol {
 .legal-toolbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: var(--sp-3);
-    margin-bottom: var(--sp-6);
+    margin-bottom: var(--sp-4);
 }
 
 .legal-back-link {
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--ink-heading);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-secondary);
     text-decoration: none;
-    padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--control-border);
-    border-radius: var(--radius-md);
-    background: var(--surface-0);
     min-height: 44px;
-    transition: background var(--motion-dur-fast) var(--motion-ease-out),
-                border-color var(--motion-dur-fast) var(--motion-ease-out),
+    transition: color var(--motion-dur-fast) var(--motion-ease-out),
                 transform var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+.legal-back-link svg {
+    transition: transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .legal-back-link:hover {
-        background: var(--surface-1);
+        color: var(--ink-heading);
         text-decoration: none;
+    }
+
+    /* The arrow leans the way it points. */
+    .legal-back-link:hover svg {
+        transform: translateX(-2px);
+    }
+
+    .legal-back-link:hover svg:dir(rtl) {
+        transform: scaleX(-1) translateX(-2px);
     }
 }
 
@@ -316,11 +352,18 @@ html.rtl .prose ol {
     flex-shrink: 0;
 }
 
-/* It is drawn as a button, so no link underline: .prose a (more specific)
-   was adding one inside the border. */
+/* A quiet way back, not a body link: .prose a (more specific) would
+   colour and underline it. */
 .prose a.legal-back-link,
 a.legal-back-link {
+    color: var(--ink-secondary);
     text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .prose a.legal-back-link:hover {
+        color: var(--ink-heading);
+    }
 }
 
 /* "Back" points the way the page reads from, so the arrow turns around in RTL. */
@@ -328,44 +371,15 @@ a.legal-back-link {
     transform: scaleX(-1);
 }
 
-.select-all-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-1);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--ink-primary);
-    background: var(--surface-1);
-    border: 1px solid var(--control-border);
-    border-radius: var(--radius-sm);
-    padding: var(--sp-2) var(--sp-3);
-    min-height: 44px;
-    cursor: pointer;
-    transition: background var(--motion-dur-fast) var(--motion-ease-out),
-                border-color var(--motion-dur-fast) var(--motion-ease-out),
-                transform var(--motion-dur-fast) var(--motion-ease-out);
-}
-
 /* Press: the same 0.97 the rest of the site's controls answer with. */
-.select-all-btn:active,
 .legal-back-link:active {
     transform: scale(0.97);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .select-all-btn:hover {
-        background: var(--surface-2);
-    }
 }
 
 /* ── Table of contents (auto-built by legal_scripts.html) ──────────── */
 
 .legal-toc {
     margin: 0 0 var(--sp-6);
-    padding: var(--sp-3);
-    background: var(--surface-1);
-    border: 1px solid var(--surface-border);
-    border-radius: var(--radius-md);
 }
 
 .legal-toc-toggle {
@@ -375,10 +389,9 @@ a.legal-back-link {
     width: 100%;
     background: none;
     border: none;
-    color: var(--ink-heading);
+    color: var(--ink-secondary);
     font-size: var(--text-sm);
-    font-weight: 700;
-    font-family: var(--font-serif);
+    font-weight: 500;
     cursor: pointer;
     padding: var(--sp-1) 0;
     min-height: 44px;
@@ -396,11 +409,12 @@ a.legal-back-link {
 
 .legal-toc-list {
     list-style: none;
-    margin-top: var(--sp-2);
-    padding-top: var(--sp-2);
-    border-top: 1px solid var(--surface-border);
+    margin-top: var(--sp-1);
+    /* One hairline down the start edge; the current section darkens its
+       stretch of it (below). */
+    border-inline-start: 1px solid var(--surface-border);
     font-size: var(--text-sm);
-    line-height: 1.5;
+    line-height: 1.45;
 }
 
 .legal-toc-list li + li {
@@ -409,25 +423,25 @@ a.legal-back-link {
 
 .legal-toc-list a {
     display: block;
-    padding: var(--sp-1) var(--sp-2);
-    border-radius: var(--radius-xs);
+    padding: var(--sp-1) var(--sp-3);
+    margin-inline-start: -1px;
+    border-inline-start: 1px solid transparent;
     color: var(--ink-secondary);
     text-decoration: none;
-    transition: background var(--motion-dur-fast) var(--motion-ease-out),
-                color var(--motion-dur-fast) var(--motion-ease-out);
+    transition: color var(--motion-dur-fast) var(--motion-ease-out),
+                border-color var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .legal-toc-list a:hover {
-        background: var(--surface-2);
         color: var(--ink-primary);
     }
 }
 
 .legal-toc-list a.is-active {
-    color: var(--ink-link);
-    font-weight: 600;
-    background: var(--surface-pill);
+    color: var(--ink-heading);
+    font-weight: 500;
+    border-inline-start-color: var(--ink-heading);
 }
 
 @media (max-width: 899px) {
@@ -442,7 +456,7 @@ a.legal-back-link {
     .legal-toc {
         max-width: 46rem;
         margin: var(--sp-4) var(--sp-4) 0;
-        padding: 0 var(--sp-3);
+        border-block: 1px solid var(--surface-border);
     }
 
     .legal-toc:not(.is-collapsed) .legal-toc-list {
@@ -463,11 +477,7 @@ a.legal-back-link {
     }
 
     .legal-hero {
-        padding: var(--sp-6) var(--sp-4) var(--sp-4);
-    }
-
-    .info-box {
-        padding: var(--sp-4);
+        padding: var(--sp-8) var(--sp-4) 0;
     }
 
     .info-box > :first-child {
@@ -713,7 +723,7 @@ body:not(.library-shell) #themeToggleBtn::before {
 /* 404: the explanation is the page's text, not a warning, so it sits on the
    paper like any lead paragraph instead of in the gold info box. */
 .notfound-body {
-    text-align: center;
     color: var(--ink-primary);
-    font-size: var(--text-base);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
 }

@@ -368,19 +368,6 @@
         // Setup authentication
         setupAuthControls();
 
-        // "Select all text" (present on every legal page's article header)
-        const selectAllBtn = document.getElementById('selectAllPolicyTextBtn');
-        if (selectAllBtn) {
-            selectAllBtn.addEventListener('click', () => {
-                const target = document.getElementById('legalDocumentBody');
-                if (!target) return;
-                const selection = window.getSelection();
-                const range = document.createRange();
-                range.selectNodeContents(target);
-                selection.removeAllRanges();
-                selection.addRange(range);
-            });
-        }
 
         buildLegalToc();
     });

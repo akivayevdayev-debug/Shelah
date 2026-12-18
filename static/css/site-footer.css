@@ -9,7 +9,7 @@
 .site-footer {
     --footer-bg: var(--surface-1, #f5efe5);
     --footer-ink: var(--ink-secondary, #5a6b85);
-    --footer-ink-strong: var(--ink-heading, #002147);
+    --footer-ink-strong: var(--ink-heading, #14284a);
     --footer-heading: #7a5c1e;
     --footer-rule: color-mix(in srgb, var(--accent-gold, #d4af37) 55%, transparent);
 
@@ -68,12 +68,13 @@
     width: 3rem;
     height: 3rem;
     border-radius: 19%;
-    border: 1px solid var(--footer-rule);
-    background: linear-gradient(135deg, #002147 0%, #0b4d67 100%);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 4px 12px rgba(0, 33, 71, 0.18);
-    color: #f8fafc;
+    /* The app icon (scripts/build_icons.mjs): navy to midnight, a brass rim
+       and a cream ש in Frank Ruhl Libre. */
+    border: 1px solid rgba(212, 178, 106, 0.55);
+    background: linear-gradient(135deg, #2a5b96 0%, #081d3c 100%);
+    box-shadow: 0 4px 12px rgba(8, 29, 60, 0.18);
+    color: #f6efdc;
+    font-family: var(--font-hebrew-display);
     font-size: 1.75rem;
     font-weight: 600;
     line-height: 1;
@@ -107,7 +108,7 @@
 
 @media (hover: hover) and (pointer: fine) {
     .site-footer-home:hover .site-footer-mark {
-        border-color: var(--footer-heading);
+        border-color: rgba(212, 178, 106, 0.9);
         transform: translateY(-1px);
     }
 }

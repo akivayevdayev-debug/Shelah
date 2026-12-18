@@ -223,7 +223,7 @@ html {
 }
 
 .halacha-section.ruling {
-    border-inline-start-color: #002147;
+    border-inline-start-color: #14284a;
     background-color: #f0f4f8;
 }
 
@@ -239,7 +239,7 @@ html {
 
 .halacha-title {
     font-weight: 700;
-    color: #002147;
+    color: #14284a;
     margin-bottom: 0.75rem;
     font-size: 1rem;
 }
@@ -352,7 +352,7 @@ html {
 /* ─── TOPBAR LIBRARY BUTTON ─────────────────────────────────── */
 .topbar-library-btn {
     opacity: 0.85;
-    color: var(--text-navy, #002147);
+    color: var(--text-navy, #14284a);
     border: 1px solid transparent !important;
     border-radius: 0.4rem;
     padding: 0.22rem 0.6rem;
@@ -398,7 +398,7 @@ html {
    under it when there is no room), so it never covers what it describes.
    Touch screens never get one. */
 .delayed-tooltip {
-    --tip-bg: var(--ink-heading, #002147);
+    --tip-bg: var(--ink-heading, #14284a);
     --tip-ink: #faf7f0;
     --tip-rule: color-mix(in srgb, var(--accent-gold, #d4af37) 45%, transparent);
     --tip-lift: calc(-100% - var(--sp-2, 0.5rem));
@@ -1130,7 +1130,7 @@ button.topbar-user-menu-item:focus-visible {
 }
 
 /* Settings Panel & General Button Styling for Tailwind Compatibility */
-#settingsPanel button {
+#settingsPanel button:not(.theme-seg__opt) {
     color: #334155;
     display: inline-block;
     visibility: visible;
@@ -1196,13 +1196,16 @@ button.topbar-user-menu-item:focus-visible {
     }
 }
 
+/* Selected: the same ink-on-paper mark as the primary button (a wash of the
+   accent and an accent hairline), not a doubled gold ring. The radio dot
+   still marks it, so the state never rests on colour alone. */
 .minhag-option:has(.minhag-option__input:checked) {
-    border-color: var(--control-accent);
-    box-shadow: inset 0 0 0 1px var(--control-accent);
+    border-color: var(--btn-primary-border);
+    background: var(--btn-primary-bg);
 }
 
 .minhag-option:has(.minhag-option__input:focus-visible) {
-    outline: 2px solid var(--control-accent);
+    outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
 }
 
@@ -1211,7 +1214,7 @@ button.topbar-user-menu-item:focus-visible {
     inline-size: 1rem;
     block-size: 1rem;
     margin: 0.125rem 0 0;
-    accent-color: var(--control-accent);
+    accent-color: var(--accent-primary);
 }
 
 .minhag-option__text {
@@ -1250,13 +1253,15 @@ button.topbar-user-menu-item:focus-visible {
     transform: scaleX(-1);
 }
 
-#settingsPanel button:not(#bookmarkCurrentBtn) {
+/* The theme switch's labels are not chips: they sit on the switch's own
+   sliding thumb, so they are left out (they used to draw a pill each). */
+#settingsPanel button:not(#bookmarkCurrentBtn, .theme-seg__opt) {
     background: var(--ctrl-bg) !important;
     border-color: var(--ctrl-border) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
-    #settingsPanel button:hover:not(#bookmarkCurrentBtn) {
+    #settingsPanel button:hover:not(#bookmarkCurrentBtn, .theme-seg__opt) {
         background: var(--ctrl-bg-hover) !important;
     }
 }
@@ -1618,7 +1623,7 @@ html[dir="rtl"] .search-kbd-btn {
     top: calc(100% + 0.5rem);
     left: 0;
     z-index: 90;
-    background: var(--ink, #002147);
+    background: var(--ink, #14284a);
     color: #fff;
     border-radius: var(--radius-md, 0.5rem);
     font-size: 0.8rem;
@@ -1648,10 +1653,10 @@ html[dir="rtl"] .search-kbd-btn {
 }
 
 /* Colour and padding sit one id higher than the class above: the link also
-   carries the text-[#1f3f63] / hover:text-[#102b45] / py-0.5 utilities, which
+   carries the text-[#7a5a1e] / hover:text-[#604614] / py-0.5 utilities, which
    load after this sheet and would otherwise win the tie. */
 #leftSidebar .menu-parasha-quick-link {
-    color: #1f3f63;
+    color: #7a5a1e;
     padding: 0.28rem 0.55rem;
 }
 
@@ -1838,12 +1843,12 @@ html[dir="rtl"] .search-kbd-btn {
 }
 
 .reader-nav-floating-btn:focus-visible {
-    background: #102b45;
+    background: #604614;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .reader-nav-floating-btn:hover {
-        background: #102b45;
+        background: #604614;
     }
 }
 
@@ -1876,7 +1881,7 @@ html[dir="rtl"] .search-kbd-btn {
 
 .chapter-grid-header {
     background: linear-gradient(180deg, #f7f1e6 0%, #f0e8d9 100%);
-    color: #1f3f63;
+    color: #7a5a1e;
     border-bottom-color: #d7cebc;
 }
 
@@ -1955,7 +1960,7 @@ html[dir="rtl"] .search-kbd-btn {
     border: 1px solid #d8d0c1;
     border-radius: 0.75rem;
     background: #fbf7ee;
-    color: #1f3f63;
+    color: #7a5a1e;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2272,7 +2277,7 @@ html.theme-dark::-webkit-scrollbar-thumb,
 .fc .fc-toolbar-title {
     font-size: 1.25em;
     font-weight: 600;
-    color: #002147;
+    color: #14284a;
 }
 
 .fc-event {
@@ -3480,10 +3485,41 @@ body.mobile-panel-open {
     font-weight: 700;
 }
 
+/* The library is an index, not a set of coloured category headings: one
+   heading ink for every section, the Hebrew name set beside it in Frank
+   Ruhl, a hairline between rows. */
 .home-library-link {
     border: 0;
     background: transparent;
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: var(--sp-4);
+    inline-size: 100%;
+    padding-block: var(--sp-4);
+    border-block-end: 1px solid var(--surface-border);
+    text-align: start;
+}
+
+.home-library-link .home-library-description {
+    grid-column: 1 / -1;
+}
+
+.home-main-layout .home-library-list.space-y-6 > * {
+    margin-block: 0;
+}
+
+.home-library-he {
+    font-family: var(--font-hebrew-display);
+    font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--accent-primary);
+}
+
+/* In Hebrew the heading already is the Hebrew name. */
+html[lang="he"] .home-library-he {
+    display: none;
 }
 
 html.rtl .home-main-layout {
@@ -3505,7 +3541,8 @@ html.rtl .home-main-layout #popularTextsGrid {
     font-family: var(--font-serif);
     font-size: clamp(1.6rem, 2.2vw, 2.1rem);
     line-height: 1.1;
-    font-weight: 700;
+    font-weight: 600;
+    color: var(--ink-heading);
 }
 
 .home-library-description {
@@ -3518,29 +3555,11 @@ html.rtl .home-main-layout #popularTextsGrid {
     line-height: 1.5;
 }
 
-.home-link-tanakh .home-library-title {
-    color: #004e5f;
-}
 
-.home-link-mishnah .home-library-title {
-    color: #1f6f9f;
-}
 
-.home-link-talmud .home-library-title {
-    color: #8c6e2b;
-}
 
-.home-link-halakhah .home-library-title {
-    color: #7a2435;
-}
 
-.home-link-customs .home-library-title {
-    color: #4d3866;
-}
 
-.home-link-thought .home-library-title {
-    color: #006d6a;
-}
 
 /* Pointer-only: on a phone a tap leaves :hover set, so the underline
    stuck on after going back to the home page. */
@@ -3575,7 +3594,7 @@ html.rtl .home-main-layout #popularTextsGrid {
        radius. The trailing caret says it opens something. */
     --hc-bg: var(--ctrl-bg);
     --hc-bg-hover: var(--ctrl-bg-hover);
-    --hc-ink: var(--ink-heading, #002147);
+    --hc-ink: var(--ink-heading, #14284a);
     --hc-border: color-mix(in srgb, var(--surface-border) 75%, var(--ink-primary) 25%);
     --hc-face: linear-gradient(to bottom, color-mix(in srgb, white 60%, var(--hc-bg)), var(--hc-bg));
     --hc-lift: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(40, 32, 18, 0.08);
@@ -3732,16 +3751,16 @@ html.rtl .home-calendar-btn__caret {
     padding-inline-end: 0;
 }
 
-.today-zmanim-list [data-zman-row].zman-next-highlight {
-    background: #f2eadb;
-    border: 1px solid #d7c7ae;
-    border-radius: 0.45rem;
-    padding-inline-start: 0.45rem;
-    padding-inline-end: 0.45rem;
+/* The next zman stays in the list's column (no box, no indent: the box
+   pushed its text off the line every other row starts on and repeated the
+   countdown above it). It is marked by ink, not a frame. */
+.today-zmanim-list [data-zman-row].zman-next-highlight span {
+    color: var(--ink-heading);
+    font-weight: 500;
 }
 
 .today-zmanim-list [data-zman-row].zman-next-highlight b {
-    color: #5b4832;
+    color: var(--ink-link);
 }
 
 /* ═══════════════════════════════════════════════════════════════════ */
@@ -4459,7 +4478,6 @@ html.rtl .library-shell #searchSuggestions .suggestion-item[aria-selected="true"
    Only presentational non-token properties live here. */
 /* ═══════════════════════════════════════════════════════════════════ */
 
-/* Corpus accent tokens (--accent-menu, --accent-tanakh, etc.) defined in tokens.css dark block */
 :is([data-theme="dark"], body.theme-dark) {
     background: var(--surface-0);
     color: var(--ink-primary);
@@ -4915,15 +4933,15 @@ html.theme-dark,
 }
 
 /* Legal-acceptance modal: the ToS/Privacy links use an arbitrary-value
-   Tailwind class (text-[#1f3f63]) that the generic .text-slate-* / .text-blue-*
+   Tailwind class (text-[#7a5a1e]) that the generic .text-slate-* / .text-blue-*
    remaps above can't match, so they'd stay literal navy on the dark modal
    surface with poor contrast. */
-:is([data-theme="dark"], body.theme-dark) #legalModal a[class*="text-[#1f3f63]"] {
+:is([data-theme="dark"], body.theme-dark) #legalModal a[class*="text-[#7a5a1e]"] {
     color: var(--ink-link);
 }
 
 @media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #legalModal a[class*="text-[#1f3f63]"]:hover {
+    :is([data-theme="dark"], body.theme-dark) #legalModal a[class*="text-[#7a5a1e]"]:hover {
         color: var(--ink-link-hover);
     }
 }
@@ -5395,7 +5413,7 @@ html.theme-dark,
 }
 
 /* Dark mode – all buttons in settings panels (broad catch-all) */
-:is([data-theme="dark"], body.theme-dark) #settingsPanel button,
+:is([data-theme="dark"], body.theme-dark) #settingsPanel button:not(.theme-seg__opt),
 :is([data-theme="dark"], body.theme-dark) #readerSettingsPanel button {
     background: var(--surface-pill);
     border-color: var(--surface-border);
@@ -5403,7 +5421,7 @@ html.theme-dark,
 }
 
 @media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #settingsPanel button:hover,
+    :is([data-theme="dark"], body.theme-dark) #settingsPanel button:not(.theme-seg__opt):hover,
     :is([data-theme="dark"], body.theme-dark) #readerSettingsPanel button:hover {
         background: var(--control-bg-hover);
         border-color: var(--control-border);
@@ -5473,29 +5491,11 @@ html.theme-dark,
     color: var(--accent-cream);
 }
 
-:is([data-theme="dark"], body.theme-dark) .home-link-tanakh .home-library-title {
-    color: var(--accent-tanakh);
-}
 
-:is([data-theme="dark"], body.theme-dark) .home-link-mishnah .home-library-title {
-    color: var(--accent-mishnah);
-}
 
-:is([data-theme="dark"], body.theme-dark) .home-link-talmud .home-library-title {
-    color: var(--accent-talmud);
-}
 
-:is([data-theme="dark"], body.theme-dark) .home-link-halakhah .home-library-title {
-    color: var(--accent-halakhah);
-}
 
-:is([data-theme="dark"], body.theme-dark) .home-link-customs .home-library-title {
-    color: var(--accent-customs);
-}
 
-:is([data-theme="dark"], body.theme-dark) .home-link-thought .home-library-title {
-    color: var(--accent-thought);
-}
 
 :is([data-theme="dark"], body.theme-dark) .home-library-description {
     color: var(--text-muted);
@@ -5584,17 +5584,12 @@ html.theme-dark,
     color: var(--accent-cream);
 }
 
-:is([data-theme="dark"], body.theme-dark) .today-zmanim-list [data-zman-row].zman-next-highlight {
-    background: rgba(63, 57, 47, 0.46);
-    border-color: var(--control-border) !important;
-    border-radius: 0.45rem;
-    padding-inline-start: 0.45rem;
-    padding-inline-end: 0.45rem;
-    box-shadow: inset 0 0 0 1px rgba(195, 175, 138, 0.18);
+:is([data-theme="dark"], body.theme-dark) .today-zmanim-list [data-zman-row].zman-next-highlight span {
+    color: var(--ink-heading);
 }
 
 :is([data-theme="dark"], body.theme-dark) .today-zmanim-list [data-zman-row].zman-next-highlight b {
-    color: var(--accent-cream);
+    color: var(--ink-link);
 }
 
 :is([data-theme="dark"], body.theme-dark) #leftSidebar summary,
@@ -5669,7 +5664,7 @@ html.theme-dark,
 :is([data-theme="dark"], body.theme-dark) .mobile-drawer.mobile-open a,
 :is([data-theme="dark"], body.theme-dark) .mobile-drawer.mobile-open .topbar-flat-btn,
 :is([data-theme="dark"], body.theme-dark) .mobile-drawer.mobile-open .mobile-tab-btn,
-:is([data-theme="dark"], body.theme-dark) #settingsPanel button,
+:is([data-theme="dark"], body.theme-dark) #settingsPanel button:not(.theme-seg__opt),
 :is([data-theme="dark"], body.theme-dark) #readerSettingsPanel button,
 :is([data-theme="dark"], body.theme-dark) #settingsPanel a,
 :is([data-theme="dark"], body.theme-dark) #readerSettingsPanel a {
@@ -5680,7 +5675,7 @@ html.theme-dark,
 @media (hover: hover) and (pointer: fine) {
     :is([data-theme="dark"], body.theme-dark) .mobile-drawer.mobile-open button:hover,
     :is([data-theme="dark"], body.theme-dark) .mobile-drawer.mobile-open a:hover,
-    :is([data-theme="dark"], body.theme-dark) #settingsPanel button:hover,
+    :is([data-theme="dark"], body.theme-dark) #settingsPanel button:not(.theme-seg__opt):hover,
     :is([data-theme="dark"], body.theme-dark) #readerSettingsPanel button:hover {
         background: var(--control-bg-hover);
         border-color: var(--control-border);
@@ -5753,89 +5748,9 @@ html.theme-dark,
     }
 }
 
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="hover:text-[#004e5f]"]:hover {
-        color: var(--accent-tanakh) !important;
-    }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="hover:text-[#8b5e34]"]:hover {
-        color: var(--accent-talmud-hover) !important;
-    }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="hover:text-[#5a99b7]"]:hover {
-        color: var(--accent-mishnah) !important;
-    }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="hover:text-[#a08a4a]"]:hover {
-        color: var(--accent-talmud);
-    }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="hover:text-[#802f3e]"]:hover {
-        color: var(--accent-halakhah) !important;
-    }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="hover:text-[#594176]"]:hover {
-        color: var(--accent-customs) !important;
-    }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="hover:text-[#00827f]"]:hover {
-        color: var(--accent-thought) !important;
-    }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="hover:text-[#002147]"]:hover {
-        color: var(--accent-menu) !important;
-    }
-}
-
 :is([data-theme="dark"], body.theme-dark) [id^="zRow"] span,
 :is([data-theme="dark"], body.theme-dark) #nextZmanBadge span {
     color: var(--accent-zmanim);
-}
-
-:is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="border-[#004e5f"] {
-    border-color: rgba(138, 194, 205, 0.38);
-}
-
-:is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="border-[#8b5e34"] {
-    border-color: rgba(204, 179, 137, 0.34);
-}
-
-:is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="border-[#5a99b7"] {
-    border-color: rgba(153, 185, 221, 0.39);
-}
-
-:is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="border-[#ccb479"] {
-    border-color: rgba(207, 184, 137, 0.43);
-}
-
-:is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="border-[#802f3e"] {
-    border-color: rgba(207, 151, 162, 0.41);
-}
-
-:is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="border-[#594176"] {
-    border-color: rgba(188, 168, 216, 0.4);
-}
-
-:is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="border-[#00827f"] {
-    border-color: rgba(151, 199, 184, 0.39);
-}
-
-:is([data-theme="dark"], body.theme-dark) #leftSidebar [class*="border-[#002147"] {
-    border-color: rgba(169, 189, 210, 0.39);
 }
 
 :is([data-theme="dark"], body.theme-dark) .prose p,
@@ -6010,10 +5925,6 @@ html[dir="rtl"] .mobile-drawer-right.mobile-open {
 }
 
 /* Commentary sidebar: back-to-list button dark mode */
-:is([data-theme="dark"], body.theme-dark) #rightSidebar [class*="text-[#004e5f]"],
-:is([data-theme="dark"], body.theme-dark) #selectionInsightsBody [class*="text-[#004e5f]"] {
-    color: var(--accent-teal);
-}
 
 /* selectionInsights body dark mode — word meaning and commentary chooser */
 :is([data-theme="dark"], body.theme-dark) #selectionInsights {
@@ -6090,7 +6001,7 @@ html.rtl #readerTopBar #readerLibraryTopBarBtn {
 
 /* Selection insights - text area for commentary content */
 :is([data-theme="dark"], body.theme-dark) #selectionInsightsBody button {
-    color: var(--accent-teal);
+    color: var(--ink-link);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -6129,7 +6040,7 @@ html.rtl #readerTopBar #readerLibraryTopBarBtn {
     }
 }
 
-/* Was --accent-blue (#6888a8) -- a stray cool steel-blue focus ring, out
+/* Was --accent-blue (#b8975a) -- a stray cool steel-blue focus ring, out
    of place against the rest of the warm dark palette (same family of fix
    as the settings-button/lang-toggle slate tint above). Gold ties the
    focus state to the search bar's AI-entry-point identity (see
@@ -6174,7 +6085,7 @@ html.rtl #readerTopBar #readerLibraryTopBarBtn {
 
 :is([data-theme="dark"], body.theme-dark) #settingsPanel input,
 :is([data-theme="dark"], body.theme-dark) #settingsPanel textarea,
-:is([data-theme="dark"], body.theme-dark) #settingsPanel button {
+:is([data-theme="dark"], body.theme-dark) #settingsPanel button:not(.theme-seg__opt) {
     background: var(--surface-pill);
     border-color: var(--surface-border);
     color: var(--accent-cream);
@@ -6204,14 +6115,14 @@ html.rtl #readerTopBar #readerLibraryTopBarBtn {
    #langMenuBtn so all Quick Settings controls read consistently in
    dark mode instead of the near-invisible flat --surface-pill fill (and
    without the cool blue-gray tint slate-400 carried). */
-:is([data-theme="dark"], body.theme-dark) #settingsPanel button:not(#bookmarkCurrentBtn) {
+:is([data-theme="dark"], body.theme-dark) #settingsPanel button:not(#bookmarkCurrentBtn, .theme-seg__opt) {
     background: rgba(168, 162, 158, 0.16) !important;
     border-color: rgba(168, 162, 158, 0.6) !important;
     color: var(--accent-cream) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
-    :is([data-theme="dark"], body.theme-dark) #settingsPanel button:not(#bookmarkCurrentBtn):hover {
+    :is([data-theme="dark"], body.theme-dark) #settingsPanel button:not(#bookmarkCurrentBtn, .theme-seg__opt):hover {
         background: rgba(168, 162, 158, 0.26) !important;
         border-color: rgba(168, 162, 158, 0.75) !important;
         color: var(--accent-cream) !important;
@@ -6878,9 +6789,10 @@ details[open]::details-content {
     inset-inline-start: var(--theme-seg-pad);
     inline-size: calc((100% - 2 * var(--theme-seg-pad)) / 3);
     border-radius: 999px;
-    background: var(--surface-0);
-    border: 1px solid var(--control-accent);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    /* The same ink-on-paper mark as the primary button: a wash of the
+       accent over the raised surface and a hairline in the accent. */
+    background: color-mix(in srgb, var(--accent-primary) 12%, var(--surface-2));
+    border: 1px solid var(--btn-primary-border);
     transform: translateX(calc(var(--theme-seg-i) * 100%));
     transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
     z-index: -1;
@@ -6906,7 +6818,14 @@ html[dir="rtl"] .theme-seg__thumb {
 }
 
 .theme-seg__opt[aria-checked="true"] {
-    color: var(--control-text-strong);
+    color: var(--btn-primary-ink);
+}
+
+/* Hover only tints the label; the thumb is the one shape in the switch. */
+@media (hover: hover) and (pointer: fine) {
+    .theme-seg__opt:not([aria-checked="true"]):hover {
+        color: var(--ink-primary);
+    }
 }
 
 .theme-seg__opt:active {

@@ -271,7 +271,7 @@ test('without a daily study list there is nothing to fetch', async () => {
 
 // --- popular texts -----------------------------------------------------------------------
 
-test('popular texts become one button per text, under the category colours', async () => {
+test('popular texts become one button per text, all in the one heading ink', async () => {
     const page = await openHomePage();
     try {
         const buttons = page.$$('#popularTextsGrid button');
@@ -282,9 +282,12 @@ test('popular texts become one button per text, under the category colours', asy
         assert.equal(genesis.getAttribute('data-onclick-encoding'), 'uri');
         assert.equal(genesis.getAttribute('dir'), 'ltr');
         assert.ok(genesis.classList.contains('text-start'));
-        assert.ok(genesis.className.includes('hover:border-[#004e5f]'), 'Tanakh colour');
-        assert.ok(berakhot.className.includes('hover:border-[#a08a4a]'), 'Talmud colour');
-        assert.ok(buttons[2].className.includes('hover:border-[#374151]'), 'unknown category colour');
+        // No per-category colours (a Sefaria convention): every card hovers to the heading ink.
+        for (const button of buttons) {
+            assert.ok(button.className.includes('hover:border-[var(--ink-heading)]'), 'shared hover ink');
+            assert.ok(!/#004e5f|#a08a4a|#5a99b7|#802f3e/.test(button.className), 'no category colour');
+        }
+        assert.ok(berakhot.querySelector('div').className.includes('group-hover:text-[var(--ink-heading)]'));
         assert.deepEqual([...genesis.querySelectorAll('div')].map(text), ['בראשית', 'Genesis', 'The book of beginnings']);
         assert.equal(page.$('#popularTextsGrid').getAttribute('aria-busy'), 'false');
     } finally {

@@ -222,16 +222,16 @@
     --surface-scrim:      rgba(0, 0, 0, 0.35);   /* modal backdrop */
 
     /* ── Ink / text ─────────────────────────────────────────────────── */
-    --ink-primary:        #334155;   /* body text */
-    --ink-secondary:      #5a6b85;   /* secondary / muted text — darkened from #64748b 2026-08 to clear WCAG AA 4.5:1 on --surface-pill (was 4.07:1); see docs/ACCESSIBILITY_AUDIT.md */
+    --ink-primary:        #3d362d;   /* body text */
+    --ink-secondary:      #6b6152;   /* secondary / muted text — darkened from #64748b 2026-08 to clear WCAG AA 4.5:1 on --surface-pill (was 4.07:1); see docs/ACCESSIBILITY_AUDIT.md */
     --ink-on-accent:      #ffffff;   /* text on filled accent backgrounds */
-    --ink-heading:        #002147;   /* navy headings */
+    --ink-heading:        #14284a;   /* ink-navy headings: the navy accent, a deeper and less saturated step than the old #002147 */
 
     /* ── Accent palette (semantic) ──────────────────────────────────── */
-    --accent-primary:     #1f3f63;   /* deep blue — primary CTA */
-    --accent-primary-hover: #18355a;
+    --accent-primary:     #7a5a1e;   /* bronze: links, primary actions, focus (6.4:1 on the page; was navy #1f3f63) */
+    --accent-primary-hover: #604614;
     /* Accent used as text (links, active icons). Same as the accent in light;
-       its own lighter value in dark, where #6888a8 sat at 3.8-4.3:1. */
+       its own lighter value in dark, where #b8975a sat at 3.8-4.3:1. */
     --ink-link:           var(--accent-primary);
     --ink-link-hover:     var(--accent-primary-hover);
     --accent-gold:        #d4af37;   /* 1.97:1 on --surface-0 in light mode — icons/borders/accents only, NEVER body/label text here without a darker variant; see docs/ACCESSIBILITY_AUDIT.md */
@@ -269,8 +269,8 @@
        not a stray tint. */
     --ctrl-text:          #5a442b;
     --ctrl-text-strong:   #4c3924;
-    --ctrl-filled-bg:     #46688d;
-    --ctrl-filled-hover:  #3d5b7b;
+    --ctrl-filled-bg:     #86662a;
+    --ctrl-filled-hover:  #73561f;
     --ctrl-filled-ink:    var(--ink-on-accent);  /* label on --ctrl-filled-bg: white, 5.9:1 */
 
     /* ── AI-specific tokens ─────────────────────────────────────────── */
@@ -735,14 +735,14 @@ body.theme-dark {
        literal below and in the prefers-color-scheme fallback block. */
     --ink-secondary:      #999188;
     --ink-on-accent:      #f0ebe3;
-    --ink-heading:        #d4cec4;
+    --ink-heading:        #e2ddd3;   /* warm off-white: no pale blue in dark mode (owner, 2026-12-18) */
 
     /* ── Accent palette — muted warm tones on near-black bg ─────────── */
-    --accent-primary:     #6888a8;
-    --accent-primary-hover: #789ab8;
+    --accent-primary:     #b8975a;
+    --accent-primary-hover: #c8a86a;
     /* ~5.6:1 on --surface-0, over 5:1 on raised dark surfaces. */
-    --ink-link:           #8ba8c4;
-    --ink-link-hover:     #a6bed6;
+    --ink-link:           #d2b67e;
+    --ink-link-hover:     #e0c99a;
     /* Was #b89028 -- a saturated mustard/brass that read as a harsh, out-
        of-place "yellow" against the rest of the muted dark palette
        (design pass, 2026-09-13), most visible on the large solid
@@ -780,8 +780,8 @@ body.theme-dark {
        the prefers-color-scheme fallback block below. */
     --ctrl-text:          #999181;
     --ctrl-text-strong:   #b8b0a0;
-    --ctrl-filled-bg:     #6888a8;
-    --ctrl-filled-hover:  #789ab8;
+    --ctrl-filled-bg:     #b8975a;
+    --ctrl-filled-hover:  #c8a86a;
     /* Cream on this lighter blue was 3.1:1; the page's near-black clears 5.3:1
        (the chat's Send disc uses the same pairing). */
     --ctrl-filled-ink:    var(--surface-0);
@@ -879,14 +879,6 @@ body.theme-dark {
 
     --accent-menu:              #b8b2a8;
     --accent-zmanim:            #b0ada4;
-    --accent-tanakh:            #6e9b9e;
-    --accent-mishnah:           #7996ad;
-    --accent-talmud:            #be9a5e;
-    --accent-talmud-hover:      #ccab75;
-    --accent-halakhah:          #bd7871;
-    --accent-customs:           #9e84a7;
-    --accent-thought:           #719d89;
-    --accent-siddur:            #8595b0;
 
     /* ── Reader ─────────────────────────────────────────────────────── */
     --range-complete:           #8b6f47;   /* keep — non-grey slider accent */
@@ -989,12 +981,12 @@ body.theme-dark {
         /* Keep in sync with --ink-secondary in the [data-theme="dark"]
            block above -- see that block's comment (pa11y-ci contrast fix). */
         --ink-secondary:      #999188;
-        --ink-heading:        #d4cec4;
+        --ink-heading:        #e2ddd3;   /* warm off-white: no pale blue in dark mode (owner, 2026-12-18) */
 
-        --accent-primary:     #6888a8;
-        --accent-primary-hover: #789ab8;
-        --ink-link:           #8ba8c4;
-        --ink-link-hover:     #a6bed6;
+        --accent-primary:     #b8975a;
+        --accent-primary-hover: #c8a86a;
+        --ink-link:           #d2b67e;
+        --ink-link-hover:     #e0c99a;
         /* Keep in sync with the explicit dark-theme block above (~L331) --
            same creamier, lower-saturation gold swap. */
         --accent-gold:        #c9ac5e;
@@ -1014,8 +1006,8 @@ body.theme-dark {
            above -- see that block's comment (pa11y-ci contrast fix). */
         --ctrl-text:          #999181;
         --ctrl-text-strong:   #b8b0a0;
-        --ctrl-filled-bg:     #6888a8;
-        --ctrl-filled-hover:  #789ab8;
+        --ctrl-filled-bg:     #b8975a;
+        --ctrl-filled-hover:  #c8a86a;
         /* Cream on this lighter blue was 3.1:1; the page's near-black clears 5.3:1
            (the chat's Send disc uses the same pairing). */
         --ctrl-filled-ink:    var(--surface-0);
@@ -1026,7 +1018,7 @@ body.theme-dark {
         --ai-src-body-bg:     #1e1d1b;
         --ai-src-he-bg:       #1e1d1b;
         --ai-src-en-bg:       #22211f;
-        --ai-wiki-accent:     #6888a8;
+        --ai-wiki-accent:     #b8975a;
         --ai-custom-accent:   #8868c0;
         --ai-trust-bg:        #22211f;
         --ai-trust-border:    #2d2c2a;
@@ -1049,8 +1041,8 @@ body.theme-dark {
            references, which is exactly how .home-library-description's
            dark-mode override (static/style.css) went stale before. */
         --text-muted:       #999188;
-        --accent-blue:      #6888a8;
-        --accent-deep-blue: #6888a8;
+        --accent-blue:      #b8975a;
+        --accent-deep-blue: #b8975a;
         --accent-cream:     #ddd5c8;
         --control-bg:       #22211f;
         --control-bg-hover: #2c2b29;
@@ -1058,8 +1050,8 @@ body.theme-dark {
         --control-text:     #999181;
         --control-accent:   #c9ac5e;
         --control-text-strong: #b8b0a0;
-        --control-strong-bg:   #6888a8;
-        --control-strong-bg-hover: #789ab8;
+        --control-strong-bg:   #b8975a;
+        --control-strong-bg-hover: #c8a86a;
 
         /* ── Tailwind utility remaps ──────────────────────────────── */
         --tw-dark-bg-slate-100:     #1a1917;
@@ -1095,14 +1087,6 @@ body.theme-dark {
 
         --accent-menu:              #b8b2a8;
         --accent-zmanim:            #b0ada4;
-        --accent-tanakh:            #6e9b9e;
-        --accent-mishnah:           #7996ad;
-        --accent-talmud:            #be9a5e;
-        --accent-talmud-hover:      #ccab75;
-        --accent-halakhah:          #bd7871;
-        --accent-customs:           #9e84a7;
-        --accent-thought:           #719d89;
-        --accent-siddur:            #8595b0;
 
         /* ── Reader ───────────────────────────────────────────────── */
         --range-complete:           #8b6f47;
@@ -1194,7 +1178,7 @@ body.theme-dark {
    the same ink, its label in the accent's text-safe shade (--ink-link). It
    reads as the strongest control on the page without a solid block of
    colour. Light: label #1f3f63 ~10:1 on the washed cream, border ~10:1.
-   Dark: label #8ba8c4 ~7:1 on the washed charcoal, border #6888a8 ~5:1.
+   Dark: label #d2b67e ~7:1 on the washed charcoal, border #b8975a ~5:1.
    Declared on :root and again on body.theme-dark so color-mix() resolves
    against whichever element carries the theme's accent values.
    Danger is the same pattern in --accent-red. Selected toggles (answer

@@ -147,6 +147,6 @@
   "when_you_create_an_account_we": "When you create an account, we collect your name and email address via our authentication provider (Clerk). We do not store your password directly. Clerk manages it securely.",
   "where_processing_is_based_on_consent": "Where processing is based on consent (e.g., any future non-essential cookies), withdraw it at any time without affecting the lawfulness of processing before withdrawal",
   "withdraw_consent": "Withdraw consent:",
-  "your_privacy_matters_shelah_does_not": "Your Privacy Matters: Sh'elah does not sell your personal data. We collect only what we need to provide the Service and improve it. You may request access to, correction of, or deletion of your data at any time.",
+  "your_privacy_matters_shelah_does_not": "In short: Sh'elah never sells your personal data. We keep only what the site needs to work and to get better, and you can ask to see, correct or delete your data at any time.",
   "your_question_the_earlier_turns_of": "Your question, the earlier turns of the same conversation and the source excerpts found for it are sent to Google Gemini, or to Anthropic Claude if Gemini is unavailable, to write the answer. If you are signed in and short summaries of your earlier questions are stored for your account, up to two of them are sent too. This is automated, but it does not produce a legal or similarly significant decision about you. It writes study material, and the answer tells you to ask your own rabbi. See our AI Disclosure page for how this works and where it goes wrong."
 }

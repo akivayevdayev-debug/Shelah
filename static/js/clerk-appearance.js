@@ -7,8 +7,8 @@
  * matching set.  Two colours carry the brand — a MAIN (the blue) and an ACCENT (the
  * gold) — on top of the site's surface and ink tokens.
  *
- *   light   main #1f3f63 (label #ffffff, 10.77:1)      accent #7a5c0c (5.34:1 on the footer pill)
- *   dark    main #6888a8 (label #0c0c0b,  5.29:1)      accent #c9ac5e (7.66:1 on the card)
+ *   light   main #7a5a1e (label #ffffff, 10.77:1)      accent #7a5c0c (5.34:1 on the footer pill)
+ *   dark    main #b8975a (label #0c0c0b,  5.29:1)      accent #c9ac5e (7.66:1 on the card)
  *
  * The tokens are read at call time, so call `ShelahClerkAppearance()` when opening a
  * modal (not once at load) and a theme switch is picked up.  The literals below are only
@@ -45,7 +45,7 @@
     function build() {
         const dark = isDark();
 
-        const main = token('--accent-primary', dark ? '#6888a8' : '#1f3f63');
+        const main = token('--accent-primary', dark ? '#b8975a' : '#7a5a1e');
         // The dark main is a mid-tone: the site's light label (#f0ebe3) is only 3.12:1 on
         // it, so dark uses the near-black page colour for the label (5.29:1).
         const onMain = dark ? token('--surface-0', '#0c0c0b') : token('--ink-on-accent', '#ffffff');
@@ -59,7 +59,7 @@
         const pill = token('--surface-pill', dark ? '#23211f' : '#f1ede4');
         const edge = token('--surface-border', dark ? '#2e2c2a' : '#d7cebc');
         const ink = token('--ink-primary', dark ? '#c0bab0' : '#334155');
-        const heading = token('--ink-heading', dark ? '#d4cec4' : '#002147');
+        const heading = token('--ink-heading', dark ? '#d4cec4' : '#14284a');
         const muted = token('--ink-secondary', dark ? '#999188' : '#5a6b85');
         const danger = token('--accent-red', dark ? '#f26b6b' : '#be123c');       // 5.69 / 6.01 on the card
         const success = dark ? token('--accent-green', '#2aaa7a') : '#047857';    // 5.72 / 5.24 on the card

@@ -11,10 +11,10 @@
 :root {
     --ai-surface: #f5efe5;
     --ai-border: #d7cebc;
-    --ai-accent: #1f3f63;
+    --ai-accent: #7a5a1e;
     --ai-trust-bg: #faf7f0;
     --ai-trust-border: #d7cebc;
-    --ai-wiki-accent: #1f3f63;
+    --ai-wiki-accent: #7a5a1e;
     --ai-custom-accent: #7c3aed;
     --ai-src-header-bg: #f1ede4;
     --ai-src-body-bg: #fffaf2;
@@ -243,7 +243,7 @@
     gap: var(--space-xs);
     font-size: var(--text-xs);
     font-weight: 600;
-    color: var(--accent-deep-blue, #1f3f63);
+    color: var(--ink-link, #7a5a1e);
     text-decoration: none;
     white-space: nowrap;
     transition: color var(--motion-dur-fast) var(--motion-ease-out);
@@ -252,7 +252,7 @@
 @media (hover: hover) and (pointer: fine) {
     .src-ext-link:hover,
     .src-open-link:hover {
-        color: var(--ink, #002147);
+        color: var(--ink, #14284a);
         text-decoration: underline;
     }
 }
@@ -306,7 +306,7 @@
     color: var(--ink-secondary);
 }
 
-/* Dark theme's --accent-deep-blue (aliases --accent-primary, #6888a8) against
+/* Dark theme's --accent-deep-blue (aliases --accent-primary, #b8975a) against
    the source-box's dark surface (~#232121) is only 4.34:1 -- just under
    WCAG AA's 4.5:1. Lightened for these two links only rather than the shared
    token, since --accent-deep-blue/--accent-primary is used broadly elsewhere

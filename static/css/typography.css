@@ -156,7 +156,7 @@
     top: 0.75rem;
     left: 1rem;
     padding: 0.5rem 1.25rem;
-    background: var(--ink, #002147);
+    background: var(--ink, #14284a);
     color: #fff;
     border-radius: var(--radius-md, 0.7rem);
     font-family: var(--font-sans, sans-serif);
@@ -176,7 +176,7 @@
 }
 
 body.theme-dark .skip-to-content {
-    background: var(--accent-deep-blue, #efe6d8);
+    background: var(--ink-heading, #efe6d8);
     color: var(--surface-base, #090a0c);
 }
 

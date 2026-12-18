@@ -456,7 +456,7 @@ function renderCountdownBadge(badge, nextZman, row, now, deps) {
     const rawCountdown = formatCountdownDuration(remaining, deps);
     // Isolated, so the units and digits keep their order inside an RTL sentence.
     const countdownLabel = lang === 'en' || lang === 'he' ? rawCountdown : `\u2068${rawCountdown}\u2069`;
-    const html = `<span class="text-[1.03rem] leading-snug font-semibold text-[#31597d]">${deps.escapeHtml(label)} <span class="font-medium text-[#4f7596]">${deps.escapeHtml(deps.t('zmanim.in_countdown', { countdown: countdownLabel }))}</span></span>`;
+    const html = `<span class="text-[1.03rem] leading-snug font-semibold text-[#7a5a1e]">${deps.escapeHtml(label)} <span class="font-medium text-[#6b6152]">${deps.escapeHtml(deps.t('zmanim.in_countdown', { countdown: countdownLabel }))}</span></span>`;
     if (html !== countdownBadgeHtml || !badge.innerHTML || badge.classList.contains('hidden')) {
         badge.innerHTML = html;
         badge.classList.remove('hidden');

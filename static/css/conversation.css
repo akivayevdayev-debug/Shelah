@@ -781,11 +781,12 @@ body.conv-modal-open {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
 }
-/* Selected: filled + a check glyph, not colour alone. */
+/* Selected: the primary button's outline treatment + a check glyph, so the
+   state never rests on colour alone. */
 .conv-mode-opt:has(:checked) {
-    background: var(--accent-primary);
-    border-color: var(--accent-primary);
-    color: var(--conv-on-accent);
+    background: var(--btn-primary-bg);
+    border-color: var(--btn-primary-border);
+    color: var(--btn-primary-ink);
 }
 .conv-mode-opt:has(:checked)::before {
     content: '';

@@ -7356,7 +7356,7 @@ function hasParenthetical(text) {
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <p class="text-[11px] text-slate-500 font-bold">${t('shell.commentary')}</p>
                             <button type="button" data-onclick="renderSelectionInsightsChooser"
-                                class="text-[11px] font-semibold text-[#004e5f] hover:underline">
+                                class="text-[11px] font-semibold text-[var(--ink-link)] hover:underline">
                                 ${t('shell.back_to_list')}
                             </button>
                         </div>
@@ -7428,7 +7428,7 @@ function hasParenthetical(text) {
                     <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-3">
                         <p class="text-sm text-red-700 mb-2">${t('shell.unable_to_load_commentary_text_right')}</p>
                         <button type="button" data-onclick="renderSelectionInsightsChooser"
-                            class="text-[11px] font-semibold text-[#004e5f] hover:underline">
+                            class="text-[11px] font-semibold text-[var(--ink-link)] hover:underline">
                             ${t('shell.back_to_linked_commentaries')}
                         </button>
                     </div>
@@ -10608,7 +10608,7 @@ function hasParenthetical(text) {
                 const name = community.name || '';
                 const label = getCommunityDisplayName(name);
                 const encodedName = encodeURIComponent(name);
-                html += `<button data-onclick="displayCommunity" data-onclick-arg="${encodedName}" data-onclick-encoding="uri" class="block w-full text-start px-3 py-2 rounded-sm hover:bg-[#594176]/10 transition text-slate-700 hover:text-[#594176]">${escapeHtml(label)}</button>`;
+                html += `<button data-onclick="displayCommunity" data-onclick-arg="${encodedName}" data-onclick-encoding="uri" class="block w-full text-start px-3 py-2 rounded-sm hover:bg-[var(--control-bg-hover)] transition text-slate-700 hover:text-[var(--ink-heading)]">${escapeHtml(label)}</button>`;
             });
             list.innerHTML = html;
             list.setAttribute('aria-busy', 'false');
@@ -12733,12 +12733,7 @@ function hasParenthetical(text) {
                 await afterStyles(() => {});
                 let html = '';
                 const alignClass = isRtlMode() ? 'text-end' : 'text-start';
-                const colors = {
-                    'Tanakh': '#004e5f', 'Mishnah': '#5a99b7',
-                    'Talmud': '#a08a4a', 'Halakhah': '#802f3e'
-                };
-                Object.entries(data).forEach(([cat, texts]) => {
-                    const color = colors[cat] || '#374151';
+                Object.entries(data).forEach(([, texts]) => {
                     texts.forEach(t => {
                         const encodedRef = encodeURIComponent(String(t.ref || ''));
                         const hebrewHeading = String(t.he || getHebrewStaticLabel(t.title) || t.title || '').trim();
@@ -12754,8 +12749,8 @@ function hasParenthetical(text) {
                         html += `
                         <button data-onclick="readText" data-onclick-arg="${encodedRef}" data-onclick-encoding="uri"
                             dir="${isRtlMode() ? 'rtl' : 'ltr'}"
-                            class="${alignClass} p-3 rounded-sm border border-[#ddd4c3] hover:border-[${color}] hover:shadow-xs transition group bg-[#fffaf1]">
-                            <div class="font-hebrew text-lg text-slate-700 group-hover:text-[${color}]" lang="he">${escapeHtml(hebrewHeading)}</div>
+                            class="${alignClass} p-3 rounded-sm border border-[#ddd4c3] hover:border-[var(--ink-heading)] hover:shadow-xs transition group bg-[#fffaf1]">
+                            <div class="font-hebrew text-lg text-slate-700 group-hover:text-[var(--ink-heading)]" lang="he">${escapeHtml(hebrewHeading)}</div>
                             <div class="text-xs font-serif text-slate-800 mt-1">${escapeHtml(title)}</div>
                             <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(description)}</div>
                         </button>`;
@@ -13804,7 +13799,7 @@ function hasParenthetical(text) {
                     }
                     applyCalendarDayKind(info.el);
                 },
-                eventColor: '#002147',
+                eventColor: '#14284a',
                 // A row grows past its aspect-ratio height to fit its chips; with
                 // dayMaxEvents on, v7 folds them into "+1" links instead.
                 dayMaxEvents: false,

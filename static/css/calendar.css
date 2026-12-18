@@ -19,7 +19,7 @@
     /* --cal-event-* (per Hebcal category) defined once in tokens.css, light + dark */
     --cal-toolbar-btn-bg: #f1ede4;
     --cal-toolbar-btn-border: #c8b88a;
-    --cal-toolbar-btn-color: #1f3f63;
+    --cal-toolbar-btn-color: #7a5a1e;
     --cal-toolbar-btn-hover: #e8e0cc;
     --cal-today-border: #c8a840;
 }
@@ -553,7 +553,7 @@ body.theme-dark #calendarModal>div>div:first-child {
 }
 
 /* Calendar icon circle */
-body.theme-dark #calendarModal .rounded-full.bg-\[#1f3f63\] {
+body.theme-dark #calendarModal .rounded-full.bg-\[#7a5a1e\] {
     background: var(--cal-icon-bg);
 }
 
@@ -713,7 +713,7 @@ html.rtl .fc .fc-daygrid-day {
     --cal-ctrl-bg: var(--surface-base, #faf7f0);
     --cal-ctrl-border: color-mix(in srgb, var(--surface-border) 75%, var(--ink-primary) 25%);
     --cal-ctrl-hover: color-mix(in srgb, var(--ink-primary) 6%, var(--cal-ctrl-bg));
-    --cal-ctrl-ink: var(--ink-heading, #002147);
+    --cal-ctrl-ink: var(--ink-heading, #14284a);
     /* Raised control material: a faint top-lit face, a bright top edge and a
        tight contact shadow, so Today and ‹ › read as real buttons. */
     --cal-ctrl-face: linear-gradient(to bottom, color-mix(in srgb, white 70%, var(--cal-ctrl-bg)), var(--cal-ctrl-bg));
@@ -722,7 +722,7 @@ html.rtl .fc .fc-daygrid-day {
     --cal-ctrl-press: inset 0 1px 2px rgba(40, 32, 18, 0.12);
     --cal-frame: color-mix(in srgb, var(--surface-border) 80%, var(--ink-primary) 20%);
     --cal-line: var(--surface-border);
-    --cal-today-dot: var(--ink-heading, #002147);
+    --cal-today-dot: var(--ink-heading, #14284a);
     --cal-today-ink: #fff;
     --cal-pick-bg: color-mix(in srgb, var(--control-accent) 8%, var(--cal-cell-bg));
     --cal-chip-tint: 13%;
