@@ -1,7 +1,7 @@
 {% from "components/icons.html" import phosphor, phosphor_path %}
 {% from "components/language_menu.html" import language_menu with context %}
-<!DOCTYPE html>
-<html {{ html_lang_attrs() }} data-theme="dark"{% if view_transitions %} data-view-transitions{% endif %}>
+{{- i18n_keyed_page() -}}<!DOCTYPE html>
+<html {{ html_lang_attrs() }} data-i18n-inline="{{ i18n_inline_codes()|join(' ') }}" data-theme="dark"{% if view_transitions %} data-view-transitions{% endif %}>
 
 <head>
     <meta charset="UTF-8">
@@ -111,7 +111,7 @@
          Until toggleLanguage swaps the [data-he] texts in, style.css hides the
          English ones (data-lang-pending); the timer is a backstop should the
          body script fail. -->
-    <script>(function(){var d=document.documentElement,L={{ i18n_head_languages()|tojson }},l='en';try{var q=new URLSearchParams(location.search).get('lang');if(L.hasOwnProperty(q)){l=q;}else{var il=/asia\/jerusalem/i.test(String(Intl.DateTimeFormat().resolvedOptions().timeZone||''));var r=(il&&localStorage.getItem("Sh'elahLanguageManuallySet")!=='1')?'he':(localStorage.getItem('preferredLanguage')||(il?'he':'en'));l=L.hasOwnProperty(r)?r:'en';}}catch(e){}d.setAttribute('lang',l);d.setAttribute('dir',L[l]==='rtl'?'rtl':'ltr');d.classList.toggle('rtl',L[l]==='rtl');if(l!=='en'){d.setAttribute('data-lang-pending','');setTimeout(function(){d.removeAttribute('data-lang-pending');},4000);}if(l==='he'){if(!document.querySelector('link[rel="preload"][href*="SILEOT"]')){var pl=document.createElement('link');pl.rel='preload';pl.as='font';pl.type='font/woff2';pl.crossOrigin='anonymous';pl.href='/static/fonts/SILEOT.woff2';document.head.appendChild(pl);}}})()</script>
+    <script>(function(){var d=document.documentElement,L={{ i18n_head_languages()|tojson }},l='en';try{var q=new URLSearchParams(location.search).get('lang');if(L.hasOwnProperty(q)){l=q;}else{var il=/asia\/jerusalem/i.test(String(Intl.DateTimeFormat().resolvedOptions().timeZone||''));var r=(il&&localStorage.getItem("Sh'elahLanguageManuallySet")!=='1')?'he':(localStorage.getItem('preferredLanguage')||(il?'he':'en'));l=L.hasOwnProperty(r)?r:'en';}}catch(e){}var V={{ i18n_head_catalogs()|tojson }};if(V.hasOwnProperty(l)){var cl=document.createElement('link');cl.rel='preload';cl.as='fetch';cl.crossOrigin='anonymous';cl.href='/api/i18n/catalog/'+l+'?v='+V[l];document.head.appendChild(cl);}d.setAttribute('lang',l);d.setAttribute('dir',L[l]==='rtl'?'rtl':'ltr');d.classList.toggle('rtl',L[l]==='rtl');if(l!=='en'){d.setAttribute('data-lang-pending','');setTimeout(function(){d.removeAttribute('data-lang-pending');},4000);}if(l==='he'){if(!document.querySelector('link[rel="preload"][href*="SILEOT"]')){var pl=document.createElement('link');pl.rel='preload';pl.as='font';pl.type='font/woff2';pl.crossOrigin='anonymous';pl.href='/static/fonts/SILEOT.woff2';document.head.appendChild(pl);}}})()</script>
     <!-- The auth slot's likely shape before Clerk loads: its __client_uat cookie
          (readable, not a credential) is a non-zero timestamp while a session
          exists, so the slot is held at the profile button's width instead of

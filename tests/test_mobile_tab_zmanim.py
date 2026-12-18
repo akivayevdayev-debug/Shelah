@@ -21,10 +21,11 @@ LABELS = {
 
 @pytest.mark.parametrize(("lang", "label"), LABELS.items())
 def test_daily_tab_reads_zmanim(test_client, lang, label):
-    html = test_client.get("/").get_data(as_text=True)
+    # The page writes English, Hebrew and its ?lang= language; the language
+    # switch swaps in the data-<code> text of the label.
+    html = test_client.get(f"/?lang={lang}").get_data(as_text=True)
     match = TAB.search(html)
     assert match, "the daily tab is in the page"
-    # The language switch swaps in the data-<code> text of the label.
     assert f'data-{lang}="{label}"' in match.group(1)
 
 

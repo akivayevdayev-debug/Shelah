@@ -110,3 +110,45 @@ test('a catalog without versions (tests, tools) never fetches', async () => {
         assert.deepEqual(calls, []);
     });
 });
+
+test("a fetched catalog's page texts fill keyed elements; written ones stay", async () => {
+    const page = { 'nav.home': 'Accueil', 'nav.help': 'Aide', 'nav.search_ph': 'Chercher' };
+    await withFetch(() => ok({ strings: { 'x.hi': 'Bonjour' }, page }), async ({ doc }) => {
+        doc.body.innerHTML = `
+            <a id="home" data-en="Home" data-he="בית" data-k="nav.home">Home</a>
+            <button id="help" data-aria-en="Help" data-k-aria="nav.help"></button>
+            <input id="q" data-en-placeholder="Search" data-k-ph="nav.search_ph">
+            <span id="own" data-en="Mine" data-fr="Le mien" data-k="nav.home"></span>
+            <span id="missing" data-en="Gap" data-k="nav.unknown"></span>`;
+        const i18n = createTranslator(pageCatalog());
+        assert.equal(i18n.hasPage('fr'), false);
+        assert.equal(await i18n.loadCatalog('fr'), true);
+        assert.equal(i18n.hasPage('fr'), true);
+        const $ = (id) => doc.getElementById(id);
+        assert.equal($('home').dataset.fr, 'Accueil');
+        assert.equal($('help').dataset.ariaFr, 'Aide');
+        assert.equal($('q').dataset.frPlaceholder, 'Chercher');
+        assert.equal($('own').dataset.fr, 'Le mien');
+        assert.equal($('missing').dataset.fr, undefined);
+    });
+});
+
+test('fillPage reaches markup added after the catalog arrived', async () => {
+    await withFetch(() => ok({ strings: {}, page: { 'p.title': 'Titre' } }), async ({ doc }) => {
+        const i18n = createTranslator(pageCatalog());
+        await i18n.loadCatalog('fr');
+        const box = doc.createElement('div');
+        box.innerHTML = '<h2 data-en="Title" data-k="p.title">Title</h2>';
+        i18n.fillPage(box, 'fr');
+        assert.equal(box.firstElementChild.dataset.fr, 'Titre');
+    });
+});
+
+test('a keyed element naming a client-namespace key is filled too', async () => {
+    await withFetch(() => ok({ strings: { 'shell.library': 'Bibliothèque' }, page: {} }), async ({ doc }) => {
+        doc.body.innerHTML = '<button id="lib" data-aria-en="Library" data-k-aria="shell.library"></button>';
+        const i18n = createTranslator(pageCatalog());
+        await i18n.loadCatalog('fr');
+        assert.equal(doc.getElementById('lib').dataset.ariaFr, 'Bibliothèque');
+    });
+});

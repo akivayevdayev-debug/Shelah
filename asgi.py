@@ -13,7 +13,7 @@ import time
 from typing import Annotated, Any
 
 from a2wsgi import WSGIMiddleware
-from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES as GZIP_DEFAULT_EXCLUDED, GZipMiddleware
+from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES as GZIP_DEFAULT_EXCLUDED
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 import app as flask_app_module
 from backend import answer_language as _answer_language
 from backend import small_talk
+from backend.compression import CompressionMiddleware
 from backend import ask_pipeline, ask_progress, claude, common_answers, guest_cap, search, text_trust, web_lookup
 from backend.ask_payloads import (
     build_ai_answer_payload,
@@ -227,7 +228,7 @@ fastapi_app.add_middleware(RateLimitMiddleware)
 # uncompressed so their lines still arrive one by one: SSE is excluded by
 # default, and the /ask NDJSON stream is added here.
 fastapi_app.add_middleware(
-    GZipMiddleware,
+    CompressionMiddleware,
     minimum_size=1024,
     compresslevel=5,
     exclude_content_types=(*GZIP_DEFAULT_EXCLUDED, "application/x-ndjson"),

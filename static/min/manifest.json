@@ -70,7 +70,7 @@
         "source": "sha256:aba22fca9dcbf2b1c583f1b37f98e324c7d9d32f02c1f6ece7e3a07fb5650486"
       },
       "i18n.js": {
-        "source": "sha256:79c0de032f804422d5b48b314c6fbdcaa15897ae8334efc4e176d561943a1167"
+        "source": "sha256:90846911f6463ce26c60ec047bd2f0c527ee2065178ee5174f3cd25f3ab43177"
       },
       "language-menu.js": {
         "source": "sha256:f3603a6988ea48dc41c2e4f84a85fe3961186d7dc667067af69bbd45ca36d8c9"
@@ -88,7 +88,7 @@
         "source": "sha256:6cf783f794b7517c3d47899f5839ec720950240603ea9ab790b8185180eeda4a"
       },
       "topbar_shared.js": {
-        "source": "sha256:10b49337735ff978c32a30832971eb3458baee36b47f91f9e83c40233d6907b6"
+        "source": "sha256:47c58f5b5dec49c8d013a053050354bdf90ad7901ed7618607a182af1a471069"
       }
     },
     "modules": {
@@ -160,7 +160,7 @@
         "js/clerk-appearance.js": "5ed5c5d6256b",
         "js/community-labels.js": "fc5afe825dc9",
         "js/hebrew-ref.js": "4799562e7020",
-        "js/i18n.js": "f0af0d3bab6e",
+        "js/i18n.js": "0008a21c7f90",
         "js/language-menu.js": "9d3499425f19",
         "js/load-region.js": "04fd5ad7b6e6",
         "js/main.js": "4fcd62843e8b",
@@ -168,7 +168,7 @@
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
         "js/shell.js": "1461c72eef4d",
-        "js/topbar_shared.js": "63a25e343918"
+        "js/topbar_shared.js": "28be6a3af760"
       },
       "unreached": []
     }

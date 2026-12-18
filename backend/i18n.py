@@ -149,14 +149,24 @@ class Catalogs:
             return {}
         return {k: v for k, v in self.strings.get(code, {}).items() if k.startswith(prefixes)}
 
+    def page_strings(self, code: str) -> dict[str, str]:
+        """``code``'s own strings outside the client namespaces: the page text
+        a server-rendered element names by key (``data-k``, ``data-k-aria``,
+        ``data-k-ph``) when the page did not write that language in. The
+        browser fills the element's ``data-<code>`` attributes from these when
+        the language is shown (static/js/i18n.js ``fillPage``)."""
+        client = self.client_strings(code)
+        return {k: v for k, v in self.strings.get(code, {}).items() if k not in client}
+
     @cached_property
     def catalog_versions(self) -> dict[str, str]:
-        """Language code -> a short fingerprint of its client strings. It is
-        the ``?v=`` of GET /api/i18n/catalog/<code>, so an edited catalog is
-        a new URL and the old one can be cached for good."""
+        """Language code -> a short fingerprint of its client and page strings.
+        It is the ``?v=`` of GET /api/i18n/catalog/<code>, so an edited catalog
+        is a new URL and the old one can be cached for good."""
         return {
             code: hashlib.sha256(
-                json.dumps(self.client_strings(code), sort_keys=True, ensure_ascii=False).encode()
+                json.dumps([self.client_strings(code), self.page_strings(code)],
+                           sort_keys=True, ensure_ascii=False).encode()
             ).hexdigest()[:12]
             for code in self.enabled
         }
@@ -251,15 +261,58 @@ def translate(code: str, key: str, **values: Any) -> str:
     return CATALOGS.translate(code, key, **values)
 
 
+# The data attribute that names a page text's key, per attribute pattern.
+_KEY_ATTRS = {"data-{code}": "data-k", "data-aria-{code}": "data-k-aria", "data-{code}-placeholder": "data-k-ph"}
+
+# Languages every page writes in: English (the default and last fallback) and
+# Hebrew (the site's second language, shown at first paint to Israeli
+# visitors). The page's own ?lang= language joins them.
+ALWAYS_INLINE = ("he",)
+
+
+def keyed_page() -> str:
+    """Called at the top of a template whose scripts load catalogs
+    (templates/index.html): from here on this request's texts are written in
+    ``inline_codes()`` only, with their keys. Other pages switch language from
+    their attributes alone, so they keep every language. Renders nothing."""
+    from flask import g, has_request_context
+
+    if has_request_context():
+        g.i18n_keyed_page = True
+    return ""
+
+
+def inline_codes() -> tuple[str, ...]:
+    """The languages this request's page writes its texts in: every one on a
+    page without catalogs; on the app page (``keyed_page``) English, Hebrew and
+    the page's own language. Any other switched-on language comes with its
+    catalog (GET /api/i18n/catalog/<code>, ``page``), which the browser
+    fetches before showing it."""
+    from flask import g, has_request_context
+
+    if not (has_request_context() and g.get("i18n_keyed_page")):
+        return tuple(CATALOGS.enabled)
+    wanted = {CATALOGS.default, *ALWAYS_INLINE, request_lang()}
+    return tuple(code for code in CATALOGS.enabled if code in wanted)
+
+
 def _language_data(key: str, attr: str, values: Mapping[str, Any]) -> Markup:
-    """One ``attr``-named data attribute per switched-on language with its own
-    text for ``key`` (the default language always). ``attr`` holds ``{code}``."""
+    """One ``attr``-named data attribute per inlined language with its own
+    text for ``key`` (the default language always), and, for a text without
+    ``values``, the key itself, from which the browser fills the other
+    languages. A text with ``values`` is written in every language, since the
+    browser has no values to fill it with. ``attr`` holds ``{code}``."""
     pair = Markup('{}="{}"')
-    return Markup(" ").join(
+    codes = CATALOGS.enabled if values else inline_codes()
+    keyed = not values and len(codes) < len(CATALOGS.enabled)
+    parts = [
         pair.format(attr.format(code=code), translate(code, key, **values) if code == CATALOGS.default or text is None else _fill(text, values))
-        for code in CATALOGS.enabled
+        for code in codes
         if (text := CATALOGS.lookup(code, key)) is not None or code == CATALOGS.default
-    )
+    ]
+    if keyed:
+        parts.append(pair.format(_KEY_ATTRS[attr], key))
+    return Markup(" ").join(parts)
 
 
 def lang_attrs(key: str, **values: Any) -> Markup:
@@ -365,5 +418,8 @@ def register(app: Any) -> None:
         locale_head=locale_head,
         i18n_client_catalog=lambda with_strings=True: page_client_catalog(request_lang()) if with_strings else _LANGUAGE_LIST,
         i18n_head_languages=lambda: {code: CATALOGS.locales[code].dir for code in CATALOGS.enabled},
+        i18n_keyed_page=keyed_page,
+        i18n_inline_codes=inline_codes,
+        i18n_head_catalogs=lambda: {code: CATALOGS.catalog_versions[code] for code in CATALOGS.enabled if code not in inline_codes()},
         locales=[CATALOGS.locales[code] for code in CATALOGS.enabled],
     )

@@ -74,6 +74,7 @@
     // means "leave this element as it is". An element with child elements (a
     // link, <strong>, <code>, an icon) keeps them; see swapTextKeepingChildren.
     function swapLanguageText(lang, scope) {
+        languages().fillPage?.(scope, lang);
         const order = languages().chain(lang);
         scope.querySelectorAll('[data-en], [data-he]').forEach((el) => {
             const code = order.find((c) => el.dataset[c] !== undefined);
@@ -160,6 +161,11 @@
         const html = document.documentElement;
         if (!scope || !html.hasAttribute('data-lang-pending')) return;
         const lang = siteLanguage(html.getAttribute('lang'));
+        // A language the page did not write in (data-i18n-inline) waits for
+        // its catalog: the swap after it arrives shows its text, so the
+        // region stays hidden instead of showing English first.
+        const inline = html.getAttribute('data-i18n-inline');
+        if (inline && !inline.split(' ').includes(lang) && !languages().hasPage?.(lang)) return;
         swapLanguageText(lang, scope);
         scope.querySelectorAll(`[data-${lang}-placeholder]`).forEach((el) => {
             el.placeholder = el.dataset[`${lang}Placeholder`];

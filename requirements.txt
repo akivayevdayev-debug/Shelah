@@ -60,6 +60,7 @@ pyluach==2.3.0
 # / security audit SonarCloud backlog: don't use pytz on Python 3.9+).
 tzdata==2026.6
 tzfpy==2.2.0
+brotli==1.2.1
 zmanim==0.3.1
 anthropic==2.15.0
 google-genai==3.6.1

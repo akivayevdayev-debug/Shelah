@@ -7,7 +7,7 @@
         }
     },
     "regions": ["iad1"],
-    "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)*.md' ':(exclude)docs/**'",
+    "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':(exclude)*.md' ':(exclude)docs/**' ':(exclude)tests/**' ':(exclude)tests_js/**' ':(exclude).github/**' ':(exclude)graphify-out/**' ':(exclude).claude/**' ':(exclude).agents/**'",
     "redirects": [
         {
             "source": "/:path((?!api/devtools/).*)",

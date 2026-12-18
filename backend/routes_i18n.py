@@ -40,4 +40,5 @@ def get_catalog(code: str):
     if code not in catalogs.enabled:
         abort(404)
     version = catalogs.catalog_versions[code]
-    return jsonify({"lang": code, "version": version, "strings": catalogs.client_strings(code)})
+    return jsonify({"lang": code, "version": version, "strings": catalogs.client_strings(code),
+                    "page": catalogs.page_strings(code)})

@@ -30,6 +30,9 @@
  *                                        the request failed (logged once). loadNames
  *                                        starts it too, so a menu's prefetch covers both.
  *   hasCatalog(lang)                     whether lang's strings are here
+ *   fillPage(scope, lang)                give keyed page texts under scope their
+ *                                        data-<lang> attributes (fetched catalog)
+ *   hasPage(lang)                        whether lang's page texts were fetched
  *
  * Names (books, parashot, holidays, prayers) are keyed by the English name, so
  * text that arrives in English from Sefaria, Hebcal or the siddur data can be
@@ -161,6 +164,41 @@
         }
 
         const catalogRequests = new Map();
+
+        // Page texts by key, per fetched language (the catalog's `page`). The
+        // app page writes its texts in English, Hebrew and its own language
+        // only, each element naming its key (data-k, data-k-aria, data-k-ph;
+        // backend/i18n.py _language_data); fillPage gives the elements under
+        // `scope` their data-<lang> attributes for lang and its fallbacks, so
+        // every swap that reads those attributes works as on a page that
+        // wrote every language. An element that already has one keeps it.
+        const pageStrings = new Map();
+        /** @type {Array<[string, (code: string) => string]>} */
+        const KEYED = [
+            ['k', (code) => code],
+            ['kAria', (code) => `aria${code.charAt(0).toUpperCase()}${code.slice(1)}`],
+            ['kPh', (code) => `${code}Placeholder`],
+        ];
+
+        function fillPage(scope, lang) {
+            if (!scope || typeof scope.querySelectorAll !== 'function') return;
+            const codes = chain(lang).filter((code) => pageStrings.has(code));
+            if (!codes.length) return;
+            const elements = scope.querySelectorAll('[data-k], [data-k-aria], [data-k-ph]');
+            const own = scope.dataset && (scope.dataset.k || scope.dataset.kAria || scope.dataset.kPh) ? [scope] : [];
+            for (const el of [...own, ...elements]) {
+                for (const [keyName, attrName] of KEYED) {
+                    const key = el.dataset[keyName];
+                    if (!key) continue;
+                    for (const code of codes) {
+                        const name = attrName(code);
+                        if (el.dataset[name] !== undefined) continue;
+                        const text = pageStrings.get(code)[key];
+                        if (typeof text === 'string') el.dataset[name] = text;
+                    }
+                }
+            }
+        }
         let catalogFailureLogged = false;
 
         // Fetch lang's strings (GET /api/i18n/catalog/<lang>?v=<hash>, cached for
@@ -179,6 +217,11 @@
                 .then((body) => {
                     if (!body || typeof body.strings !== 'object' || body.strings === null) throw new Error('no strings');
                     strings[lang] = body.strings;
+                    if (body.page && typeof body.page === 'object') {
+                        // A keyed element may name a client-namespace key too.
+                        pageStrings.set(lang, { ...body.strings, ...body.page });
+                        if (root.document) fillPage(root.document, lang);
+                    }
                     root.document?.dispatchEvent?.(new root.CustomEvent('shelah:names', { detail: { lang, catalog: true } }));
                     return true;
                 })
@@ -225,6 +268,8 @@
             localName,
             loadNames,
             loadCatalog,
+            fillPage,
+            hasPage: (lang) => pageStrings.has(lang),
             hasCatalog: (lang) => !needsCatalog(lang),
             hasNames: (lang) => lang === fallbackLang || nameTables.has(lang),
             direction,
