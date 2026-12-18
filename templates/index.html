@@ -848,7 +848,7 @@
             <h3 class="text-xs font-bold text-slate-400 mb-6" {{ lang_attrs('home.table_of_contents') }}>{{ _('home.table_of_contents') }}</h3>
             <div class="space-y-4 text-sm text-slate-700">
                 <details class="group cursor-pointer" open>
-                    <summary class="font-semibold hover:text-[var(--ink-heading)] border-b pb-2 mb-2">
+                    <summary data-shelf="tanakh" class="font-semibold hover:text-[var(--ink-heading)] border-b pb-2 mb-2">
                         <span {{ lang_attrs('home.tanakh') }}>{{ _('home.tanakh') }}</span>
                     </summary>
                     <div class="ml-2 space-y-1 border-l-2 pl-3 border-[var(--surface-border)]">
@@ -1010,7 +1010,7 @@
                 </details>
 
                 <details class="group cursor-pointer">
-                    <summary class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2"
+                    <summary data-shelf="commentary" class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2"
                         {{ lang_attrs('home.torah_commentaries') }}>{{ _('home.torah_commentaries') }}</summary>
                     <ul class="ml-2 space-y-1 border-l-2 pl-3 border-[var(--surface-border)]">
                         <li><button data-onclick="openRashiCommentaryFromLibrary"
@@ -1032,7 +1032,7 @@
                     </ul>
                 </details>
                 <details class="group cursor-pointer">
-                    <summary class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2" {{ lang_attrs('home.mishnah') }}>{{ _('home.mishnah') }}</summary>
+                    <summary data-shelf="mishnah" class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2" {{ lang_attrs('home.mishnah') }}>{{ _('home.mishnah') }}</summary>
                     <ul class="ml-2 space-y-1 border-l-2 pl-3 border-[var(--surface-border)]">
                         <li><button data-onclick="readText" data-onclick-arg="Mishnah Berakhot 1"
                                 class="text-start text-slate-600 hover:text-[var(--ink-heading)] text-sm w-full py-0.5" {{ name_attrs("Berakhot (Blessings)") }}>Berakhot
@@ -1064,7 +1064,7 @@
                     </ul>
                 </details>
                 <details class="group cursor-pointer">
-                    <summary class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2"
+                    <summary data-shelf="talmud" class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2"
                         {{ lang_attrs('home.talmud_bavli') }}>{{ _('home.talmud_bavli') }}
                     </summary>
                     <ul class="ml-2 space-y-1 border-l-2 pl-3 border-[var(--surface-border)]">
@@ -1131,7 +1131,7 @@
                     </ul>
                 </details>
                 <details class="group cursor-pointer">
-                    <summary class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2" {{ lang_attrs('home.halakhah') }}>{{ _('home.halakhah') }}</summary>
+                    <summary data-shelf="halakhah" class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2" {{ lang_attrs('home.halakhah') }}>{{ _('home.halakhah') }}</summary>
                     <ul class="ml-2 space-y-1 border-l-2 pl-3 border-[var(--surface-border)]">
                         <li><button data-onclick="readText" data-onclick-arg="Shulchan Arukh, Orach Chayim 1"
                                 class="text-start text-slate-600 hover:text-[var(--ink-heading)] text-sm w-full py-0.5" {{ name_attrs("Shulchan Arukh OC") }}>Shulchan
@@ -1163,7 +1163,7 @@
                 <!-- The siddur (Edot HaMizrach): one curated tree, the same one the
                      Texts menu shows (static/js/siddur-reader.js tocMarkup). -->
                 <details class="group cursor-pointer" open>
-                    <summary class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2"
+                    <summary data-shelf="siddur" class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2"
                         {{ lang_attrs('home.siddur') }}>{{ _('home.siddur') }}</summary>
                     <div id="siddurTocSidebar" class="siddur-toc-mount" aria-busy="true">
                         <p class="sr-only" {{ lang_attrs('home.loading_the_siddur') }}>{{ _('home.loading_the_siddur') }}</p>
@@ -1173,7 +1173,7 @@
                     </div>
                 </details>
                 <details class="group cursor-pointer">
-                    <summary class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2"
+                    <summary data-shelf="customs" class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2"
                         {{ lang_attrs('home.community_customs') }}>{{ _('home.community_customs') }}
                     </summary>
                     <ul class="ml-2 space-y-1 border-l-2 pl-3 border-[var(--surface-border)]">

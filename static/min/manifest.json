@@ -3,8 +3,8 @@
   "esbuild": "0.28.2",
   "css": {
     "sources": {
-      "css/tokens.css": "sha256:5468277133c05b35550d4c9e01ac87ed61ccc838f1969e2f2ed9fd778f57980e",
-      "style.css": "sha256:9ecc5a8002583a4b990564a1cdf0ef586576dcb4655b8561450d9e0dd62a1225",
+      "css/tokens.css": "sha256:7000a74f2e2ae9b74ccaab32d0db1ba46effdc069bceb039a069c4724bab7229",
+      "style.css": "sha256:749666a71f941aca69063fdbc04b3292522ba32c1c4a8d01daedfe48fa84f09a",
       "css/typography.css": "sha256:ae12893deaf49678872f8aa886bb33e4aec29fec171bc81192d1d7e147ac6de2",
       "css/reader.css": "sha256:eb909d67731fe38f8f99c31d72434662dfc66d3343dd96635a15b3d4bd99623b",
       "css/sidebar.css": "sha256:554f8c920a2ae54243e21b74f89d62d9053ab9a26068572b252540f02d25a481",
@@ -20,19 +20,19 @@
       "css/site-footer.css": "sha256:1f781b847e7bd2d5b7f94dbfb0aa3d102e60b808457873ebc082c2b262b0cce0",
       "css/tailwind.css": "sha256:9f50220b4b18103d3ae7efccf33d2b70863eafd31b37f79ae7864d6ae8232230"
     },
-    "sourcesHash": "9147597e41e2d00d58cae4ae047e78882af6c8de2c08c5698bf12b450b52a077",
+    "sourcesHash": "e5817dd57d82c141a4dc920f73e469ecf2ce9165aa62ee7e129c9798c37f1597",
     "bundle": "css/app.css",
     "critical": {
       "home": {
         "file": "css/critical-home.css",
-        "sourcesHash": "9147597e41e2d00d58cae4ae047e78882af6c8de2c08c5698bf12b450b52a077",
+        "sourcesHash": "e5817dd57d82c141a4dc920f73e469ecf2ce9165aa62ee7e129c9798c37f1597",
         "routes": [
           "/"
         ]
       },
       "text": {
         "file": "css/critical-text.css",
-        "sourcesHash": "9147597e41e2d00d58cae4ae047e78882af6c8de2c08c5698bf12b450b52a077",
+        "sourcesHash": "e5817dd57d82c141a4dc920f73e469ecf2ce9165aa62ee7e129c9798c37f1597",
         "routes": [
           "/text/Genesis.1",
           "/text/Berakhot.2a"
@@ -40,7 +40,7 @@
       },
       "app": {
         "file": "css/critical-app.css",
-        "sourcesHash": "9147597e41e2d00d58cae4ae047e78882af6c8de2c08c5698bf12b450b52a077",
+        "sourcesHash": "e5817dd57d82c141a4dc920f73e469ecf2ce9165aa62ee7e129c9798c37f1597",
         "routes": [
           "/?text=Genesis.1",
           "/prayer/Shacharit",

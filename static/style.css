@@ -3485,9 +3485,9 @@ body.mobile-panel-open {
     font-weight: 700;
 }
 
-/* The library is an index, not a set of coloured category headings: one
-   heading ink for every section, the Hebrew name set beside it in Frank
-   Ruhl, a hairline between rows. */
+/* The library reads like a shelf: each corpus takes the colour its books
+   are bound in (a thin spine on the inline-start edge and the title), the
+   Hebrew name stamped beside it in gilt, a hairline between rows. */
 .home-library-link {
     border: 0;
     background: transparent;
@@ -3497,9 +3497,60 @@ body.mobile-panel-open {
     column-gap: var(--sp-4);
     inline-size: 100%;
     padding-block: var(--sp-4);
+    padding-inline-start: calc(var(--sp-4) + var(--sp-1));
     border-block-end: 1px solid var(--surface-border);
     text-align: start;
+    position: relative;
+    --shelf: var(--ink-heading);
 }
+
+.home-library-link::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: var(--sp-4);
+    inline-size: 4px;
+    border-radius: 2px;
+    background: var(--shelf);
+    transform-origin: 50% 100%;
+    transition: transform 200ms var(--motion-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .home-library-link:hover::before {
+        transform: scaleX(1.5);
+    }
+}
+
+.home-link-tanakh   { --shelf: var(--shelf-tanakh); }
+.home-link-mishnah  { --shelf: var(--shelf-mishnah); }
+.home-link-talmud   { --shelf: var(--shelf-talmud); }
+.home-link-halakhah { --shelf: var(--shelf-halakhah); }
+.home-link-siddur   { --shelf: var(--shelf-siddur); }
+.home-link-customs  { --shelf: var(--shelf-customs); }
+
+.home-main-layout .home-library-link .home-library-title {
+    color: var(--shelf);
+}
+
+/* The sidebar's corpus headings carry the same binding as a small dot. */
+#leftSidebar summary[data-shelf]::before {
+    content: "";
+    display: inline-block;
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    margin-inline-end: var(--sp-2);
+    vertical-align: 0.1em;
+    background: var(--shelf, var(--ink-heading));
+}
+#leftSidebar summary[data-shelf="tanakh"]     { --shelf: var(--shelf-tanakh); }
+#leftSidebar summary[data-shelf="commentary"] { --shelf: var(--shelf-commentary); }
+#leftSidebar summary[data-shelf="mishnah"]    { --shelf: var(--shelf-mishnah); }
+#leftSidebar summary[data-shelf="talmud"]     { --shelf: var(--shelf-talmud); }
+#leftSidebar summary[data-shelf="halakhah"]   { --shelf: var(--shelf-halakhah); }
+#leftSidebar summary[data-shelf="siddur"]     { --shelf: var(--shelf-siddur); }
+#leftSidebar summary[data-shelf="customs"]    { --shelf: var(--shelf-customs); }
 
 .home-library-link .home-library-description {
     grid-column: 1 / -1;
@@ -3514,7 +3565,7 @@ body.mobile-panel-open {
     font-size: clamp(1.25rem, 1.8vw, 1.6rem);
     font-weight: 500;
     line-height: 1;
-    color: var(--accent-primary);
+    color: var(--shelf-gilt);
 }
 
 /* In Hebrew the heading already is the Hebrew name. */
@@ -5485,7 +5536,6 @@ html.theme-dark,
 }
 
 :is([data-theme="dark"], body.theme-dark) .home-topic-title,
-:is([data-theme="dark"], body.theme-dark) .home-library-title,
 :is([data-theme="dark"], body.theme-dark) .home-daily-link,
 :is([data-theme="dark"], body.theme-dark) #readerTitle {
     color: var(--accent-cream);

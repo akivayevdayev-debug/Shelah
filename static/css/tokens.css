@@ -226,6 +226,17 @@
     --ink-secondary:      #6b6152;   /* secondary / muted text — darkened from #64748b 2026-08 to clear WCAG AA 4.5:1 on --surface-pill (was 4.07:1); see docs/ACCESSIBILITY_AUDIT.md */
     --ink-on-accent:      #ffffff;   /* text on filled accent backgrounds */
     --ink-heading:        #14284a;   /* ink-navy headings: the navy accent, a deeper and less saturated step than the old #002147 */
+    /* Shelf colours: each corpus in the colour its books are bound in.
+       Chumash burgundy, Kehati navy, Vilna Shas calf, Shulchan Aruch
+       green, siddur black leather, minhag-book cloth; Hebrew names in gilt. */
+    --shelf-tanakh:     #7a2a2e;
+    --shelf-commentary: #8a4a2a;
+    --shelf-mishnah:    #23406e;
+    --shelf-talmud:     #6b4a2b;
+    --shelf-halakhah:   #2f5a44;
+    --shelf-siddur:     #3a3530;
+    --shelf-customs:    #4a4f6e;
+    --shelf-gilt:       #8a6a1f;
 
     /* ── Accent palette (semantic) ──────────────────────────────────── */
     --accent-primary:     #7a5a1e;   /* bronze: links, primary actions, focus (6.4:1 on the page; was navy #1f3f63) */
@@ -838,6 +849,15 @@ body.theme-dark {
     /* ── Dark-mode-only tokens ──────────────────────────────────────── */
     --accent-cream:     #ddd5c8;
 
+    --shelf-tanakh:     #d98a86;
+    --shelf-commentary: #d6a07c;
+    --shelf-mishnah:    #a3acc6;
+    --shelf-talmud:     #c9a27a;
+    --shelf-halakhah:   #8fbf9f;
+    --shelf-siddur:     #cfc6b8;
+    --shelf-customs:    #b0b0c8;
+    --shelf-gilt:       #d8b45f;
+
     /* ── Tailwind utility remaps ────────────────────────────────────── */
     --tw-dark-bg-slate-100:     #1a1917;
     --tw-dark-bg-slate-200:     #201f1d;
@@ -1044,6 +1064,15 @@ body.theme-dark {
         --accent-blue:      #b8975a;
         --accent-deep-blue: #b8975a;
         --accent-cream:     #ddd5c8;
+
+    --shelf-tanakh:     #d98a86;
+    --shelf-commentary: #d6a07c;
+    --shelf-mishnah:    #a3acc6;
+    --shelf-talmud:     #c9a27a;
+    --shelf-halakhah:   #8fbf9f;
+    --shelf-siddur:     #cfc6b8;
+    --shelf-customs:    #b0b0c8;
+    --shelf-gilt:       #d8b45f;
         --control-bg:       #22211f;
         --control-bg-hover: #2c2b29;
         --control-border:   #6a665f;
