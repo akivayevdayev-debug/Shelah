@@ -210,5 +210,20 @@
   "type_community": "Gemeinde",
   "type_ask": "Frage",
   "type_history": "Verlauf",
-  "open_named": "{name} öffnen"
+  "open_named": "{name} öffnen",
+  "reader_ask_label": "Sh'elah fragen",
+  "reader_ask_group": "Sh'elah zu {ref} fragen",
+  "reader_ask_group_quote": "Sh'elah zu den markierten Worten fragen",
+  "reader_ask_explain": "Erklären",
+  "reader_ask_words": "Wort für Wort",
+  "reader_ask_commentaries": "Die Kommentatoren",
+  "reader_ask_study": "Lernblatt",
+  "reader_ask_q_explain": "Erkläre {ref} einfach: was dort steht und was es bedeutet.",
+  "reader_ask_q_words": "Übersetze {ref} Wort für Wort, mit der Bedeutung jedes Wortes.",
+  "reader_ask_q_commentaries": "Was sagen die wichtigsten Kommentatoren zu {ref}, und worin unterscheiden sie sich?",
+  "reader_ask_q_study": "Erstelle ein kurzes Lernblatt zu {ref}: die zentralen Gedanken, Fragen zum Besprechen und Quellen zum Weiterlesen.",
+  "reader_ask_qq_explain": "Erkläre diese Worte aus {ref} einfach: was sie sagen und was sie bedeuten.",
+  "reader_ask_qq_words": "Übersetze diese Worte aus {ref} Wort für Wort, mit der Bedeutung jedes Wortes.",
+  "reader_ask_qq_commentaries": "Was sagen die wichtigsten Kommentatoren zu diesen Worten aus {ref}, und worin unterscheiden sie sich?",
+  "reader_ask_qq_study": "Erstelle ein kurzes Lernblatt zu diesen Worten aus {ref}: die zentralen Gedanken, Fragen zum Besprechen und Quellen zum Weiterlesen."
 }

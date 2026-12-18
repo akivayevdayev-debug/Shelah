@@ -235,3 +235,22 @@ async def test_the_forced_final_round_does_not_pay_for_a_breakpoint(mock_outboun
         messages=[{"role": "user", "content": "hi"}], system_text="sys", tools=[])
 
     assert _sent_messages(route) == [{"role": "user", "content": "hi"}]
+
+
+async def test_the_final_round_keeps_the_tools_and_forbids_another_call(mock_outbound_httpx):
+    """Earlier rounds' tool_use / tool_result blocks need the tool definitions
+    in the request; the final round sends them with tool_choice "none"."""
+    import json
+
+    route = mock_outbound_httpx.post(url__regex=ANTHROPIC_MESSAGES_URL_RE)
+    tool = {"name": "get_parasha", "description": "d", "input_schema": {"type": "object", "properties": {}}}
+    await claude._call_anthropic_agentic_turn(
+        messages=[{"role": "user", "content": "Which parasha?"}],
+        system_text="system", tools=[tool], final=True)
+    body = json.loads(route.calls.last.request.content)
+    assert body["tools"][0]["name"] == "get_parasha"
+    assert body["tool_choice"] == {"type": "none"}
+
+    await claude._call_anthropic_agentic_turn(
+        messages=[{"role": "user", "content": "Which parasha?"}], system_text="system", tools=[tool])
+    assert "tool_choice" not in json.loads(route.calls.last.request.content)

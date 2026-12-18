@@ -210,5 +210,20 @@
   "type_community": "Community",
   "type_ask": "Ask",
   "type_history": "History",
-  "open_named": "Open {name}"
+  "open_named": "Open {name}",
+  "reader_ask_label": "Ask Sh'elah",
+  "reader_ask_group": "Ask Sh'elah about {ref}",
+  "reader_ask_group_quote": "Ask Sh'elah about the words you selected",
+  "reader_ask_explain": "Explain",
+  "reader_ask_words": "Word by word",
+  "reader_ask_commentaries": "The commentators",
+  "reader_ask_study": "Study guide",
+  "reader_ask_q_explain": "Explain {ref} simply: what it says and what it means.",
+  "reader_ask_q_words": "Translate {ref} word by word, with the meaning of each word.",
+  "reader_ask_q_commentaries": "What do the main commentators say about {ref}, and where do they differ?",
+  "reader_ask_q_study": "Make a short study guide for {ref}: the key ideas, questions to discuss and sources to look at next.",
+  "reader_ask_qq_explain": "Explain these words from {ref} simply: what they say and what they mean.",
+  "reader_ask_qq_words": "Translate these words from {ref} word by word, with the meaning of each word.",
+  "reader_ask_qq_commentaries": "What do the main commentators say about these words from {ref}, and where do they differ?",
+  "reader_ask_qq_study": "Make a short study guide for these words from {ref}: the key ideas, questions to discuss and sources to look at next."
 }

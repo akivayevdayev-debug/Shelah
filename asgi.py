@@ -701,7 +701,7 @@ async def _dispatch_ask_async_ai_synthesis_call(question, mode, canonical_lens, 
     # The reader's "Web search" setting, only when they sent one.
     web_kwargs = {"web_search": ctx["web_search"]} if ctx.get("web_search") is not None else {}
     ai_synthesis_coro = (
-        ask_pipeline.run_agentic_ask(**call_kwargs)
+        ask_pipeline.run_agentic_ask_with_fallback(claude.ask_ai_async, **call_kwargs, **web_kwargs)
         if claude.AI_AGENTIC_TOOLS
         else claude.ask_ai_async(**call_kwargs, **web_kwargs)
     )
@@ -1420,10 +1420,16 @@ async def _ask_async_impl(
             ctx["conversation_history"] = guest.history
         ctx["web_search"] = payload.web_search
         if reading_ref:
-            reading_source = await _within(
-                "reading_ref",
-                asyncio.to_thread(reading_context.load_source, reading_ref, ShelahEngine()), None)
-            reading_context.apply(ctx, reading_ref, reading_source, answer_language)
+            # The passage and its best-known commentators, side by side.
+            reading_engine = ShelahEngine()
+            reading_source, reading_commentaries = await asyncio.gather(
+                _within("reading_ref", asyncio.to_thread(
+                    reading_context.load_source, reading_ref, reading_engine), None),
+                _within("reading_ref", asyncio.to_thread(
+                    reading_context.load_commentaries, reading_ref, reading_engine), []),
+            )
+            reading_context.apply(ctx, reading_ref, reading_source, answer_language,
+                                  question=question, commentaries=reading_commentaries)
 
         strict_result = _ask_async_strict_block(mode, canonical_lens, ctx)
         if strict_result is not None:

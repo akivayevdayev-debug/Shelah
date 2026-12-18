@@ -241,15 +241,16 @@ def _gemini_call_timeout() -> float:
         max(remaining - _CLAUDE_FALLBACK_RESERVE_SECONDS, _GEMINI_MIN_TIMEOUT_SECONDS),
     )
 
-# Agentic tool-use gate. Unconditionally OFF by
-# default in every environment -- unlike CLERK_ENFORCE_AUTH's prod-aware
-# default (backend/auth.py), this flag has no environment carve-out and is
-# never enabled by default: flipping it changes
-# the live model-call shape (tools=[...] on every /ask turn, a second
-# Anthropic SDK code path) rather than just gating an auth requirement, so
-# rollout is opt-in only until a deliberate follow-up enables it after soak.
+# Agentic tool-use gate: the AI may look things up itself while it answers
+# (22 tools, backend/ai_tools.py: a verse's commentaries, a word's meaning,
+# today's zmanim ...). On by default since 2026-12-18, at the owner's request.
+# A failed, empty or slow tool loop is answered on the plain path instead
+# (ask_pipeline.run_agentic_ask_with_fallback), so the tools never cost a
+# reader their answer. AI_AGENTIC_TOOLS=false turns them off (the test suite
+# does, tests/conftest.py, so its /ask tests keep the plain path).
+AI_AGENTIC_TOOLS_DEFAULT = True
 AI_AGENTIC_TOOLS: bool = (
-    env_bool("AI_AGENTIC_TOOLS", False)
+    env_bool("AI_AGENTIC_TOOLS", AI_AGENTIC_TOOLS_DEFAULT)
 )
 
 WEB_LAST_RESORT_WARNING = "**Warning:** No matches found in Sefaria or verified customs. The following info is from the general web and may not be Halakhically accurate. Consult a Rabbi."
@@ -3896,6 +3897,7 @@ async def _call_anthropic_agentic_turn(
     messages: List[Dict[str, Any]],
     system_text: Any,
     tools: List[Dict[str, Any]],
+    final: bool = False,
 ) -> Dict[str, Any]:
     """One Anthropic Messages API turn with tool-use enabled.
 
@@ -3951,15 +3953,17 @@ async def _call_anthropic_agentic_turn(
         # The prefix order is tools, system, messages. The system breakpoint
         # caches the tool definitions with it; the trailing one carries the
         # conversation so far into the next round. Not on the forced final
-        # round (no `tools`): nothing follows it, so it would only pay the write.
-        "messages": _with_trailing_cache_breakpoint(messages) if tools else messages,
+        # round: nothing follows it, so it would only pay the write.
+        "messages": _with_trailing_cache_breakpoint(messages) if tools and not final else messages,
         **_anthropic_request_options(model_name),
     }
-    # Omit `tools` entirely (rather than passing []) on the forced final
-    # round -- an empty array is not a documented Anthropic API input shape,
-    # while omitting the param is unambiguously "no tool use this turn".
     if tools:
         create_kwargs["tools"] = tools
+    # The forced final round keeps the tool definitions (earlier rounds'
+    # tool_use / tool_result blocks are in `messages`, which the API refuses
+    # without them) and forbids another call, so the answer is text.
+    if final and tools:
+        create_kwargs["tool_choice"] = {"type": "none"}
 
     try:
         message = await client.messages.create(**create_kwargs)

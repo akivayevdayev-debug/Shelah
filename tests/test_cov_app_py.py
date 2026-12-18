@@ -236,16 +236,19 @@ class TestDispatchAskAiSynthesisCall:
         assert seen["thread"] is not threading.current_thread()
         assert plain_calls == []
 
-    def test_agentic_loop_errors_propagate_to_the_caller(self, monkeypatch):
+    def test_a_failing_agentic_loop_is_answered_on_the_plain_path(self, monkeypatch):
         async def failing_run_agentic_ask(**kwargs):
             raise RuntimeError("agent loop failed")
 
+        plain_calls = []
         monkeypatch.setattr(app.claude, "AI_AGENTIC_TOOLS", True)
         monkeypatch.setattr(app.ask_pipeline, "run_agentic_ask", failing_run_agentic_ask)
+        monkeypatch.setattr(app.claude, "ask_claude", lambda **kw: plain_calls.append(kw) or {"answer": "plain"})
         monkeypatch.setattr(app, "_build_ask_tool_context", lambda engine: {})
 
-        with pytest.raises(RuntimeError, match="agent loop failed"):
-            app._dispatch_ask_ai_synthesis_call("May I?", "practical", "All", "en", self.CTX, object())
+        result = app._dispatch_ask_ai_synthesis_call("May I?", "practical", "All", "en", self.CTX, object())
+        assert result == {"answer": "plain"}
+        assert plain_calls and plain_calls[0]["question"] == "May I?"
 
     def test_flag_off_calls_ask_claude_with_the_same_kwargs(self, monkeypatch):
         seen = {}

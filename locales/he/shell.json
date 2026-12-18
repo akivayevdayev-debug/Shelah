@@ -210,5 +210,20 @@
   "type_community": "קהילה",
   "type_ask": "שאלה",
   "type_history": "היסטוריה",
-  "open_named": "פתח {name}"
+  "open_named": "פתח {name}",
+  "reader_ask_label": "שאל את שאלה",
+  "reader_ask_group": "שאל את שאלה על {ref}",
+  "reader_ask_group_quote": "שאל את שאלה על המילים שבחרתם",
+  "reader_ask_explain": "הסבר",
+  "reader_ask_words": "מילה במילה",
+  "reader_ask_commentaries": "המפרשים",
+  "reader_ask_study": "דף לימוד",
+  "reader_ask_q_explain": "הסבר בפשטות את {ref}: מה כתוב ומה המשמעות.",
+  "reader_ask_q_words": "תרגם את {ref} מילה במילה, עם פירוש כל מילה.",
+  "reader_ask_q_commentaries": "מה אומרים המפרשים העיקריים על {ref}, ובמה הם חלוקים?",
+  "reader_ask_q_study": "הכן דף לימוד קצר על {ref}: הרעיונות המרכזיים, שאלות לדיון ומקורות להמשך.",
+  "reader_ask_qq_explain": "הסבר בפשטות את המילים האלה מתוך {ref}: מה כתוב ומה המשמעות.",
+  "reader_ask_qq_words": "תרגם את המילים האלה מתוך {ref} מילה במילה, עם פירוש כל מילה.",
+  "reader_ask_qq_commentaries": "מה אומרים המפרשים העיקריים על המילים האלה מתוך {ref}, ובמה הם חלוקים?",
+  "reader_ask_qq_study": "הכן דף לימוד קצר על המילים האלה מתוך {ref}: הרעיונות המרכזיים, שאלות לדיון ומקורות להמשך."
 }

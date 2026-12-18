@@ -1,6 +1,6 @@
 # AI tool-use (agentic layer)
 
-**Status (2026-10-02):** shipped and tested, **off by default** (`AI_AGENTIC_TOOLS=false` in code and in `.env.example`); production runs the pre-fetch RAG path. Implementation: `backend/ai_tools.py` (registry), `backend/ask_pipeline.py::run_agentic_ask` (orchestration loop), `backend/claude.py::_call_anthropic_agentic_turn` (raw Anthropic Messages API tool-use call).
+**Status (2026-12-18):** **on by default** (`AI_AGENTIC_TOOLS` unset or `true`), at the owner's request; `AI_AGENTIC_TOOLS=false` returns to the pre-fetch RAG path alone. A tool loop that fails, comes back empty or runs past `AI_AGENTIC_BUDGET_SECONDS` (25 s) is answered on the plain path (`ask_pipeline.run_agentic_ask_with_fallback`). The final round keeps the tool definitions and sends `tool_choice: {"type": "none"}` (the round-cap issue in CODE_AUDIT_2026-10.md). The test suite runs with the flag off (`tests/conftest.py`). Implementation: `backend/ai_tools.py` (registry), `backend/ask_pipeline.py::run_agentic_ask` (orchestration loop), `backend/claude.py::_call_anthropic_agentic_turn` (raw Anthropic Messages API tool-use call).
 
 ## What this is
 
@@ -10,10 +10,10 @@ The agentic layer is a second, flag-gated path where the model is given a set of
 
 ## The flag: `AI_AGENTIC_TOOLS`
 
-- Env var, `backend/claude.py`. **Unconditionally off by default in every environment**. Unlike `CLERK_ENFORCE_AUTH`'s prod-aware default, this flag has no environment carve-out, by design: it must never be enabled by default.
+- Env var, `backend/claude.py` (`AI_AGENTIC_TOOLS_DEFAULT`). The same default in every environment, no carve-out.
 - Off (default): `/ask` behaves exactly as it did before this layer existed. `app.py` calls `claude.ask_claude(...)`, `asgi.py` calls `claude.ask_ai_async(...)`. Neither function was modified by this work; both remain fully independent of `ask_pipeline.run_agentic_ask` (enforced by `tests/test_agent_loop.py::test_scenario_g_ask_claude_and_ask_ai_async_untouched_by_this_module`, which asserts via `inspect.getsource` that neither function's source references `run_agentic_ask`).
 - On: both transports instead call `ask_pipeline.run_agentic_ask(...)`, which drives the tool-use loop against the live Anthropic API.
-- To enable: set `AI_AGENTIC_TOOLS=true`. There is no default-on rollout plan yet. Flipping this changes the live model-call shape (a `tools=[...]` parameter on every `/ask` turn) and should happen deliberately, after soak, not as a side effect of an unrelated change. The agentic loop can issue multiple tool-call rounds (and therefore multiple metered model calls) per `/ask` request, multiplying per-question cost, so it was gated on rate limiting being hardened first. That prerequisite is met: the shared Upstash-backed rate-limit store and the unified `RateLimitMiddleware` are live in production (see `docs/SECURITY.md` §5), as are the global daily budget cap and cost breaker. The remaining decision is the operator's, and should be weighed against the per-question cost multiplier.
+- On by default since 2026-12-18 (the owner's decision); set `AI_AGENTIC_TOOLS=false` to turn it off. History: it was off by default until then. Flipping this changes the live model-call shape (a `tools=[...]` parameter on every `/ask` turn) and should happen deliberately, after soak, not as a side effect of an unrelated change. The agentic loop can issue multiple tool-call rounds (and therefore multiple metered model calls) per `/ask` request, multiplying per-question cost, so it was gated on rate limiting being hardened first. That prerequisite is met: the shared Upstash-backed rate-limit store and the unified `RateLimitMiddleware` are live in production (see `docs/SECURITY.md` §5), as are the global daily budget cap and cost breaker. The remaining decision is the operator's, and should be weighed against the per-question cost multiplier.
 
 ## Source hierarchy (non-negotiable)
 
@@ -73,7 +73,7 @@ Three layers, belt-and-suspenders:
 
 ## Last-resort web lookup
 
-Separate from the agentic loop above (which stays off by default, and whose `web_search` tool is Wikipedia-only), the ordinary `/ask` path can look something up on the web when, and only when, the Sefaria/commentary/customs context cannot settle a concrete real-world fact: whether a brand of gum is kosher, whether a product carries an OU. Code: `backend/web_lookup.py`, wired in `backend/claude.py`.
+Separate from the agentic loop above (on by default since 2026-12-18, and whose `web_search` tool is Wikipedia-only), the ordinary `/ask` path can look something up on the web when, and only when, the Sefaria/commentary/customs context cannot settle a concrete real-world fact: whether a brand of gum is kosher, whether a product carries an OU. Code: `backend/web_lookup.py`, wired in `backend/claude.py`.
 
 1. The first answer pass is offered the option (instruction 21) only if `web_lookup.allowed(pref)`: the server switch `AI_WEB_SEARCH` is on and the reader has not switched "Web search" off. The model may return a short English `web_query` instead of a ruling (and still writes a provisional one in the same reply).
 2. One Claude call (`claude-haiku-5-5`) runs with Anthropic's `web_search` tool for that query (`web_lookup.lookup_async` / `lookup_sync`, no new provider or key; thinking off, at most two searches, cost recorded through `record_llm_call` with $0.01 per search added). The tool is limited to `allowed_domains`: the Orthodox list in `web_lookup.ALLOWED_DOMAINS` (sefaria.org, chabad.org, ou.org, oukosher.org, star-k.org, crcweb.org, kashrut.com, yeshiva.co, din.org.il, halachayomit.co.il, dailyhalacha.com, torahanytime.com, aish.com, yutorah.org, hebcal.com). The answer is a second pass whichever model wrote the first.

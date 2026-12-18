@@ -31,6 +31,8 @@ of stored answers is in backend/routes_answer_share.py.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+
 import math
 import re
 from typing import Any
@@ -111,7 +113,10 @@ def _derive_title(question, max_len=_AUTO_TITLE_MAX_LEN):
     collapsed, cut at a word boundary with an ellipsis when over `max_len`.
     Written with title_is_custom left False, so it never masks a user rename
     (update_conversation() is the only path that sets title_is_custom)."""
-    text = " ".join(str(question or "").split())
+    # A question about words selected in the reader opens with them as
+    # ❝words❞ (backend/reading_context.py): the title is the question alone.
+    quote, rest = reading_context.split_quote(question)
+    text = " ".join(((rest or quote) if quote else str(question or "")).split())
     if len(text) <= max_len:
         return text
     cut = text[:max_len].rsplit(" ", 1)[0] or text[:max_len]
@@ -722,8 +727,14 @@ def _synthesize_and_store_assistant_reply(
             ctx["web_search"] = web_search
             if reading_ref:
                 # The passage open in the reader (backend/reading_context.py).
-                reading_context.apply(
-                    ctx, reading_ref, reading_context.load_source(reading_ref, engine), answer_language)
+                with ThreadPoolExecutor(max_workers=2) as reading_pool:
+                    source_future = reading_pool.submit(reading_context.load_source, reading_ref, engine)
+                    commentaries_future = reading_pool.submit(
+                        reading_context.load_commentaries, reading_ref, engine)
+                    reading_source = source_future.result()
+                    reading_commentaries = commentaries_future.result()
+                reading_context.apply(ctx, reading_ref, reading_source, answer_language,
+                                      question=question, commentaries=reading_commentaries)
             result = _dispatch_ask_ai_synthesis_call(
                 question, mode, canonical_lens, answer_language, ctx, engine,
                 conversation_history=conversation_history,

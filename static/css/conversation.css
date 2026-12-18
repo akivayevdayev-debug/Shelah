@@ -1203,6 +1203,21 @@ body.conv-modal-open {
 [dir="rtl"] .conv-bubble {
     border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
 }
+/* The words a question was asked about, selected in the reader: set like a
+   quotation in the text's serif above the question, with a gilt rule. */
+.conv-quote {
+    max-width: min(85%, 60ch);
+    margin: 0;
+    padding-block: var(--sp-1);
+    padding-inline: var(--sp-3) 0;
+    border-inline-start: 2px solid var(--shelf-gilt, var(--accent-primary));
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 .conv-turn--failed .conv-bubble {
     border: 1px dashed var(--conv-danger);
 }

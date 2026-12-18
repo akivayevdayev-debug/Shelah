@@ -28,6 +28,9 @@ os.environ.setdefault("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_mock-key")
 os.environ.setdefault("SUPABASE_SECRET_KEY", "sb_secret_mock-key")
 os.environ.setdefault("ANTHROPIC_API_KEY", "mock-anthropic-key")
 os.environ.setdefault("GEMINI_API_KEY", "mock-gemini-key")
+# The AI's tool loop is on by default (backend/claude.py); the suite's /ask
+# tests are written for the plain path. Tests that want the loop patch the flag.
+os.environ.setdefault("AI_AGENTIC_TOOLS", "false")
 os.environ.setdefault("LOG_LEVEL", "ERROR")
 # Blank out — a developer's local .env may set these to real DSNs, and
 # load_dotenv() (called on app import) won't override an already-set var.

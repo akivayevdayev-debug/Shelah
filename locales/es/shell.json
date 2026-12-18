@@ -210,5 +210,20 @@
   "type_community": "Comunidad",
   "type_ask": "Pregunta",
   "type_history": "Historial",
-  "open_named": "Abrir {name}"
+  "open_named": "Abrir {name}",
+  "reader_ask_label": "Pregúntale a Sh'elah",
+  "reader_ask_group": "Pregúntale a Sh'elah sobre {ref}",
+  "reader_ask_group_quote": "Pregúntale a Sh'elah sobre las palabras seleccionadas",
+  "reader_ask_explain": "Explicar",
+  "reader_ask_words": "Palabra por palabra",
+  "reader_ask_commentaries": "Los comentaristas",
+  "reader_ask_study": "Guía de estudio",
+  "reader_ask_q_explain": "Explica {ref} de forma sencilla: qué dice y qué significa.",
+  "reader_ask_q_words": "Traduce {ref} palabra por palabra, con el significado de cada palabra.",
+  "reader_ask_q_commentaries": "¿Qué dicen los principales comentaristas sobre {ref} y en qué difieren?",
+  "reader_ask_q_study": "Prepara una breve guía de estudio de {ref}: las ideas clave, preguntas para debatir y fuentes para seguir.",
+  "reader_ask_qq_explain": "Explica de forma sencilla estas palabras de {ref}: qué dicen y qué significan.",
+  "reader_ask_qq_words": "Traduce estas palabras de {ref} palabra por palabra, con el significado de cada una.",
+  "reader_ask_qq_commentaries": "¿Qué dicen los principales comentaristas sobre estas palabras de {ref} y en qué difieren?",
+  "reader_ask_qq_study": "Prepara una breve guía de estudio de estas palabras de {ref}: las ideas clave, preguntas para debatir y fuentes para seguir."
 }

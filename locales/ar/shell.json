@@ -210,5 +210,20 @@
   "type_community": "طائفة",
   "type_ask": "سؤال",
   "type_history": "السجل",
-  "open_named": "افتح {name}"
+  "open_named": "افتح {name}",
+  "reader_ask_label": "اسأل Sh'elah",
+  "reader_ask_group": "اسأل Sh'elah عن {ref}",
+  "reader_ask_group_quote": "اسأل Sh'elah عن الكلمات التي اخترتها",
+  "reader_ask_explain": "اشرح",
+  "reader_ask_words": "كلمة بكلمة",
+  "reader_ask_commentaries": "المفسّرون",
+  "reader_ask_study": "دليل دراسة",
+  "reader_ask_q_explain": "اشرح {ref} ببساطة: ماذا يقول النص وما معناه.",
+  "reader_ask_q_words": "ترجم {ref} كلمة بكلمة، مع معنى كل كلمة.",
+  "reader_ask_q_commentaries": "ماذا يقول كبار المفسّرين عن {ref}، وفيمَ يختلفون؟",
+  "reader_ask_q_study": "أعدّ دليل دراسة قصيرًا لـ {ref}: الأفكار الرئيسية، وأسئلة للنقاش، ومصادر للاستزادة.",
+  "reader_ask_qq_explain": "اشرح ببساطة هذه الكلمات من {ref}: ماذا تقول وما معناها.",
+  "reader_ask_qq_words": "ترجم هذه الكلمات من {ref} كلمة بكلمة، مع معنى كل كلمة.",
+  "reader_ask_qq_commentaries": "ماذا يقول كبار المفسّرين عن هذه الكلمات من {ref}، وفيمَ يختلفون؟",
+  "reader_ask_qq_study": "أعدّ دليل دراسة قصيرًا لهذه الكلمات من {ref}: الأفكار الرئيسية، وأسئلة للنقاش، ومصادر للاستزادة."
 }

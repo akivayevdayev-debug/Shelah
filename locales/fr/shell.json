@@ -210,5 +210,20 @@
   "type_community": "Communauté",
   "type_ask": "Question",
   "type_history": "Historique",
-  "open_named": "Ouvrir {name}"
+  "open_named": "Ouvrir {name}",
+  "reader_ask_label": "Demander à Sh'elah",
+  "reader_ask_group": "Demander à Sh'elah à propos de {ref}",
+  "reader_ask_group_quote": "Demander à Sh'elah à propos des mots sélectionnés",
+  "reader_ask_explain": "Expliquer",
+  "reader_ask_words": "Mot à mot",
+  "reader_ask_commentaries": "Les commentateurs",
+  "reader_ask_study": "Fiche d'étude",
+  "reader_ask_q_explain": "Explique simplement {ref} : ce que dit le texte et ce qu'il signifie.",
+  "reader_ask_q_words": "Traduis {ref} mot à mot, avec le sens de chaque mot.",
+  "reader_ask_q_commentaries": "Que disent les principaux commentateurs sur {ref}, et sur quoi divergent-ils ?",
+  "reader_ask_q_study": "Prépare une courte fiche d'étude sur {ref} : les idées clés, des questions à discuter et des sources à consulter ensuite.",
+  "reader_ask_qq_explain": "Explique simplement ces mots de {ref} : ce qu'ils disent et ce qu'ils signifient.",
+  "reader_ask_qq_words": "Traduis ces mots de {ref} mot à mot, avec le sens de chaque mot.",
+  "reader_ask_qq_commentaries": "Que disent les principaux commentateurs sur ces mots de {ref}, et sur quoi divergent-ils ?",
+  "reader_ask_qq_study": "Prépare une courte fiche d'étude sur ces mots de {ref} : les idées clés, des questions à discuter et des sources à consulter ensuite."
 }

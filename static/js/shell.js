@@ -3630,7 +3630,7 @@ function hasParenthetical(text) {
             if (!item) return;
             window.ShelahConversationUI?.showAnswer(item);
             // A visitor on a shared link didn't ask anything here.
-            if (searchInput) searchInput.value = item.public ? '' : item.question;
+            if (searchInput) searchInput.value = item.public ? '' : questionWithoutQuote(item.question);
             if (!options.fromRoute && item.id) {
                 // An entry of its own over the page it opened on, marked so
                 // closing the panel steps Back to that page.
@@ -6551,6 +6551,8 @@ function hasParenthetical(text) {
 
             if (Array.isArray(groupedCommentaries) && groupedCommentaries.length) {
                 html += pasukFeedHtml(groupedCommentaries);
+            } else {
+                html += readerAskRowHtml(selectionCommentaryState.pasukRef || selectionCommentaryState.readingRef);
             }
 
             selectionInsightsBody.innerHTML = html;
@@ -6701,6 +6703,61 @@ function hasParenthetical(text) {
                 </div>`;
         }
 
+        // ── Ask Sh'elah about this verse, or the words selected in it ────────
+        // Four ready questions (shell.reader_ask_q_*) that open the answer panel.
+        // Words the reader selected go in front as a quote, ❝words❞ question:
+        // the panel shows them above the question and the server finds them in
+        // the passage (backend/reading_context.py split_quote).
+        const READER_ASK_ACTIONS = ['explain', 'words', 'commentaries', 'study'];
+        const READER_QUOTE_OPEN = '\u275d';
+        const READER_QUOTE_CLOSE = '\u275e';
+        const READER_QUOTE_MAX = 300;
+        // The verse a ready question was asked about: currentReadingRef()
+        // hands it to that one question, whatever the panel did to the focus.
+        let readerAskRef = '';
+
+        // The question as the search bar shows it: without the quote in front.
+        function questionWithoutQuote(question) {
+            return String(question || '').replace(/^\u275d[^\u275e]{1,600}\u275e\s*/, '');
+        }
+
+        function readerAskQuote() {
+            if (selectionCommentaryState.mode !== 'selection') return '';
+            const text = String(selectionCommentaryState.selectedText || '')
+                .replace(/[\u275d\u275e]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            if (text.length <= READER_QUOTE_MAX) return text;
+            return `${text.slice(0, READER_QUOTE_MAX).replace(/\s+\S*$/, '')} …`;
+        }
+
+        function readerAskRowHtml(ref) {
+            if (!ref) return '';
+            const group = readerAskQuote()
+                ? t('shell.reader_ask_group_quote')
+                : t('shell.reader_ask_group', { ref: readingRefLabel(ref) });
+            const buttons = READER_ASK_ACTIONS.map((action) => `
+                        <button type="button" class="cm-ask__btn" data-cm-ask="${action}">${escapeHtml(t(`shell.reader_ask_${action}`))}</button>`).join('');
+            return `
+                <div class="cm-ask" role="group" aria-label="${escapeHtml(group)}">
+                    <span class="cm-ask__label" aria-hidden="true">${escapeHtml(t('shell.reader_ask_label'))}</span>
+                    <div class="cm-ask__row">${buttons}
+                    </div>
+                </div>`;
+        }
+
+        function askShelahAboutReading(action) {
+            if (!READER_ASK_ACTIONS.includes(action)) return;
+            const ref = selectionCommentaryState.pasukRef || selectionCommentaryState.readingRef;
+            if (!ref) return;
+            const quote = readerAskQuote();
+            const asked = t(`shell.reader_ask_${quote ? 'qq' : 'q'}_${action}`, { ref: readingRefLabel(ref) });
+            const question = quote ? `${READER_QUOTE_OPEN}${quote}${READER_QUOTE_CLOSE} ${asked}` : asked;
+            trackEvent('reader_ask', { action, quoted: Boolean(quote) });
+            readerAskRef = ref;
+            void window.ShelahConversationUI?.open?.({ fresh: true, question });
+        }
+
         function pasukCountText() {
             return pasukFeed ? t('shell.commentaries_on_this_verse', { count: pasukFeed.total - pasukFeed.dropped }) : '';
         }
@@ -6758,6 +6815,7 @@ function hasParenthetical(text) {
                 <div class="cm-pasuk" data-cm-root>
                     ${pasukHeaderHtml()}
                     <p class="cm-count" role="status" data-cm-count>${escapeHtml(pasukCountText())}</p>
+                    ${readerAskRowHtml(selectionCommentaryState.pasukRef || selectionCommentaryState.readingRef)}
                     <div class="cm-chips" role="group" aria-label="${escapeHtml(t('shell.commentators'))}">${chips.join('')}</div>
                     <div class="cm-feed${swap ? ' cm-feed--swap' : ''}">${cards}</div>
                     ${more}
@@ -7004,6 +7062,11 @@ function hasParenthetical(text) {
             if (!selectionInsightsBody || selectionInsightsBody.dataset.pasukBound === '1') return;
             selectionInsightsBody.dataset.pasukBound = '1';
             selectionInsightsBody.addEventListener('click', (event) => {
+                const ask = /** @type {Element} */ (event.target)?.closest?.('[data-cm-ask]');
+                if (ask && selectionInsightsBody.contains(ask)) {
+                    askShelahAboutReading(ask.getAttribute('data-cm-ask') || '');
+                    return;
+                }
                 const control = /** @type {Element} */ (event.target)?.closest?.('[data-cm-action]');
                 if (!control || !selectionInsightsBody.contains(control) || control.hasAttribute('disabled')) return;
                 const action = control.getAttribute('data-cm-action');
@@ -7140,6 +7203,12 @@ function hasParenthetical(text) {
         // to, else the chapter or daf at the top of the screen. '' when no
         // text is on screen (home, a prayer, the calendar).
         function currentReadingRef() {
+            // A ready question from the verse panel: that verse, for that question.
+            if (readerAskRef) {
+                const asked = readerAskRef;
+                readerAskRef = '';
+                return asked;
+            }
             const readerEl = document.getElementById('readerSources');
             if (!readerEl || reader.classList.contains('hidden') || appState.currentView?.type !== 'text') return '';
             const onScreen = (row) => row?.isConnected && readerEl.contains(row);
@@ -7238,6 +7307,7 @@ function hasParenthetical(text) {
                 pasukFeedShownRef = ref;
                 const restoreFocus = captureCommentaryFocus();
                 selectionInsightsBody.innerHTML = `<div class="cm-pasuk" data-cm-root>${pasukHeaderHtml()}
+                    ${readerAskRowHtml(ref)}
                     <p class="text-xs text-slate-500 italic">${t('shell.no_linked_commentaries_found_for_this')}</p></div>`;
                 selectionInsightsBody.setAttribute('aria-busy', 'false');
                 wirePasukFeed();
@@ -11767,8 +11837,9 @@ function hasParenthetical(text) {
             // would silently block it from view if left open -- close it first.
             closeChapterGrid();
 
-            if (searchInput && searchInput.value.trim() !== question) {
-                searchInput.value = question;
+            const shownQuestion = questionWithoutQuote(question);
+            if (searchInput && searchInput.value.trim() !== shownQuestion) {
+                searchInput.value = shownQuestion;
             }
 
             // The answer is the current view while it's up (Recent, the

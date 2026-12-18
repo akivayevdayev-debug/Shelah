@@ -22,7 +22,10 @@ from __future__ import annotations
 
 import asyncio
 import json
-from typing import Any
+import logging
+from typing import Any, Awaitable, Callable
+
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -30,6 +33,9 @@ from typing import Any
 # ---------------------------------------------------------------------------
 
 AI_AGENTIC_MAX_ROUNDS = 4
+# The tool loop's share of the answer budget (claude.AI_TOTAL_BUDGET_SECONDS):
+# past it, or on a failure, the plain answer path answers with what is left.
+AI_AGENTIC_BUDGET_SECONDS = 25
 
 # The texts-first gate names: web_search stays excluded from the tool
 # schema until one of these has actually been tried and come back
@@ -126,6 +132,7 @@ async def _execute_tool_round(tool_use_calls: list, tool_exec_context: dict) -> 
 
 async def _run_agent_rounds(
     messages: list[dict[str, Any]], system_text: Any, tool_exec_context: dict,
+    web_allowed: bool = True,
 ) -> tuple[str, str, int, bool]:
     """The tool_use -> execute -> tool_result loop, capped at
     AI_AGENTIC_MAX_ROUNDS. Appends each round to `messages` in place and
@@ -142,14 +149,16 @@ async def _run_agent_rounds(
     for round_index in range(AI_AGENTIC_MAX_ROUNDS):
         rounds_used = round_index + 1
         is_final_round = round_index == AI_AGENTIC_MAX_ROUNDS - 1
-        # Forced final round: no tools at all, so the model must resolve to
-        # a text answer instead of dangling on another tool_use the loop
-        # would have no more rounds left to execute.
-        tools = [] if is_final_round else ai_tools.get_tool_schemas(
-            include_web_search=web_search_unlocked)
-
+        # Forced final round: the tools stay defined (the earlier rounds'
+        # tool blocks need them) but tool_choice "none" makes the model
+        # answer in text instead of dangling on another tool_use the loop
+        # has no rounds left to run. A first round that is also the last
+        # (AI_AGENTIC_MAX_ROUNDS == 1) sends no tools at all.
+        tools = ai_tools.get_tool_schemas(include_web_search=web_search_unlocked and web_allowed)
+        if is_final_round and round_index == 0:
+            tools = []
         turn = await claude_module._call_anthropic_agentic_turn(
-            messages, system_text, tools,
+            messages, system_text, tools, final=is_final_round,
         )
         if turn.get("error"):
             final_error = turn["error"]
@@ -242,6 +251,7 @@ async def run_agentic_ask(
     answer_language: str = "en",
     tool_context: dict | None = None,
     conversation_history: list | None = None,
+    web_search: bool | None = None,
 ) -> dict[str, Any]:
     """Agent loop: tool_use -> execute -> tool_result -> repeat, hard-capped
     at AI_AGENTIC_MAX_ROUNDS rounds. Returns the same plain-
@@ -321,8 +331,11 @@ async def run_agentic_ask(
     # The thread's earlier turns go in as real messages ahead of the new prompt.
     messages: list[dict[str, Any]] = claude_module._anthropic_messages(
         base_prompt, claude_module.build_history_turns(conversation_history))
+    # web_search: the reader's "Web search" setting (False keeps the web
+    # tool out of every round), under the server's AI_WEB_SEARCH switch.
+    from backend import web_lookup
     final_text, final_error, rounds_used, web_search_used = await _run_agent_rounds(
-        messages, system_text, tool_exec_context)
+        messages, system_text, tool_exec_context, web_allowed=web_lookup.allowed(web_search))
 
     if not final_error and not final_text:
         final_error = "agentic_empty_response"
@@ -331,3 +344,40 @@ async def run_agentic_ask(
         final_text, final_error, rounds_used, web_search_used, is_simple, answer_language)
     return _apply_output_validation(
         result, input_validation, answer_language, safety_class)
+
+
+def _agentic_result_usable(result: Any) -> bool:
+    """A tool-loop answer worth sending, or a refusal that must stand (a
+    blocked input is not retried on the other path)."""
+    if not isinstance(result, dict):
+        return False
+    error = str(result.get("error") or "")
+    if error.startswith("security_blocked"):
+        return True
+    return not error and bool(str(result.get("answer") or "").strip())
+
+
+async def run_agentic_ask_with_fallback(
+    fallback: Callable[..., Awaitable[dict[str, Any]]], **kwargs: Any,
+) -> dict[str, Any]:
+    """The tool loop, and the plain answer path when it fails.
+
+    The loop answers through one provider (Anthropic) with no hedge; the plain
+    path has the Gemini/Claude fallbacks and cooldowns (backend/claude.py). So
+    a loop that errors, comes back empty or runs past AI_AGENTIC_BUDGET_SECONDS
+    hands the same question to `fallback` (claude.ask_ai_async, or ask_claude
+    in a thread on the Flask path): turning the tools on never costs a reader
+    their answer."""
+    try:
+        result = await asyncio.wait_for(run_agentic_ask(**kwargs), timeout=AI_AGENTIC_BUDGET_SECONDS)
+    except asyncio.TimeoutError:
+        logger.warning("agentic ask passed %ss; answering on the plain path", AI_AGENTIC_BUDGET_SECONDS)
+        result = None
+    except Exception:  # the plain path answers instead
+        logger.exception("agentic ask failed; answering on the plain path")
+        result = None
+    if isinstance(result, dict) and _agentic_result_usable(result):
+        return result
+    if isinstance(result, dict):
+        logger.warning("agentic ask returned %r; answering on the plain path", result.get("error") or "no answer")
+    return await fallback(**kwargs)

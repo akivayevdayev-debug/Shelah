@@ -33,7 +33,7 @@ from backend.data_service import ShelahEngine
 from backend import sefaria
 from backend import claude
 from backend import ask_pipeline
-from backend import ask_progress, source_search
+from backend import ask_progress, reading_context, source_search
 from backend import search as _backend_search
 from backend import page_meta
 from backend import module_versions
@@ -1811,11 +1811,21 @@ def _dispatch_ask_ai_synthesis_call(question, mode, canonical_lens, answer_langu
         "tool_context": _tracked_ask_tool_context(engine, question),
         "conversation_history": conversation_history,
     }
+    # The passage open in the reader (backend/reading_context.py).
+    if ctx.get(reading_context.CONTEXT_KEY) and isinstance(call_kwargs["tool_context"], dict):
+        call_kwargs["tool_context"][reading_context.CONTEXT_KEY] = ctx[reading_context.CONTEXT_KEY]
 
     ask_progress.begin(ask_progress.STAGE_THINKING)
     if claude.AI_AGENTIC_TOOLS:
+        async def _plain(**kwargs):
+            return await asyncio.to_thread(claude.ask_claude, **kwargs)
+
         def _run_agentic(**kwargs):
-            return asyncio.run(ask_pipeline.run_agentic_ask(**kwargs))
+            # The tool loop, and the plain path if it fails (ask_pipeline).
+            return asyncio.run(ask_pipeline.run_agentic_ask_with_fallback(_plain, **kwargs))
+        # The reader's "Web search" setting holds with tools too.
+        if ctx.get("web_search") is not None:
+            call_kwargs["web_search"] = ctx["web_search"]
         ask_future = submit_with_context(_THREAD_POOL, _run_agentic, **call_kwargs)
     else:
         # The reader's "Web search" setting, only when they sent one.

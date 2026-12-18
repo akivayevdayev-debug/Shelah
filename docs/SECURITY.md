@@ -428,8 +428,10 @@ Other controls:
   Flask-routed blueprint; `asgi.py`'s `request_id_middleware` has its own
   independent `Content-Length` check for the native `/ask` route, which
   bypasses the Flask config.
-- The agentic tool-use layer (`AI_AGENTIC_TOOLS`) is off by default in every
-  environment; see `docs/AI_TOOLS.md`.
+- The agentic tool-use layer (`AI_AGENTIC_TOOLS`) is on by default since
+  2026-12-18 (the owner's decision); its tool results are sanitized before
+  they go back to the model, and a failed loop falls back to the plain path.
+  See `docs/AI_TOOLS.md`.
 
 ## 6. AuthN/Z review
 

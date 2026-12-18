@@ -420,7 +420,7 @@ function currentNotice(state, l) {
 // The panel's title: the conversation's, else the question of the answer on
 // screen, else what a public link is, else a fresh-conversation prompt.
 function panelTitle(state, answerView, hasMessages) {
-    const question = answerView ? (state.answerView.title || state.messages.find((m) => m.role === "user")?.content) : "";
+    const question = answerView ? questionTitle(state.answerView.title || state.messages.find((m) => m.role === "user")?.content) : "";
     let publicTitle = "";
     if (ui.publicState) {
         // An /answer/<id> link: loading until it is fetched -- with the
@@ -977,9 +977,30 @@ function renderBarStatus(active, state, l) {
     applyStatus(host, progressView(state.progress || createProgress()), l);
 }
 
+// A question asked about words selected in the reader opens with them,
+// ❝words❞ question (shell.js askShelahAboutReading): they show as a quote
+// above the question, and a title is the question alone.
+const READER_QUOTE_RE = /^\u275d([^\u275e]{1,600})\u275e\s*/;
+
+function splitQuotedQuestion(content) {
+    const text = String(content || "");
+    const match = READER_QUOTE_RE.exec(text);
+    if (!match) return { quote: "", question: text };
+    return { quote: match[1].replace(/\s+/g, " ").trim(), question: text.slice(match[0].length) };
+}
+
+// A title is the question itself: the quote shows in the thread, and a
+// Hebrew quote beside an English question would read in a jumble.
+function questionTitle(content) {
+    const { quote, question } = splitQuotedQuestion(content);
+    return quote ? (question.trim() || quote) : String(content || "");
+}
+
 function turnInnerHtml(message, index, messages, l) {
     if (message.role === "user") {
-        let html = `<div class="conv-bubble" dir="auto">${escapeText(message.content)}</div>`;
+        const { quote, question } = splitQuotedQuestion(message.content);
+        let html = quote ? `<blockquote class="conv-quote" dir="auto">${escapeText(quote)}</blockquote>` : "";
+        html += `<div class="conv-bubble" dir="auto">${escapeText(question)}</div>`;
         if (message.status === MESSAGE_STATUS.FAILED) {
             html += statusRow({ tone: "error", text: t("conversation.not_sent"), action: "retry", actionLabel: t("conversation.retry"), messageId: message.id });
         }
