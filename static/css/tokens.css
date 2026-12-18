@@ -228,14 +228,15 @@
     --ink-heading:        #14284a;   /* ink-navy headings: the navy accent, a deeper and less saturated step than the old #002147 */
     /* Shelf colours: each corpus in the colour its books are bound in.
        Chumash burgundy, Kehati navy, Vilna Shas calf, Shulchan Aruch
-       green, siddur black leather, minhag-book cloth; Hebrew names in gilt. */
+       hunter green, velvet-siddur plum, minhag teal; Hebrew names in gilt. */
     --shelf-tanakh:     #7a2a2e;
-    --shelf-commentary: #8a4a2a;
+    --shelf-commentary: #6e3b47;
     --shelf-mishnah:    #23406e;
     --shelf-talmud:     #6b4a2b;
-    --shelf-halakhah:   #2f5a44;
-    --shelf-siddur:     #3a3530;
-    --shelf-customs:    #4a4f6e;
+    --shelf-halakhah:   #2e5233;
+    --shelf-siddur:     #5a2f55;
+    --shelf-customs:    #1f5a5e;
+    --shelf-thought:    #33386b;
     --shelf-gilt:       #8a6a1f;
 
     /* ── Accent palette (semantic) ──────────────────────────────────── */
@@ -850,12 +851,13 @@ body.theme-dark {
     --accent-cream:     #ddd5c8;
 
     --shelf-tanakh:     #d98a86;
-    --shelf-commentary: #d6a07c;
+    --shelf-commentary: #d39aa5;
     --shelf-mishnah:    #a3acc6;
     --shelf-talmud:     #c9a27a;
-    --shelf-halakhah:   #8fbf9f;
-    --shelf-siddur:     #cfc6b8;
-    --shelf-customs:    #b0b0c8;
+    --shelf-halakhah:   #9cc49a;
+    --shelf-siddur:     #c8a0c4;
+    --shelf-customs:    #86bfc2;
+    --shelf-thought:    #b3b2de;
     --shelf-gilt:       #d8b45f;
 
     /* ── Tailwind utility remaps ────────────────────────────────────── */
@@ -1066,12 +1068,13 @@ body.theme-dark {
         --accent-cream:     #ddd5c8;
 
     --shelf-tanakh:     #d98a86;
-    --shelf-commentary: #d6a07c;
+    --shelf-commentary: #d39aa5;
     --shelf-mishnah:    #a3acc6;
     --shelf-talmud:     #c9a27a;
-    --shelf-halakhah:   #8fbf9f;
-    --shelf-siddur:     #cfc6b8;
-    --shelf-customs:    #b0b0c8;
+    --shelf-halakhah:   #9cc49a;
+    --shelf-siddur:     #c8a0c4;
+    --shelf-customs:    #86bfc2;
+    --shelf-thought:    #b3b2de;
     --shelf-gilt:       #d8b45f;
         --control-bg:       #22211f;
         --control-bg-hover: #2c2b29;

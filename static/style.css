@@ -3485,9 +3485,9 @@ body.mobile-panel-open {
     font-weight: 700;
 }
 
-/* The library reads like a shelf: each corpus takes the colour its books
-   are bound in (a thin spine on the inline-start edge and the title), the
-   Hebrew name stamped beside it in gilt, a hairline between rows. */
+/* The library reads like a shelf: each corpus's title and description take
+   the colour its books are bound in, the Hebrew name stamped beside it in
+   gilt, a hairline between rows. */
 .home-library-link {
     border: 0;
     background: transparent;
@@ -3497,29 +3497,10 @@ body.mobile-panel-open {
     column-gap: var(--sp-4);
     inline-size: 100%;
     padding-block: var(--sp-4);
-    padding-inline-start: calc(var(--sp-4) + var(--sp-1));
     border-block-end: 1px solid var(--surface-border);
     text-align: start;
     position: relative;
     --shelf: var(--ink-heading);
-}
-
-.home-library-link::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block: var(--sp-4);
-    inline-size: 4px;
-    border-radius: 2px;
-    background: var(--shelf);
-    transform-origin: 50% 100%;
-    transition: transform 200ms var(--motion-ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .home-library-link:hover::before {
-        transform: scaleX(1.5);
-    }
 }
 
 .home-link-tanakh   { --shelf: var(--shelf-tanakh); }
@@ -3528,29 +3509,26 @@ body.mobile-panel-open {
 .home-link-halakhah { --shelf: var(--shelf-halakhah); }
 .home-link-siddur   { --shelf: var(--shelf-siddur); }
 .home-link-customs  { --shelf: var(--shelf-customs); }
+.home-link-thought  { --shelf: var(--shelf-thought); }
 
-.home-main-layout .home-library-link .home-library-title {
+.home-main-layout .home-library-link .home-library-title,
+.home-main-layout .home-library-link .home-library-description {
     color: var(--shelf);
 }
 
-/* The sidebar's corpus headings carry the same binding as a small dot. */
-#leftSidebar summary[data-shelf]::before {
-    content: "";
-    display: inline-block;
-    inline-size: 7px;
-    block-size: 7px;
-    border-radius: 50%;
-    margin-inline-end: var(--sp-2);
-    vertical-align: 0.1em;
-    background: var(--shelf, var(--ink-heading));
+/* The sidebar's corpus sections carry the same binding colour on their
+   heading and on every entry under it. */
+#leftSidebar details:has(> summary[data-shelf]),
+#leftSidebar details:has(> summary[data-shelf]) :is(summary, button, a) {
+    color: var(--shelf);
 }
-#leftSidebar summary[data-shelf="tanakh"]     { --shelf: var(--shelf-tanakh); }
-#leftSidebar summary[data-shelf="commentary"] { --shelf: var(--shelf-commentary); }
-#leftSidebar summary[data-shelf="mishnah"]    { --shelf: var(--shelf-mishnah); }
-#leftSidebar summary[data-shelf="talmud"]     { --shelf: var(--shelf-talmud); }
-#leftSidebar summary[data-shelf="halakhah"]   { --shelf: var(--shelf-halakhah); }
-#leftSidebar summary[data-shelf="siddur"]     { --shelf: var(--shelf-siddur); }
-#leftSidebar summary[data-shelf="customs"]    { --shelf: var(--shelf-customs); }
+#leftSidebar details:has(> summary[data-shelf="tanakh"])     { --shelf: var(--shelf-tanakh); }
+#leftSidebar details:has(> summary[data-shelf="commentary"]) { --shelf: var(--shelf-commentary); }
+#leftSidebar details:has(> summary[data-shelf="mishnah"])    { --shelf: var(--shelf-mishnah); }
+#leftSidebar details:has(> summary[data-shelf="talmud"])     { --shelf: var(--shelf-talmud); }
+#leftSidebar details:has(> summary[data-shelf="halakhah"])   { --shelf: var(--shelf-halakhah); }
+#leftSidebar details:has(> summary[data-shelf="siddur"])     { --shelf: var(--shelf-siddur); }
+#leftSidebar details:has(> summary[data-shelf="customs"])    { --shelf: var(--shelf-customs); }
 
 .home-library-link .home-library-description {
     grid-column: 1 / -1;
@@ -5646,7 +5624,8 @@ html.theme-dark,
 :is([data-theme="dark"], body.theme-dark) #leftSidebar button,
 :is([data-theme="dark"], body.theme-dark) #libraryIndexSidebar button,
 :is([data-theme="dark"], body.theme-dark) #prayerBooksNavList button {
-    color: var(--text-main) !important;
+    /* A corpus section keeps its binding colour (--shelf is set only there). */
+    color: var(--shelf, var(--text-main)) !important;
 }
 
 :is([data-theme="dark"], body.theme-dark) .library-node-open.library-node-active {

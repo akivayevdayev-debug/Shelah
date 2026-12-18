@@ -877,11 +877,4 @@
     }
 }
 
-/* Home library card. */
-.home-link-siddur .home-library-title {
-    color: var(--ink-heading);
-}
-
-:is([data-theme="dark"], body.theme-dark) .home-link-siddur .home-library-title {
-    color: var(--accent-siddur, var(--ink-heading));
-}
+/* The home library card takes its colour from --shelf-siddur (style.css). */
