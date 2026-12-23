@@ -12,8 +12,8 @@
 
 :root {
     --history-row-min-h: 3.5rem;           /* 56px: two-line question + date */
-    --history-row-bg: var(--surface-2);
-    --history-row-hover: color-mix(in srgb, var(--accent-primary) 6%, var(--surface-2));
+    --history-row-bg: transparent;           /* ruled rows on the page, not cards */
+    --history-row-hover: color-mix(in srgb, var(--ink-primary) 4%, transparent);
     --history-danger: var(--accent-red);
     --history-danger-ink: var(--ink-on-accent);
 }
@@ -27,6 +27,13 @@ body.theme-dark {
     :root:not([data-theme="light"]) {
         --history-danger-ink: var(--surface-0);
     }
+}
+
+/* The reader centres a text's title; a list page's starts where its list does. */
+#reader:has(.history-page) > header,
+#reader:has(.history-page) #readerTitle {
+    align-items: flex-start;
+    text-align: start;
 }
 
 .history-page {
@@ -123,7 +130,6 @@ body.theme-dark {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--sp-2);
 }
 
 /* Wraps only while confirming a delete on a narrow screen: the question keeps
@@ -134,8 +140,7 @@ body.theme-dark {
     align-items: stretch;
     gap: var(--sp-1);
     min-block-size: var(--history-row-min-h);
-    border: 1px solid var(--surface-border);
-    border-radius: var(--radius-md);
+    border-block-end: 1px solid var(--surface-border);
     background: var(--history-row-bg);
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
         border-color var(--motion-dur-fast) var(--motion-ease-out);
@@ -318,14 +323,12 @@ body.theme-dark {
 .history-message {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--sp-4);
-    padding: var(--sp-8) var(--sp-4);
-    border: 1px dashed var(--surface-border);
-    border-radius: var(--radius-md);
-    text-align: center;
+    padding: var(--sp-6) 0;
+    text-align: start;
     color: var(--ink-primary);
-    font-size: var(--text-base);
+    font-size: var(--text-md);
 }
 
 .history-message p {

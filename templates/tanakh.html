@@ -45,16 +45,15 @@
     {% include 'components/legal_topbar.html' %}
 
     <section class="legal-hero" aria-labelledby="heroTitle">
+        <div class="legal-toolbar">
+            <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('tanakh.back_to_shelah') }}>{{ _('tanakh.back_to_shelah') }}</span></a>
+        </div>
         <h1 id="heroTitle" {{ lang_attrs('tanakh.tanakh') }}>{{ _('tanakh.tanakh') }}</h1>
         <p class="subtitle" {{ lang_attrs('tanakh.every_chapter_of_the_torah_prophets') }}>{{ _('tanakh.every_chapter_of_the_torah_prophets') }}</p>
     </section>
 
     <main id="mainContent" class="flex-1">
         <article id="tanakhBody" class="main-container prose prose-sm max-w-2xl">
-            <div class="legal-toolbar">
-                <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('tanakh.back_to_shelah') }}>{{ _('tanakh.back_to_shelah') }}</span></a>
-            </div>
-
             <p {{ lang_attrs('tanakh.choose_a_chapter_to_open_it') }}>
                 {{ _('tanakh.choose_a_chapter_to_open_it') }}
             </p>

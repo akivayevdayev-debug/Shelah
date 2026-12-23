@@ -54,7 +54,8 @@
         // the card); dark mode uses the token as is.
         const accent = dark ? token('--accent-gold', '#c9ac5e') : '#7a5c0c';
 
-        const card = token('--surface-2', dark ? '#1e1d1a' : '#fff9f1');
+        // Dark: the darker panel tone, so the dialog is not a grey box on near-black.
+        const card = dark ? token('--surface-1', '#131211') : token('--surface-2', '#fdfbf5');
         const page = token('--surface-0', dark ? '#0c0c0b' : '#faf7f0');
         const pill = token('--surface-pill', dark ? '#23211f' : '#f1ede4');
         const edge = token('--surface-border', dark ? '#2e2c2a' : '#d7cebc');
@@ -64,8 +65,8 @@
         const danger = token('--accent-red', dark ? '#f26b6b' : '#be123c');       // 5.69 / 6.01 on the card
         const success = dark ? token('--accent-green', '#2aaa7a') : '#047857';    // 5.72 / 5.24 on the card
 
-        const sans = "'Inter', system-ui, sans-serif";
-        const serif = "'Cardo', 'Cardo Fallback', Georgia, serif";
+        const sans = token('--font-sans', "'Hanken Grotesk', system-ui, sans-serif");
+        const serif = token('--font-serif', "'Newsreader', Georgia, serif");
         const radius = '12px';       // --radius-control
         const cardRadius = '20px';   // --radius-sheet
         const control = { minHeight: '44px', borderRadius: radius };

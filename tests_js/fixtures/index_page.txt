@@ -226,7 +226,7 @@
 
             <!-- TOP NAVIGATION BAR (Sefaria Style) -->
             <header role="banner"
-                class="topbar sticky top-0 z-200 bg-white text-slate-800 py-1.5 px-2 lg:py-1.5 lg:px-3 shadow-xs border-b flex flex-wrap lg:flex-nowrap justify-between items-center shrink-0 gap-1.5 lg:gap-2">
+                class="topbar sticky top-0 z-200 text-slate-800 py-1.5 px-2 lg:py-1.5 lg:px-3 shadow-xs border-b flex flex-wrap lg:flex-nowrap justify-between items-center shrink-0 gap-1.5 lg:gap-2">
                 <!-- mobileNavBtn removed: Library tab in bottom nav covers this action -->
 
                 <button type="button" id="brandHomeBtn" class="topbar-brand flex items-center gap-1.5 shrink-0"
@@ -609,7 +609,7 @@
 
     <!-- READER TOPBAR: sits at body level, directly below main topbar, spanning all columns -->
     <div id="readerTopBar"
-        class="hidden sticky z-40 reader-topbar-shell border-y border-[#ddd4c3] bg-[#f9f4ea] px-1 py-1">
+        class="hidden sticky z-40 reader-topbar-shell px-1 py-1">
         <div class="reader-topbar-track">
             <!-- Library button — left anchor, in-track -->
             <button id="readerLibraryTopBarBtn" type="button"
@@ -754,7 +754,7 @@
 
         <!-- Column 1: Library (Left) -->
         <nav id="leftSidebar" aria-label="Library navigation" data-aria-en="Library navigation" data-aria-he="ניווט בספרייה" data-k-aria="home.aria_library_navigation"
-            class="navigator-pane mobile-drawer mobile-drawer-left w-64 xl:w-72 border-r bg-white p-6 overflow-y-auto hidden lg:block shrink-0 custom-scrollbar">
+            class="navigator-pane mobile-drawer mobile-drawer-left w-64 xl:w-72 border-r p-6 overflow-y-auto hidden lg:block shrink-0 custom-scrollbar">
             <div
                 class="library-sidebar-header flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-slate-200">
                 <h3 class="text-xs font-bold text-slate-500" data-en="Library" data-he="ספרייה" data-k="home.library">
@@ -778,7 +778,7 @@
                 <ul id="continueReadingList" class="continue-reading-list"></ul>
             </section>
             <h3 class="text-xs font-bold text-slate-400 mb-6" data-en="Table of contents" data-he="תוכן עניינים" data-k="home.table_of_contents">Table of contents</h3>
-            <div class="space-y-4 text-sm text-slate-700">
+            <div class="library-tree space-y-4 text-sm text-slate-700">
                 <details class="group cursor-pointer" open>
                     <summary data-shelf="tanakh" class="font-semibold hover:text-[var(--ink-heading)] border-b pb-2 mb-2">
                         <span data-en="Tanakh" data-he="תנ״ך" data-k="home.tanakh">Tanakh</span>
@@ -1217,7 +1217,7 @@
                 <div class="home-main-layout grid grid-cols-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] gap-10">
                     <section>
                         <p class="home-section-label mb-5" data-en="Library" data-he="ספרייה" data-k="home.library">Library</p>
-                        <div class="home-library-list space-y-6">
+                        <div class="home-library-list">
                             <button type="button" data-onclick="openLibraryCategory" data-onclick-arg="tanakh"
                                 class="home-library-link home-link-tanakh text-start w-full">
                                 <span class="home-library-title" data-en="Tanakh" data-he="תנ״ך" data-k="home.tanakh">Tanakh</span>
@@ -1633,7 +1633,7 @@
         <!-- Column 3: Commentary Sidebar (Right) -->
         
         <aside id="rightSidebar" aria-label="Commentary panel" data-aria-en="Commentary panel" data-aria-he="חלונית המפרשים" data-k-aria="home.aria_commentary_panel"
-            class="pulse-pane mobile-drawer mobile-drawer-right w-80 border-l bg-slate-50 p-6 hidden shrink-0 custom-scrollbar overflow-y-auto">
+            class="pulse-pane mobile-drawer mobile-drawer-right w-80 border-l p-6 hidden shrink-0 custom-scrollbar overflow-y-auto">
 
             <div class="flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-slate-200">
                 <h3 class="text-xs font-bold text-slate-500" data-en="Commentary" data-he="מפרשים" data-k="home.commentary">Commentary</h3>
@@ -1698,8 +1698,8 @@
             <!-- Modal Header -->
             <div class="cal-modal-header flex items-center justify-between px-6 py-3 border-b border-[#d7cebc]">
                 <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-[#7a5a1e] flex items-center justify-center shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16" fill="currentColor" class="w-4 h-4 text-white" aria-hidden="true"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Z"/></svg>
+                    <div class="cal-modal-mark flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="22" height="22" fill="currentColor" class="w-[22px] h-[22px]" aria-hidden="true"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Z"/></svg>
                     </div>
                     <div>
                         <h2 id="calendarModalTitle" class="font-serif text-lg font-bold text-[#14284a] leading-tight"

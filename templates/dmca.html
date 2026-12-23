@@ -47,6 +47,9 @@
 
     <!-- Hero Banner -->
     <section class="legal-hero" aria-labelledby="heroTitle">
+        <div class="legal-toolbar">
+            <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('dmca.back_to_shelah') }}>{{ _('dmca.back_to_shelah') }}</span></a>
+        </div>
         <h1 id="heroTitle" {{ lang_attrs('legal_topbar.title_dmca') }}>{{ _('legal_topbar.title_dmca') }}</h1>
         <p class="subtitle" {{ lang_attrs('legal_topbar.subtitle_v1_august') }}>{{ _('legal_topbar.subtitle_v1_august') }}</p>
     </section>
@@ -54,10 +57,6 @@
     <!-- MAIN CONTENT -->
     <main id="mainContent" class="flex-1">
         <article id="legalDocumentBody" class="main-container prose prose-sm max-w-2xl">
-            <div class="legal-toolbar">
-                <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('dmca.back_to_shelah') }}>{{ _('dmca.back_to_shelah') }}</span></a>
-            </div>
-
 
             <div class="info-box">
                 <p {{ lang_attrs('dmca.shelah_displays_third_party_texts_sefaria') }}>

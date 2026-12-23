@@ -9,7 +9,7 @@
 /* ═══════════════════════════════════════════════════════ */
 
 :root {
-    --ai-surface: #f5efe5;
+    --ai-surface: #fcf9f2;
     --ai-border: #d7cebc;
     --ai-accent: #7a5a1e;
     --ai-trust-bg: #faf7f0;
@@ -902,8 +902,9 @@ body.search-loading .search-liftoff-underlay::before {
 }
 
 @media (hover: hover) and (pointer: fine) {
+    /* The shelf's rule answers the pointer (style.css); the row stays put. */
     .home-library-link:hover {
-        transform: translateX(2px);
+        transform: none;
     }
 }
 

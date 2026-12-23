@@ -250,6 +250,7 @@ entirely):
     `CONTRIBUTING.md`), or, when no fixed version exists yet, to add a
     `--ignore-vuln <ID>` to the `ci.yml` command with a dated reason and
     remove it once a fix ships.
+    Current exception: `CVE-2026-137940` (pillow 13.0.0, added 2026-12-22).
   - The full pytest suite with an 85 % backend coverage floor, the Node test
     suite (`node --test`, blocking because it gates PII-scrubbing
     correctness), and the WCAG 2.1 AA accessibility scan in light and dark

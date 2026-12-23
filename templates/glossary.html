@@ -44,16 +44,15 @@
     {% include 'components/legal_topbar.html' %}
 
     <section class="legal-hero" aria-labelledby="heroTitle">
+        <div class="legal-toolbar">
+            <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('glossary.back_to_shelah') }}>{{ _('glossary.back_to_shelah') }}</span></a>
+        </div>
         <h1 id="heroTitle" {{ lang_attrs('glossary.glossary') }}>{{ _('glossary.glossary') }}</h1>
         <p class="subtitle" {{ lang_attrs('glossary.recurring_halachic_terms_defined_the_same') }}>{{ _('glossary.recurring_halachic_terms_defined_the_same') }}</p>
     </section>
 
     <main id="mainContent" class="flex-1">
         <article id="glossaryBody" class="main-container prose prose-sm max-w-2xl">
-            <div class="legal-toolbar">
-                <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('glossary.back_to_shelah') }}>{{ _('glossary.back_to_shelah') }}</span></a>
-            </div>
-
             <p {{ lang_attrs('glossary.these_definitions_are_seeded_from_the') }}>
                 {{ _('glossary.these_definitions_are_seeded_from_the') }}
             </p>

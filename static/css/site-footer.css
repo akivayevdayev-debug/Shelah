@@ -1,32 +1,31 @@
 /* ── Site footer (templates/components/site_footer.html) ─────────────────
    One footer for the home page, About/Help/Glossary/Tanakh, the legal pages
-   and the 404 page. A warm paper band, a shade deeper than the page (a
-   neutral near-black in dark mode), closes every page: the brand lockup from
+   and the 404 page. It closes every page on the page's own paper, under one
+   hairline: the brand lockup from
    the top bar, a tagline, three labelled link columns and a copyright row
-   under a gold hairline. Headings are a dark gold ink (5.4:1 on the band);
-   gold itself is only the hairlines. Its own tokens so both themes change in
+   under a second one. Headings take the heading ink. Its own tokens so both themes change in
    one place. The old navy band read too heavy beside the paper pages. */
 .site-footer {
-    --footer-bg: var(--surface-1, #f5efe5);
+    --footer-bg: var(--surface-0, #faf7f0);
     --footer-ink: var(--ink-secondary, #5a6b85);
     --footer-ink-strong: var(--ink-heading, #14284a);
-    --footer-heading: #7a5c1e;
-    --footer-rule: color-mix(in srgb, var(--accent-gold, #d4af37) 55%, transparent);
+    --footer-heading: var(--ink-heading, #14284a);
+    --footer-rule: var(--surface-border);
 
     position: relative;
     background: var(--footer-bg);
     color: var(--footer-ink);
     border-top: 1px solid var(--footer-rule);
-    padding-block: var(--sp-10, 2.5rem) var(--sp-6);
+    padding-block: clamp(3rem, 5vw, 4.5rem) var(--sp-6);
     padding-bottom: calc(var(--sp-6) + env(safe-area-inset-bottom));
 }
 
 :is([data-theme="dark"], body.theme-dark) .site-footer {
-    --footer-bg: var(--surface-1, #131211);
+    --footer-bg: var(--surface-0, #0c0c0b);
     --footer-ink: var(--ink-secondary, #999188);
     --footer-ink-strong: var(--ink-heading, #d4cec4);
-    --footer-heading: var(--accent-gold, #c9ac5e);
-    --footer-rule: color-mix(in srgb, var(--accent-gold, #c9ac5e) 24%, transparent);
+    --footer-heading: var(--ink-heading, #e2ddd3);
+    --footer-rule: var(--surface-border);
 }
 
 .site-footer-inner {
@@ -210,7 +209,7 @@
     text-decoration-color: var(--footer-heading);
 }
 
-/* Copyright row under a gold hairline, full width under both blocks. */
+/* Copyright row under a hairline, full width under both blocks. */
 .site-footer-base {
     grid-column: 1 / -1;
     padding-top: var(--sp-4);

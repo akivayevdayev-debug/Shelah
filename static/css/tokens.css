@@ -214,11 +214,13 @@
 
     /* ── Surface hierarchy ──────────────────────────────────────────── */
     --surface-0:          #faf7f0;   /* page background */
-    --surface-1:          #f5efe5;   /* subtle panels */
-    --surface-2:          #fff9f1;   /* elevated cards */
+    --surface-1:          #f4efe3;   /* subtle panels */
+    --surface-2:          #fdfbf5;   /* elevated cards */
     --surface-3:          #f6f1e7;   /* topbar */
     --surface-pill:       #f1ede4;   /* chips, tags */
-    --surface-border:     #bfb39c;   /* dividers / card edges: ~1.9:1 on the page (was #d7cebc, 1.46:1, read as mush) */
+    --surface-border:     #e0d9cc;   /* dividers: a hairline of the page's own ink (~14%), never a control's outline (--ctrl-border) */
+    --edge-field:         #90866f;   /* outline of a field or small control: 3:1 on paper */
+    --edge-strong:        #bfb39c;   /* the firmer line a few controls mix their outline from */
     --surface-scrim:      rgba(0, 0, 0, 0.35);   /* modal backdrop */
 
     /* ── Ink / text ─────────────────────────────────────────────────── */
@@ -286,7 +288,7 @@
     --ctrl-filled-ink:    var(--ink-on-accent);  /* label on --ctrl-filled-bg: white, 5.9:1 */
 
     /* ── AI-specific tokens ─────────────────────────────────────────── */
-    --ai-surface:         #f5efe5;
+    --ai-surface:         #fcf9f2;
     --ai-border:          #d7cebc;
     --ai-src-header-bg:   #f1ede4;
     --ai-src-body-bg:     #fffaf2;
@@ -338,6 +340,10 @@
     --text-xl:   clamp(1.25rem, 1.15rem + 0.5vw,  1.5rem);
     --text-2xl:  clamp(1.5rem,  1.3rem + 0.75vw, 2rem);
     --text-3xl:  clamp(1.75rem, 1.5rem + 1vw,    2.5rem);
+    --text-title:   clamp(2rem,    1.6rem + 1.7vw, 3.25rem);   /* a page's or a text's own title */
+    --text-display: clamp(2.5rem,  1.8rem + 3vw,   4.5rem);    /* one per site: the week's parasha on the home page */
+    --track-title:   -0.018em;   /* large serif sets tighter; body stays at 0 */
+    --track-display: -0.025em;
 
     /* ── Motion (honor prefers-reduced-motion via JS helper) ────────── */
     --motion-dur-fast:   150ms;
@@ -370,9 +376,10 @@
     --motion-view-shift:   var(--sp-3);
 
     /* ── Elevation (shadow tokens) ──────────────────────────────────── */
-    --shadow-sm:  0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
-    --shadow-md:  0 4px 12px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
-    --shadow-lg:  0 16px 40px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+    /* Light comes from above and shadows carry the paper's warm ink, not black. */
+    --shadow-sm:  0 1px 2px rgba(61,48,28,0.06), 0 2px 6px rgba(61,48,28,0.05);
+    --shadow-md:  0 2px 4px rgba(61,48,28,0.05), 0 10px 24px -6px rgba(61,48,28,0.12);
+    --shadow-lg:  0 4px 8px rgba(61,48,28,0.05), 0 28px 56px -12px rgba(61,48,28,0.20);
 
     /* ── Legacy aliases (keep backward compat with existing CSS) ─────── */
     --surface-base:     var(--surface-0);
@@ -387,7 +394,7 @@
     --paper:            #fffaf2;
     --gold:             var(--accent-gold);
     --gold-light:       var(--accent-gold-light);
-    --border-light:     #ded4c4;
+    --border-light:     #e8e2d6;
     --control-bg:           var(--ctrl-bg);
     --control-bg-hover:     var(--ctrl-bg-hover);
     --control-border:       var(--ctrl-border);
@@ -726,7 +733,9 @@ body.theme-dark {
                                          sidebar panel's own lighter gradient stop */
     --surface-3:          #151412;   /* topbar */
     --surface-pill:       #22211f;   /* chips, tags */
-    --surface-border:     #423f3c;   /* dark dividers / card edges: ~1.8:1 (was #2d2c2a, 1.40:1) */
+    --surface-border:     #2b2927;   /* dividers: a hairline, not a control's outline (--ctrl-border) */
+    --edge-field:         #736e67;
+    --edge-strong:        #423f3c;
     --surface-scrim:      rgba(0, 0, 0, 0.72);
 
     /* ── Ink / text ─────────────────────────────────────────────────── */
@@ -996,7 +1005,9 @@ body.theme-dark {
         --surface-2:          #1e1d1b;
         --surface-3:          #151412;
         --surface-pill:       #22211f;
-        --surface-border:     #423f3c;
+        --surface-border:     #2b2927;
+        --edge-field:         #736e67;
+    --edge-strong:        #423f3c;
         --surface-scrim:      rgba(0, 0, 0, 0.72);
 
         --ink-primary:        #c0bab0;
@@ -1226,4 +1237,21 @@ body.theme-dark {
     --btn-danger-border:    var(--accent-red);
     --btn-danger-bg:        color-mix(in srgb, var(--accent-red) 8%, transparent);
     --btn-danger-bg-hover:  color-mix(in srgb, var(--accent-red) 15%, transparent);
+}
+
+/* Hebrew carries points and Arabic joins its letters: negative tracking breaks
+   both, so the two title sizes set at 0 there. */
+html.rtl,
+html:lang(he),
+html:lang(ar) {
+    --track-title: 0;
+    --track-display: 0;
+}
+
+/* Information pages' title entrance (legal.css). */
+@keyframes legal-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
 }

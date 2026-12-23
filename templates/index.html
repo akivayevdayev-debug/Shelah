@@ -380,7 +380,7 @@
 
             <!-- TOP NAVIGATION BAR (Sefaria Style) -->
             <header role="banner"
-                class="topbar sticky top-0 z-200 bg-white text-slate-800 py-1.5 px-2 lg:py-1.5 lg:px-3 shadow-xs border-b flex flex-wrap lg:flex-nowrap justify-between items-center shrink-0 gap-1.5 lg:gap-2">
+                class="topbar sticky top-0 z-200 text-slate-800 py-1.5 px-2 lg:py-1.5 lg:px-3 shadow-xs border-b flex flex-wrap lg:flex-nowrap justify-between items-center shrink-0 gap-1.5 lg:gap-2">
                 <!-- mobileNavBtn removed: Library tab in bottom nav covers this action -->
 
                 <button type="button" id="brandHomeBtn" class="topbar-brand flex items-center gap-1.5 shrink-0"
@@ -677,7 +677,7 @@
 
     <!-- READER TOPBAR: sits at body level, directly below main topbar, spanning all columns -->
     <div id="readerTopBar"
-        class="hidden sticky z-40 reader-topbar-shell border-y border-[#ddd4c3] bg-[#f9f4ea] px-1 py-1">
+        class="hidden sticky z-40 reader-topbar-shell px-1 py-1">
         <div class="reader-topbar-track">
             <!-- Library button — left anchor, in-track -->
             <button id="readerLibraryTopBarBtn" type="button"
@@ -822,7 +822,7 @@
 
         <!-- Column 1: Library (Left) -->
         <nav id="leftSidebar" aria-label="{{ _('home.aria_library_navigation') }}" {{ aria_attrs('home.aria_library_navigation') }}
-            class="navigator-pane mobile-drawer mobile-drawer-left w-64 xl:w-72 border-r bg-white p-6 overflow-y-auto hidden lg:block shrink-0 custom-scrollbar">
+            class="navigator-pane mobile-drawer mobile-drawer-left w-64 xl:w-72 border-r p-6 overflow-y-auto hidden lg:block shrink-0 custom-scrollbar">
             <div
                 class="library-sidebar-header flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-slate-200">
                 <h3 class="text-xs font-bold text-slate-500" {{ lang_attrs('home.library') }}>
@@ -846,7 +846,7 @@
                 <ul id="continueReadingList" class="continue-reading-list"></ul>
             </section>
             <h3 class="text-xs font-bold text-slate-400 mb-6" {{ lang_attrs('home.table_of_contents') }}>{{ _('home.table_of_contents') }}</h3>
-            <div class="space-y-4 text-sm text-slate-700">
+            <div class="library-tree space-y-4 text-sm text-slate-700">
                 <details class="group cursor-pointer" open>
                     <summary data-shelf="tanakh" class="font-semibold hover:text-[var(--ink-heading)] border-b pb-2 mb-2">
                         <span {{ lang_attrs('home.tanakh') }}>{{ _('home.tanakh') }}</span>
@@ -1285,7 +1285,7 @@
                 <div class="home-main-layout grid grid-cols-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] gap-10">
                     <section>
                         <p class="home-section-label mb-5" {{ lang_attrs('home.library') }}>{{ _('home.library') }}</p>
-                        <div class="home-library-list space-y-6">
+                        <div class="home-library-list">
                             <button type="button" data-onclick="openLibraryCategory" data-onclick-arg="tanakh"
                                 class="home-library-link home-link-tanakh text-start w-full">
                                 <span class="home-library-title" {{ lang_attrs('home.tanakh') }}>{{ _('home.tanakh') }}</span>
@@ -1660,7 +1660,7 @@
            un-hides it once a text with commentary is open. Painting it and then
            taking it away moved the whole home grid (in RTL, its start edge). #}
         <aside id="rightSidebar" aria-label="{{ _('home.aria_commentary_panel') }}" {{ aria_attrs('home.aria_commentary_panel') }}
-            class="pulse-pane mobile-drawer mobile-drawer-right w-80 border-l bg-slate-50 p-6 hidden shrink-0 custom-scrollbar overflow-y-auto">
+            class="pulse-pane mobile-drawer mobile-drawer-right w-80 border-l p-6 hidden shrink-0 custom-scrollbar overflow-y-auto">
 
             <div class="flex lg:hidden items-center justify-between mb-4 pb-3 border-b border-slate-200">
                 <h3 class="text-xs font-bold text-slate-500" {{ lang_attrs('home.commentary') }}>{{ _('home.commentary') }}</h3>
@@ -1750,8 +1750,8 @@
             <!-- Modal Header -->
             <div class="cal-modal-header flex items-center justify-between px-6 py-3 border-b border-[#d7cebc]">
                 <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-[#7a5a1e] flex items-center justify-center shrink-0">
-                        {{ phosphor('calendar-blank', size=16, class='w-4 h-4 text-white') }}
+                    <div class="cal-modal-mark flex items-center justify-center shrink-0">
+                        {{ phosphor('calendar-blank', size=22, class='w-[22px] h-[22px]') }}
                     </div>
                     <div>
                         <h2 id="calendarModalTitle" class="font-serif text-lg font-bold text-[#14284a] leading-tight"

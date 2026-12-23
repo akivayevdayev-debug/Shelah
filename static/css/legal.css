@@ -68,13 +68,13 @@ html.rtl body .prose {
 
 .prose h2 {
     font-family: var(--font-serif);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    margin-top: var(--sp-8);
-    margin-bottom: var(--sp-2);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: var(--track-title);
+    margin-top: var(--sp-12);
+    margin-bottom: var(--sp-3);
     color: var(--ink-heading);
-    border-bottom: 1px solid var(--surface-border);
-    padding-bottom: var(--sp-2);
     scroll-margin-top: calc(64px + var(--sp-4));
     text-wrap: balance;
 }
@@ -237,7 +237,7 @@ html.rtl .prose ol {
     width: 100%;
     max-width: calc(46rem + 2 * var(--sp-4));
     margin: 0 auto;
-    padding: var(--sp-12) var(--sp-4) 0;
+    padding: clamp(3rem, 7vw, 6rem) var(--sp-4) 0;
     text-align: start;
 }
 
@@ -252,17 +252,20 @@ html.rtl .prose ol {
 
 .legal-hero h1 {
     font-family: var(--font-serif);
-    font-size: var(--text-3xl);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: var(--text-title);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: var(--track-title);
     color: var(--ink-heading);
-    margin-bottom: var(--sp-2);
+    margin-bottom: var(--sp-4);
     text-wrap: balance;
 }
 
 .legal-hero .subtitle {
-    font-size: var(--text-sm);
+    font-size: var(--text-md);
+    line-height: 1.5;
     color: var(--ink-secondary);
+    text-wrap: pretty;
 }
 
 #mainContent {
@@ -626,8 +629,9 @@ body:not(.library-shell) #themeToggleBtn::before {
 .prose ul.tanakh-chapters {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
-    gap: var(--sp-2);
-    margin-inline: 0;
+    gap: 0;
+    /* The numbers hang from the text's own edge: half a cell's spare width out. */
+    margin-inline: calc(var(--sp-3) * -1);
     padding: 0;
     list-style: none;
 }
@@ -645,13 +649,12 @@ body:not(.library-shell) #themeToggleBtn::before {
     min-width: 2.75rem;
     min-height: 2.75rem;
     padding: 0 var(--sp-2);
-    border: 1px solid var(--control-border);
     border-radius: var(--radius-sm);
-    background: var(--surface-1);
+    color: var(--ink-primary);
     text-decoration: none;
     font-variant-numeric: tabular-nums;
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
-        border-color var(--motion-dur-fast) var(--motion-ease-out),
+        color var(--motion-dur-fast) var(--motion-ease-out),
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
@@ -661,8 +664,8 @@ body:not(.library-shell) #themeToggleBtn::before {
 
 @media (hover: hover) and (pointer: fine) {
     .prose .tanakh-chapters a:hover {
-        background: var(--surface-pill);
-        border-color: var(--accent-primary);
+        background: color-mix(in srgb, var(--ink-primary) 7%, transparent);
+        color: var(--ink-heading);
     }
 }
 
@@ -726,4 +729,55 @@ body:not(.library-shell) #themeToggleBtn::before {
     color: var(--ink-primary);
     font-family: var(--font-serif);
     font-size: var(--text-lg);
+}
+
+/* ── Polish: back link above the title, frosted bar, gentle entrance ── */
+.legal-hero .legal-toolbar {
+    margin-bottom: var(--sp-2);
+}
+
+/* Inline code is set apart by its face and tint, not by literal backticks. */
+.prose code::before,
+.prose code::after {
+    content: none;
+}
+
+.prose code {
+    font-size: 0.875em;
+    font-weight: 500;
+    padding: 0.1em 0.35em;
+    border-radius: var(--sp-1);
+    background: var(--surface-1);
+    color: var(--ink-primary);
+    overflow-wrap: anywhere;
+}
+
+body:has(.legal-hero) header.topbar {
+    background: color-mix(in srgb, var(--surface-0) 80%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    body:has(.legal-hero) header.topbar {
+        background: var(--surface-0);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .legal-hero > * {
+        animation: legal-rise 360ms var(--motion-ease-out, ease-out) backwards;
+    }
+
+    .legal-hero > h1 { animation-delay: 40ms; }
+    .legal-hero > .subtitle { animation-delay: 80ms; }
+}
+
+@media (pointer: coarse) {
+    #themeToggleBtn {
+        min-width: var(--hit-min, 44px);
+        justify-content: center;
+    }
 }

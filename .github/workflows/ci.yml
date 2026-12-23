@@ -358,7 +358,12 @@ jobs:
           # rejects as a conflict when both are passed together; auditing
           # each hash-locked file independently sidesteps that and also
           # skips spinning up an ephemeral resolve venv per run.
-          pip-audit -r requirements.lock.txt --disable-pip
+          #
+          # CVE-2026-137940 (pillow 13.0.0, added 2026-12-22): a crafted TIFF
+          # can crash ImageMath integer division. No fixed release exists yet.
+          # The app only has pillow through reportlab (PDF export) and never
+          # calls ImageMath. Remove this once a patched pillow is out.
+          pip-audit -r requirements.lock.txt --disable-pip --ignore-vuln CVE-2026-137940
           pip-audit -r requirements-dev.lock.txt --disable-pip
 
   sonar:
