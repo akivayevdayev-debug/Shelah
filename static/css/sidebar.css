@@ -621,15 +621,27 @@ html[dir="rtl"] .commentary-single__go {
    panel's other markup carries, and the dark-theme rules that recolour every
    button in #selectionInsightsBody. */
 
-/* The verse the panel is about, marked in the text. The row is the one the
-   reader pressed or stepped to; the tint is the one the search list uses. */
+/* The verse the panel is about, marked in the text: its number becomes a navy
+   tile and the verse sits on a soft rounded ground. No rule down the side. */
 .segment-row.commentary-selected {
-    background: color-mix(in srgb, var(--accent-gold) 14%, transparent);
-    box-shadow: inset 3px 0 0 var(--accent-gold);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--ink-heading) 6%, transparent);
+    box-shadow: 0 0 0 var(--sp-2) color-mix(in srgb, var(--ink-heading) 6%, transparent);
     transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
 }
-html.rtl .segment-row.commentary-selected {
-    box-shadow: inset -3px 0 0 var(--accent-gold);
+#reader .segment-row.commentary-selected .segment-label,
+.segment-row.commentary-selected > .segment-label {
+    min-inline-size: 1.125rem;
+    padding: 0 0.25rem;
+    border-radius: var(--radius-sm);
+    background: #14284a;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: center;
+}
+:is([data-theme="dark"], body.theme-dark) #reader .segment-row.commentary-selected .segment-label,
+.segment-row.commentary-selected > .segment-label {
+    background: #2b4270;
 }
 .segment-row[tabindex="-1"]:focus {
     outline: none;
@@ -693,13 +705,9 @@ html[dir="rtl"] #selectionInsightsBody .cm-step svg { scale: -1 1; }
    questions in a quiet ruled band under the count, the chips' shape with the
    link colour, so they read as actions rather than commentators. */
 #selectionInsightsBody .cm-ask {
-    /* Four small buttons packed against the end side. The name sits beside
-       them where there is room and above them in the narrow desktop panel. */
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-2) var(--sp-3);
+    flex-direction: column;
+    gap: var(--sp-2);
     padding-block: var(--sp-3);
     border-block: 1px solid color-mix(in srgb, var(--ink-secondary) 22%, transparent);
 }
@@ -708,50 +716,45 @@ html[dir="rtl"] #selectionInsightsBody .cm-step svg { scale: -1 1; }
     font-weight: 600;
     color: var(--ink-secondary);
 }
+/* The four asks share one line, as one control. A language with longer words
+   scrolls it sideways instead of breaking it into two rows. */
 #selectionInsightsBody .cm-ask__row {
-    display: grid;
-    grid-template-columns: repeat(2, auto);
-    margin-inline-start: auto;
-    max-inline-size: 100%;
-    gap: 0.375rem;
-}
-#selectionInsightsBody .cm-ask__btn {
-    position: relative;
-    min-block-size: 1.75rem;
-    min-inline-size: 0;
-    padding: 0.125rem var(--sp-2);
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
     border: 1px solid color-mix(in srgb, var(--ink-secondary) 28%, transparent);
     border-radius: var(--radius-sm);
+}
+#selectionInsightsBody .cm-ask__btn {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 2rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 0;
     background: transparent;
-    color: var(--accent-primary);
-    font-size: var(--text-xs);
+    color: var(--ink-heading);
+    font-size: 0.6875rem;
     font-weight: 600;
-    line-height: 1.25;
-    text-wrap: balance;
-    transition-property: color, background-color, border-color, scale;
+    white-space: nowrap;
+    transition-property: color, background-color, scale;
     transition-duration: var(--motion-dur-fast);
     transition-timing-function: var(--motion-ease-out);
+}
+#selectionInsightsBody .cm-ask__btn + .cm-ask__btn {
+    border-inline-start: 1px solid color-mix(in srgb, var(--ink-secondary) 28%, transparent);
 }
 #selectionInsightsBody .cm-ask__btn:active { scale: 0.97; }
 #selectionInsightsBody .cm-ask__btn:focus-visible {
     outline: 2px solid var(--accent-primary);
-    outline-offset: 2px;
+    outline-offset: -2px;
 }
 @media (pointer: coarse) {
-    /* Still small to the eye; the tap area reaches 44px, and the wider row gap
-       keeps neighbouring areas from overlapping. */
-    #selectionInsightsBody .cm-ask__row { row-gap: var(--sp-4); }
-    #selectionInsightsBody .cm-ask__btn { min-block-size: 1.75rem; }
-    #selectionInsightsBody .cm-ask__btn::after {
-        content: "";
-        position: absolute;
-        inset: -0.5rem 0;
-    }
+    #selectionInsightsBody .cm-ask__btn { min-block-size: 2.75rem; }
 }
 @media (hover: hover) and (pointer: fine) {
     #selectionInsightsBody .cm-ask__btn:hover {
         background: var(--ctrl-bg-hover);
-        border-color: var(--accent-primary);
     }
 }
 
@@ -945,3 +948,8 @@ html[dir="rtl"] #selectionInsightsBody .cm-step svg { scale: -1 1; }
     #selectionInsightsBody .cm-step:not(:disabled):active,
     #selectionInsightsBody .cm-card__more:active { scale: none; }
 }
+
+/* Rows in the sidebar never lift: the collapsible list around them clips, so a
+   1px rise took the top edge off the pressed button. */
+#leftSidebar :is(button, a):is(:hover, :active) { transform: none; }
+#leftSidebar details ul { padding-block: 2px; }

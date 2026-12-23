@@ -21,7 +21,7 @@
 }
 
 :is([data-theme="dark"], body.theme-dark) .site-footer {
-    --footer-bg: var(--surface-0, #0c0c0b);
+    --footer-bg: var(--surface-0, #1a1917);
     --footer-ink: var(--ink-secondary, #999188);
     --footer-ink-strong: var(--ink-heading, #d4cec4);
     --footer-heading: var(--ink-heading, #e2ddd3);

@@ -1216,7 +1216,7 @@ html.rtl .fc .fc-daygrid-day {
 }
 .cal-feed__place-pin { flex: none; display: inline-grid; place-items: center; color: var(--ink-secondary); }
 .cal-feed__place-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
-.cal-feed__place-name { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; line-height: 1.25; color: var(--ink-heading); overflow-wrap: anywhere; }
+.cal-feed__place-name { font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 700; line-height: 1.25; color: var(--ink-heading); overflow-wrap: anywhere; }
 .cal-feed__place-zone { font-size: var(--text-sm); color: var(--ink-secondary); }
 .cal-feed__place-act { flex: none; font-size: var(--text-sm); font-weight: 600; color: var(--ink-link); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: transparent; transition: text-decoration-color var(--motion-dur-fast) var(--motion-ease-out); }
 .cal-feed__place .cal-feed__chevron { display: none; }
@@ -1332,7 +1332,7 @@ html.rtl .fc .fc-daygrid-day {
     cursor: pointer;
 }
 .cal-feed__acc-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
-.cal-feed__acc-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.25rem; line-height: 1.25; color: var(--ink-heading); }
+.cal-feed__acc-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.0625rem; line-height: 1.25; color: var(--ink-heading); }
 .cal-feed__acc-sum { font-size: var(--text-sm); color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-feed__chevron { flex: none; display: inline-flex; color: var(--ink-secondary); transition: transform 200ms var(--motion-ease-out); }
 [dir="rtl"] .cal-feed__chevron svg { transform: scaleX(-1); }
@@ -1638,4 +1638,17 @@ html.rtl .fc .fc-daygrid-day {
 :is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-day-other .fc-daygrid-day-events { opacity: 0.45; }
 @media (hover: hover) and (pointer: fine) {
     :is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-daygrid-day:hover { background: rgb(255 255 255 / 0.03); }
+}
+
+/* "Add to my calendar" and the panel's Subscribe are navy in both themes; the
+   dark one is a step lighter so it stands off the grey page. */
+.cal-feed-btn, .cal-feed { --cal-add-bg: #14284a; --cal-add-bg-hover: #23406e; }
+:is([data-theme="dark"], body.theme-dark) :is(.cal-feed-btn, .cal-feed) { --cal-add-bg: #24385e; --cal-add-bg-hover: #30487a; }
+#calendarModal .cal-feed-btn { background: var(--cal-add-bg); color: #ffffff; }
+#calendarModal .cal-feed-btn .cal-feed-btn__plus { background: #ffffff; color: #14284a; }
+#calendarModal .cal-feed-btn svg { fill: currentColor; }
+#calendarModal .cal-feed__btn--primary { border-color: var(--cal-add-bg); background: var(--cal-add-bg); color: #ffffff; }
+@media (hover: hover) and (pointer: fine) {
+    #calendarModal .cal-feed-btn:hover { background: var(--cal-add-bg-hover); color: #ffffff; }
+    #calendarModal .cal-feed__btn--primary:hover { background: var(--cal-add-bg-hover); }
 }

@@ -218,7 +218,7 @@
     --surface-2:          #fdfbf5;   /* elevated cards */
     --surface-3:          #f6f1e7;   /* topbar */
     --surface-pill:       #f1ede4;   /* chips, tags */
-    --surface-border:     #e0d9cc;   /* dividers: a hairline of the page's own ink (~14%), never a control's outline (--ctrl-border) */
+    --surface-border:     #d9d0bf;   /* dividers: a hairline of the page's own ink (~14%), never a control's outline (--ctrl-border) */
     --edge-field:         #90866f;   /* outline of a field or small control: 3:1 on paper */
     --edge-strong:        #bfb39c;   /* the firmer line a few controls mix their outline from */
     --surface-scrim:      rgba(0, 0, 0, 0.35);   /* modal backdrop */
@@ -231,15 +231,15 @@
     /* Shelf colours: each corpus in the colour its books are bound in.
        Chumash burgundy, Kehati navy, Vilna Shas calf, Shulchan Aruch
        hunter green, velvet-siddur plum, minhag teal; Hebrew names in gilt. */
-    --shelf-tanakh:     #7a2a2e;
-    --shelf-commentary: #6e3b47;
-    --shelf-mishnah:    #23406e;
-    --shelf-talmud:     #6b4a2b;
-    --shelf-halakhah:   #2e5233;
-    --shelf-siddur:     #5a2f55;
-    --shelf-customs:    #1f5a5e;
-    --shelf-thought:    #33386b;
-    --shelf-gilt:       #8a6a1f;
+    --shelf-tanakh:     #6f3236;
+    --shelf-commentary: #7a4c38;
+    --shelf-mishnah:    #2b4168;
+    --shelf-talmud:     #644a32;
+    --shelf-halakhah:   #33513f;
+    --shelf-siddur:     #3f4a5e;
+    --shelf-customs:    #575530;
+    --shelf-thought:    #2a5058;
+    --shelf-gilt:       var(--accent-primary);
 
     /* ── Accent palette (semantic) ──────────────────────────────────── */
     --accent-primary:     #7a5a1e;   /* bronze: links, primary actions, focus (6.4:1 on the page; was navy #1f3f63) */
@@ -295,7 +295,7 @@
     --ai-src-he-bg:       #fffdf8;
     --ai-src-en-bg:       #faf7f0;
     --ai-wiki-accent:     #1f3f63;
-    --ai-custom-accent:   #7c3aed;
+    --ai-custom-accent:   var(--accent-primary);
     --ai-trust-bg:        #faf7f0;
     --ai-trust-border:    #d7cebc;
     /* --ai-warning-*: previously dark-theme-only (defined below at the
@@ -340,8 +340,8 @@
     --text-xl:   clamp(1.25rem, 1.15rem + 0.5vw,  1.5rem);
     --text-2xl:  clamp(1.5rem,  1.3rem + 0.75vw, 2rem);
     --text-3xl:  clamp(1.75rem, 1.5rem + 1vw,    2.5rem);
-    --text-title:   clamp(2rem,    1.6rem + 1.7vw, 3.25rem);   /* a page's or a text's own title */
-    --text-display: clamp(2.5rem,  1.8rem + 3vw,   4.5rem);    /* one per site: the week's parasha on the home page */
+    --text-title:   clamp(1.625rem, 1.4rem + 0.9vw, 2.25rem);   /* a page's or a text's own title */
+    --text-display: clamp(2rem,    1.5rem + 1.8vw,  3rem);    /* one per site: the week's parasha on the home page */
     --track-title:   -0.018em;   /* large serif sets tighter; body stays at 0 */
     --track-display: -0.025em;
 
@@ -416,11 +416,11 @@
 
     /* ── Calendar event colors (by Hebcal category — must match
        backend/app.py's _holiday_color_for_category palette) ────────── */
-    --cal-event-holiday:   #802f3e;
+    --cal-event-holiday:   #7a5a1e;
     /* Shabbat / parashah are green again (the consolidation pass turned them
        teal). Derived from --accent-green; #04694a = 6.72:1 against the white
        chip text. Kept in sync with app.py's palette. */
-    --cal-event-shabbat:   color-mix(in srgb, var(--accent-green) 70%, black);
+    --cal-event-shabbat:   #23406e;
     /* Day-number tint for Shabbat/parashah and holiday cells (paired with a
        marker glyph in calendar.css, so state is never colour-only).
        6.29:1 / 8.2:1 on the cream cell. */
@@ -430,11 +430,11 @@
        (textColor: "#ffffff" from the calendar API) — fails 4.5:1 AA.
        Darkened within the same blue family; now 5.46:1. Kept in sync
        with backend/app.py's palette per the note above. */
-    --cal-event-rh:        #35708c;
-    --cal-event-minor:     #594176;
-    --cal-event-modern:    #2563eb;
-    --cal-event-fast:      #374151;
-    --cal-event-special:   #6b7280;
+    --cal-event-rh:        #5f6368;
+    --cal-event-minor:     #5f6368;
+    --cal-event-modern:    #5f6368;
+    --cal-event-fast:      #43474d;
+    --cal-event-special:   #5f6368;
 
     /* ═══════════════════════════════════════════════════════════════════
        APPLE-STYLE SURFACES — geometry, material, motion (calendar detail card,
@@ -724,22 +724,22 @@ body.theme-dark {
        ctrl-bg and ctrl-border previously ran 25-34%, reading visibly more
        olive/yellow than the sidebars right next to them. Lightness levels
        are unchanged, only the warm bias was tightened. */
-    --surface-0:          #0c0c0b;   /* near-black background */
-    --surface-1:          #131211;   /* dark charcoal panels — darker than
+    --surface-0:          #1a1917;   /* near-black background */
+    --surface-1:          #201f1d;   /* dark charcoal panels — darker than
                                          surface-2 on purpose, so settings/menu
                                          panels read as a distinct, deeper layer
                                          behind the buttons that sit on them */
-    --surface-2:          #1e1d1b;   /* elevated cards / buttons — matches the
+    --surface-2:          #262523;   /* elevated cards / buttons — matches the
                                          sidebar panel's own lighter gradient stop */
-    --surface-3:          #151412;   /* topbar */
-    --surface-pill:       #22211f;   /* chips, tags */
-    --surface-border:     #2b2927;   /* dividers: a hairline, not a control's outline (--ctrl-border) */
-    --edge-field:         #736e67;
-    --edge-strong:        #423f3c;
+    --surface-3:          #1e1d1b;   /* topbar */
+    --surface-pill:       #2a2927;   /* chips, tags */
+    --surface-border:     #383633;   /* dividers: a hairline, not a control's outline (--ctrl-border) */
+    --edge-field:         #6e6e6e;
+    --edge-strong:        #4a4743;
     --surface-scrim:      rgba(0, 0, 0, 0.72);
 
     /* ── Ink / text ─────────────────────────────────────────────────── */
-    --ink-primary:        #c0bab0;
+    --ink-primary:        #c3bfb8;
     /* Lightened #807870 -> #888077 (2026-08: 4.31:1 against
        --surface-1) -> #999188 (2026-08-20: the
        dark-theme half of the pa11y-ci gate, run for the first time, caught
@@ -754,16 +754,16 @@ body.theme-dark {
        plainly muted, and the alternative (a value clearing 4.5:1 by ~0.03)
        is what made this recur twice. See also --text-muted's duplicate
        literal below and in the prefers-color-scheme fallback block. */
-    --ink-secondary:      #999188;
-    --ink-on-accent:      #f0ebe3;
-    --ink-heading:        #e2ddd3;   /* warm off-white: no pale blue in dark mode (owner, 2026-12-18) */
+    --ink-secondary:      #a09c95;
+    --ink-on-accent:      #eeeeee;
+    --ink-heading:        #e2ded6;   /* warm off-white: no pale blue in dark mode (owner, 2026-12-18) */
 
     /* ── Accent palette — muted warm tones on near-black bg ─────────── */
-    --accent-primary:     #b8975a;
-    --accent-primary-hover: #c8a86a;
+    --accent-primary:     #b89c68;
+    --accent-primary-hover: #c9ae7b;
     /* ~5.6:1 on --surface-0, over 5:1 on raised dark surfaces. */
-    --ink-link:           #d2b67e;
-    --ink-link-hover:     #e0c99a;
+    --ink-link:           #cfb787;
+    --ink-link-hover:     #e0e0e0;
     /* Was #b89028 -- a saturated mustard/brass that read as a harsh, out-
        of-place "yellow" against the rest of the muted dark palette
        (design pass, 2026-09-13), most visible on the large solid
@@ -774,8 +774,8 @@ body.theme-dark {
        (was 4.5-5:1 in places, some call-outs elsewhere in this file
        measured right at the 4.5:1 floor against those exact literals --
        those comments are now conservative, not wrong). */
-    --accent-gold:        #c9ac5e;
-    --accent-gold-light:  #d1c39f;
+    --accent-gold:        #c6aa64;
+    --accent-gold-light:  #c9bd9f;
     --accent-purple:      #8868c0;
     --accent-teal:        #2a9c88;
     --accent-green:       #2aaa7a;
@@ -789,9 +789,9 @@ body.theme-dark {
     --viz-series-2:       #d95926;   /* not helpful */
 
     /* ── Controls ───────────────────────────────────────────────────── */
-    --ctrl-bg:            #22211f;
-    --ctrl-bg-hover:      #2c2b29;
-    --ctrl-border:        #6a665f;   /* 3.3:1 on the dark page, 3:1 on raised surfaces (was #363533, 1.53:1) */
+    --ctrl-bg:            #2a2927;
+    --ctrl-bg-hover:      #31302d;
+    --ctrl-border:        #737373;   /* 3.3:1 on the dark page, 3:1 on raised surfaces (was #363533, 1.53:1) */
     /* Lightened from #888070 2026-08-20 for the same reason as
        --ink-secondary above: the dark-theme
        pa11y-ci run caught the topbar language button at 4.10:1 against
@@ -799,10 +799,10 @@ body.theme-dark {
        --ctrl-bg-hover, so the hovered state passes too. Keep in sync with
        --control-text in the legacy-alias section and with both duplicates in
        the prefers-color-scheme fallback block below. */
-    --ctrl-text:          #999181;
-    --ctrl-text-strong:   #b8b0a0;
-    --ctrl-filled-bg:     #b8975a;
-    --ctrl-filled-hover:  #c8a86a;
+    --ctrl-text:          #a39f98;
+    --ctrl-text-strong:   #cbc7bf;
+    --ctrl-filled-bg:     #b89c68;
+    --ctrl-filled-hover:  #c9ae7b;
     /* Cream on this lighter blue was 3.1:1; the page's near-black clears 5.3:1
        (the chat's Send disc uses the same pairing). */
     --ctrl-filled-ink:    var(--surface-0);
@@ -815,13 +815,13 @@ body.theme-dark {
     --ai-src-he-bg:       var(--surface-2);
     --ai-src-en-bg:       var(--surface-pill);
     --ai-wiki-accent:     var(--accent-primary);
-    --ai-custom-accent:   var(--accent-purple);
+    --ai-custom-accent:   var(--accent-primary);
     --ai-trust-bg:        var(--surface-pill);
     --ai-trust-border:    var(--surface-border);
 
     /* ── Loading / skeleton — dark theme ────────────────────────────── */
-    --load-skeleton-base:      #22211f;
-    --load-skeleton-highlight: #2c2b29;
+    --load-skeleton-base:      #2a2a2a;
+    --load-skeleton-highlight: #323232;
     --load-skeleton-shimmer:   rgba(255,255,255,0.04);
 
     /* ── Elevation ──────────────────────────────────────────────────── */
@@ -830,14 +830,14 @@ body.theme-dark {
     --shadow-lg:  0 16px 40px rgba(0,0,0,0.70), 0 4px 8px rgba(0,0,0,0.50);
 
     /* ── Legacy aliases (keep backward compat) ──────────────────────── */
-    --surface-base:     var(--surface-0);
-    --surface-subtle:   var(--surface-1);
-    --surface-elevated: var(--surface-2);
-    --surface-topbar:   var(--surface-3);
+    --surface-base:     #1a1917;
+    --surface-subtle:   #201f1d;
+    --surface-elevated: #262523;
+    --surface-topbar:   #1e1d1b;
     --text-main:        var(--ink-primary);
     --text-muted:       var(--ink-secondary);
-    --accent-blue:      var(--accent-primary);
-    --accent-deep-blue: var(--accent-primary);
+    --accent-blue:      #b89c68;
+    --accent-deep-blue: #b89c68;
     --ink:              var(--ink-heading);
     --paper:            var(--surface-2);
     /* This alias correctly references --ink-secondary above, so it tracks
@@ -857,32 +857,32 @@ body.theme-dark {
     --control-strong-bg-hover: var(--ctrl-filled-hover);
 
     /* ── Dark-mode-only tokens ──────────────────────────────────────── */
-    --accent-cream:     #ddd5c8;
+    --accent-cream:     #cccccc;
 
-    --shelf-tanakh:     #d98a86;
-    --shelf-commentary: #d39aa5;
-    --shelf-mishnah:    #a3acc6;
-    --shelf-talmud:     #c9a27a;
-    --shelf-halakhah:   #9cc49a;
-    --shelf-siddur:     #c8a0c4;
-    --shelf-customs:    #86bfc2;
-    --shelf-thought:    #b3b2de;
-    --shelf-gilt:       #d8b45f;
+    --shelf-tanakh:     #c89c9a;
+    --shelf-commentary: #c6a391;
+    --shelf-mishnah:    #a4b0ca;
+    --shelf-talmud:     #c0a98e;
+    --shelf-halakhah:   #a3bba7;
+    --shelf-siddur:     #adb5c6;
+    --shelf-customs:    #bab893;
+    --shelf-thought:    #9cbbc0;
+    --shelf-gilt:       var(--accent-primary);
 
     /* ── Tailwind utility remaps ────────────────────────────────────── */
-    --tw-dark-bg-slate-100:     #1a1917;
-    --tw-dark-bg-slate-200:     #201f1d;
-    --tw-dark-bg-white-85:      rgba(16, 14, 10, 0.90);
-    --tw-dark-border-slate-400: #363533;
-    --tw-dark-text-slate-900:   #e4dcd0;
-    --tw-dark-text-slate-800:   #d4ccbf;
-    --tw-dark-text-white:       #d0c8b8;
-    --tw-dark-text-slate-700:   #bcb4a5;
-    --tw-dark-text-slate-600:   #a09890;
-    --tw-dark-text-slate-500:   #97918a;
-    --tw-dark-text-slate-400:   #908983;
-    --tw-dark-text-slate-300:   #908880;
-    --tw-dark-bg-hover:         #262522;
+    --tw-dark-bg-slate-100:     #222222;
+    --tw-dark-bg-slate-200:     #2a2a2a;
+    --tw-dark-bg-white-85:      rgba(30, 30, 30, 0.90);
+    --tw-dark-border-slate-400: #404040;
+    --tw-dark-text-slate-900:   #d4d4d4;
+    --tw-dark-text-slate-800:   #c8c8c8;
+    --tw-dark-text-white:       #d0d0d0;
+    --tw-dark-text-slate-700:   #b4b4b4;
+    --tw-dark-text-slate-600:   #a2a2a2;
+    --tw-dark-text-slate-500:   #999999;
+    --tw-dark-text-slate-400:   #949494;
+    --tw-dark-text-slate-300:   #949494;
+    --tw-dark-bg-hover:         #303030;
     --tw-dark-bg-emerald:       #121a14;
     --tw-dark-border-emerald:   #1e3022;
     --tw-dark-text-emerald:     #60a870;
@@ -892,11 +892,11 @@ body.theme-dark {
     --tw-dark-bg-red:           #180d10;
     --tw-dark-border-red:       #301820;
     --tw-dark-text-red:         #a87080;
-    --tw-dark-text-blue:        #909aab;
-    --tw-dark-bg-blue:          #131211;
-    --tw-dark-border-blue:      #262522;
-    --tw-dark-focus-border:     #504840;
-    --tw-dark-checkbox-accent:  #807050;
+    --tw-dark-text-blue:        #a6a6a6;
+    --tw-dark-bg-blue:          #202020;
+    --tw-dark-border-blue:      #333333;
+    --tw-dark-focus-border:     #666666;
+    --tw-dark-checkbox-accent:  #807656;
 
     /* ── Corpus accent tokens: each light-mode corpus ink at the same hue,
        lifted for the dark page like an old pigment (verdigris, lapis, ochre,
@@ -908,8 +908,8 @@ body.theme-dark {
     /* Glass boost: 1.7 pulled warm content under the panels toward red. */
     --glass-sat:                1.2;
 
-    --accent-menu:              #b8b2a8;
-    --accent-zmanim:            #b0ada4;
+    --accent-menu:              #adadad;
+    --accent-zmanim:            #a8a8a8;
 
     /* ── Reader ─────────────────────────────────────────────────────── */
     --range-complete:           #8b6f47;   /* keep — non-grey slider accent */
@@ -932,7 +932,7 @@ body.theme-dark {
     --zmanim-warn-text:         #c89870;
 
     /* ── Calendar ───────────────────────────────────────────────────── */
-    --cal-event-holiday:        #9c3040;
+    --cal-event-holiday:        #7d6a42;
     /* Dark-theme event chips render white text (see routes_calendar.py's
        textColor: "#ffffff") over a solid fill. shabbat/rh/modern/special
        below were tuned to "pop" against the dark page background but
@@ -943,14 +943,14 @@ body.theme-dark {
     /* Green (not teal): 7.77:1 against the white chip text. The chip
        reds/greens are too dark for day-number text on the dark cell
        (≈2.4:1), so the day tints are lifted — ≥5.6:1 on #1c1c1c. */
-    --cal-event-shabbat:        color-mix(in srgb, var(--accent-green) 55%, black);
+    --cal-event-shabbat:        #47536b;
     --cal-day-shabbat-fg:       var(--accent-green);
     --cal-day-holiday-fg:       color-mix(in srgb, var(--cal-event-holiday) 60%, white);
-    --cal-event-rh:             #27637f;
-    --cal-event-minor:          #7a5aa0;
-    --cal-event-modern:         #3a63ad;
-    --cal-event-fast:           #5b6578;
-    --cal-event-special:        #5f636d;
+    --cal-event-rh:             #565656;
+    --cal-event-minor:          #565656;
+    --cal-event-modern:         #565656;
+    --cal-event-fast:           #4a4a4a;
+    --cal-event-special:        #565656;
     --cal-modal-header-start:   #181818;
     --cal-modal-header-end:     #121212;
     --cal-icon-bg:              #303030;
@@ -1000,30 +1000,30 @@ body.theme-dark {
     :root:not([data-theme="light"]) {
         color-scheme: dark;
 
-        --surface-0:          #0c0c0b;
-        --surface-1:          #131211;
-        --surface-2:          #1e1d1b;
-        --surface-3:          #151412;
-        --surface-pill:       #22211f;
-        --surface-border:     #2b2927;
-        --edge-field:         #736e67;
-    --edge-strong:        #423f3c;
+        --surface-0:          #1a1917;
+        --surface-1:          #201f1d;
+        --surface-2:          #262523;
+        --surface-3:          #1e1d1b;
+        --surface-pill:       #2a2927;
+        --surface-border:     #383633;
+        --edge-field:         #6e6e6e;
+    --edge-strong:        #4a4743;
         --surface-scrim:      rgba(0, 0, 0, 0.72);
 
-        --ink-primary:        #c0bab0;
+        --ink-primary:        #c3bfb8;
         /* Keep in sync with --ink-secondary in the [data-theme="dark"]
            block above -- see that block's comment (pa11y-ci contrast fix). */
-        --ink-secondary:      #999188;
-        --ink-heading:        #e2ddd3;   /* warm off-white: no pale blue in dark mode (owner, 2026-12-18) */
+        --ink-secondary:      #a09c95;
+        --ink-heading:        #e2ded6;   /* warm off-white: no pale blue in dark mode (owner, 2026-12-18) */
 
-        --accent-primary:     #b8975a;
-        --accent-primary-hover: #c8a86a;
-        --ink-link:           #d2b67e;
-        --ink-link-hover:     #e0c99a;
+        --accent-primary:     #b89c68;
+        --accent-primary-hover: #c9ae7b;
+        --ink-link:           #cfb787;
+        --ink-link-hover:     #e0e0e0;
         /* Keep in sync with the explicit dark-theme block above (~L331) --
            same creamier, lower-saturation gold swap. */
-        --accent-gold:        #c9ac5e;
-        --accent-gold-light:  #d1c39f;
+        --accent-gold:        #c6aa64;
+        --accent-gold-light:  #c9bd9f;
         --accent-purple:      #8868c0;
         --accent-teal:        #2a9c88;
         --accent-green:       #2aaa7a;
@@ -1032,15 +1032,15 @@ body.theme-dark {
         --viz-series-1:       #3987e5;
         --viz-series-2:       #d95926;
 
-        --ctrl-bg:            #22211f;
-        --ctrl-bg-hover:      #2c2b29;
-        --ctrl-border:        #6a665f;
+        --ctrl-bg:            #2a2927;
+        --ctrl-bg-hover:      #31302d;
+        --ctrl-border:        #737373;
         /* Keep in sync with --ctrl-text in the [data-theme="dark"] block
            above -- see that block's comment (pa11y-ci contrast fix). */
-        --ctrl-text:          #999181;
-        --ctrl-text-strong:   #b8b0a0;
-        --ctrl-filled-bg:     #b8975a;
-        --ctrl-filled-hover:  #c8a86a;
+        --ctrl-text:          #a39f98;
+        --ctrl-text-strong:   #cbc7bf;
+        --ctrl-filled-bg:     #b89c68;
+        --ctrl-filled-hover:  #c9ae7b;
         /* Cream on this lighter blue was 3.1:1; the page's near-black clears 5.3:1
            (the chat's Send disc uses the same pairing). */
         --ctrl-filled-ink:    var(--surface-0);
@@ -1052,41 +1052,41 @@ body.theme-dark {
         --ai-src-he-bg:       #1e1d1b;
         --ai-src-en-bg:       #22211f;
         --ai-wiki-accent:     #b8975a;
-        --ai-custom-accent:   #8868c0;
+        --ai-custom-accent:   var(--accent-primary);
         --ai-trust-bg:        #22211f;
         --ai-trust-border:    #2d2c2a;
 
-        --load-skeleton-base:      #22211f;
-        --load-skeleton-highlight: #2c2b29;
+        --load-skeleton-base:      #2a2a2a;
+        --load-skeleton-highlight: #323232;
         --load-skeleton-shimmer:   rgba(255,255,255,0.04);
 
         --shadow-sm:  0 1px 3px rgba(0,0,0,0.50), 0 1px 2px rgba(0,0,0,0.35);
         --shadow-md:  0 4px 12px rgba(0,0,0,0.60), 0 2px 4px rgba(0,0,0,0.40);
         --shadow-lg:  0 16px 40px rgba(0,0,0,0.70), 0 4px 8px rgba(0,0,0,0.50);
 
-        --surface-base:     #0c0c0b;
-        --surface-subtle:   #131211;
-        --surface-elevated: #1e1d1b;
-        --surface-topbar:   #151412;
+        --surface-base:     #1a1917;
+        --surface-subtle:   #201f1d;
+        --surface-elevated: #262523;
+        --surface-topbar:   #1e1d1b;
         --text-main:        #c0bab0;
         /* Keep in sync with --ink-secondary above (pa11y-ci contrast fix) --
            this legacy-alias section duplicates literals instead of var()
            references, which is exactly how .home-library-description's
            dark-mode override (static/style.css) went stale before. */
         --text-muted:       #999188;
-        --accent-blue:      #b8975a;
-        --accent-deep-blue: #b8975a;
-        --accent-cream:     #ddd5c8;
+        --accent-blue:      #b89c68;
+        --accent-deep-blue: #b89c68;
+        --accent-cream:     #cccccc;
 
-    --shelf-tanakh:     #d98a86;
-    --shelf-commentary: #d39aa5;
-    --shelf-mishnah:    #a3acc6;
-    --shelf-talmud:     #c9a27a;
-    --shelf-halakhah:   #9cc49a;
-    --shelf-siddur:     #c8a0c4;
-    --shelf-customs:    #86bfc2;
-    --shelf-thought:    #b3b2de;
-    --shelf-gilt:       #d8b45f;
+    --shelf-tanakh:     #c89c9a;
+    --shelf-commentary: #c6a391;
+    --shelf-mishnah:    #a4b0ca;
+    --shelf-talmud:     #c0a98e;
+    --shelf-halakhah:   #a3bba7;
+    --shelf-siddur:     #adb5c6;
+    --shelf-customs:    #bab893;
+    --shelf-thought:    #9cbbc0;
+    --shelf-gilt:       var(--accent-primary);
         --control-bg:       #22211f;
         --control-bg-hover: #2c2b29;
         --control-border:   #6a665f;
@@ -1097,19 +1097,19 @@ body.theme-dark {
         --control-strong-bg-hover: #c8a86a;
 
         /* ── Tailwind utility remaps ──────────────────────────────── */
-        --tw-dark-bg-slate-100:     #1a1917;
-        --tw-dark-bg-slate-200:     #201f1d;
-        --tw-dark-bg-white-85:      rgba(16,14,10,0.90);
-        --tw-dark-border-slate-400: #363533;
-        --tw-dark-text-slate-900:   #e4dcd0;
-        --tw-dark-text-slate-800:   #d4ccbf;
-        --tw-dark-text-white:       #d0c8b8;
-        --tw-dark-text-slate-700:   #bcb4a5;
-        --tw-dark-text-slate-600:   #a09890;
-        --tw-dark-text-slate-500:   #97918a;
-        --tw-dark-text-slate-400:   #908983;
-        --tw-dark-text-slate-300:   #908880;
-        --tw-dark-bg-hover:         #262522;
+        --tw-dark-bg-slate-100:     #222222;
+        --tw-dark-bg-slate-200:     #2a2a2a;
+        --tw-dark-bg-white-85:      rgba(30, 30, 30, 0.90);
+        --tw-dark-border-slate-400: #404040;
+        --tw-dark-text-slate-900:   #d4d4d4;
+        --tw-dark-text-slate-800:   #c8c8c8;
+        --tw-dark-text-white:       #d0d0d0;
+        --tw-dark-text-slate-700:   #b4b4b4;
+        --tw-dark-text-slate-600:   #a2a2a2;
+        --tw-dark-text-slate-500:   #999999;
+        --tw-dark-text-slate-400:   #949494;
+        --tw-dark-text-slate-300:   #949494;
+        --tw-dark-bg-hover:         #303030;
         --tw-dark-bg-emerald:       #121a14;
         --tw-dark-border-emerald:   #1e3022;
         --tw-dark-text-emerald:     #60a870;
@@ -1119,17 +1119,17 @@ body.theme-dark {
         --tw-dark-bg-red:           #180d10;
         --tw-dark-border-red:       #301820;
         --tw-dark-text-red:         #a87080;
-        --tw-dark-text-blue:        #909aab;
-        --tw-dark-bg-blue:          #131211;
-        --tw-dark-border-blue:      #262522;
-        --tw-dark-focus-border:     #504840;
-        --tw-dark-checkbox-accent:  #807050;
+        --tw-dark-text-blue:        #a6a6a6;
+        --tw-dark-bg-blue:          #202020;
+        --tw-dark-border-blue:      #333333;
+        --tw-dark-focus-border:     #666666;
+        --tw-dark-checkbox-accent:  #807656;
 
         /* ── Corpus accent tokens ─────────────────────────────────── */
         --glass-sat:                1.2;
 
-        --accent-menu:              #b8b2a8;
-        --accent-zmanim:            #b0ada4;
+        --accent-menu:              #adadad;
+        --accent-zmanim:            #a8a8a8;
 
         /* ── Reader ───────────────────────────────────────────────── */
         --range-complete:           #8b6f47;
@@ -1152,15 +1152,15 @@ body.theme-dark {
         --zmanim-warn-text:         #c89870;
 
         /* ── Calendar ─────────────────────────────────────────────── */
-        --cal-event-holiday:        #9c3040;
-        --cal-event-shabbat:        color-mix(in srgb, var(--accent-green) 55%, black);
+        --cal-event-holiday:        #7d6a42;
+        --cal-event-shabbat:        #47536b;
         --cal-day-shabbat-fg:       var(--accent-green);
         --cal-day-holiday-fg:       color-mix(in srgb, var(--cal-event-holiday) 60%, white);
-        --cal-event-rh:             #27637f;
-        --cal-event-minor:          #7a5aa0;
-        --cal-event-modern:         #3a63ad;
-        --cal-event-fast:           #5b6578;
-        --cal-event-special:        #5f636d;
+        --cal-event-rh:             #565656;
+        --cal-event-minor:          #565656;
+        --cal-event-modern:         #565656;
+        --cal-event-fast:           #4a4a4a;
+        --cal-event-special:        #565656;
         --cal-modal-header-start:   #181818;
         --cal-modal-header-end:     #121212;
         --cal-icon-bg:              #303030;

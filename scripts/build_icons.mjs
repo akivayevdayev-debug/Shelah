@@ -22,7 +22,7 @@ const BOTTOM = "#081d3c";
 const BRASS = "#d4b26a";
 const CREAM = "#f6efdc";
 const PAPER = "#f3ede0";
-const NIGHT = "#0c0c0b";
+const NIGHT = "#1a1917";
 
 export function mark(size, { bleed = false, glyphHeight = size * (bleed ? 0.42 : 0.5) } = {}) {
     const r = bleed ? 0 : size * 0.1875;

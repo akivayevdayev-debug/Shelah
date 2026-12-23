@@ -431,7 +431,7 @@ html {
 }
 
 :is([data-theme="dark"], body.theme-dark) .delayed-tooltip {
-    --tip-bg: var(--surface-elevated, #1e1d1a);
+    --tip-bg: var(--surface-elevated, #262523);
     --tip-ink: var(--tooltip-text, #e0d8cc);
     --tip-rule: color-mix(in srgb, var(--accent-gold, #c9ac5e) 32%, transparent);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
@@ -622,7 +622,7 @@ html {
    contrast --control-bg fill that was the original reason this chip
    existed. Legibility without a chip rests on the glyph color instead:
    color stays --accent-cream (#ddd5c8, bold icon weight), which measures
-   11.58:1 against this topbar's dark background (--surface-2 #1e1d1a, via
+   11.58:1 against this topbar's dark background (--surface-2 #262523, via
    the .bg-white dark override) -- far past the 3:1 WCAG 1.4.11 floor for a
    graphical/icon control and past 4.5:1 too, so no token change was
    needed. :hover/:focus-visible keep a --control-bg tint (~1.05:1 against
@@ -3515,7 +3515,7 @@ body.mobile-panel-open {
     align-items: baseline;
     column-gap: var(--sp-4);
     inline-size: 100%;
-    padding-block: clamp(1.25rem, 1.8vw, 1.75rem);
+    padding-block: clamp(0.875rem, 1.2vw, 1.125rem);
     border-block-end: 1px solid var(--surface-border);
     text-align: start;
     position: relative;
@@ -3565,24 +3565,30 @@ html.rtl .home-library-link::after {
 .home-link-customs  { --shelf: var(--shelf-customs); }
 .home-link-thought  { --shelf: var(--shelf-thought); }
 
-.home-main-layout .home-library-link .home-library-title,
-.home-main-layout .home-library-link .home-library-description {
+.home-main-layout .home-library-link .home-library-title {
     color: var(--shelf);
+}
+.home-main-layout .home-library-link .home-library-description {
+    color: var(--ink-primary);
 }
 
-/* The sidebar's corpus sections carry the same binding colour on their
-   heading and on every entry under it. */
-#leftSidebar details:has(> summary[data-shelf]),
-#leftSidebar details:has(> summary[data-shelf]) :is(summary, button, a) {
-    color: var(--shelf);
+/* The sidebar's shelf headings carry the same book colours, on the heading only. */
+#leftSidebar summary[data-shelf="tanakh"]     { color: var(--shelf-tanakh); }
+#leftSidebar summary[data-shelf="commentary"] { color: var(--shelf-commentary); }
+#leftSidebar summary[data-shelf="mishnah"]    { color: var(--shelf-mishnah); }
+#leftSidebar summary[data-shelf="talmud"]     { color: var(--shelf-talmud); }
+#leftSidebar summary[data-shelf="halakhah"]   { color: var(--shelf-halakhah); }
+#leftSidebar summary[data-shelf="siddur"]     { color: var(--shelf-siddur); }
+#leftSidebar summary[data-shelf="customs"]    { color: var(--shelf-customs); }
+
+/* Dark mode: a hovered or focused text turns plain white, with no tint. */
+@media (hover: hover) and (pointer: fine) {
+    :is([data-theme="dark"], body.theme-dark) .library-shell :is(.home-library-link:hover, .home-library-link:focus-visible) :is(.home-library-title, .home-library-description, .home-library-he),
+    :is([data-theme="dark"], body.theme-dark) .library-shell :is(#leftSidebar button, #leftSidebar summary, #leftSidebar a, #popularTextsGrid button, .shelf-open, .library-node-open):hover,
+    :is([data-theme="dark"], body.theme-dark) .library-shell :is(#leftSidebar button, #leftSidebar summary, #popularTextsGrid button, .shelf-open, .library-node-open):hover span {
+        color: #ffffff;
+    }
 }
-#leftSidebar details:has(> summary[data-shelf="tanakh"])     { --shelf: var(--shelf-tanakh); }
-#leftSidebar details:has(> summary[data-shelf="commentary"]) { --shelf: var(--shelf-commentary); }
-#leftSidebar details:has(> summary[data-shelf="mishnah"])    { --shelf: var(--shelf-mishnah); }
-#leftSidebar details:has(> summary[data-shelf="talmud"])     { --shelf: var(--shelf-talmud); }
-#leftSidebar details:has(> summary[data-shelf="halakhah"])   { --shelf: var(--shelf-halakhah); }
-#leftSidebar details:has(> summary[data-shelf="siddur"])     { --shelf: var(--shelf-siddur); }
-#leftSidebar details:has(> summary[data-shelf="customs"])    { --shelf: var(--shelf-customs); }
 
 .home-library-link .home-library-description {
     grid-column: 1 / -1;
@@ -3590,10 +3596,10 @@ html.rtl .home-library-link::after {
 
 .home-library-he {
     font-family: var(--font-hebrew-display);
-    font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+    font-size: clamp(1.0625rem, 1.2vw, 1.1875rem);
     font-weight: 500;
     line-height: 1;
-    color: var(--shelf-gilt);
+    color: var(--shelf);
 }
 
 /* In Hebrew the heading already is the Hebrew name. */
@@ -3618,8 +3624,8 @@ html.rtl .home-main-layout #popularTextsGrid {
 .home-library-title {
     display: block;
     font-family: var(--font-serif);
-    font-size: clamp(1.6rem, 2.2vw, 2.1rem);
-    line-height: 1.1;
+    font-size: clamp(1.1875rem, 1.4vw, 1.375rem);
+    line-height: 1.2;
     font-weight: 500;
     letter-spacing: var(--track-title);
     color: var(--ink-heading);
@@ -3627,12 +3633,12 @@ html.rtl .home-main-layout #popularTextsGrid {
 
 .home-library-description {
     display: block;
-    margin-top: 0.5rem;
+    margin-top: 0.25rem;
     max-width: 52ch;
     text-wrap: pretty;
     /* Same stale-hardcoded-hex issue as .home-section-label above. */
     color: var(--ink-secondary);
-    font-size: 0.95rem;
+    font-size: 0.875rem;
     line-height: 1.5;
 }
 

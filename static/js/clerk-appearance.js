@@ -8,7 +8,7 @@
  * gold) — on top of the site's surface and ink tokens.
  *
  *   light   main #7a5a1e (label #ffffff, 10.77:1)      accent #7a5c0c (5.34:1 on the footer pill)
- *   dark    main #b8975a (label #0c0c0b,  5.29:1)      accent #c9ac5e (7.66:1 on the card)
+ *   dark    main #b8975a (label #1a1917,  5.29:1)      accent #c9ac5e (7.66:1 on the card)
  *
  * The tokens are read at call time, so call `ShelahClerkAppearance()` when opening a
  * modal (not once at load) and a theme switch is picked up.  The literals below are only
@@ -48,15 +48,15 @@
         const main = token('--accent-primary', dark ? '#b8975a' : '#7a5a1e');
         // The dark main is a mid-tone: the site's light label (#f0ebe3) is only 3.12:1 on
         // it, so dark uses the near-black page colour for the label (5.29:1).
-        const onMain = dark ? token('--surface-0', '#0c0c0b') : token('--ink-on-accent', '#ffffff');
+        const onMain = dark ? token('--surface-0', '#1a1917') : token('--ink-on-accent', '#ffffff');
         // --accent-gold is decorative-only on cream (1.97:1), so light mode uses a deeper
         // gold that is safe for text and focus rings (5.34:1 on the footer pill, 5.97:1 on
         // the card); dark mode uses the token as is.
         const accent = dark ? token('--accent-gold', '#c9ac5e') : '#7a5c0c';
 
         // Dark: the darker panel tone, so the dialog is not a grey box on near-black.
-        const card = dark ? token('--surface-1', '#131211') : token('--surface-2', '#fdfbf5');
-        const page = token('--surface-0', dark ? '#0c0c0b' : '#faf7f0');
+        const card = dark ? token('--surface-1', '#201f1d') : token('--surface-2', '#fdfbf5');
+        const page = token('--surface-0', dark ? '#1a1917' : '#faf7f0');
         const pill = token('--surface-pill', dark ? '#23211f' : '#f1ede4');
         const edge = token('--surface-border', dark ? '#2e2c2a' : '#d7cebc');
         const ink = token('--ink-primary', dark ? '#c0bab0' : '#334155');
