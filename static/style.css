@@ -3480,7 +3480,6 @@ body.mobile-panel-open {
 }
 
 .home-section-label {
-    font-size: var(--text-xs);
     /* Was a hardcoded #64748b (the pre-2026-08-15 --ink-secondary value,
        see docs/ACCESSIBILITY_AUDIT.md finding 3) that never picked up the
        token fix, leaving this at 4.45:1 on --surface-0 -- WCAG 2.1 AA
