@@ -5741,7 +5741,7 @@ html.theme-dark,
     :is([data-theme="dark"], body.theme-dark) #leftSidebar button:hover,
     :is([data-theme="dark"], body.theme-dark) #libraryIndexSidebar button:hover,
     :is([data-theme="dark"], body.theme-dark) #prayerBooksNavList button:hover {
-        color: var(--accent-cream) !important;
+        color: #ffffff !important;
     }
 }
 

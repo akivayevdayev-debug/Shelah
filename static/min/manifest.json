@@ -4,7 +4,7 @@
   "css": {
     "sources": {
       "css/tokens.css": "sha256:983e319b6930fe5aae190cfd50120c32df8152e2b927786eb995cda48872ddb5",
-      "style.css": "sha256:f86682ede69c32d5df142ddc8ab81a5c84aaaa8fa63def1fee06ce1d857dbe49",
+      "style.css": "sha256:ed6309fcc76476cace9d8ffb8677a837ab987445d0e5e5478ab80060a2d202ab",
       "css/typography.css": "sha256:ae12893deaf49678872f8aa886bb33e4aec29fec171bc81192d1d7e147ac6de2",
       "css/reader.css": "sha256:8370307290256a441be9147868136006a259331bd27a1dc40e573bcec4873540",
       "css/sidebar.css": "sha256:6919ec98c31ef70746ed919a1a85ead6ceb6bb5b9ff868bb8b7ff50ce0d2dada",
@@ -20,19 +20,19 @@
       "css/site-footer.css": "sha256:c77ea9d3c46f31014b1cc0235b2ae072015aa754d75c84a06cf8ad8fb44593a7",
       "css/tailwind.css": "sha256:c8ca7788104cf02b2dc677c048726c4067f3882b9958e3f376e6b24b6b7ea24e"
     },
-    "sourcesHash": "e043c7cda1eb3c02a81e043a57ead08bc27d2929bad25c0869e107f18b63b20e",
+    "sourcesHash": "56c2bc84cbc3071a1ca77b40113898ec41445989bfa040de77efa194436114b5",
     "bundle": "css/app.css",
     "critical": {
       "home": {
         "file": "css/critical-home.css",
-        "sourcesHash": "e043c7cda1eb3c02a81e043a57ead08bc27d2929bad25c0869e107f18b63b20e",
+        "sourcesHash": "56c2bc84cbc3071a1ca77b40113898ec41445989bfa040de77efa194436114b5",
         "routes": [
           "/"
         ]
       },
       "text": {
         "file": "css/critical-text.css",
-        "sourcesHash": "e043c7cda1eb3c02a81e043a57ead08bc27d2929bad25c0869e107f18b63b20e",
+        "sourcesHash": "56c2bc84cbc3071a1ca77b40113898ec41445989bfa040de77efa194436114b5",
         "routes": [
           "/text/Genesis.1",
           "/text/Berakhot.2a"
@@ -40,7 +40,7 @@
       },
       "app": {
         "file": "css/critical-app.css",
-        "sourcesHash": "e043c7cda1eb3c02a81e043a57ead08bc27d2929bad25c0869e107f18b63b20e",
+        "sourcesHash": "56c2bc84cbc3071a1ca77b40113898ec41445989bfa040de77efa194436114b5",
         "routes": [
           "/?text=Genesis.1",
           "/prayer/Shacharit",
