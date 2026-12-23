@@ -70,7 +70,7 @@ html.rtl .library-index-sidebar-tree {
 }
 
 html.rtl .library-tree-children {
-    border-inline-start: 1px solid #d7d2c6;
+    border-inline-start: 1px solid var(--surface-border);
     border-inline-end: 0;
     margin-inline-start: 0.75rem;
     padding-inline-start: 0.5rem;
@@ -150,7 +150,7 @@ body.theme-dark #leftSidebar h3.text-slate-400 {
     html.rtl #leftSidebar {
         order: 3;
         border-right: none;
-        border-left: 1px solid #e5e0d5;
+        border-left: 1px solid var(--surface-border);
     }
 
     html.rtl #mainContainer {
@@ -160,7 +160,7 @@ body.theme-dark #leftSidebar h3.text-slate-400 {
     html.rtl #rightSidebar {
         order: 1;
         border-left: none;
-        border-right: 1px solid #e5e0d5;
+        border-right: 1px solid var(--surface-border);
     }
 
     html.rtl body.theme-dark #leftSidebar {

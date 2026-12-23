@@ -26,7 +26,8 @@
 :root {
     --conv-bubble-bg: color-mix(in srgb, var(--accent-primary) 9%, var(--surface-1));
     --conv-send-bg: var(--accent-primary);
-    --conv-panel-bg: var(--surface-1);
+    /* The page's own paper by day; its shadow and edge lift it. */
+    --conv-panel-bg: var(--surface-0);
     --conv-hairline: var(--surface-border);
     /* The outline of a small control (source chip, card button): 3:1 against
        the surface in both themes, which the hairline above is not meant to be. */
@@ -67,12 +68,14 @@
 html.theme-dark,
 body.theme-dark {
     --conv-on-accent: var(--surface-0);
+    --conv-panel-bg: var(--surface-1);
     --conv-fill-hover: rgb(255 255 255 / 0.13);
     --conv-sidebar-bg: var(--surface-1);
 }
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
         --conv-on-accent: var(--surface-0);
+        --conv-panel-bg: var(--surface-1);
         --conv-fill-hover: rgb(255 255 255 / 0.13);
         --conv-sidebar-bg: var(--surface-1);
     }

@@ -711,7 +711,7 @@ html.rtl .fc .fc-daygrid-day {
     --cal-ctrl-h: 2.25rem;
     --cal-ctrl-radius: 0.5rem;
     --cal-ctrl-bg: var(--surface-base, #faf7f0);
-    --cal-ctrl-border: color-mix(in srgb, var(--surface-border) 75%, var(--ink-primary) 25%);
+    --cal-ctrl-border: color-mix(in srgb, var(--edge-strong) 75%, var(--ink-primary) 25%);
     --cal-ctrl-hover: color-mix(in srgb, var(--ink-primary) 6%, var(--cal-ctrl-bg));
     --cal-ctrl-ink: var(--ink-heading, #14284a);
     /* Raised control material: a faint top-lit face, a bright top edge and a
@@ -722,6 +722,8 @@ html.rtl .fc .fc-daygrid-day {
     --cal-ctrl-press: inset 0 1px 2px rgba(40, 32, 18, 0.12);
     --cal-frame: color-mix(in srgb, var(--surface-border) 80%, var(--ink-primary) 20%);
     --cal-line: var(--surface-border);
+    /* The month is ruled on the dialog's own paper. */
+    --cal-cell-bg: var(--surface-0);
     --cal-today-dot: var(--ink-heading, #14284a);
     --cal-today-ink: #fff;
     --cal-pick-bg: color-mix(in srgb, var(--control-accent) 8%, var(--cal-cell-bg));
@@ -748,6 +750,9 @@ html.rtl .fc .fc-daygrid-day {
    repeated what the grid already shows). */
 #calendarModal .cal-header-sub,
 #calendarModal .cal-header-legend { display: none; }
+
+/* The mark is ink on the page, not a filled disc. */
+.cal-modal-mark { color: var(--ink-heading); }
 
 /* Close: a quiet icon button, ring only for keyboard focus. */
 #calendarModal .cal-icon-btn,
@@ -893,7 +898,7 @@ html.rtl .fc .fc-daygrid-day {
 }
 #calendarModal .fc .fc-col-header-cell,
 :is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-col-header-cell {
-    background: color-mix(in srgb, var(--ink-primary) 3%, var(--cal-cell-bg));
+    background: var(--cal-cell-bg);
 }
 #calendarModal .fc .fc-col-header-cell-cushion,
 :is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-col-header-cell-cushion {
@@ -913,9 +918,10 @@ html.rtl .fc .fc-daygrid-day {
 @media (hover: hover) and (pointer: fine) {
     #calendarModal .fc .fc-daygrid-day:hover { background: color-mix(in srgb, var(--ink-primary) 4%, var(--cal-cell-bg)); }
 }
+/* Days of the next and last month step back by their ink, not a tinted cell. */
 #calendarModal .fc .fc-day-other,
 :is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-day-other {
-    background: color-mix(in srgb, var(--ink-primary) 3%, var(--cal-cell-bg));
+    background: var(--cal-cell-bg);
 }
 #calendarModal .fc .fc-daygrid-day.cal-day-selected,
 :is([data-theme="dark"], body.theme-dark) #calendarModal .fc .fc-daygrid-day.cal-day-selected {

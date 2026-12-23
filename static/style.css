@@ -286,9 +286,9 @@ html {
    made the sticky bar re-blur whatever scrolled or animated under it on
    every frame (costly in Safari). */
 .topbar {
-    background: linear-gradient(180deg, rgba(248, 244, 236, 0.97) 0%, rgba(245, 240, 232, 0.97) 100%);
+    background: var(--surface-0);
     border-bottom: 1px solid var(--surface-border);
-    box-shadow: 0 2px 8px rgba(78, 64, 45, 0.06);
+    box-shadow: none;
     position: sticky;
     top: 0;
     z-index: 200;
@@ -707,6 +707,7 @@ html {
    way, so this one reaches the full 44x44 target. */
 #citySearchBtn {
     position: relative;
+    border-color: var(--edge-field);
 }
 
 #citySearchBtn::after {
@@ -1579,24 +1580,21 @@ html[dir="rtl"] .search-kbd-btn {
 }
 
 #searchInput {
-    background: #fbf8f1;
-    border-color: #d8d0c2;
+    background: var(--surface-0);
+    border-color: var(--edge-field);
     /* The placeholder is longer than the field on a phone; the default `clip`
        cut it off mid-letter under the search/AI icons. */
     text-overflow: ellipsis;
 }
 
-/* #64748b (slate-500) against this input's #fbf8f1 background measured
-   4.49:1 -- just under WCAG AA's 4.5:1 for text. Bumped one step to
-   slate-600 (#475569), same family/hue, now 7.14:1. */
 #searchInput::placeholder {
-    color: #475569;
+    color: var(--ink-secondary);
     opacity: 1;
 }
 
 #searchInput:focus {
-    border-color: #b8aa90 !important;
-    box-shadow: 0 0 0 2px rgba(217, 205, 184, 0.78);
+    border-color: var(--accent-gold) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-gold) 22%, transparent);
 }
 
 #searchSuggestions {
@@ -1640,7 +1638,27 @@ html[dir="rtl"] .search-kbd-btn {
    texture and the corner wash they used to carry are gone. */
 .navigator-pane,
 .pulse-pane {
-    background: var(--surface-1);
+    background: var(--surface-0);
+}
+
+/* One pitch down the whole tree, whatever is open above. */
+#leftSidebar .library-tree > h3 {
+    margin-block-start: var(--sp-6);
+}
+
+#leftSidebar .library-tree > * ~ *:not(h3) {
+    margin-block-start: var(--sp-2);
+}
+
+/* The two panes and the page are one sheet, parted by a hairline: a tinted
+   panel beside the page read as a second, slightly wrong paper (and as grey
+   next to black in the dark theme). The ids out-rank bg-white / bg-slate-50. */
+@media (min-width: 1024px) {
+    #leftSidebar,
+    #rightSidebar {
+        background: var(--surface-0);
+        border-color: var(--surface-border);
+    }
 }
 
 .menu-parasha-quick-link {
@@ -2085,7 +2103,7 @@ html[dir="rtl"] .search-kbd-btn {
 .library-tree-children {
     margin-inline-start: 0.75rem;
     padding-inline-start: 0.5rem;
-    border-inline-start: 1px solid #d7d2c6;
+    border-inline-start: 1px solid var(--surface-border);
 }
 
 .library-node-open {
@@ -2486,8 +2504,8 @@ html.theme-dark::-webkit-scrollbar-thumb,
     --reader-font-size: 18px;
     --reader-line-height: 1.8;
     --reader-hebrew-size-offset: 2px;
-    --reader-divider-color: #ddd5c8;
-    --reader-label-bg: #f6f1e6;
+    --reader-divider-color: var(--surface-border);
+    --reader-label-bg: var(--surface-0);
     /* The p-4/sm:p-6/lg:p-12 utility classes give #reader the same generous
        top padding on every side, sized for when nothing sat above the
        article. With the reader topbar now always present above the text
@@ -2862,15 +2880,15 @@ html.rtl #readerTopBar .reader-topbar-settings-label {
        up the space this bar now occupies over the reader column only. */
     position: absolute;
     top: var(--reader-topbar-offset, 4.35rem);
-    border-top: 1px solid #d8cfbe;
-    border-bottom: 1px solid #d8cfbe;
+    border-top: 0;
+    border-bottom: 1px solid var(--surface-border);
     border-inline-start: 0;
     border-inline-end: 0;
     /* Very subtle translucency: the reader column scrolls underneath this
        bar (#mainContainer's padding-top sits under it), so a ~93% surface
        mix plus a soft blur lets the text shadow through without costing
        legibility. Dark mode uses the same mix (reader.css). */
-    background: color-mix(in srgb, var(--surface-topbar) 93%, transparent);
+    background: color-mix(in srgb, var(--surface-0) 93%, transparent);
     /* Slim bar: no vertical padding (overrides the py-1 utility); the track
        sets the visual height and the buttons keep a 44px hit area. */
     padding-block: 0;
@@ -3446,13 +3464,7 @@ body.mobile-panel-open {
     .home-library-list {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--sp-6) var(--sp-8);
-    }
-
-    /* Out-ranks Tailwind's .space-y-6 child margins (loaded later), which
-       otherwise push every second-column entry down a row-gap. */
-    .home-main-layout .home-library-list.space-y-6 > * {
-        margin-block: 0;
+        gap: 0 var(--sp-8);
     }
 }
 
@@ -3475,14 +3487,34 @@ body.mobile-panel-open {
        needs 4.5:1. Caught by the automated pa11y-ci check; switched to the
        token so it now tracks the fixed value (and the dark-theme override
        below). */
-    color: var(--ink-primary);
-    font-weight: 600;
-    margin-bottom: 0.85rem;
+    color: var(--ink-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: var(--sp-3);
 }
 
-.home-topic-title {
+/* The week's parasha opens the page: the one display-size line on the site.
+   By id, because the button also carries text-3xl / leading-* utilities, which
+   load after this sheet. */
+.home-topic-hero {
+    padding-block: clamp(0.5rem, 2.4vw, 2.5rem) clamp(0.5rem, 1.6vw, 1.5rem);
+}
+
+#homeParashaQuickLink.home-topic-title {
     font-family: var(--font-serif);
-    font-weight: 700;
+    font-size: var(--text-display);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: var(--track-display);
+    text-wrap: balance;
+}
+
+.home-topic-hero > p:last-child {
+    margin-top: var(--sp-4);
+    font-size: var(--text-md);
+    line-height: 1.55;
+    color: var(--ink-secondary);
+    text-wrap: pretty;
 }
 
 /* The library reads like a shelf: each corpus's title and description take
@@ -3496,11 +3528,46 @@ body.mobile-panel-open {
     align-items: baseline;
     column-gap: var(--sp-4);
     inline-size: 100%;
-    padding-block: var(--sp-4);
+    padding-block: clamp(1.25rem, 1.8vw, 1.75rem);
     border-block-end: 1px solid var(--surface-border);
     text-align: start;
     position: relative;
     --shelf: var(--ink-heading);
+}
+
+/* Pointing at a shelf draws its rule in the binding's own colour, from the
+   reading edge. A transform on a pseudo-element: nothing in the row moves. */
+.home-library-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    block-size: 1px;
+    background: var(--shelf);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--motion-dur-enter) var(--motion-ease-out);
+    pointer-events: none;
+}
+
+html.rtl .home-library-link::after {
+    transform-origin: right center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .home-library-link:hover::after {
+        transform: none;
+    }
+}
+
+.home-library-link:focus-visible::after {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-library-link::after {
+        transition: none;
+    }
 }
 
 .home-link-tanakh   { --shelf: var(--shelf-tanakh); }
@@ -3532,10 +3599,6 @@ body.mobile-panel-open {
 
 .home-library-link .home-library-description {
     grid-column: 1 / -1;
-}
-
-.home-main-layout .home-library-list.space-y-6 > * {
-    margin-block: 0;
 }
 
 .home-library-he {
@@ -3570,14 +3633,16 @@ html.rtl .home-main-layout #popularTextsGrid {
     font-family: var(--font-serif);
     font-size: clamp(1.6rem, 2.2vw, 2.1rem);
     line-height: 1.1;
-    font-weight: 600;
+    font-weight: 500;
+    letter-spacing: var(--track-title);
     color: var(--ink-heading);
 }
 
 .home-library-description {
     display: block;
     margin-top: 0.5rem;
-    max-width: 46ch;
+    max-width: 52ch;
+    text-wrap: pretty;
     /* Same stale-hardcoded-hex issue as .home-section-label above. */
     color: var(--ink-secondary);
     font-size: 0.95rem;
@@ -3593,12 +3658,12 @@ html.rtl .home-main-layout #popularTextsGrid {
 /* Pointer-only: on a phone a tap leaves :hover set, so the underline
    stuck on after going back to the home page. */
 @media (hover: hover) and (pointer: fine) {
-    .home-library-link:hover .home-library-title,
     .home-topic-title:hover,
     .home-daily-link:hover,
     .home-stat-link:hover {
         text-decoration: underline;
-        text-underline-offset: 0.18em;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.14em;
     }
 }
 
@@ -3608,7 +3673,7 @@ html.rtl .home-main-layout #popularTextsGrid {
 }
 
 .home-main-layout {
-    column-gap: clamp(2rem, 4vw, 3rem);
+    column-gap: clamp(2.5rem, 6vw, 6rem);
 }
 
 #dailyPulseColumn .home-section-label,
@@ -3624,7 +3689,7 @@ html.rtl .home-main-layout #popularTextsGrid {
     --hc-bg: var(--ctrl-bg);
     --hc-bg-hover: var(--ctrl-bg-hover);
     --hc-ink: var(--ink-heading, #14284a);
-    --hc-border: color-mix(in srgb, var(--surface-border) 75%, var(--ink-primary) 25%);
+    --hc-border: color-mix(in srgb, var(--edge-strong) 75%, var(--ink-primary) 25%);
     --hc-face: linear-gradient(to bottom, color-mix(in srgb, white 60%, var(--hc-bg)), var(--hc-bg));
     --hc-lift: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(40, 32, 18, 0.08);
     display: inline-flex;
@@ -3778,6 +3843,24 @@ html.rtl .home-calendar-btn__caret {
     border-radius: 0;
     padding-inline-start: 0;
     padding-inline-end: 0;
+}
+
+.today-zmanim-list [data-zman-row] b {
+    font-weight: 500;
+}
+
+/* What the column is for: the next time, large, with the countdown under it. */
+#nextZmanBadge:not(.hidden) {
+    margin-bottom: var(--sp-4);
+}
+
+#nextZmanBadge > span {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: var(--track-title);
+    color: var(--ink-heading);
 }
 
 /* The next zman stays in the list's column (no box, no indent: the box
@@ -4522,16 +4605,14 @@ html.rtl .library-shell #searchSuggestions .suggestion-item[aria-selected="true"
 }
 
 :is([data-theme="dark"], body.theme-dark) .topbar {
-    background: linear-gradient(180deg,
-            color-mix(in srgb, var(--surface-topbar) 98%, transparent) 0%,
-            color-mix(in srgb, var(--surface-base) 98%, transparent) 100%);
+    background: var(--surface-base);
     border-color: var(--surface-border);
-    box-shadow: 0 10px 28px color-mix(in srgb, var(--surface-base) 68%, transparent);
+    box-shadow: none;
 }
 
 :is([data-theme="dark"], body.theme-dark) #searchInput {
     background: var(--surface-pill);
-    border-color: var(--surface-border);
+    border-color: var(--edge-field);
     color: var(--accent-cream);
     -webkit-text-fill-color: var(--accent-cream);
     caret-color: var(--accent-cream);
@@ -4578,7 +4659,7 @@ html.theme-dark,
 
 :is([data-theme="dark"], body.theme-dark) .navigator-pane,
 :is([data-theme="dark"], body.theme-dark) .pulse-pane {
-    background: var(--surface-1);
+    background: var(--surface-0);
 }
 
 :is([data-theme="dark"], body.theme-dark) .mobile-bottom-tabs {
@@ -5272,9 +5353,8 @@ html.theme-dark,
 }
 
 :is([data-theme="dark"], body.theme-dark) #readerTopBar {
-    background: rgba(27, 27, 25, 0.95);
-    border-top-color: var(--reader-topbar-border);
-    border-bottom-color: var(--reader-topbar-border);
+    background: color-mix(in srgb, var(--surface-0) 93%, transparent);
+    border-bottom-color: var(--surface-border);
 }
 
 :is([data-theme="dark"], body.theme-dark) #readerTopBar button {
@@ -5936,7 +6016,7 @@ html[dir="rtl"] .mobile-drawer-right.mobile-open {
 
 :is([data-theme="dark"], body.theme-dark) #citySearchBtn {
     background: var(--surface-pill);
-    border-color: var(--surface-border);
+    border-color: var(--edge-field);
     color: var(--text-muted);
 }
 
@@ -6058,7 +6138,7 @@ html.rtl #readerTopBar #readerLibraryTopBarBtn {
 
 :is([data-theme="dark"], body.theme-dark) #searchInput {
     background: var(--surface-pill);
-    border-color: var(--surface-border);
+    border-color: var(--edge-field);
     color: var(--accent-cream);
 }
 

@@ -97,7 +97,8 @@
 ::before,
 ::backdrop,
 ::file-selector-button {
-  border-color: #e5e7eb;
+  /* gray-200 drew cool lines through a warm page; dividers share one hairline. */
+  border-color: var(--surface-border, #e0d9cc);
 }
 
 button,

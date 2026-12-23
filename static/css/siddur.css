@@ -12,18 +12,17 @@
 
 /* ── Reader header ────────────────────────────────────────────────────── */
 
-/* The siddur's title is a label for the page, not a banner: start-aligned
-   and a size below the text it heads. (reader.css centers the titles of
+/* The siddur's title starts where its list does. (reader.css centers the titles of
    books and articles; data-view is set by setCurrentView.) */
 #reader[data-view="siddur"] > header {
     align-items: flex-start;
-    margin-bottom: var(--space-md);
+    margin-bottom: var(--sp-8);
 }
 
 #reader[data-view="siddur"] #readerTitle {
-    font-size: clamp(1.375rem, 1.2rem + 0.9vw, 1.75rem);
-    line-height: 1.2;
-    letter-spacing: 0;
+    font-size: var(--text-title);
+    line-height: 1.1;
+    letter-spacing: var(--track-title);
     text-align: start;
 }
 
@@ -187,53 +186,64 @@
 .siddur-landing-occasion {
     margin: 0 0 var(--space-sm);
     font-family: var(--font-serif);
-    font-size: var(--text-lg);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    letter-spacing: var(--track-title);
     color: var(--ink-heading);
 }
 
+/* A contents page, not a wall of cards: two ruled columns. */
 .siddur-landing-grid {
     display: grid;
-    gap: var(--space-sm);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0 var(--sp-12);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .siddur-card {
+    /* One line per service, like the library shelves on the home page: its
+       name, then the Hebrew at the far edge, the gloss under the name. */
     display: grid;
-    gap: var(--space-xs);
+    grid-template: "name hebrew" auto "gloss gloss" 1fr / 1fr auto;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-sm);
     min-height: 44px;
     height: 100%;
-    padding: var(--space-sm) var(--space-md);
-    border: 1px solid var(--surface-border);
-    border-radius: var(--radius-md);
-    background: var(--surface-elevated);
+    padding: var(--sp-4) 0;
+    border-block-end: 1px solid var(--surface-border);
     color: var(--ink-primary);
     text-decoration: none;
-    transition: background-color var(--motion-dur-fast) var(--motion-ease-out),
-        border-color var(--motion-dur-fast) var(--motion-ease-out),
+    transition: border-color var(--motion-dur-fast) var(--motion-ease-out),
         transform var(--motion-dur-fast) var(--motion-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .siddur-card:hover {
-        background: var(--control-bg-hover);
-        border-color: var(--control-border);
+        border-color: var(--ink-heading);
     }
 }
 
+/* With Hebrew names only, the Hebrew line takes the reading edge. */
+.siddur-card:not(:has(.siddur-card-en)) {
+    grid-template: "hebrew" auto "gloss" 1fr / 1fr;
+}
+
 .siddur-card-he {
+    grid-area: hebrew;
     font-family: var(--font-hebrew);
     font-size: var(--text-md);
     color: var(--ink-heading);
 }
 
 .siddur-card-en {
+    grid-area: name;
     font-weight: 600;
 }
 
 .siddur-card-gloss {
+    grid-area: gloss;
     font-size: var(--text-sm);
     color: var(--text-muted);
 }
@@ -369,15 +379,12 @@
     display: none;
 }
 
-/* Flat: a hairline frame on the page, its rows divided by hairlines. The
+/* No frame: a heading and rows divided by hairlines, on the page itself. The
    reader's prose serif is for the prayers; this is interface, so sans. */
 .siddur-today {
     display: grid;
     gap: var(--space-sm);
-    padding: var(--space-md);
-    border: 1px solid var(--surface-border);
-    border-radius: var(--radius-md);
-    background: var(--surface-subtle);
+    padding-block-end: var(--space-md);
     font-family: var(--font-sans);
     font-size: var(--text-sm);
 }
@@ -392,10 +399,10 @@
 
 .siddur-today-title {
     margin: 0;
-    font-family: var(--font-sans);
-    font-size: var(--text-base);
-    font-weight: 700;
-    letter-spacing: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    letter-spacing: var(--track-title);
     color: var(--ink-heading);
 }
 
@@ -809,7 +816,7 @@
 @media (max-width: 1023px) {
     /* The title and the breadcrumb under it read as one heading block. */
     #reader[data-view="siddur"] > header {
-        margin-bottom: var(--space-xs);
+        margin-bottom: var(--sp-6);
     }
 
     #reader[data-view="siddur"] #readerTitle {
