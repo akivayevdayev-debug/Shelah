@@ -1247,3 +1247,11 @@ html:lang(ar) {
     --track-title: 0;
     --track-display: 0;
 }
+
+/* Information pages' title entrance (legal.css). */
+@keyframes legal-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}

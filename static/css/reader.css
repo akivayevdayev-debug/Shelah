@@ -492,3 +492,15 @@ html.rtl .segment-row.verse-target::after {
         padding-top: 0;
     }
 }
+
+/* ── Polish: lighter rules between verses, a quiet hover on the one under the pointer ── */
+#reader #readerSources .reader-text-row {
+    border-color: color-mix(in srgb, var(--reader-divider-color) 55%, transparent);
+    transition: background-color var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #reader #readerSources .reader-text-row:hover {
+        background: color-mix(in srgb, var(--ink-heading) 3.5%, transparent);
+    }
+}

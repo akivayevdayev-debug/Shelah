@@ -44,16 +44,15 @@
     {% include 'components/legal_topbar.html' %}
 
     <section class="legal-hero" aria-labelledby="heroTitle">
+        <div class="legal-toolbar">
+            <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('about.back_to_shelah') }}>{{ _('about.back_to_shelah') }}</span></a>
+        </div>
         <h1 id="heroTitle" {{ lang_attrs('about.about_shelah') }}>{{ _('about.about_shelah') }}</h1>
         <p class="subtitle" {{ lang_attrs('about.a_torah_library_and_halachic_ai') }}>{{ _('about.a_torah_library_and_halachic_ai') }}</p>
     </section>
 
     <main id="mainContent" class="flex-1">
         <article id="aboutBody" class="main-container prose prose-sm max-w-2xl" data-reveal>
-            <div class="legal-toolbar">
-                <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('about.back_to_shelah') }}>{{ _('about.back_to_shelah') }}</span></a>
-            </div>
-
             <h2 {{ lang_attrs('about.mission') }}>{{ _('about.mission') }}</h2>
             <p {{ lang_attrs('about.shelah_is_for_looking_something_up') }}>
                 {{ _('about.shelah_is_for_looking_something_up') }}

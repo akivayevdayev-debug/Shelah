@@ -6130,7 +6130,7 @@ html.rtl #readerTopBar #readerLibraryTopBarBtn {
 /* ── Settings panel dark overrides (Tailwind utility → token mapping) ── */
 :is([data-theme="dark"], body.theme-dark) #settingsPanel,
 :is([data-theme="dark"], body.theme-dark) #readerSettingsPanel {
-    background: var(--surface-elevated) !important;
+    background: var(--surface-1) !important;
     border-color: var(--surface-border);
     color: var(--accent-cream);
 }
@@ -7079,3 +7079,9 @@ html.rtl .continue-row__chev {
     }
 }
 
+
+/* Clerk moves focus to its modal wrapper on open; the site's focus ring drew a
+   square bronze box around the rounded dialog. The controls inside keep theirs. */
+.cl-modalContent:focus-visible {
+    outline: none;
+}

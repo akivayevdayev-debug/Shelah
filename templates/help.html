@@ -44,16 +44,15 @@
     {% include 'components/legal_topbar.html' %}
 
     <section class="legal-hero" aria-labelledby="heroTitle">
+        <div class="legal-toolbar">
+            <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('help.back_to_shelah') }}>{{ _('help.back_to_shelah') }}</span></a>
+        </div>
         <h1 id="heroTitle" {{ lang_attrs('help.help_guide') }}>{{ _('help.help_guide') }}</h1>
         <p class="subtitle" {{ lang_attrs('help.how_to_get_the_most_out') }}>{{ _('help.how_to_get_the_most_out') }}</p>
     </section>
 
     <main id="mainContent" class="flex-1">
         <article id="helpBody" class="main-container prose prose-sm max-w-2xl" data-reveal>
-            <div class="legal-toolbar">
-                <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('help.back_to_shelah') }}>{{ _('help.back_to_shelah') }}</span></a>
-            </div>
-
             <h2 {{ lang_attrs('help.asking_a_good_shelah') }}>{{ _('help.asking_a_good_shelah') }}</h2>
             <p {{ lang_attrs('help.a_specific_question_gets_a_more') }}>
                 {{ _('help.a_specific_question_gets_a_more') }}

@@ -730,3 +730,54 @@ body:not(.library-shell) #themeToggleBtn::before {
     font-family: var(--font-serif);
     font-size: var(--text-lg);
 }
+
+/* ── Polish: back link above the title, frosted bar, gentle entrance ── */
+.legal-hero .legal-toolbar {
+    margin-bottom: var(--sp-2);
+}
+
+/* Inline code is set apart by its face and tint, not by literal backticks. */
+.prose code::before,
+.prose code::after {
+    content: none;
+}
+
+.prose code {
+    font-size: 0.875em;
+    font-weight: 500;
+    padding: 0.1em 0.35em;
+    border-radius: var(--sp-1);
+    background: var(--surface-1);
+    color: var(--ink-primary);
+    overflow-wrap: anywhere;
+}
+
+body:has(.legal-hero) header.topbar {
+    background: color-mix(in srgb, var(--surface-0) 80%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    body:has(.legal-hero) header.topbar {
+        background: var(--surface-0);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .legal-hero > * {
+        animation: legal-rise 360ms var(--motion-ease-out, ease-out) backwards;
+    }
+
+    .legal-hero > h1 { animation-delay: 40ms; }
+    .legal-hero > .subtitle { animation-delay: 80ms; }
+}
+
+@media (pointer: coarse) {
+    #themeToggleBtn {
+        min-width: var(--hit-min, 44px);
+        justify-content: center;
+    }
+}
