@@ -458,14 +458,15 @@ def get_parasha():
         # The parasha only changes weekly; this endpoint previously called
         # Sefaria's calendars API on every single request with no caching
         # at all (~1.8s per hit, the single slowest hot-path endpoint on
-        # the homepage). Route through the same memory+disk TTLCache every
-        # other Sefaria fetch in this codebase already uses.
+        # the homepage). Route through the same memory TTLCache every other
+        # Sefaria fetch in this codebase already uses, but not its 7-day
+        # disk tier, which would keep showing last week's parasha.
         # The haftarah differs by community in some weeks; Sefaria picks it
         # by `custom` (backend/minhag.py). An unknown ?minhag= falls back to
         # the default rather than reaching Sefaria's URL.
         minhag = resolve_minhag(request.args.get("minhag"))
         url = f"https://www.sefaria.org/api/calendars?custom={sefaria_custom(minhag)}"
-        data = _cached_get(url, ttl=3600) or {}
+        data = _cached_get(url, ttl=3600, disk=False) or {}
         payload = _parasha_from_sefaria_calendar(data)
         if payload:
             payload["minhag"] = minhag

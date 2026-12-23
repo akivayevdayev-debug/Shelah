@@ -278,6 +278,38 @@ class TestParashaFallbackChain:
             assert response.get_json()["source"] == "calendar-fallback"
 
 
+def test_parasha_ignores_last_weeks_copy_on_disk(test_client, monkeypatch):
+    """The disk cache keeps entries for 7 days, so a copy saved before Shabbat
+    used to come back as the next week's parasha. The calendars answer changes
+    with the date and its URL doesn't, so it must never come from disk."""
+    import backend.sefaria_library as sl
+
+    def calendar(name):
+        return {"calendar_items": [{"title": {"en": "Parashat Hashavua"},
+                                    "displayValue": {"en": name}, "ref": "Genesis 47:28-50:26"}]}
+
+    url = "https://www.sefaria.org/api/calendars?custom=sephardi"
+    sl._cache.clear()
+    sl._disk_cache_set(url, calendar("Vayigash"))
+
+    class _Response:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return calendar("Vayechi")
+
+    monkeypatch.setattr(sl._http_session, "get", lambda url, timeout: _Response())
+    try:
+        assert test_client.get("/api/parasha").get_json()["title"] == "Vayechi"
+        sl._disk_cache_path(url).unlink()
+        sl._cache.clear()
+        test_client.get("/api/parasha")
+        assert not sl._disk_cache_path(url).exists()
+    finally:
+        sl._cache.clear()
+
+
 # ─────────────── Circuit-breaker hardening on Hebcal network calls ────────────
 #
 # /api/holidays is one of the four hebcal call sites that had zero

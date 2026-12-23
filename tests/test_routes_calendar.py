@@ -147,7 +147,7 @@ class TestParashaMinhag:
         import backend.sefaria_library as sl
         calls = []
 
-        def fake_get(url, ttl=None):
+        def fake_get(url, ttl=None, disk=True):
             calls.append(url)
             if url.endswith("custom=ashkenazi"):
                 return self._calendar("Haftarah (A)", "Hosea 12:13-14:10")

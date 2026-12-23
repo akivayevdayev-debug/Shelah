@@ -1013,7 +1013,8 @@ Nothing here is meant for end users. Gating matters because several of these rev
 | Tier | Header | Routes |
 |---|---|---|
 | Immutable | `public, s-maxage=86400, stale-while-revalidate=604800` | `/api/library/index`, `/api/library/leaf-refs`, `/api/library/popular`, `/api/library/category/*`, `/api/texts-index`, `/api/text/*`, `/api/prayer/*`, `/api/siddur/full/*`, `/api/siddur/section-refs/*`, `/api/siddur/v2/day`, `/api/siddur/v2/service/*` |
-| Deterministic by date | `public, s-maxage=3600, stale-while-revalidate=86400` | `/api/zmanim`, `/api/zmanim/month`, `/api/zmanim/days`, `/api/daily-study`, `/api/holidays`, `/api/parasha` |
+| Deterministic by date | `public, s-maxage=3600, stale-while-revalidate=86400` | `/api/zmanim`, `/api/zmanim/month`, `/api/zmanim/days`, `/api/daily-study`, `/api/holidays` |
+| This week's answer, no date in the URL | `public, s-maxage=3600` | `/api/parasha` |
 | Corpus-derived | `public, s-maxage=3600, stale-while-revalidate=86400` | `/api/communities/list`, `/api/communities`, `/api/prayers/list`, `/api/word/meaning`, `/api/library/search`, `/api/search/suggest`, `/api/search/verses`, `/api/geocode`, `/api/community/*`, `/api/siddur/v2/toc/*` |
 | Private | `private, no-store` | `/ask`, `/set_location`, and every other `/api/*` route; an unclassified route is never accidentally made public |
 
