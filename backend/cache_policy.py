@@ -72,13 +72,13 @@ _DATED_EXACT = {
     "/api/zmanim/month",   # same caveat
     "/api/calendar/feed.ics",  # a pure function of the URL and the date; no session
     "/api/zmanim/days",    # lat+lon are REQUIRED here (no session fallback), so always a pure function of the URL
-    "/api/daily-study",    # date-only; verified location-independent (backend/data_service.py::get_daily_learning)
     "/api/holidays",       # location-independent on its primary + pyluach-fallback paths; last-resort branch opts out itself
     "/api/suggestions/seasonal",  # a pure function of ?date=&il=&lang= (backend/seasonal_question.py)
 }
 
 _CURRENT_EXACT = {
     "/api/parasha",  # this week's parasha
+    "/api/daily-study",  # today's study; location-independent (backend/data_service.py::get_daily_learning)
 }
 
 # Corpus-derived / external-lookup content: changes only when the underlying
