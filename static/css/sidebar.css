@@ -145,30 +145,18 @@ body.theme-dark #leftSidebar h3.text-slate-400 {
     touch-action: pan-y;
 }
 
-/* Desktop: swap visual order in RTL (Library right, Commentary left) */
+/* Right-to-left: the app row is a flex row, so dir="rtl" already puts the
+   library on the right and the commentary on the left (no `order` here: it
+   flipped them back). Only the panels' physical divider lines move. */
 @media (min-width: 1024px) {
     html.rtl #leftSidebar {
-        order: 3;
         border-right: none;
         border-left: 1px solid var(--surface-border);
     }
 
-    html.rtl #mainContainer {
-        order: 2;
-    }
-
     html.rtl #rightSidebar {
-        order: 1;
         border-left: none;
         border-right: 1px solid var(--surface-border);
-    }
-
-    html.rtl body.theme-dark #leftSidebar {
-        border-left-color: var(--surface-border);
-    }
-
-    html.rtl body.theme-dark #rightSidebar {
-        border-right-color: var(--surface-border);
     }
 }
 

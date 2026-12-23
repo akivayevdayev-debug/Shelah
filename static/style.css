@@ -2786,22 +2786,10 @@ html.rtl #leftSidebar .library-sidebar-header {
     direction: rtl;
 }
 
-html.rtl #leftSidebar .library-sidebar-header h3 {
-    order: 2;
-}
-
-html.rtl #leftSidebar .library-sidebar-header button {
-    order: 1;
-}
-
 html.rtl #personalShelf button,
 html.rtl #searchSuggestions .suggestion-item,
 html.rtl #popularTextsGrid button {
     text-align: right;
-}
-
-html.rtl #searchSuggestions .suggestion-item .flex {
-    flex-direction: row-reverse;
 }
 
 html.rtl .chapter-grid-parasha-link {
@@ -2825,12 +2813,12 @@ html.rtl .chapter-grid-item-number {
     unicode-bidi: plaintext;
 }
 
-html.rtl #readerTopBar .reader-topbar-track {
-    direction: ltr;
+/* The reader bar mirrors with the page, so "previous" sits on the right and
+   the two chapter arrows point the other way. */
+html.rtl :is(#readerPrevTopBarBtn, #readerNextTopBarBtn) svg {
+    transform: scaleX(-1);
 }
 
-/* The track stays LTR so its buttons keep their order, but the settings
-   panel hangs off it and is text: it reads and mirrors with the page. */
 html.rtl #readerTopBar #readerSettingsPanel {
     direction: rtl;
     text-align: start;
@@ -6093,11 +6081,6 @@ html[dir="rtl"] .mobile-drawer-right.mobile-open {
     color: var(--text-main);
 }
 
-/* Reader topbar library button: right in RTL mode */
-html.rtl #readerTopBar #readerLibraryTopBarBtn {
-    order: 10;
-    margin-inline-start: auto;
-}
 
 /* dark mode - menu parasha quick link fix */
 :is([data-theme="dark"], body.theme-dark) .menu-parasha-quick-link {

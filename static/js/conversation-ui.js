@@ -264,12 +264,18 @@ function effectiveLayout() {
     return window.matchMedia(MOBILE_QUERY).matches ? "mobile" : "desktop";
 }
 
+// A widget nobody has dragged sits at the bottom of the page's end side:
+// right in English, left in Hebrew and Arabic.
+function defaultCorner() {
+    return document.documentElement.dir === "rtl" ? "bl" : "br";
+}
+
 function readCorner() {
     try {
         const value = window.localStorage.getItem(CORNER_KEY);
-        return ["br", "bl", "tr", "tl"].includes(value) ? value : "br";
+        return ["br", "bl", "tr", "tl"].includes(value) ? value : defaultCorner();
     } catch {
-        return "br";
+        return defaultCorner();
     }
 }
 
