@@ -34,6 +34,9 @@ from __future__ import annotations
 
 CACHE_TIER_IMMUTABLE = "public, s-maxage=86400, stale-while-revalidate=604800"
 CACHE_TIER_DATED = "public, s-maxage=3600, stale-while-revalidate=86400"
+# The answer changes with the date but the URL doesn't say which date, so an
+# expired copy is wrong, not just old: no stale-while-revalidate.
+CACHE_TIER_CURRENT = "public, s-maxage=3600"
 CACHE_TIER_CORPUS = "public, s-maxage=3600, stale-while-revalidate=86400"
 CACHE_TIER_PRIVATE = "private, no-store"
 
@@ -69,10 +72,13 @@ _DATED_EXACT = {
     "/api/zmanim/month",   # same caveat
     "/api/calendar/feed.ics",  # a pure function of the URL and the date; no session
     "/api/zmanim/days",    # lat+lon are REQUIRED here (no session fallback), so always a pure function of the URL
-    "/api/daily-study",    # date-only; verified location-independent (backend/data_service.py::get_daily_learning)
     "/api/holidays",       # location-independent on its primary + pyluach-fallback paths; last-resort branch opts out itself
-    "/api/parasha",
     "/api/suggestions/seasonal",  # a pure function of ?date=&il=&lang= (backend/seasonal_question.py)
+}
+
+_CURRENT_EXACT = {
+    "/api/parasha",  # this week's parasha
+    "/api/daily-study",  # today's study; location-independent (backend/data_service.py::get_daily_learning)
 }
 
 # Corpus-derived / external-lookup content: changes only when the underlying
@@ -115,6 +121,8 @@ def classify_cache_tier(method: str, path: str, status: int = 200) -> str | None
             return CACHE_TIER_IMMUTABLE
         if path in _DATED_EXACT:
             return CACHE_TIER_DATED
+        if path in _CURRENT_EXACT:
+            return CACHE_TIER_CURRENT
         if path in _CORPUS_EXACT or path.startswith(_CORPUS_PREFIXES):
             return CACHE_TIER_CORPUS
 

@@ -28,7 +28,8 @@ Four independent meters. **Provisioned Memory is the one that dominates Sh'elah*
 | Tier | Header | Routes |
 |---|---|---|
 | Immutable | `public, s-maxage=86400, stale-while-revalidate=604800` | `/api/library/index`, `/api/library/leaf-refs`, `/api/library/popular`, `/api/texts-index`, `/api/text/*`, `/api/prayer/*`, `/api/siddur/full/*`, `/api/siddur/section-refs/*`, `/api/siddur/v2/day`, `/api/siddur/v2/service/*`, `/api/library/category/*` |
-| Deterministic-by-date | `public, s-maxage=3600, stale-while-revalidate=86400` | `/api/zmanim`, `/api/zmanim/month`, `/api/zmanim/days`, `/api/daily-study`, `/api/holidays`, `/api/parasha` |
+| Deterministic-by-date | `public, s-maxage=3600, stale-while-revalidate=86400` | `/api/zmanim`, `/api/zmanim/month`, `/api/zmanim/days`, `/api/holidays` |
+| Today's or this week's answer, no date in the URL | `public, s-maxage=3600` | `/api/parasha`, `/api/daily-study` |
 | Corpus-derived | `public, s-maxage=3600, stale-while-revalidate=86400` | `/api/communities/list`, `/api/communities`, `/api/prayers/list`, `/api/word/meaning`, `/api/library/search`, `/api/search/suggest`, `/api/geocode`, `/api/community/*`, `/api/siddur/v2/toc/*` |
 | Private / never cache | `private, no-store` | `/ask`, `/set_location`, every other `/api/*` route (fail-safe default: an unclassified route is never accidentally made public), and **any error response (status ≥ 400) from a route in a public tier**, so a transient Sefaria failure can't sit in the CDN for a day |
 

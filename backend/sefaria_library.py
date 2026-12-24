@@ -394,15 +394,19 @@ def _prune_and_fix_library_index(node, remove_keys, fix_map):
     return clone
 
 
-def _cached_get(url, ttl=CACHE_TTL):
-    """Cached HTTP GET wrapper — checks memory → disk → network."""
+def _cached_get(url, ttl=CACHE_TTL, disk=True):
+    """Cached HTTP GET wrapper — checks memory → disk → network.
+
+    The disk tier keeps entries for DISK_CACHE_TTL (7 days) whatever ``ttl``
+    says. Pass ``disk=False`` for an answer that changes with the date.
+    """
     now = time.time()
     # 1. Memory cache (fastest)
     cached = _cache.get(url)
     if cached is not None:
         return cached
     # 2. Disk cache (survives restarts)
-    disk_data = _disk_cache_get(url)
+    disk_data = _disk_cache_get(url) if disk else None
     if disk_data is not None:
         _cache.set(url, disk_data, ttl=ttl)
         return disk_data
@@ -422,7 +426,8 @@ def _cached_get(url, ttl=CACHE_TTL):
                 "consecutive_blocks": 0,
             })
         _cache.set(url, data, ttl=ttl)
-        _disk_cache_set(url, data)
+        if disk:
+            _disk_cache_set(url, data)
         return data
     except requests.HTTPError as e:
         status_code = e.response.status_code if e.response is not None else None

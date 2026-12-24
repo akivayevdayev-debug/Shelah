@@ -35,12 +35,19 @@ def test_classify_cache_tier_immutable_paths(path):
 @pytest.mark.parametrize("path", [
     "/api/zmanim",
     "/api/zmanim/month",
-    "/api/daily-study",
     "/api/holidays",
-    "/api/parasha",
 ])
 def test_classify_cache_tier_dated_paths(path):
     assert cache_policy.classify_cache_tier("GET", path) == cache_policy.CACHE_TIER_DATED
+
+
+@pytest.mark.parametrize("path", ["/api/parasha", "/api/daily-study"])
+def test_current_answers_are_cached_at_the_edge_but_never_served_expired(path):
+    """Their URLs carry no date, so stale-while-revalidate would show last
+    week's parasha, or yesterday's study page, for up to a day."""
+    policy = cache_policy.classify_cache_tier("GET", path)
+    assert "s-maxage=3600" in policy
+    assert "stale-while-revalidate" not in policy
 
 
 @pytest.mark.parametrize("path", [
