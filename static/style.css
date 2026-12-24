@@ -6982,8 +6982,8 @@ html[dir="rtl"] .theme-seg__thumb {
     align-items: center;
     gap: var(--sp-3);
     inline-size: 100%;
-    min-block-size: 4rem;
-    padding: var(--sp-3) 0;
+    min-block-size: var(--hit-min);
+    padding: var(--sp-2) 0;
     border: 0;
     border-block-end: 1px solid var(--surface-border);
     border-radius: 0;
@@ -7001,16 +7001,15 @@ html[dir="rtl"] .theme-seg__thumb {
     display: grid;
     flex: 1 1 auto;
     min-inline-size: 0;
-    gap: 0.125rem;
+    gap: 0;
 }
 
 .continue-row__title {
     overflow: hidden;
     font-family: var(--font-serif);
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: 0.875rem;
+    font-weight: 600;
     line-height: 1.3;
-    letter-spacing: -0.005em;
     color: var(--ink-heading);
     text-overflow: ellipsis;
     white-space: nowrap;
