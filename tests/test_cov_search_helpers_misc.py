@@ -470,6 +470,10 @@ class TestShelahEngineDailyLearning:
 class TestRetentionEnforceReservationSweep:
     CRON_HEADERS = {"Authorization": "Bearer top-secret-cron-value"}
 
+    @pytest.fixture(autouse=True)
+    def _no_real_clerk(self, monkeypatch):
+        monkeypatch.delenv("CLERK_SECRET_KEY", raising=False)
+
     @pytest.fixture
     def supabase(self, monkeypatch):
         monkeypatch.setenv("CRON_SECRET", "top-secret-cron-value")

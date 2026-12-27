@@ -32,6 +32,7 @@ from flask import Blueprint, g, jsonify, request
 from backend.auth import require_clerk_auth
 from backend.cost_meter import expire_stale_budget_reservations
 from backend.helpers import _json_object_body
+from backend.inactive_accounts import run_inactive_accounts
 
 from app import (
     SUPABASE_PREFS_TABLE,
@@ -75,11 +76,11 @@ _EXPORT_SELECTS = {
 }
 
 # Retention windows enforced by the scheduled job below. The other data
-# categories (account info/inactivity, bookmarks, consent
-# records, session cookies, Vercel-side security logs) are either
+# categories (bookmarks, consent records, session cookies, Vercel-side security logs) are either
 # user-controlled, defensibility records kept intentionally, or owned by a
 # provider outside this app's Supabase project -- see docs/PRIVACY_OPERATIONS.md
-# for why each of those is out of scope for this job.
+# for why each of those is out of scope for this job. Inactive accounts are
+# handled by backend/inactive_accounts.py.
 _ASK_HISTORY_RETENTION_DAYS = 90
 _AI_USAGE_LOG_RETENTION_DAYS = 90
 
@@ -250,6 +251,44 @@ def _accepted_confirmations() -> set[str]:
     return words
 
 
+def _delete_account_data(supabase, user_id):
+    """The account-deletion cascade, shared by delete_account() and the
+    inactive-account job: every table first, the Clerk identity last and only
+    if every table succeeded. ``ok`` in the result means both are gone."""
+    deleted = {}
+    table_errors = {}
+    for _export_key, table_name in _USER_DATA_TABLES:
+        ok, error = _delete_table_rows(supabase, table_name, user_id)
+        deleted[table_name] = ok
+        if error:
+            table_errors[table_name] = error
+
+    response = {
+        "ok": False,
+        "deleted_tables": deleted,
+        "clerk_deleted": False,
+    }
+
+    if table_errors:
+        # At least one table failed to wipe -- do NOT delete the Clerk
+        # identity. Deleting it here would strand the user signed out with
+        # no way to retry, while their remaining data sits undeleted
+        # forever. Leave the account intact so the client can prompt a retry.
+        response["table_errors"] = table_errors
+        response["clerk_skipped"] = (
+            "Clerk account was not deleted because one or more data "
+            "tables failed to delete. Please retry."
+        )
+        return response
+
+    clerk_deleted, clerk_error = _delete_clerk_user(user_id)
+    response["ok"] = clerk_deleted
+    response["clerk_deleted"] = clerk_deleted
+    if clerk_error:
+        response["clerk_error"] = clerk_error
+    return response
+
+
 @routes_privacy.route("/api/user/delete-account", methods=["POST"])
 @require_clerk_auth
 def delete_account():
@@ -280,38 +319,8 @@ def delete_account():
     if not supabase:
         return jsonify({"error": _SUPABASE_NOT_CONFIGURED}), 503
 
-    deleted = {}
-    table_errors = {}
-    for _export_key, table_name in _USER_DATA_TABLES:
-        ok, error = _delete_table_rows(supabase, table_name, user_id)
-        deleted[table_name] = ok
-        if error:
-            table_errors[table_name] = error
-
-    response = {
-        "ok": False,
-        "deleted_tables": deleted,
-        "clerk_deleted": False,
-    }
-
-    if table_errors:
-        # At least one table failed to wipe -- do NOT delete the Clerk
-        # identity. Deleting it here would strand the user signed out with
-        # no way to retry, while their remaining data sits undeleted
-        # forever. Leave the account intact so the client can prompt a retry.
-        response["table_errors"] = table_errors
-        response["clerk_skipped"] = (
-            "Clerk account was not deleted because one or more data "
-            "tables failed to delete. Please retry."
-        )
-        return jsonify(response), 207
-
-    clerk_deleted, clerk_error = _delete_clerk_user(user_id)
-    response["ok"] = clerk_deleted
-    response["clerk_deleted"] = clerk_deleted
-    if clerk_error:
-        response["clerk_error"] = clerk_error
-    return jsonify(response), 200 if clerk_deleted else 207
+    response = _delete_account_data(supabase, user_id)
+    return jsonify(response), 200 if response["ok"] else 207
 
 
 def _delete_rows_older_than(supabase, table_name, days):
@@ -375,5 +384,14 @@ def retention_enforce():
     result["budget_reservations"] = reservation_result
     if reservation_result.get("error"):
         result["ok"] = False
+
+    # Last, and never changes "ok": the steps above must not fail because of it.
+    try:
+        result["inactive_accounts"] = run_inactive_accounts(
+            lambda user_id: _delete_account_data(supabase, user_id)["ok"])
+    except Exception as e:
+        _capture_backend_error("retention_enforce_inactive_accounts_failed",
+                               RuntimeError(type(e).__name__), {})
+        result["inactive_accounts"] = {"stopped": "error"}
 
     return jsonify(result), 200 if result["ok"] else 500

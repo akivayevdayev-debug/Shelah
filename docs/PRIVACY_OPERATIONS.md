@@ -191,6 +191,7 @@ legal-page URLs move.
 | Google (Gemini API) | Question text + retrieved source excerpts (no account identifiers) | Google Cloud/API Data Processing Addendum (cloud.google.com/terms/data-processing-addendum) | ✅ Executed (operator-confirmed 2026-09-16) |
 | Anthropic (Claude API) | Question text + retrieved source excerpts (no account identifiers) | Anthropic commercial DPA (anthropic.com/legal, commercial terms) | ✅ Executed (operator-confirmed 2026-09-16) |
 | Sentry | Scrubbed error/crash reports (`docs/OBSERVABILITY.md`) | Click-through DPA (sentry.io/legal/dpa) | ✅ Executed (operator-confirmed 2026-09-16) |
+| Resend (only once inactivity warnings are enabled, §5) | Email address, account notice text | Resend DPA (resend.com/legal/dpa) | ⬜ Not yet signed up or executed |
 | Sefaria, Hebcal, MyMemory/Google Translate | Search/lookup queries derived from the question, or text snippets, not account identity | No formal DPA sought: public APIs, no account-identifying data shared, source-text/calendar/translation lookups only | Documented, not a gap |
 | Photon, Open-Meteo geocoding, Nominatim, ipwho.is | A typed city name; ipwho.is only gets the caller IP when no city is set and Vercel's geo headers are missing | No formal DPA sought: public APIs, no account identity | Documented, not a gap |
 
@@ -241,7 +242,7 @@ reflected in `privacy.html` §5.
 
 | Activity | Data subjects | Categories of data | Purpose | Recipients | Retention | Security measures |
 |---|---|---|---|---|---|---|
-| Account creation & auth | Registered users | Name, email, auth tokens | Provide the Service, secure login | Clerk | Until deletion or 1yr inactivity (`privacy.html` §3) | Clerk-managed password hashing; HTTPS/TLS 1.2+ |
+| Account creation & auth | Registered users | Name, email, auth tokens | Provide the Service, secure login | Clerk | Until deletion; may be deleted after 2 years' inactivity with 30 days' email warning (§5) | Clerk-managed password hashing; HTTPS/TLS 1.2+ |
 | Halachic Q&A (ask pipeline) | Registered + anonymous users | Question text, AI answer, cited sources, community/mode/language settings; for a signed-out asker, a one-way hash of the `shelah_device` cookie | Generate and store the AI answer, per-user history, and let a signed-out asker reopen their own answer on the device that asked it | Google Gemini, Anthropic Claude, Sefaria, Supabase | 90 days, then deleted (automated, see §5 below) | RLS-scoped table, encryption at rest (Supabase) |
 | User preferences & study data | Registered users | UI prefs, bookmarks, study notes, AI summaries | Personalize reading experience | Supabase only | Until user deletes or account deletion | RLS-scoped table |
 | Conversation memory | Registered users | Short AI-generated summaries of prior interactions | Personalize future answers | Supabase, (indirectly) Gemini/Claude at inference time | Until account deletion | RLS blocks all client access; service-role only |
@@ -263,18 +264,39 @@ This replaces the "an automated retention job is planned... until it
 ships, deletion beyond user-initiated requests is manual" language that
 previously sat in `privacy.html` §3. That job now exists and runs daily.
 
+### Inactive accounts (2 years)
+
+The same job then runs `backend/inactive_accounts.py`. Inactivity is measured
+from the latest of Clerk's `last_sign_in_at`, `last_active_at` and
+`created_at`; an account missing any of them is skipped. After two years the
+verified primary email gets a warning naming a date 30 days out, recorded in
+Clerk `private_metadata.inactivity` once Resend accepts it, and a reminder
+about 7 days before. Any activity cancels it. Deletion needs that record, the
+date passed, and a fresh Clerk read still showing no activity, then runs the
+same cascade as self-serve deletion. Admins (`ADMIN_USER_IDS`), banned and
+locked accounts are left alone. Any doubt (API error, 429, a clock that
+disagrees with Clerk's) means nothing is deleted.
+
+Limits per run: at most 10 deletions and 5% of accounts (floor 3), warnings
+half that. If more are due, none are deleted and an
+`inactivity_deletion_breaker_tripped` alert is raised; after checking why,
+set `INACTIVE_ACCOUNT_DELETION_LIMIT` for one run.
+
+Both switches are off by default (the job then only reports counts, in the
+cron response). Before turning them on:
+
+1. Sign up for Resend, verify a sending domain, accept its DPA, and confirm
+   its transfer mechanism (add it to §3.1 and `privacy.html` §5).
+2. Set `CLERK_SECRET_KEY`, `RESEND_API_KEY`, `ACCOUNT_EMAIL_FROM` and
+   `ADMIN_USER_IDS` in Vercel.
+3. Read the dry-run counts, then set `INACTIVE_ACCOUNT_WARNINGS_ENABLED=true`
+   and `INACTIVE_ACCOUNT_DELETION_ENABLED=true` together: nothing can be
+   deleted until 30 days after its warning, and a long warnings-only period
+   would pile up enough due accounts to trip the breaker.
+
 **Deliberately out of scope for this job** (see `privacy.html` §3 for the
 full retention table):
 
-- **Account info / 1-year inactivity**: auto-deleting a whole account
-  (Supabase rows *and* the Clerk identity) on an inactivity heuristic is a
-  materially riskier operation than trimming log rows, and this app has no
-  reliable "last active" signal synced locally today (Clerk tracks
-  `last_sign_in_at` server-side, but nothing here reads it). Left as a
-  manual/future job rather than shipped half-verified against live user
-  accounts. The safer failure mode for an irreversible bulk-delete is "it
-  doesn't run automatically yet," not "it runs against an untested
-  heuristic."
 - **User preferences & bookmarks**: retained "until deleted by user or
   account deletion" by design; there is no time-based window to enforce.
 - **Legal consent & age-attestation records**: retained past account

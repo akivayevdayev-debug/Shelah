@@ -549,6 +549,11 @@ class TestDeleteClerkUser:
 
 
 class TestRetentionEnforce:
+    @pytest.fixture(autouse=True)
+    def _no_real_clerk(self, monkeypatch):
+        # The job also runs the inactive-account step; keep a developer's key out.
+        monkeypatch.delenv("CLERK_SECRET_KEY", raising=False)
+
     def test_fails_closed_when_cron_secret_unset(self, test_client, monkeypatch):
         monkeypatch.delenv("CRON_SECRET", raising=False)
         response = test_client.get("/api/devtools/retention-enforce")
