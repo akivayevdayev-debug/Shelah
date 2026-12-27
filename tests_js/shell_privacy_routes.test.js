@@ -400,3 +400,32 @@ test('the first load never counts a page as already on screen', async () => {
         page.close();
     }
 });
+
+// ── Analytics consent ──────────────────────────────────────────────────────
+
+const CONSENT_KEY = "Sh'elahAnalyticsConsent";
+const analytics = (page) => page.$$('script[src^="/_vercel/"]').length;
+const bannerShown = (page) => !page.$('#analyticsConsentBanner').classList.contains('hidden');
+
+test('nothing is measured until the visitor chooses, and the choice is kept', async () => {
+    for (const [button, stored, scripts] of [['#analyticsConsentAccept', 'granted', 2], ['#analyticsConsentDecline', 'denied', 0]]) {
+        const page = await openShellPage();
+        try {
+            assert.equal(bannerShown(page), true);
+            assert.equal(analytics(page), 0);
+            page.click(button);
+            await page.settle();
+            assert.equal(page.window.localStorage.getItem(CONSENT_KEY), stored);
+            assert.equal(analytics(page), scripts);
+        } finally {
+            page.close();
+        }
+        const again = await openShellPage({ storage: { [CONSENT_KEY]: stored } });
+        try {
+            assert.equal(bannerShown(again), false, 'not asked twice');
+            assert.equal(analytics(again), scripts);
+        } finally {
+            again.close();
+        }
+    }
+});

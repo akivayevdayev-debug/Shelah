@@ -85,7 +85,7 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:bd3734dce8e93a3794880de3248158a675be7f2ec3529621a00a72ff378243ea"
+        "source": "sha256:ce5d3b505e1eece5b2b6ecc3ec0777e5627ca1cfc367ae48267f97a7adccc126"
       },
       "topbar_shared.js": {
         "source": "sha256:47c58f5b5dec49c8d013a053050354bdf90ad7901ed7618607a182af1a471069"
@@ -116,7 +116,7 @@
         "conversation-share.js": "sha256:558e3e593caba8f29042c936d285ff8eb1564712f1d44255b92d651f3b0faa08",
         "conversation-store.js": "sha256:97f68587a8a539a8a38ab86aca3b234eef42853ae0e02f4c1d102a620510e910",
         "conversation-ui-helpers.js": "sha256:81017c11a21bc89ca58ec0da2b77204165c861f39501c3f5ed216e737e7795e1",
-        "conversation-ui.js": "sha256:a3de6985a3e31443a53e13007c56b111dae355e65264ac8794338aa35edec2c2",
+        "conversation-ui.js": "sha256:0869d34241c3773e195982170b5393d77fb4ddd38a394fb59ff988454090e574",
         "conversation-voice.js": "sha256:439b82e04d0e8cbb27b4cd4970c0acde5fa322430d71727b2c2b6d69dd92b8fe",
         "daily-suggestions.js": "sha256:dbae072e4c83396af25e6b901b278b74ea0784204dfd82e75ffe4d50f5fc36c4",
         "dom-utils.js": "sha256:0f7fc246a084d57758bb48848f6157f23503a7d636d757e13ccc0e3e02163b3d",
@@ -144,8 +144,8 @@
         "js/chunks/chunk-EFCZ4EX7.js": "f7e03ba49e47",
         "js/chunks/chunk-GI7XZAIM.js": "7f7dabe88234",
         "js/chunks/chunk-GO6TZ24O.js": "a051304d3523",
+        "js/chunks/chunk-H5YJZVT5.js": "56b23436cd9e",
         "js/chunks/chunk-ICVWBASD.js": "3d67c472e086",
-        "js/chunks/chunk-KFUQAEQJ.js": "b5eae7b77f00",
         "js/chunks/chunk-MRIYKNUE.js": "703f3294130f",
         "js/chunks/chunk-PJC6NT7B.js": "4331b9c9c5f9",
         "js/chunks/chunk-SSFVT2BA.js": "441fb19f7b54",
@@ -163,11 +163,11 @@
         "js/i18n.js": "45bb438ec0ad",
         "js/language-menu.js": "9d3499425f19",
         "js/load-region.js": "04fd5ad7b6e6",
-        "js/main.js": "8c4e3c358990",
+        "js/main.js": "390f53f53d67",
         "js/motion.js": "ce7d9f70d652",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
-        "js/shell.js": "2049030c96ad",
+        "js/shell.js": "cb8b16e6fe2c",
         "js/topbar_shared.js": "28be6a3af760"
       },
       "unreached": []

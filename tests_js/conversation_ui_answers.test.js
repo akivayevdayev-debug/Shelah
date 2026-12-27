@@ -1636,3 +1636,49 @@ test('a Hebrew answer reads right to left', async () => {
         page.close();
     }
 });
+
+test('a bar answer opens the panel as soon as its first words arrive, right to left for Hebrew', async () => {
+    const page = await openAnswerPage();
+    try {
+        const ask = await askFromBar(page);
+        await ask.emit({ type: 'draft', text: 'מדליקים נרות לפני השקיעה' });
+        await page.flush();
+        assert.equal(page.hidden('#convPanel'), false);
+        const draft = page.$('#convPanel [data-status-draft]');
+        assert.match(draft.textContent, /מדליקים נרות/);
+        assert.equal(draft.dir, 'rtl');
+        assert.equal(draft.dataset.script, 'he');
+        ask.release();
+        await ask.pending;
+    } finally {
+        page.close();
+    }
+});
+
+test('an answer drawn before the formatter loads is formatted once it arrives', async () => {
+    let arrive;
+    const page = await openAnswerPage({
+        before(window) {
+            const { marked, DOMPurify } = window;
+            window.marked = undefined;
+            window.DOMPurify = undefined;
+            window.renderAnswerMarkdown = (text) => (window.marked ? `<p><strong>${text}</strong></p>` : text);
+            window.ensureAnswerLibs = () => new Promise((resolve) => {
+                arrive = () => {
+                    window.marked = marked || { parse: (text) => text };
+                    window.DOMPurify = DOMPurify || { sanitize: (html) => html };
+                    resolve(true);
+                };
+            });
+        },
+    });
+    try {
+        await showAnswer(page);
+        assert.equal(page.$('.conv-answer strong'), null);
+        arrive();
+        await page.flush();
+        assert.ok(page.$('.conv-answer strong'));
+    } finally {
+        page.close();
+    }
+});

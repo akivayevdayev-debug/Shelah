@@ -464,3 +464,82 @@ test('"Add a comment" stays while a keyboard or pointer reader is on it, then le
         page.close();
     }
 });
+
+test('a comment that cannot be sent stays in the box with an error, and Cmd+Enter tries again', async () => {
+    let online = true;
+    const page = await openFeedbackPage({ routes: {
+        '/api/feedback': () => {
+            if (!online) throw new TypeError('Failed to fetch');
+            return { ok: true };
+        },
+    } });
+    try {
+        render(page, {});
+        page.click(page.$$('.answer-feedback-btn')[1]);
+        await page.settle();
+        openComment(page);
+        const field = page.$('.answer-feedback-comment-row textarea');
+        field.value = 'Wrong source';
+        online = false;
+        page.click(page.$('.answer-feedback-submit'));
+        await page.settle();
+        assert.equal(page.$('.answer-feedback-error').hidden, false);
+        assert.equal(field.value, 'Wrong source');
+        assert.equal(page.$('.answer-feedback-submit').disabled, false);
+        assert.equal(page.document.activeElement, field);
+
+        online = true;
+        page.takeCalls();
+        page.key(field, 'Enter', { metaKey: true });
+        await page.settle();
+        assert.equal(sent(feedbackRequests(page)[0]).comment, 'Wrong source');
+        assert.equal(state(page), 'done');
+    } finally {
+        page.close();
+    }
+});
+
+test('pressing "Add a comment" again puts the box away and keeps focus on the button', async () => {
+    const page = await openFeedbackPage();
+    try {
+        render(page, {});
+        page.click(page.$$('.answer-feedback-btn')[0]);
+        await page.settle();
+        openComment(page);
+        openComment(page);
+        assert.equal(page.$('.answer-feedback-comment-row'), null);
+        assert.equal(commentToggle(page).getAttribute('aria-expanded'), 'false');
+        assert.equal(page.document.activeElement, commentToggle(page));
+    } finally {
+        page.close();
+    }
+});
+
+test('Escape leaves the editor without sending, and a save that loses the network says so', async () => {
+    const page = await openFeedbackPage({ routes: {
+        '/api/feedback': (url) => {
+            if (url !== '/api/feedback') throw new TypeError('Failed to fetch');
+            return { success: true, id: ROW_ID };
+        },
+    } });
+    try {
+        const closeWindow = holdCommentWindow(page);
+        render(page, {});
+        page.click(page.$$('.answer-feedback-btn')[0]);
+        await page.settle();
+        await closeWindow();
+        page.click(page.$('.answer-feedback-edit'));
+        page.takeCalls();
+        page.key(page.$('.answer-feedback-comment-row textarea'), 'Escape');
+        assert.equal(state(page), 'done');
+        assert.deepEqual(page.takeCalls(), []);
+
+        page.click(page.$('.answer-feedback-edit'));
+        page.click(page.$('.answer-feedback-submit'));
+        await page.settle();
+        assert.equal(state(page), 'editing');
+        assert.equal(page.$('.answer-feedback-error').hidden, false);
+    } finally {
+        page.close();
+    }
+});

@@ -641,3 +641,27 @@ test('watchScrollLag ignores frames in the first seconds after load', () => {
     assert.equal(classes.has('lite-device'), false);
     assert.equal(watcher.stats().done, false);
 });
+
+test('chooseLanguage fetches the strings first, and stays put when they cannot be had', async (t) => {
+    const doc = fakeThemeDocument();
+    doc.attrs.set('lang', 'en');
+    withThemeDocument(t, doc);
+    const seen = [];
+    withToggle(t, (lang) => seen.push(lang));
+    const saved = globalThis.ShelahI18n;
+    t.after(() => { globalThis.ShelahI18n = saved; });
+    const have = new Set();
+    let reachable = false;
+    globalThis.ShelahI18n = {
+        hasCatalog: (lang) => have.has(lang),
+        loadCatalog: async (lang) => { if (reachable) have.add(lang); return reachable; },
+    };
+    chooseLanguage('fr');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(seen, []);
+    reachable = true;
+    chooseLanguage('fr');
+    await new Promise((resolve) => setImmediate(resolve));
+    for (const transition of doc.started) transition.update();
+    assert.deepEqual(seen, ['fr']);
+});

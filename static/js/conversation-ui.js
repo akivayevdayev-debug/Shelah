@@ -1252,7 +1252,9 @@ function renderTurns(state, l) {
         seen.add(key);
         // Last-ness only changes an error turn (its Retry); keeping it out
         // of other turns' signatures keeps a rated answer rated.
-        const sig = `${turnSignature(message)}:${message.answer ? "a" : ""}:${message.status === MESSAGE_STATUS.ERROR && index === state.messages.length - 1}`;
+        // An answer drawn as plain text is drawn again when its formatter loads.
+        const plain = message.role === "assistant" && !(window.marked && window.DOMPurify);
+        const sig = `${turnSignature(message)}:${plain ? "p" : ""}:${message.answer ? "a" : ""}:${message.status === MESSAGE_STATUS.ERROR && index === state.messages.length - 1}`;
         let entry = ui.turns.get(key) || takePlaceholderEntry(key, previous, nextKeys);
         if (!entry) {
             turnsChanged = true;

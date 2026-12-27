@@ -1076,3 +1076,27 @@ test('names are only translated in a Hebrew page', async () => {
         page.close();
     }
 });
+
+test('each day cell carries its Hebrew date, with the month named on the first, and its kind', async () => {
+    const page = await openCalendarPage();
+    try {
+        const { options } = built(page);
+        const cell = (key) => {
+            const el = page.document.createElement('div');
+            el.dataset.date = key;
+            el.innerHTML = '<div class="fc-daygrid-day-top"></div>';
+            options.dayCellDidMount({ el, date: new Date(`${key}T00:00:00Z`) });
+            options.dayCellDidMount({ el, date: new Date(`${key}T00:00:00Z`) });
+            assert.equal(el.querySelectorAll('.cal-cell-hebrew').length, 1, 'once, however often the cell is redrawn');
+            return el.querySelector('.cal-cell-hebrew').textContent;
+        };
+        assert.match(cell('2026-09-12'), /^1 Tishri$/);
+        assert.equal(cell('2026-09-13'), '2');
+
+        const classes = options.dayCellClass({ date: new Date('2026-09-19T00:00:00Z'), isToday: true, isOther: false }).split(' ');
+        for (const name of ['fc-day-sat', 'fc-day-today', 'cal-day-shabbat']) assert.ok(classes.includes(name), name);
+        assert.match(options.buttonClass({ name: 'today', isSelected: true }), /fc-today-button fc-button-active$/);
+    } finally {
+        page.close();
+    }
+});

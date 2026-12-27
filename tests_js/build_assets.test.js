@@ -304,3 +304,30 @@ test('esbuild\'s warnings about a source are printed, not hidden', () => {
     assert.equal(result.code, 0, result.err);
     assert.match(result.err, /warning \(.+:1\): Comparison with NaN/);
 });
+
+test('the shell is shipped with the default language\'s strings and the icons it draws', async (t) => {
+    const write = (rel, text) => {
+        const target = path.join(ROOT, rel);
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, text);
+    };
+    t.after(() => {
+        for (const rel of ['locales', 'templates', 'static/js/shell.js']) fs.rmSync(path.join(ROOT, rel), { recursive: true, force: true });
+    });
+    write('static/js/shell.js', 'window.shellLoaded = true;\n');
+    write('locales/meta.json', JSON.stringify({ default: 'en', client_namespaces: ['shell.'.slice(0, -1)] }));
+    write('locales/en/shell.json', JSON.stringify({ search: 'Search' }));
+    write('locales/en/server.json', JSON.stringify({ secret: 'server only' }));
+    const real = fs.readFileSync(path.join(__dirname, '..', 'templates', 'components', 'icons.html'), 'utf8');
+    write('templates/components/icons.html', real);
+
+    const { files, manifest } = await build.compute();
+    const shell = files.get('js/shell.js').toString('utf8');
+    assert.match(shell, /window\.ShelahIconPaths=\{"pause":"M/);
+    assert.match(shell, /addStrings\("en",\{"shell\.search":"Search"\}\)/);
+    assert.doesNotMatch(shell, /server only/);
+    assert.ok(manifest.data.sources['locales/en/shell.json'], 'a changed string makes the build stale');
+
+    write('templates/components/icons.html', '{% set none = 1 %}');
+    await assert.rejects(build.compute(), /no bold path for the icon pause/);
+});

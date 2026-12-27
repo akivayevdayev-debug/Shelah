@@ -3242,18 +3242,27 @@ function hasParenthetical(text) {
             // Watched before Clerk is awaited, so a second caller in the
             // meantime sees this modal as open instead of opening another.
             watchAuthModal(page, kind);
+            const openSignedOut = (open) => open.call(window.Clerk, {
+                // Back to the page under the overlay after a sign-in, in place
+                // or through a redirect (OAuth). A /profile that asked for a
+                // sign-in first keeps its own URL so it opens afterwards.
+                fallbackRedirectUrl: WINDOW_PAGES.has(page) ? authRedirectUrl() : window.location.href,
+                appearance: window.ShelahClerkAppearance?.(),
+            });
             try {
                 await window.ShelahClerkLocalization?.apply(window.Clerk);
-                if (kind === 'signin' || kind === 'signup') {
-                    // Back to the page under the overlay after a sign-in, in place
-                    // or through a redirect (OAuth). A /profile that asked for a
-                    // sign-in first keeps its own URL so it opens afterwards.
-                    const returnTo = WINDOW_PAGES.has(page) ? authRedirectUrl() : window.location.href;
-                    const open = kind === 'signup' ? window.Clerk.openSignUp : window.Clerk.openSignIn;
-                    await open.call(window.Clerk, {
-                        fallbackRedirectUrl: returnTo,
-                        appearance: window.ShelahClerkAppearance?.(),
-                    });
+                if (kind === 'signup') {
+                    try {
+                        await openSignedOut(window.Clerk.openSignUp);
+                    } catch (error) {
+                        // The sign-in window offers sign-up too. The URL stays,
+                        // so closing it is still one step back.
+                        console.warn('Unable to open the Clerk sign-up modal:', error);
+                        watchAuthModal(page, 'signin');
+                        await openSignedOut(window.Clerk.openSignIn);
+                    }
+                } else if (kind === 'signin') {
+                    await openSignedOut(window.Clerk.openSignIn);
                 } else {
                     await window.Clerk.openUserProfile({ appearance: window.ShelahClerkAppearance?.() });
                 }
@@ -3294,19 +3303,14 @@ function hasParenthetical(text) {
 
         // "Create free account" in the guest-limit dialog: Clerk's own sign-up
         // modal, back to this same page afterwards. Without Clerk's sign-up
-        // (or if it fails to open) the sign-in modal offers it too.
+        // (or if it fails to open, see showAuthModal) the sign-in modal offers it too.
         async function handleSignUp() {
             await ensureClerk();
             if (!window.Clerk?.openSignUp) {
                 await handleSignIn();
                 return;
             }
-            try {
-                await openAuthRoute('signup');
-            } catch (error) {
-                console.warn('Unable to open the Clerk sign-up modal:', error);
-                await handleSignIn();
-            }
+            await openAuthRoute('signup');
         }
 
         async function handleSignOut() {
@@ -13091,7 +13095,7 @@ function hasParenthetical(text) {
         // Update reader content if showing prayer or community
         function refreshReaderContentForLanguage(lang) {
             if (!reader || reader.classList.contains('hidden')) return;
-            if (window.readerErrorTitleRef && appState.currentView?.type !== 'text') window.readerErrorTitleRef = '';
+            if (window.readerErrorTitleRef && appState.currentView && appState.currentView.type !== 'text') window.readerErrorTitleRef = '';
             if (window.readerErrorTitleRef) {
                 document.getElementById('readerTitle').innerText = localizeReferenceLabel(window.readerErrorTitleRef);
             }

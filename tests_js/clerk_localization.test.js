@@ -79,3 +79,14 @@ test('apply() hands the current language to a loaded Clerk, and clears it for En
     await api.apply({});
     await api.apply({ __internal_updateProps: async () => { throw new Error('boom'); } });
 });
+
+test('the sign-in window\'s English-only labels are put into the page\'s language', (t) => {
+    const { api, restore } = install({ lang: 'he' });
+    t.after(restore);
+    const { JSDOM } = require('jsdom');
+    const { document } = new JSDOM('<div class="cl-rootBox"><button aria-label="Close modal"></button><span>Google icon</span></div><p>Google icon</p>').window;
+    api.translateChrome(document.body, 'he');
+    assert.equal(document.querySelector('button').getAttribute('aria-label'), 'סגירת החלון');
+    assert.equal(document.querySelector('.cl-rootBox span').textContent, 'סמל Google');
+    assert.equal(document.querySelector('body > p').textContent, 'Google icon', 'the site\'s own text is left alone');
+});

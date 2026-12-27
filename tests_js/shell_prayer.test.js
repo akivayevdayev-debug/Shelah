@@ -7,6 +7,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { openShellPage } = require('./helpers/shell_page');
+const { GENESIS_1 } = require('./helpers/shell_data');
 
 const PRAYERS = [
     { name: 'Shema', source: 'sefaria' },
@@ -420,6 +421,51 @@ test('an unknown community gets a message and a way back; a server error gets Re
         await page.eval(`displayCommunity('Broken')`);
         await page.settle();
         assert.match(page.$('#readerContent').textContent, /Couldn't load these customs/);
+    } finally {
+        page.close();
+    }
+});
+
+// ── Retry ──────────────────────────────────────────────────────────────────
+
+test('Retry on a failed prayer, siddur, community or text asks again and draws it', async () => {
+    let online = false;
+    const gate = (body) => () => (online ? body : { status: 503, body: {} });
+    const siddur = fakeSiddur();
+    siddur.close = () => {};
+    const prepare = siddur.prepare;
+    siddur.prepare = async (...args) => {
+        if (!online) throw new Error('offline');
+        return prepare.call(siddur, ...args);
+    };
+    const page = await openShellPage({
+        fetch: prayerRoutes({
+            '/api/prayer/Shema': gate({ title: 'Shema', content: { he: 'שמע', en: 'Hear, O Israel' } }),
+            '/api/siddur/full/Shema': gate({ lines: [{ type: 'paragraph', he: 'שמע', en: 'Hear, O Israel' }] }),
+            '/api/community/Moroccan': gate(COMMUNITY),
+            '/api/text/Genesis%201': () => { if (!online) throw new TypeError('Failed to fetch'); return GENESIS_1; },
+            'https://www.sefaria.org': () => { throw new TypeError('Failed to fetch'); },
+        }),
+        before: (window) => { window.ShelahSiddur = siddur; },
+    });
+    try {
+        const views = [
+            [`displayPrayer('Shema')`, /Hear, O Israel/],
+            [`displaySiddur('edot-hamizrach/shacharit')`, /edot-hamizrach\/shacharit/],
+            [`displayCommunity('Moroccan')`, /Charoset/],
+            [`readText('Genesis 1', { skipNavigationGrid: true })`, /In the beginning/],
+        ];
+        for (const [open, drawn] of views) {
+            online = false;
+            await page.eval(open);
+            await page.settle(60);
+            const retry = page.$('#readerContent .region-error__retry');
+            assert.ok(retry, `${open} offers Retry`);
+            online = true;
+            page.click(retry);
+            await page.settle(60);
+            assert.match(page.$('#readerContent').textContent + (page.$('#readerSources')?.textContent || ''), drawn, open);
+        }
     } finally {
         page.close();
     }

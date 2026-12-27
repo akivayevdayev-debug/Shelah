@@ -140,3 +140,15 @@ test('no markup, no setting', async () => {
     const { setting } = await loadSetting({});
     assert.equal(setting.installMinhagSetting({ doc: { getElementById: () => null } }), null);
 });
+
+test('subscribers hear each state change until they leave, and one that throws stops nobody', async () => {
+    const { state } = await loadState({});
+    const seen = [];
+    state.subscribe(() => { throw new Error('consumer bug'); });
+    const leave = state.subscribe((snapshot) => seen.push(snapshot.ai.pending));
+    state.setState({ ai: { pending: true } });
+    leave();
+    state.setState({ ai: { pending: false } });
+    assert.deepEqual(seen, [true]);
+    assert.equal(typeof state.subscribe('not a function'), 'function');
+});

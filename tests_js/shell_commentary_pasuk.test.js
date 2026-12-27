@@ -313,3 +313,79 @@ test('the old list of every commentator waits under More commentaries', async ()
         page.close();
     }
 });
+
+// ── Long lists and slow or failing translations ────────────────────────────
+
+const MANY = ['Rashi', 'Ramban', 'Ibn Ezra', 'Sforno', 'Rashbam', 'Kli Yakar', 'Radak'];
+const manyUrl = (name) => `/api/text/${encodeURIComponent(`${name} on Genesis 1:1`)}`;
+const manyRoutes = (extra = {}) => ({
+    '/api/text/Genesis%201': GENESIS_1,
+    '/api/sidebar/Genesis%201%3A1?stage=links': {
+        links: { Commentary: MANY.map((name) => ({ ref: `${name} on Genesis 1:1`, collectiveTitle: { en: name } })) },
+    },
+    '/api/sidebar/Genesis%201%3A1?stage=texts': { texts: {} },
+    ...Object.fromEntries(MANY.map((name) => [manyUrl(name), commentary(`${name} on Genesis 1:1`, 'עברית', `${name} says`)])),
+    ...extra,
+});
+const cardOf = (page, name) => page.$$('#selectionInsightsBody .cm-card').find((card) => card.dataset.cmRef === `${name} on Genesis 1:1`);
+const bodyOf = (card) => card.querySelector('[data-cm-body]').textContent;
+
+test('in a long list the far commentaries are fetched only when scrolled near', async () => {
+    const page = await readGenesis(manyRoutes());
+    try {
+        await tap(page, 1);
+        await page.settle(30);
+        const waiting = page.$$('#selectionInsightsBody .cm-card').filter((card) => !card.dataset.cmLoaded);
+        assert.ok(waiting.length > 0, 'some cards are still unloaded');
+        const last = waiting.at(-1);
+        const name = last.dataset.cmRef.replace(' on Genesis 1:1', '');
+        assert.deepEqual(asked(page, manyUrl(name)), [], 'and were not requested');
+
+        const observer = page.observers.find((entry) => entry.targets.has(last));
+        observer.callback([{ isIntersecting: false, target: last }]);
+        await page.settle(12);
+        assert.deepEqual(asked(page, manyUrl(name)), []);
+
+        observer.callback([{ isIntersecting: true, target: last }]);
+        await page.settle(12);
+        assert.ok(asked(page, manyUrl(name)).length >= 1);
+        assert.match(bodyOf(last), new RegExp(`${name} says`));
+        assert.equal(observer.targets.has(last), false, 'watched no longer');
+    } finally {
+        page.close();
+    }
+});
+
+test('a commentary with nothing to read leaves the list and the next one opens', async () => {
+    const empty = textPayload('Rashi on Genesis 1:1', [], { categories: ['Tanakh', 'Commentary'] });
+    const page = await readGenesis(manyRoutes({ [manyUrl('Rashi')]: empty }));
+    try {
+        await tap(page, 1);
+        await page.settle(30);
+        assert.equal(cardOf(page, 'Rashi'), undefined);
+        assert.equal(page.$$('#selectionInsightsBody .cm-card[data-cm-state="expanded"]').length, 1);
+    } finally {
+        page.close();
+    }
+});
+
+test('when the translation cannot be fetched, the Hebrew stays on screen', async () => {
+    const hebrewOnly = commentary('Rashi on Genesis 1:1', 'בראשית ברא', '');
+    const page = await readGenesis(manyRoutes({
+        [manyUrl('Rashi')]: (url) => {
+            if (url.includes('autotranslate=1')) throw new TypeError('offline');
+            return hebrewOnly;
+        },
+    }));
+    try {
+        await tap(page, 1);
+        await page.settle(30);
+        const card = cardOf(page, 'Rashi');
+        assert.equal(card.dataset.cmState, 'expanded');
+        assert.ok(asked(page, manyUrl('Rashi')).some((url) => url.includes('autotranslate=1')), 'a translation was asked for');
+        assert.match(bodyOf(card), /בראשית ברא/);
+        assert.doesNotMatch(bodyOf(card), /Unable to load/);
+    } finally {
+        page.close();
+    }
+});

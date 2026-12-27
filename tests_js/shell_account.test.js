@@ -981,3 +981,43 @@ test('a Clerk load that never settles still shows the Sign In button, and a late
         page.close();
     }
 });
+
+test('the header links sign in, sign out, open the profile and open Privacy & Data', async () => {
+    const clerk = fakeClerk();
+    const page = await openAccountPage({ clerk, router: fakeRouter() });
+    try {
+        page.click('#signInBtn', { ctrlKey: true });
+        await page.settle();
+        assert.equal(names(clerk).includes('openSignIn'), false, 'a new-tab click is left to the browser');
+        page.click('#signInBtn');
+        await page.settle();
+        assert.ok(names(clerk).includes('openSignIn'));
+
+        await clerk.signInAs(SIGNED_IN_USER);
+        await page.settle();
+        page.click('#userProfilePrivacyDataAction');
+        assert.equal(page.$('#privacyDataModal').classList.contains('hidden'), false);
+        page.click('#userProfileLink');
+        await page.settle();
+        assert.ok(names(clerk).includes('openUserProfile'));
+        page.click('#userProfileSignOutAction');
+        await page.settle();
+        assert.ok(names(clerk).includes('signOut'));
+    } finally {
+        page.close();
+    }
+});
+
+test('when the sign-up window cannot open, sign-in opens in its place, once', async () => {
+    const clerk = fakeClerk();
+    clerk.openSignUp = async () => { clerk.calls.push(['openSignUp']); throw new Error('component failed to load'); };
+    const page = await openAccountPage({ clerk, router: fakeRouter() });
+    try {
+        await call(page, 'handleSignUp');
+        await page.settle();
+        assert.deepEqual(names(clerk).filter((name) => /^openSign/.test(name)), ['openSignUp', 'openSignIn']);
+        assert.equal(page.window.ShelahRouter.readRoute().auth, 'signup', 'still one step for Back to undo');
+    } finally {
+        page.close();
+    }
+});

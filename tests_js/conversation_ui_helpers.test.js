@@ -272,3 +272,9 @@ test('the guest banner counts with the language\'s plural forms', async () => {
     const h = await load();
     assert.equal(h.guestBannerText({ remaining: 1, binding: 'daily' }, 'en'), '1 guest question left today. Sign in to keep asking.');
 });
+
+test('a search refused for verification or time is explained in words', async () => {
+    const h = await load();
+    assert.match(h.noticeFor({ code: 'turnstile_required' }).text, /verification check/);
+    assert.match(h.noticeFor({ code: 'timeout' }).text, /too long/);
+});

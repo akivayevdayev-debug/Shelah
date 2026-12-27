@@ -153,3 +153,90 @@ test('in French, calendar labels are French and the emoji and numbers are kept',
         page.eval(`toggleLanguage('en', { auto: true })`);
     }
 });
+
+test('going Back past a ?lang= link gives the visitor their own language again', () => {
+    const router = require('./helpers/shell_fakes').fakeRouter();
+    page.window.ShelahRouter = router;
+    try {
+        page.eval(`applyRouteDisplayPrefs({ lang: 'he' })`);
+        assert.equal(page.document.documentElement.lang, 'he');
+        page.eval(`applyRouteDisplayPrefs({})`);
+        assert.equal(page.document.documentElement.lang, 'en');
+    } finally {
+        delete page.window.ShelahRouter;
+    }
+});
+
+test('the title of a text that failed to load is re-worded when the language changes, first page or not', async () => {
+    for (const first of ['Genesis 1', null]) {
+        const failed = await openShellPage({ fetch: {
+            '/api/text/Genesis%201': require('./helpers/shell_data').GENESIS_1,
+            '/api/text/': { status: 404, body: { error: 'no', error_type: 'not_found' } },
+        } });
+        try {
+            if (first) await failed.eval(`readText('${first}', { skipNavigationGrid: true })`);
+            await failed.settle(20);
+            await failed.eval(`readText('Genesis 3', { skipNavigationGrid: true })`);
+            await failed.settle(40);
+            assert.match(failed.$('#readerTitle').textContent, /Genesis 3/);
+            failed.eval(`toggleLanguage('he')`);
+            await failed.settle();
+            assert.match(failed.$('#readerTitle').textContent, /בראשית/);
+        } finally {
+            failed.close();
+        }
+    }
+});
+
+test('omer, Shabbat, saved-shelf and section labels read in Hebrew', async () => {
+    const he = await openShellPage({ storage: { preferredLanguage: 'he' } });
+    try {
+        assert.equal(he.eval(`formatOmerLabel({ omer_day: 12 })`), 'יום 12 לעומר');
+        assert.equal(he.eval(`formatWeeklyShabbatLabel({ weekly_shabbat_parasha: 'Noach' })`), 'שבת נח');
+        assert.equal(he.eval(`getShelfDisplayLabel({ type: 'siddur', labelEn: 'Siddur · Ashkenaz' })`).includes('Siddur'), false);
+        assert.equal(he.eval(`getChunkDisplayTitle({ ref: 'Unknown Work 4b', title: 'Unknown Work 4b', heTitle: 'ספר' })`), 'ספר ד׳ ע״ב');
+        assert.equal(he.eval(`getChunkDisplayTitle({ ref: 'Unknown Work', title: 'Unknown Work', heTitle: 'ספר' })`), 'ספר');
+        assert.doesNotMatch(he.eval(`getChunkDisplayTitle({ ref: 'Rashi on Genesis 1' })`), /[A-Za-z]/);
+    } finally {
+        he.close();
+    }
+});
+
+test('the settings, reader settings and profile menus close when their button is pressed again', async () => {
+    for (const [toggle, panel] of [['toggleSettingsMenu', '#settingsPanel'], ['toggleReaderSettingsPanel', '#readerSettingsPanel'], ['toggleUserProfileMenu', '#userProfileMenu']]) {
+        page.call(toggle);
+        await page.settle();
+        assert.equal(page.$(panel).classList.contains('hidden'), false, `${toggle} opens`);
+        page.call(toggle);
+        await page.settle(20);
+        assert.equal(page.$(panel).classList.contains('hidden'), true, `${toggle} closes`);
+    }
+});
+
+test('a text that does not exist offers to search for it, without asking the AI', async () => {
+    const missing = await openShellPage({ fetch: { '/api/text/': { status: 404, body: { error: 'no', error_type: 'not_found' } } } });
+    try {
+        await missing.eval(`readText('Genesis 99', { skipNavigationGrid: true })`);
+        await missing.settle(40);
+        missing.takeCalls();
+        missing.click('#readerContent .region-error__action');
+        await missing.settle();
+        assert.equal(missing.document.activeElement.value, 'Genesis 99');
+        assert.deepEqual(missing.takeCalls().filter((call) => call.url.startsWith('/ask')), []);
+    } finally {
+        missing.close();
+    }
+});
+
+test('a saved community setting that is not a known custom is dropped', async () => {
+    const stale = await openShellPage({
+        storage: { [page.eval('APP_PREFS_KEY')]: JSON.stringify({ minhag: 'nonsense', readerLayout: 'sideways' }) },
+        before: (window) => { window.ShelahState = { normalizeMinhag: (value) => (value === 'ashkenaz' ? value : '') }; },
+    });
+    try {
+        assert.equal(stale.eval(`'minhag' in appState.prefs`), false);
+        assert.equal(stale.eval('appState.prefs.readerLayout'), 'bilingual');
+    } finally {
+        stale.close();
+    }
+});

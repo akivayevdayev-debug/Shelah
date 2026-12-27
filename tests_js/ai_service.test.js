@@ -327,3 +327,23 @@ test('askAi sends the passage open in the reader, and nothing off the reader', a
         assert.equal('reading_ref' in body, expected !== undefined);
     }
 });
+
+test('askAi asks again with a fresh token after a 401', async () => {
+    const tokens = ['old', 'new'];
+    const fetchFn = makeSequenceFetch([makeJsonResponse(401, { error: 'expired' }), makeJsonResponse(200, { answer: 'ok' })]);
+    const { mod } = await loadAiService({
+        fetch: fetchFn,
+        window: { authHeaders: async (base) => ({ ...base, Authorization: `Bearer ${tokens.shift()}` }) },
+    });
+    assert.deepEqual(await mod.namespace.askAi('Why?'), { answer: 'ok' });
+    assert.deepEqual(fetchFn.calls.map((call) => call.opts.headers.Authorization), ['Bearer old', 'Bearer new']);
+});
+
+test('askAi asks as a guest when the sign-in token cannot be read, and refuses a blank question', async () => {
+    const fetchFn = makeSequenceFetch([makeJsonResponse(200, { answer: 'ok' })]);
+    const { mod } = await loadAiService({ fetch: fetchFn, window: { authHeaders: async () => { throw new Error('clerk down'); } } });
+    await assert.rejects(mod.namespace.askAi('   '), /Question is required/);
+    assert.equal(fetchFn.calls.length, 0);
+    await mod.namespace.askAi('Why?');
+    assert.equal(fetchFn.calls[0].opts.headers.Authorization, undefined);
+});

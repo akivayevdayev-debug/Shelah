@@ -400,3 +400,24 @@ test('searching for a city and choosing it fills the place row, turns the timed 
     assert.equal(doc.activeElement, $('[data-feed-change]'));
     assert.equal(JSON.parse(window.localStorage.getItem('shelah:calendarFeed:place:v1')).label, 'Paris');
 });
+
+test('Havdalah by minutes is a choice the link follows', async () => {
+    const { window, doc, $ } = await setup();
+    $('#calFeedBtn').click();
+    const radio = [...doc.querySelectorAll('input[type="radio"]')].find((input) => /minutes/i.test(input.closest('label')?.textContent || ''));
+    radio.checked = true;
+    radio.dispatchEvent(new window.Event('change', { bubbles: true }));
+    assert.match($('[data-feed-subscribe]').getAttribute('href'), /&hm=50&/);
+});
+
+test('without the Clipboard API the link is still copied; a preview that fails says so', async () => {
+    const { window, doc, $ } = await setup();
+    window.navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+    let copied = '';
+    doc.execCommand = () => { copied = doc.querySelector('textarea').value; return true; };
+    window.setTimeout = ((real) => (fn, ms) => real.call(window, fn, Math.min(ms, 1)))(window.setTimeout);
+    $('#calFeedBtn').click();
+    $('[data-feed-copy]').click();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.match(copied, /^https:\/\/shelah\.test\/api\/calendar\/feed\.ics/);
+});

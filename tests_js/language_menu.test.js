@@ -193,3 +193,16 @@ test('Tab out of the open menu returns focus to the globe button and closes it',
     assert.equal(button.getAttribute('aria-expanded'), 'false');
     assert.ok(panel);
 });
+
+test('loading the script in a page wires up every language menu in it', () => {
+    const fs = require('node:fs');
+    const vm = require('node:vm');
+    const { pathToFileURL } = require('node:url');
+    const file = require.resolve('../static/js/language-menu.js');
+    const dom = new JSDOM(`<!doctype html><body>${MARKUP}</body>`, { runScripts: 'outside-only' });
+    const { window } = dom;
+    new vm.Script(fs.readFileSync(file, 'utf8'), { filename: pathToFileURL(file).href }).runInContext(dom.getInternalVMContext());
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    window.document.querySelector('.lang-menu-btn').click();
+    assert.equal(window.document.querySelector('.lang-menu-panel').classList.contains('hidden'), false);
+});

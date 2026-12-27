@@ -200,7 +200,7 @@ afterEach(() => {
 });
 
 /** `digest` is what each successive fetch returns: a Response-like, or a function (url, init) -> one. */
-async function openAdmin({ clerk = 'signed-in', digest = [], token = 'tok_test' } = {}) {
+async function openAdmin({ clerk = 'signed-in', digest = [], token = 'tok_test', before } = {}) {
     const virtualConsole = new VirtualConsole();
     const dom = new JSDOM(`<!doctype html><html lang="en"><body>${pageMarkup()}</body></html>`, {
         url: 'https://shelah.test/admin/feedback',
@@ -234,6 +234,7 @@ async function openAdmin({ clerk = 'signed-in', digest = [], token = 'tok_test' 
     window.HTMLAnchorElement.prototype.click = function click() {
         downloads.push(this.download);
     };
+    if (before) before(window);
     new vm.Script(fs.readFileSync(SCRIPT_PATH, 'utf8'), { filename: pathToFileURL(SCRIPT_PATH).href }).runInContext(
         dom.getInternalVMContext(),
     );
@@ -696,5 +697,53 @@ test('a failed cost request leaves the digest on screen', async () => {
     });
     assert.equal(page.shell.dataset.view, 'ready');
     assert.equal(page.rows().length, 1);
+    page.close();
+});
+
+test('cost by prompt version is listed, and the pointer reads the trend a day at a time', async () => {
+    const page = await openAdmin({
+        digest: (url) => response(200, url.includes('ai-costs')
+            ? { tiles: {}, days: [], prompt_versions: [{ prompt_version: 'v18', rated: 4, helpful_rate: 0.75 }] }
+            : { rows: [row({ created_at: new Date(Date.now() - 2 * HOUR).toISOString() })] }),
+    });
+    assert.match(page.$('adminContent').textContent, /v18\s*4\s*75\.0%/);
+
+    const plot = page.$('trendPlot');
+    const cols = page.$('trendCols');
+    cols.getBoundingClientRect = () => ({ left: 0, width: 300, top: 0, height: 100, right: 300, bottom: 100 });
+    const pointer = (target, type, clientX, pointerType = 'mouse') => {
+        const event = new page.window.MouseEvent(type, { bubbles: true, clientX });
+        Object.defineProperty(event, 'pointerType', { value: pointerType });
+        target.dispatchEvent(event);
+    };
+    pointer(plot, 'pointermove', 0);
+    assert.equal(page.$('trendTip').hidden, false);
+    assert.ok(cols.children[0].classList.contains('is-active'));
+    pointer(plot, 'pointerdown', 299);
+    assert.ok(cols.children[cols.children.length - 1].classList.contains('is-active'));
+    pointer(plot, 'pointerleave', 299);
+    assert.equal(page.$('trendTip').hidden, true);
+    pointer(plot, 'pointerdown', 10, 'touch');
+    pointer(page.doc.body, 'pointerdown', 0, 'touch');
+    assert.equal(page.$('trendTip').hidden, true, 'a tap elsewhere puts the readout away');
+    page.close();
+});
+
+test('the "x ago" times keep up while the tab stays open', async () => {
+    const ticks = [];
+    let now = Date.now();
+    const page = await openAdmin({
+        digest: response(200, { rows: [row({ created_at: new Date(now - 2 * HOUR).toISOString() })] }),
+        before: (window) => {
+            window.Date.now = () => now;
+            window.setInterval = (fn) => ticks.push(fn);
+        },
+    });
+    const time = page.doc.querySelector('#adminRows time');
+    const before = time.textContent;
+    now += 3 * DAY;
+    for (const tick of ticks) tick();
+    assert.notEqual(time.textContent, before);
+    assert.match(time.textContent, /3/);
     page.close();
 });

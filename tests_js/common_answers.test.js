@@ -117,3 +117,26 @@ test('a failed list means no answers, not an error', async () => {
     await answers.load(SETTING);
     assert.equal(await answers.prefetch('Can I cook on Shabbat?', SETTING), null);
 });
+
+test('while a question is being typed it is fetched once, after the typing stops', async () => {
+    const timers = new Map();
+    let next = 1;
+    const { namespace } = await loadEsmModule('static/js/common-answers.js', {
+        setTimeout: (fn) => { timers.set(next, fn); return next++; },
+        clearTimeout: (id) => timers.delete(id),
+    });
+    const { answers, calls } = await fakeServer(namespace);
+    await answers.load(SETTING);
+    let typed = 'Can I';
+    const input = answers.watch(() => typed, () => SETTING);
+    input();
+    typed = 'Can I cook on Shabbat?';
+    input();
+    assert.equal(timers.size, 1);
+    const before = calls.length;
+    for (const fn of timers.values()) fn();
+    // The fingerprint is Web Crypto, which answers off the microtask queue.
+    for (let i = 0; i < 50 && !answers.instant(typed, SETTING); i += 1) await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(calls.length, before + 1);
+    assert.equal(answers.instant(typed, SETTING), 'Not on Shabbat.');
+});
