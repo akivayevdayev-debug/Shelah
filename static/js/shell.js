@@ -3242,11 +3242,12 @@ function hasParenthetical(text) {
             // Watched before Clerk is awaited, so a second caller in the
             // meantime sees this modal as open instead of opening another.
             watchAuthModal(page, kind);
+            // Back to the page under the overlay after a sign-in, in place or
+            // through a redirect (OAuth). A /profile that asked for a sign-in
+            // first keeps its own URL so it opens afterwards.
+            const returnTo = WINDOW_PAGES.has(page) ? authRedirectUrl() : window.location.href;
             const openSignedOut = (open) => open.call(window.Clerk, {
-                // Back to the page under the overlay after a sign-in, in place
-                // or through a redirect (OAuth). A /profile that asked for a
-                // sign-in first keeps its own URL so it opens afterwards.
-                fallbackRedirectUrl: WINDOW_PAGES.has(page) ? authRedirectUrl() : window.location.href,
+                fallbackRedirectUrl: returnTo,
                 appearance: window.ShelahClerkAppearance?.(),
             });
             try {
