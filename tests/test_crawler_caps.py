@@ -109,3 +109,25 @@ def test_crawl_files_are_kept_at_the_edge(test_client, path):
     response = test_client.get(path)
     assert response.status_code == 200
     assert "Vercel-CDN-Cache-Control" in response.headers
+
+
+def test_a_faked_googlebot_elsewhere_does_not_block_the_real_one():
+    agent = "Mozilla/5.0 (compatible; Googlebot/2.1)"
+
+    def run(ip):
+        return asyncio.run(rate_limit._check_crawler(agent, "/text/Genesis.1", ip))[0]
+
+    for _ in range(crawler_policy.SEARCH.per_hour):
+        assert run("203.0.113.9")
+    assert not run("203.0.113.200")  # same /16
+    assert run("66.249.66.1")
+    for i in range(crawler_policy.SEARCH.per_hour):
+        run(f"2001:db8:{i:x}::1")
+    assert not run("2001:db8:ffff::2")  # same /32
+    assert run("2001:4860::1")
+
+
+def test_ai_crawler_caps_stay_per_family_across_networks():
+    for i in range(crawler_policy.AI_CRAWLER.per_hour):
+        assert asyncio.run(rate_limit._check_crawler("ClaudeBot/1.0", "/x", f"10.{i}.0.1"))[0]
+    assert not asyncio.run(rate_limit._check_crawler("ClaudeBot/1.0", "/x", "192.0.2.1"))[0]

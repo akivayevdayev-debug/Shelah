@@ -130,7 +130,7 @@ Notes:
 | Module | Role |
 |---|---|
 | `backend/auth.py` | Clerk JWT verification (JWKS cached per process; issuer, optional audience, expiry), `require_clerk_auth` (unconditional) and `maybe_require_clerk_auth` (honors `CLERK_ENFORCE_AUTH`, which defaults on in production) |
-| `backend/rate_limit.py` | Fixed-window limiter in Redis with an in-process fallback; route classes `llm`, `heavy`, `fanout`, `sidebar`, `feedback`, `telemetry`, `cheap`, `account`, `webhook`; keyed by Clerk id for `llm`, else client IP; `llm` fails closed, the rest fail open; `/static/` exempt |
+| `backend/rate_limit.py` | Fixed-window limiter in Redis with an in-process fallback; route classes `llm`, `heavy`, `fanout`, `sidebar`, `feedback`, `telemetry`, `cheap`, `account`, `webhook`; keyed by Clerk id for `llm`, else client IP (IPv6 /64); counts locally before asking Redis; `llm` fails closed, the rest fail open; `/static/` exempt |
 | `backend/turnstile.py` | Cloudflare Turnstile gate for anonymous `/ask` |
 | `backend/cost_meter.py`, `backend/cost_gates.py` | Per-call cost recording to `ai_usage_log`, the atomic per-user daily reservation (`PER_USER_DAILY_BUDGET_USD`), the global daily budget and breaker (`DAILY_BUDGET_USD`), and the sync/async gate bridge |
 | `backend/claude.py` | System prompts, prompt assembly, the Gemini then Claude call ladder, structured-output parsing, input sanitizing and the safety classifiers |

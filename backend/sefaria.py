@@ -29,7 +29,7 @@ _DAILY_STUDY_CACHE_KEY = "daily_study"
 # routes backed by a real shared cache. The stored value (Sefaria calendar
 # titles/refs + a Hebrew date string) is location-independent and safe to
 # share across every instance/user, same as sefaria_library.py's caches.
-_DAILY_STUDY_CACHE = TTLCache(ttl=60 * 5, redis_prefix="daily_study:")
+_DAILY_STUDY_CACHE = TTLCache(ttl=60 * 5)
 
 # ═══════════════════════════════════════════════════════════════════════
 # PRIMARY SEFARIA TEXT MAPPINGS — hand-curated keyword -> source refs

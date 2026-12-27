@@ -83,7 +83,8 @@ class TestGetClerkJwksClient:
         created = []
 
         class FakeJWKClient:
-            def __init__(self, url):
+            def __init__(self, url, timeout=None):
+                assert timeout == 5  # a hung JWKS host must not hold the request
                 created.append(url)
 
         monkeypatch.setattr(jwt, "PyJWKClient", FakeJWKClient)
@@ -98,7 +99,8 @@ class TestGetClerkJwksClient:
         created = []
 
         class FakeJWKClient:
-            def __init__(self, url):
+            def __init__(self, url, timeout=None):
+                assert timeout == 5  # a hung JWKS host must not hold the request
                 created.append(url)
 
         monkeypatch.setattr(jwt, "PyJWKClient", FakeJWKClient)

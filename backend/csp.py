@@ -35,10 +35,32 @@ import hashlib
 import re
 from collections.abc import Iterable
 
-# Hosts a <script src> may load from. The inline bootstraps are NOT here; they
+# jsdelivr serves every package on npm, so only the exact files the site loads
+# are admitted: a version bump in the templates has to be made here too
+# (tests/test_csp.py fails until it is). Clerk's two entries are directories
+# because its bundles load their own chunks from beside them.
+_JSDELIVR = "https://cdn.jsdelivr.net/npm/"
+_FULLCALENDAR = _JSDELIVR + "fullcalendar@7.1.4/"
+JSDELIVR_SCRIPTS = (
+    _JSDELIVR + "dompurify@3.4.17/dist/purify.min.js",
+    _JSDELIVR + "temporal-polyfill@1.0.8/global.js",
+    _FULLCALENDAR + "all/global.js",
+    _FULLCALENDAR + "themes/classic/global.js",
+    _JSDELIVR + "marked@18.1.3/lib/marked.umd.js",
+    _JSDELIVR + "motion@14.9.1/dist/motion.js",
+    _JSDELIVR + "@clerk/ui@1.42.3/dist/",
+    _JSDELIVR + "@clerk/clerk-js@6.42.2/dist/",
+)
+JSDELIVR_STYLES = (
+    _FULLCALENDAR + "skeleton.css",
+    _FULLCALENDAR + "themes/classic/theme.css",
+    _FULLCALENDAR + "themes/classic/palette.css",
+)
+
+# Sources a <script src> may load from. The inline bootstraps are NOT here; they
 # are admitted by hash.
 SCRIPT_SRC_HOSTS = (
-    "https://cdn.jsdelivr.net",
+    *JSDELIVR_SCRIPTS,
     "https://js.clerk.com",
     "https://clerk.com",
     "https://challenges.cloudflare.com",
@@ -112,7 +134,7 @@ def build_content_security_policy(script_hashes: Iterable[str] = ()) -> str:
         # directive containing "script-src".
         "script-src-attr 'none'",
         "worker-src 'self' blob:",
-        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+        " ".join(("style-src 'self' 'unsafe-inline'", *JSDELIVR_STYLES)),
         "font-src 'self' data:",
         "img-src 'self' data: https:",
         # clerk.shelah.org: this project's custom Clerk Frontend API domain

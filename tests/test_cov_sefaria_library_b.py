@@ -134,15 +134,9 @@ class TestGetLibraryIndexAdjustedView:
             "loaded": True, "mtime": mtime,
             "remove_keys": set(remove_keys), "fix_map": {},
         })
-        monkeypatch.setattr(sl, "redis_cache_get", lambda key: None)
-        stores = []
-        monkeypatch.setattr(
-            sl, "redis_cache_set",
-            lambda key, value, ttl: stores.append((key, value, ttl)))
-        return stores
 
     def test_fully_pruned_root_becomes_an_empty_list_and_is_cached(self, monkeypatch):
-        stores = self._wire(monkeypatch, remove_keys={sl._normalize_title_key("Bad Work")},
+        self._wire(monkeypatch, remove_keys={sl._normalize_title_key("Bad Work")},
                             payload={"title": "Bad Work"})
         prune_calls = []
         real_prune = sl._prune_and_fix_library_index
@@ -156,15 +150,13 @@ class TestGetLibraryIndexAdjustedView:
         assert sl.get_library_index() == []
         assert sl._library_index_view_cache["data"] == []
         assert sl._library_index_view_cache["report_mtime"] == 5.0
-        assert stores == [(sl._LIBRARY_INDEX_VIEW_REDIS_KEY,
-                           sl._library_index_view_cache, sl.CACHE_TTL)]
 
         # [] is a real (fresh) snapshot: a second call must not re-prune.
         assert sl.get_library_index() == []
         assert len(prune_calls) == 1
 
     def test_fresher_concurrent_snapshot_wins_over_the_stale_local_result(self, monkeypatch):
-        stores = self._wire(monkeypatch)
+        self._wire(monkeypatch)
         concurrent = {"ts": 0.0, "report_mtime": 5.0,
                       "data": [{"title": "from-other-thread"}]}
 
@@ -178,10 +170,9 @@ class TestGetLibraryIndexAdjustedView:
 
         assert sl.get_library_index() == [{"title": "from-other-thread"}]
         assert sl._library_index_view_cache is concurrent
-        assert stores == []  # the slower thread must not clobber Redis either
 
     def test_concurrent_snapshot_from_an_older_report_does_not_win(self, monkeypatch):
-        stores = self._wire(monkeypatch, mtime=5.0)
+        self._wire(monkeypatch, mtime=5.0)
         stale = {"ts": 0.0, "report_mtime": 1.0, "data": [{"title": "stale"}]}
 
         def racing_prune(node, remove_keys, fix_map):
@@ -194,8 +185,6 @@ class TestGetLibraryIndexAdjustedView:
         assert sl.get_library_index() == [{"title": "local"}]
         assert sl._library_index_view_cache["data"] == [{"title": "local"}]
         assert sl._library_index_view_cache["report_mtime"] == 5.0
-        assert len(stores) == 1
-        assert stores[0][1]["data"] == [{"title": "local"}]
 
 
 # ─── _find_category_child_node ─────────────────────────────────────────────

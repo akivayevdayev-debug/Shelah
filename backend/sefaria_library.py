@@ -29,7 +29,7 @@ from urllib.parse import quote, urlencode, unquote
 
 import os as _os
 
-from backend.cache import TTLCache, redis_cache_get, redis_cache_set
+from backend.cache import TTLCache
 from backend import text_trust
 from backend.ref_aliases import canonical_mishneh_torah_ref
 
@@ -45,14 +45,15 @@ DISK_CACHE_TTL = 7 * 24 * 3600  # 7 days for disk cache
 # see cache.py). Cached values are treated as immutable after insertion
 # No caller mutates a returned HTTP payload in place.
 #
-# redis_prefix makes this also read/write the shared cross-instance Redis
-# tier (backend/cache.py) -- every value stored here is a raw Sefaria API
-# response (public Torah-library corpus, never per-user), so sharing it
-# across every concurrent Vercel instance is safe by construction. This is
-# THE fix for cold-instance latency on /api/text/, /api/library/index (raw
-# fetch), /api/prayers/list (via get_liturgy_books -> get_library_index),
-# get_index_entry, and every other _cached_get() caller in this module.
-_cache = TTLCache(maxsize=2048, ttl=CACHE_TTL, redis_prefix="sefaria_http:")
+# Only the library index is also kept in the shared Redis tier
+# (backend/cache.py): it is large, slow to fetch and needed by every
+# instance (/api/library/index, /api/prayers/list, ...). Per-ref responses
+# are not -- the CDN holds /api/text/ for a day, so what still reaches an
+# instance is mostly refs no other instance has asked for this hour, and
+# each would cost a GET and a SETEX for nothing.
+_cache = TTLCache(
+    maxsize=2048, ttl=CACHE_TTL, redis_prefix="sefaria_http:",
+    redis_filter=lambda url: url == f"{SEFARIA_API}/index")
 
 _http_session = requests.Session()
 _http_session.headers.update({
@@ -79,7 +80,9 @@ _resolved_query_ref_cache = TTLCache(maxsize=8192, ttl=30 * 24 * 3600)
 # the name API says the string isn't a ref. The SPA shell's /text/<ref>
 # route reads it -- never the network -- to send a real 404
 # (routes_spa_paths.py); a ref it hasn't seen fail gets the usual shell.
-_missing_text_refs = TTLCache(maxsize=4096, ttl=CACHE_TTL, redis_prefix="sefaria_missing_ref:")
+# Memory only: it is read for every /text/<ref> page, and an instance that
+# has not seen a ref learns it from its own lookup before answering.
+_missing_text_refs = TTLCache(maxsize=4096, ttl=CACHE_TTL)
 
 # Per-thread count of Sefaria fetches that failed without an answer, so
 # get_text() can tell "Sefaria said no" from "Sefaria didn't say". Its
@@ -1243,14 +1246,9 @@ def _search_index_catalog(query, size=10, metadata_filters=None):
     return results
 
 
-_LIBRARY_INDEX_VIEW_REDIS_KEY = "sefaria_library_index_view:v1"
-
-
 def _library_index_snapshot_is_fresh(snapshot, now, report_mtime) -> bool:
-    """Shared freshness check for the pruned/adjusted library-index view,
-    against both the in-process snapshot and its Redis mirror below --
-    same three conditions the pre-Redis in-process-only version checked
-    twice inline (memory-read, then re-check under lock)."""
+    """Freshness check for the pruned/adjusted library-index view (on the
+    lock-free read and again under the lock)."""
     return bool(
         snapshot
         and snapshot.get("data") is not None
@@ -1265,10 +1263,6 @@ def get_library_index():
     Returns a nested structure of categories and texts.
     """
     global _library_index_view_cache
-    data = _cached_get(f"{SEFARIA_API}/index")
-    if not data:
-        return []
-
     adjustments = _load_library_index_adjustments()
     remove_keys = adjustments.get("remove_keys", set())
     fix_map = adjustments.get("fix_map", {})
@@ -1281,17 +1275,12 @@ def get_library_index():
     if _library_index_snapshot_is_fresh(snapshot, now, report_mtime):
         return snapshot["data"]
 
-    # Cross-instance tier: the prune/fix pass below is a full deepcopy plus
-    # recursive walk of Sefaria's entire category tree -- expensive enough
-    # on its own that warming _cached_get()'s raw-JSON tier (via _cache's
-    # redis_prefix) isn't sufficient by itself; a cold instance would still
-    # re-pay this CPU cost every time. Check for an already-adjusted result
-    # another instance published before recomputing it here too.
-    redis_snapshot = redis_cache_get(_LIBRARY_INDEX_VIEW_REDIS_KEY)
-    if redis_snapshot is not None and _library_index_snapshot_is_fresh(redis_snapshot, now, report_mtime):
-        with _library_index_view_lock:
-            _library_index_view_cache = redis_snapshot
-        return redis_snapshot["data"]
+    # Fetched only when the view has to be rebuilt. The view itself is not
+    # shared through Redis: it is 4 MB, and rebuilding it from the shared raw
+    # index takes well under a second.
+    data = _cached_get(f"{SEFARIA_API}/index")
+    if not data:
+        return []
 
     # Never mutate cached HTTP payload directly. Built off-lock.
     adjusted = _prune_and_fix_library_index(
@@ -1307,7 +1296,6 @@ def get_library_index():
             return current["data"]
         _library_index_view_cache = {
             "ts": now, "report_mtime": float(report_mtime), "data": adjusted}
-    redis_cache_set(_LIBRARY_INDEX_VIEW_REDIS_KEY, _library_index_view_cache, CACHE_TTL)
     return adjusted
 
 

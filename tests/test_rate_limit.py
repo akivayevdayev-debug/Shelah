@@ -595,3 +595,159 @@ def test_only_static_paths_are_exempt():
     assert not rate_limit.is_exempt("/static")
     assert not rate_limit.is_exempt("/api/static/x")
     assert not rate_limit.is_exempt("/ask")
+
+
+# ─── Shared store: local-first counting and window-numbered keys ────────────
+
+class _WindowedRedisClient:
+    """Counts every command against real counters; EXPIRE can be made to fail."""
+
+    def __init__(self, raise_on_expire=False):
+        self.counts: dict[str, int] = {}
+        self.commands = 0
+        self.expired: list[str] = []
+        self.raise_on_expire = raise_on_expire
+
+    async def incr(self, key):
+        return await self.incrby(key, 1)
+
+    async def incrby(self, key, amount):
+        self.commands += 1
+        self.counts[key] = self.counts.get(key, 0) + amount
+        return self.counts[key]
+
+    async def expire(self, key, seconds):
+        self.commands += 1
+        if self.raise_on_expire:
+            raise ConnectionError("expire lost")
+        self.expired.append(key)
+
+
+@pytest.fixture
+def wall_clock(monkeypatch):
+    now = [1_799_971_200.0]  # a UTC midnight
+    monkeypatch.setattr(rate_limit.time, "time", lambda: now[0])
+    return now
+
+
+async def _admitted(monkeypatch, stores, route_class, requests, ip="203.0.113.5", user=None):
+    allowed = 0
+    for i in range(requests):
+        monkeypatch.setattr(rate_limit, "_store", stores[i % len(stores)])
+        allowed += (await rate_limit._check(route_class, ip, user, "/x"))[0]
+    return allowed
+
+
+async def test_an_ordinary_reader_costs_no_redis_commands(monkeypatch, wall_clock):
+    client = _WindowedRedisClient()
+    store = _redis_store_with_fake_client(client)
+    for route_class, requests in (("cheap", 30), ("sidebar", 22), ("fanout", 7)):
+        assert await _admitted(monkeypatch, [store], route_class, requests) == requests
+    assert client.commands == 0
+
+
+@pytest.mark.parametrize("route_class", ["cheap", "sidebar", "fanout"])
+async def test_a_flood_costs_a_handful_of_commands_and_keeps_the_limit(
+        monkeypatch, wall_clock, route_class):
+    client = _WindowedRedisClient()
+    store = _redis_store_with_fake_client(client)
+    limit = rate_limit._POLICIES[route_class].max_requests
+
+    assert await _admitted(monkeypatch, [store], route_class, 5000) == limit
+    assert client.commands <= 16
+
+
+@pytest.mark.parametrize("route_class", ["cheap", "sidebar", "fanout"])
+async def test_overshoot_across_three_instances_is_bounded(monkeypatch, wall_clock, route_class):
+    client = _WindowedRedisClient()
+    stores = [_redis_store_with_fake_client(client) for _ in range(3)]
+    limit = rate_limit._POLICIES[route_class].max_requests
+
+    allowed = await _admitted(monkeypatch, stores, route_class, 2000)
+
+    assert limit <= allowed <= limit + 2 * (limit // 4)
+
+
+@pytest.mark.parametrize("route_class", ["heavy", "feedback", "telemetry", "account", "webhook", "llm"])
+async def test_small_and_costly_limits_are_exact_across_instances(monkeypatch, wall_clock, route_class):
+    client = _WindowedRedisClient()
+    stores = [_redis_store_with_fake_client(client) for _ in range(3)]
+    limit = rate_limit._POLICIES[route_class].max_requests
+
+    assert await _admitted(monkeypatch, stores, route_class, limit) == limit
+    assert client.commands == limit + 1  # one count each, one EXPIRE
+    assert await _admitted(monkeypatch, stores, route_class, 500) == 0
+    assert client.commands <= limit + 4  # each instance learns once, then nothing
+
+
+async def test_the_next_window_starts_clean(monkeypatch, wall_clock):
+    store = _redis_store_with_fake_client(_WindowedRedisClient())
+    assert await _admitted(monkeypatch, [store], "account", 6) == 5
+    assert (await rate_limit._check("account", "203.0.113.5", None, "/x")) == (False, 60)
+    wall_clock[0] += 15
+    assert (await rate_limit._check("account", "203.0.113.5", None, "/x")) == (False, 45)
+    wall_clock[0] += 45
+    assert await _admitted(monkeypatch, [store], "account", 1) == 1
+
+
+async def test_the_daily_cap_is_a_utc_day(monkeypatch, wall_clock):
+    store = _redis_store_with_fake_client(_WindowedRedisClient())
+    monkeypatch.setitem(rate_limit._POLICIES, "llm",
+                        dataclasses.replace(rate_limit._POLICIES["llm"], daily_max_requests=2))
+    for _ in range(2):
+        assert await _admitted(monkeypatch, [store], "llm", 1, user="u") == 1
+        wall_clock[0] += 3600
+    assert await rate_limit._check("llm", "203.0.113.5", "u", "/ask") == (False, 86400 - 7200)
+    wall_clock[0] += 86400
+    assert await _admitted(monkeypatch, [store], "llm", 1, user="u") == 1
+
+
+async def test_a_lost_expire_never_locks_a_caller_out(monkeypatch, wall_clock):
+    client = _WindowedRedisClient(raise_on_expire=True)
+    monkeypatch.setitem(rate_limit._POLICIES, "llm",
+                        dataclasses.replace(rate_limit._POLICIES["llm"], daily_max_requests=1))
+    monkeypatch.setattr(rate_limit, "_capture_backend_error", lambda *a, **k: None)
+    store = _redis_store_with_fake_client(client)
+    await _admitted(monkeypatch, [store], "llm", 40, user="u")  # EXPIRE fails: immortal key
+
+    client.raise_on_expire = False
+    wall_clock[0] += 2 * 86400
+    store = _redis_store_with_fake_client(client)
+    assert await _admitted(monkeypatch, [store], "llm", 1, user="u") == 1
+
+
+async def test_local_counters_are_bounded_under_rotating_addresses(monkeypatch, wall_clock):
+    store = _redis_store_with_fake_client(_WindowedRedisClient())
+    monkeypatch.setattr(rate_limit, "_store", store)
+    monkeypatch.setattr(rate_limit, "_MAX_LOCAL_KEYS", 100)
+    for i in range(1000):
+        await rate_limit._check("cheap", f"198.51.{i // 250}.{i % 250}", None, "/x")
+    assert len(store._windows.table) == 100
+
+
+async def test_an_outage_still_limits_each_instance(monkeypatch, wall_clock):
+    store = _redis_store_with_fake_client(_FlakyRedisClient(down=True))
+    monkeypatch.setattr(rate_limit, "_fallback_store", rate_limit._InMemoryStore())
+    monkeypatch.setattr(rate_limit, "_capture_backend_error", lambda *a, **k: None)
+    limit = rate_limit._POLICIES["cheap"].max_requests
+
+    allowed = await _admitted(monkeypatch, [store], "cheap", 1000)
+
+    assert limit <= allowed <= limit + limit // 4
+
+
+async def test_concurrent_requests_do_not_lose_counts(monkeypatch, wall_clock):
+    client = _WindowedRedisClient()
+    store = _redis_store_with_fake_client(client)
+    monkeypatch.setattr(rate_limit, "_store", store)
+    original = client.incrby
+
+    async def slow_incrby(key, amount):
+        await asyncio.sleep(0)
+        return await original(key, amount)
+
+    monkeypatch.setattr(client, "incrby", slow_incrby)
+    results = await asyncio.gather(
+        *(rate_limit._check("cheap", "203.0.113.6", None, "/x") for _ in range(400)))
+
+    assert sum(allowed for allowed, _ in results) <= 120 + 120 // 4

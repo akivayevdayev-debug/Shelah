@@ -38,7 +38,7 @@ from starlette.responses import JSONResponse, PlainTextResponse
 from backend import crawler_policy
 from backend.auth import extract_user_id_from_bearer_value
 from backend.helpers import _resolve_client_ip
-from backend.ip_hash import keyed_hash
+from backend.ip_hash import keyed_hash, network_prefix
 from backend.utils.env import env_bool
 from backend.logging_setup import _capture_backend_error, log_mitigation
 
@@ -265,7 +265,18 @@ class _CircuitBreaker:
 
 
 class _RateLimitStore:
-    async def incr(self, key: str, window_seconds: int) -> int:
+    # True when every command is a metered round trip to a shared server:
+    # keys then carry their window number and _allow() counts locally first.
+    remote = False
+
+    def window_key(self, key: str, window_seconds: int) -> str:
+        """``key`` for the current fixed window. A counter whose EXPIRE was
+        lost is then simply never read again instead of blocking forever."""
+        if not self.remote:
+            return key  # the in-process store slides its own window
+        return f"{key}:{int(time.time()) // window_seconds}"
+
+    async def incr(self, key: str, window_seconds: int, amount: int = 1) -> int:
         raise NotImplementedError
 
     async def get(self, key: str) -> str | None:
@@ -297,7 +308,7 @@ class _InMemoryStore(_RateLimitStore):
         # counting and would corrupt the deque-based incr() logic if shared.
         self._values: dict[str, tuple[str, float]] = {}
 
-    async def incr(self, key: str, window_seconds: int) -> int:
+    async def incr(self, key: str, window_seconds: int, amount: int = 1) -> int:
         now = time.monotonic()
         if key not in self._buckets:
             if len(self._buckets) >= self._MAX_KEYS:
@@ -310,7 +321,7 @@ class _InMemoryStore(_RateLimitStore):
         cutoff = now - window_seconds
         while timestamps and timestamps[0] < cutoff:
             timestamps.popleft()
-        timestamps.append(now)
+        timestamps.extend([now] * amount)
         return len(timestamps)
 
     async def get(self, key: str) -> str | None:
@@ -358,6 +369,8 @@ class _RedisStore(_RateLimitStore):
     not explicitly closed -- the transport belongs to a closed loop, so
     closing it here could itself raise -- and are left for GC.
     """
+
+    remote = True
 
     def __init__(self, url: str) -> None:
         self._url = url
@@ -419,12 +432,15 @@ class _RedisStore(_RateLimitStore):
         self._breaker.record_success(is_probe)
         return result
 
-    async def incr(self, key: str, window_seconds: int) -> int:
+    async def incr(self, key: str, window_seconds: int, amount: int = 1) -> int:
         async def command(client):
-            count = await client.incr(key)
-            if count == 1:
+            if amount == 1:
+                count = int(await client.incr(key))
+            else:
+                count = int(await client.incrby(key, amount))
+            if count == amount:  # this call created the key
                 await client.expire(key, window_seconds)
-            return int(count)
+            return count
 
         return await self._guarded(command)
 
@@ -535,18 +551,125 @@ async def _fallback_allows(key: str, window_seconds: int, limit: int) -> bool:
     return await _fallback_store.incr(key, window_seconds) <= limit
 
 
-async def _check_crawler(user_agent: str | None, path: str) -> tuple[bool, int]:
+# ─── Local-first counting ──────────────────────────────────────────────────
+# Upstash bills every command (500K a month), so a shared store is consulted
+# as little as the limit allows. Each instance admits the first limit//4
+# requests of a key's window on its own, then reports them in batches. With N
+# instances the worst case admitted in one window is
+#     limit + (N - 1) * (limit // 4)      (1.5x the limit for N = 3)
+# because no instance ever holds more than limit//4 admitted, unreported
+# requests. Limits of _DIRECT_LIMIT or less, and the fail-closed class, are
+# counted in the store on every request. A key found over its limit is
+# remembered for the rest of its window and costs nothing more.
+
+_DIRECT_LIMIT = 15
+_MAX_LOCAL_KEYS = 8192  # LRU bound: an IP-rotating flood cannot grow memory
+
+
+class _Window:
+    __slots__ = ("local", "claimed", "acked", "known", "blocked")
+
+    def __init__(self) -> None:
+        self.local = 0     # requests seen by this instance
+        self.claimed = 0   # of those, sent (or being sent) to the store
+        self.acked = 0     # of those, confirmed by the store
+        self.known = 0     # the store's count as last returned
+        self.blocked = False
+
+
+class _LocalWindows:
+    """Per-instance view of the shared counters. threading.Lock, never held
+    across an await: several event loops and threads reach the store."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.table: collections.OrderedDict[str, _Window] = collections.OrderedDict()
+
+    def get(self, key: str) -> _Window:
+        """Caller holds ``lock``."""
+        window = self.table.get(key)
+        if window is None:
+            if len(self.table) >= _MAX_LOCAL_KEYS:
+                self.table.popitem(last=False)
+            window = self.table[key] = _Window()
+        else:
+            self.table.move_to_end(key)
+        return window
+
+
+async def _allow(store: _RateLimitStore, key: str, window_seconds: int, limit: int,
+                 *, exact: bool = False) -> bool:
+    """Count one request against ``key`` and say whether it is within
+    ``limit``. Raises _StoreUnavailable when the store had to be asked and
+    could not answer."""
+    if not store.remote:
+        return await store.incr(key, window_seconds) <= limit
+
+    key = store.window_key(key, window_seconds)
+    windows = store.__dict__.get("_windows") or store.__dict__.setdefault("_windows", _LocalWindows())
+    direct = exact or limit <= _DIRECT_LIMIT
+    with windows.lock:
+        window = windows.get(key)
+        if window.blocked:
+            return False
+        send, over = 1, False
+        if not direct:
+            window.local += 1
+            free = limit // 4
+            unconfirmed = window.local - window.acked
+            over = window.known + unconfirmed > limit
+            if not over and unconfirmed <= free and (
+                    window.local <= free or window.local - window.claimed < max(1, free // 2)):
+                return True
+            send = window.local - window.claimed
+            window.claimed = window.local
+            # Set before the await so a concurrent flood sends nothing more.
+            window.blocked = over
+
+    try:
+        if send == 1:
+            count = await store.incr(key, window_seconds)
+        else:
+            count = await store.incr(key, window_seconds, send)
+    except _StoreUnavailable:
+        with windows.lock:
+            window.claimed -= 0 if direct else send
+        raise
+
+    with windows.lock:
+        if not direct:
+            window.acked += send
+            window.known = max(window.known, count)
+        if count > limit:
+            window.blocked = True
+    return count <= limit and not over
+
+
+def _retry_after(store: _RateLimitStore, window_seconds: int) -> int:
+    if not store.remote:
+        return window_seconds
+    return window_seconds - int(time.time()) % window_seconds
+
+
+async def _check_crawler(user_agent: str | None, path: str, client_ip: str = "") -> tuple[bool, int]:
     """Per-bot-family hourly and daily caps (backend/crawler_policy.py).
     Returns (allowed, retry_after_seconds). Browsers, /robots.txt and a down
     store are always allowed through to the ordinary per-IP check."""
     match = crawler_policy.classify(user_agent)
     if match is None or path in crawler_policy.UNCAPPED_PATHS:
         return True, 0
+    family = match.family.lower()
+    if match.tier is crawler_policy.SEARCH:
+        # Anyone can claim to be Googlebot: a search cap is per network, so
+        # an impostor elsewhere uses up only its own.
+        family = f"{family}:{keyed_hash(network_prefix(client_ip), 16)}"
     now = int(time.time())
     try:
         for window, limit in ((3600, match.tier.per_hour), (_DAILY_WINDOW_SECONDS, match.tier.per_day)):
-            key = f"crawler:{match.tier.name}:{match.family.lower()}:{window}:{now // window}"
-            if await _store.incr(key, window) > limit:
+            key = f"crawler:{match.tier.name}:{family}:{window}"
+            if not _store.remote:
+                key = f"{key}:{now // window}"
+            if not await _allow(_store, key, window, limit):
                 log_mitigation("middleware", f"crawler_{match.tier.name}", _hash_key(key), path)
                 return False, window - now % window
     except _StoreUnavailable:
@@ -566,18 +689,20 @@ async def _check(route_class: str, client_ip: str, user_id: str | None, path: st
     )
 
     _report_missing_redis_once()
+    store = _store
+    exact = not policy.fail_open
     try:
-        count = await _store.incr(key, policy.window_seconds)
-        if count > per_minute_limit:
+        if not await _allow(store, key, policy.window_seconds, per_minute_limit, exact=exact):
             log_mitigation("middleware", route_class, _hash_key(key), path)
-            return False, policy.window_seconds
+            return False, _retry_after(store, policy.window_seconds)
 
         if authenticated and policy.daily_max_requests is not None:
+            # On a shared store the window number makes this a UTC-day count.
             daily_key = f"{key}:daily"
-            daily_count = await _store.incr(daily_key, _DAILY_WINDOW_SECONDS)
-            if daily_count > policy.daily_max_requests:
+            if not await _allow(store, daily_key, _DAILY_WINDOW_SECONDS,
+                                policy.daily_max_requests, exact=exact):
                 log_mitigation("middleware", route_class, _hash_key(daily_key), path)
-                return False, _DAILY_WINDOW_SECONDS
+                return False, _retry_after(store, _DAILY_WINDOW_SECONDS)
 
         return True, policy.window_seconds
     except _StoreUnavailable as exc:
@@ -616,7 +741,12 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if not RATELIMIT_ENABLED or is_exempt(path):
             return await call_next(request)
 
-        crawler_ok, crawler_retry = await _check_crawler(request.headers.get("user-agent"), path)
+        client_ip = _resolve_client_ip(
+            request.headers,
+            remote_addr=(request.client.host if request.client else None),
+        )
+        crawler_ok, crawler_retry = await _check_crawler(
+            request.headers.get("user-agent"), path, client_ip)
         if not crawler_ok:
             return PlainTextResponse(
                 "Crawl limit reached. See /robots.txt.",
@@ -625,11 +755,6 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             )
 
         route_class = classify_route(path)
-
-        client_ip = _resolve_client_ip(
-            request.headers,
-            remote_addr=(request.client.host if request.client else None),
-        )
         user_id = None
         if route_class in ("llm", "account"):
             # Off the event loop: a cold or unknown-kid JWKS lookup is a

@@ -57,3 +57,27 @@ def test_turnstile_hash_ip_is_keyed():
 
 def test_cost_gate_client_key_hides_the_address():
     assert "203.0.113.9" not in cost_gates.client_key_for(None, "203.0.113.9")
+
+
+def test_one_ipv6_slash_64_is_one_caller():
+    assert ip_hash.keyed_hash("2001:db8:1:2::1") == ip_hash.keyed_hash("2001:db8:1:2:aaaa:bbbb:cccc:dddd")
+    assert ip_hash.keyed_hash("2001:db8:1:2::1") != ip_hash.keyed_hash("2001:db8:1:3::1")
+    assert ip_hash.keyed_hash("ip:2001:db8:1:2::1") == ip_hash.keyed_hash("ip:2001:db8:1:2::2")
+    assert rate_limit._build_key("cheap", "2001:db8::1", None) == rate_limit._build_key("cheap", "2001:db8::2", None)
+
+
+def test_ipv4_is_unchanged_and_mapped_addresses_are_normalised():
+    assert ip_hash.keyed_hash("::ffff:203.0.113.9") == ip_hash.keyed_hash("203.0.113.9")
+    assert ip_hash.keyed_hash("203.0.113.9") != ip_hash.keyed_hash("203.0.113.10")
+    assert ip_hash.keyed_hash("user:abc") != ip_hash.keyed_hash("user:abd")
+
+
+@pytest.mark.parametrize("address, prefix", [
+    ("66.249.66.1", "66.249.0.0/16"),
+    ("::ffff:66.249.66.1", "66.249.0.0/16"),
+    ("2001:4860:4801:1::5", "2001:4860::/32"),
+    ("fe80::1%eth0", "fe80::/32"),
+    ("unknown", "unknown"),
+])
+def test_network_prefix(address, prefix):
+    assert ip_hash.network_prefix(address) == prefix

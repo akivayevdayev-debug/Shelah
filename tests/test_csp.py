@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import re
 from html.parser import HTMLParser
+from pathlib import Path
 
 import pytest
 
@@ -181,3 +183,45 @@ class TestRenderedPages:
         policy = response.headers["Content-Security-Policy"]
         assert policy == csp.DEFAULT_CONTENT_SECURITY_POLICY
         assert "'unsafe-inline'" not in _script_src(policy)
+
+
+# ─── jsdelivr is admitted file by file ──────────────────────────────────────
+
+def _sources(directive: str) -> list[str]:
+    for part in csp.DEFAULT_CONTENT_SECURITY_POLICY.split(";"):
+        name, *values = part.split()
+        if name == directive:
+            return values
+    raise AssertionError(directive)
+
+
+def _covered(url: str, sources: list[str]) -> bool:
+    return any(url.startswith(s) if s.endswith("/") else url == s for s in sources)
+
+
+def _jsdelivr_urls() -> set[str]:
+    root = Path(__file__).resolve().parent.parent
+    urls = set()
+    for folder in ("templates", "static/js"):
+        for path in (root / folder).rglob("*"):
+            if path.suffix in {".html", ".js"}:
+                urls.update(re.findall(r"https://cdn\.jsdelivr\.net/[^\s\"'<>()`]+",
+                                       path.read_text(encoding="utf-8")))
+    # A bare-host <link rel="preconnect"> loads nothing.
+    return urls - {"https://cdn.jsdelivr.net"}
+
+
+def test_every_jsdelivr_url_the_site_uses_is_admitted():
+    urls = _jsdelivr_urls()
+    assert len(urls) >= 10
+    for url in urls:
+        directive = "style-src" if url.endswith(".css") else "script-src"
+        assert _covered(url, _sources(directive)), f"{url} is not in {directive} (backend/csp.py)"
+
+
+def test_jsdelivr_is_not_admitted_as_a_whole():
+    for directive in ("script-src", "style-src"):
+        assert not _covered("https://cdn.jsdelivr.net/npm/attacker@1.0.0/x.js", _sources(directive))
+        assert "https://cdn.jsdelivr.net" not in _sources(directive)
+    for source in (*csp.JSDELIVR_SCRIPTS, *csp.JSDELIVR_STYLES):
+        assert re.search(r"@\d+\.\d+\.\d+/", source), source

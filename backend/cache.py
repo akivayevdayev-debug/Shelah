@@ -25,6 +25,10 @@ populated on write, memory checked first), closing that gap for any cache
 whose values are safe to share across all users/instances (i.e. not
 per-session/personalized data).
 
+Upstash bills every command, so a miss is remembered locally for
+NEGATIVE_TTL_SECONDS, ``redis_filter`` can keep cheap-to-refetch keys out of
+the shared tier, and large values are stored compressed.
+
 backend/rate_limit.py already solved this exact problem for rate limiting
 via ``get_shared_store()`` -- a module-level ``redis.asyncio`` client. This
 module intentionally does NOT reuse that client. Every call site that needs
@@ -42,15 +46,41 @@ reuse rule anticipates rather than a duplicated store.
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import logging
 import os
 import time
 import threading
+import zlib
 from collections import OrderedDict
 from typing import Any, Callable, Hashable, Optional
 
 logger = logging.getLogger(__name__)
+
+
+# How long a shared-tier miss is remembered before the key is asked for again.
+NEGATIVE_TTL_SECONDS = 30.0
+
+# Values longer than _COMPRESS_OVER characters are stored as this prefix plus
+# base64(zlib(json)); plain JSON never starts with it, so both read back.
+_COMPRESSED_PREFIX = "z1:"
+_COMPRESS_OVER = 2048
+_MAX_STORED_CHARS = 1_000_000
+
+
+def _pack(payload: str) -> str:
+    if len(payload) <= _COMPRESS_OVER:
+        return payload
+    packed = zlib.compress(payload.encode("utf-8"), 6)
+    return _COMPRESSED_PREFIX + base64.b64encode(packed).decode("ascii")
+
+
+def _unpack(raw: str) -> str:
+    if not raw.startswith(_COMPRESSED_PREFIX):
+        return raw
+    return zlib.decompress(base64.b64decode(raw[len(_COMPRESSED_PREFIX):])).decode("utf-8")
 
 
 class _RedisUnavailable(Exception):
@@ -125,8 +155,8 @@ def redis_cache_get(key: str) -> Optional[Any]:
     if raw is None:
         return None
     try:
-        return json.loads(raw)
-    except (TypeError, ValueError):
+        return json.loads(_unpack(raw))
+    except (TypeError, ValueError, binascii.Error, zlib.error):
         return None
 
 
@@ -136,8 +166,11 @@ def redis_cache_set(key: str, value: Any, ttl_seconds: float) -> None:
     if _shared_redis_client is None:
         return
     try:
-        payload = json.dumps(value, ensure_ascii=False)
+        payload = _pack(json.dumps(value, ensure_ascii=False))
     except (TypeError, ValueError):
+        return
+    if len(payload) > _MAX_STORED_CHARS:
+        logger.debug("shared Redis cache write skipped for %s: too large", key)
         return
     try:
         _shared_redis_client.setex(key, max(1, int(ttl_seconds)), payload)
@@ -158,6 +191,7 @@ class TTLCache:
         maxsize: int = 256,
         ttl: float = 3600.0,
         redis_prefix: Optional[str] = None,
+        redis_filter: Optional[Callable[[Hashable], bool]] = None,
     ) -> None:
         self._maxsize = max(1, maxsize)
         self._ttl = float(ttl)
@@ -168,32 +202,45 @@ class TTLCache:
         # JSON API responses, or plain dicts/strings/lists derived from
         # them). None if this cache is memory-only (default/unchanged).
         self._redis_prefix = redis_prefix
+        self._redis_filter = redis_filter  # None: every key is shared
+        self._misses: OrderedDict[Hashable, float] = OrderedDict()  # key -> ask again after
+
+    def _shares(self, key: Hashable) -> bool:
+        return self._redis_prefix is not None and (
+            self._redis_filter is None or self._redis_filter(key))
 
     # ── Public interface ──────────────────────────────────────────────────────
 
     def get(self, key: Hashable) -> Optional[Any]:
         with self._lock:
             cached = self._get_locked(key)
-        if cached is not None or self._redis_prefix is None:
-            return cached
-        value = redis_cache_get(self._redis_prefix + str(key))
-        if value is not None:
-            # Backfill local memory so the rest of this instance's requests
-            # skip the Redis round-trip too.
-            with self._lock:
-                if key not in self._store:
-                    self._set_locked(key, value, self._ttl)
+            if cached is not None or not self._shares(key):
+                return cached
+            if time.monotonic() < self._misses.get(key, 0.0):
+                return None
+        value = redis_cache_get(f"{self._redis_prefix}{key}")
+        with self._lock:
+            if value is None:
+                self._misses.pop(key, None)
+                if len(self._misses) >= self._maxsize:
+                    self._misses.popitem(last=False)
+                self._misses[key] = time.monotonic() + NEGATIVE_TTL_SECONDS
+            elif key not in self._store:
+                # Backfill local memory so the rest of this instance's
+                # requests skip the Redis round-trip too.
+                self._set_locked(key, value, self._ttl)
         return value
 
     def set(self, key: Hashable, value: Any, ttl: Optional[float] = None) -> None:
         resolved_ttl = ttl if ttl is not None else self._ttl
         with self._lock:
             self._set_locked(key, value, resolved_ttl)
-        if self._redis_prefix is not None:
-            redis_cache_set(self._redis_prefix + str(key), value, resolved_ttl)
+        if self._shares(key):
+            redis_cache_set(f"{self._redis_prefix}{key}", value, resolved_ttl)
 
     def _set_locked(self, key: Hashable, value: Any, ttl: float) -> None:
         expires = time.monotonic() + ttl
+        self._misses.pop(key, None)
         if key in self._store:
             del self._store[key]
         elif len(self._store) >= self._maxsize:
@@ -218,10 +265,12 @@ class TTLCache:
     def delete(self, key: Hashable) -> None:
         with self._lock:
             self._store.pop(key, None)
+            self._misses.pop(key, None)
 
     def clear(self) -> None:
         with self._lock:
             self._store.clear()
+            self._misses.clear()
 
     def __len__(self) -> int:
         with self._lock:

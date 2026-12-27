@@ -42,7 +42,7 @@ def _get_clerk_jwks_client():
         import jwt  # PyJWT pulls in cryptography (~0.2 s); only signed-in calls need it
 
         jwks_url = f"{issuer}/.well-known/jwks.json"
-        _clerk_jwks_client = jwt.PyJWKClient(jwks_url)
+        _clerk_jwks_client = jwt.PyJWKClient(jwks_url, timeout=5)
     return _clerk_jwks_client
 
 

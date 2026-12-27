@@ -99,7 +99,7 @@ class TestCachedGetRedisTier:
 
     def test_cold_instance_gets_value_from_redis_without_a_network_call(self, monkeypatch, mock_outbound_http):
         monkeypatch.setattr(cache_module, "_shared_redis_client", _SharedFakeRedis())
-        url = f"{sefaria_library_module.SEFARIA_API}/redis-tier-endpoint"
+        url = f"{sefaria_library_module.SEFARIA_API}/index"
 
         warm = sefaria_library_module._cached_get(url)
 
@@ -112,6 +112,12 @@ class TestCachedGetRedisTier:
         assert cold == warm
         matching_calls = [c for c in mock_outbound_http.calls if url in c.request.url]
         assert len(matching_calls) == 1
+
+    def test_per_ref_responses_stay_out_of_redis(self, monkeypatch, mock_outbound_http):
+        shared = _SharedFakeRedis()
+        monkeypatch.setattr(cache_module, "_shared_redis_client", shared)
+        sefaria_library_module._cached_get(f"{sefaria_library_module.SEFARIA_API}/redis-tier-endpoint-per-ref")
+        assert shared._store == {}
 
     def test_without_redis_configured_a_cold_instance_still_refetches(self, monkeypatch, mock_outbound_http):
         """Control case for the test above: with no shared Redis client

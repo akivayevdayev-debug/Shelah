@@ -178,7 +178,7 @@ entirely):
 - `Content-Security-Policy`: `default-src 'self'`; `frame-ancestors 'none'`;
   `base-uri 'self'`; `form-action 'self'`; `frame-src` limited to
   `challenges.cloudflare.com`; `script-src`/`connect-src` allow only
-  jsDelivr, Clerk (`js.clerk.com`, `clerk.com`, the `clerk.shelah.org` custom
+  the exact versioned jsDelivr files the site loads, Clerk (`js.clerk.com`, `clerk.com`, the `clerk.shelah.org` custom
   Frontend API domain, `api.clerk.com`, `*.clerk.accounts.dev`), Cloudflare
   Turnstile, and Sentry's CDN/ingest hosts.
 - `X-XSS-Protection` is deliberately omitted (deprecated, ignored by modern
@@ -329,8 +329,8 @@ before any handler runs. One body shape, `{"error": ..., "code":
   `/api/user/data-export` → `account`; `/api/webhooks/clerk` → `webhook`;
   `/api/conversations` and `/api/siddur/v2/` → `cheap`; anything else → `cheap`.
   `/static/*` is exempt. Every new route must be classified in this table.
-- **Store:** a Redis fixed-window counter (`INCR` + conditional `EXPIRE`,
-  matching the Vercel edge WAF's algorithm) when `RATE_LIMIT_REDIS_URL` is set
+- **Store:** a Redis fixed-window counter (window number in the key; `INCR` or
+  `INCRBY` + `EXPIRE` on creation; matching the Vercel edge WAF's algorithm) when `RATE_LIMIT_REDIS_URL` is set
   (**confirmed set in the live Vercel production environment, 2026-08-26**),
   so production traffic is limited against one shared, cross-instance counter.
   When the variable is unset or malformed the middleware falls back to a
@@ -340,6 +340,12 @@ before any handler runs. One body shape, `{"error": ..., "code":
   with `exc_info` when set but the client fails to build), and a malformed
   store must never crash app boot. This was a regression, now fixed (production
   incident 2026-08-26/27; see `docs/RUNBOOKS.md`'s incident history).
+- **Local-first counting (Upstash bills per command):** for fail-open limits
+  above 15, an instance admits the first quarter of the limit without Redis and
+  then reports in batches, so the worst case with N instances is
+  `limit + (N-1) * limit//4`. Limits of 15 or less and `llm` are counted in
+  Redis on every request. A key over its limit is remembered until the window
+  ends. IPv6 callers are keyed by their /64.
 - **Trusted client key:** every IP-keyed bucket uses
   `backend/helpers.py::_resolve_client_ip()`: `X-Vercel-Forwarded-For`, then
   `X-Forwarded-For`, then `X-Real-IP` (first comma-separated value), then the
@@ -714,11 +720,11 @@ knowing when reviewing it:
   means nothing is being stored, and "guests cannot ask" is worse than a skipped
   limit. The per-IP rate limit, the global breaker and the WAF still apply.
 - **Per-IP daily ceiling.** Beside the per-device counters, an anonymous caller
-  gets at most `GUEST_DAILY_QUESTIONS_PER_IP` (50) AI questions per hashed IP per
+  gets at most `GUEST_DAILY_QUESTIONS_PER_IP` (30) AI questions per hashed IP per
   UTC day, counted in the rate limiter's shared store (Redis across instances,
   per-process when it is unreachable) and refused with the same
   `guest_cap_reached` / `daily` payload (`guest_cap.ceiling_refusal`). Signed-in
-  users are not counted. Shared NAT addresses (a school, an office) share the 50.
+  users are not counted. Shared NAT addresses (a school, an office) share the 30.
 - **Not an anti-abuse control on its own.** Clearing cookies mints a new device and
   resets the count. That is the same ceiling as the per-user budget (DECISIONS.md,
   "Per-user AI spend ceiling"): the cap makes a casual visitor sign in, and the

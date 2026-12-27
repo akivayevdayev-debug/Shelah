@@ -90,7 +90,7 @@ async def is_challenge_required(client_ip: str) -> bool:
     store = get_shared_store()
     key = f"ts:hourly:ip:{hash_ip(client_ip)}"
     try:
-        count = await store.incr(key, 3600)
+        count = await store.incr(store.window_key(key, 3600), 3600)
     except Exception as exc:
         logger.debug("turnstile hourly counter unavailable, failing open: %s", exc)
         return False

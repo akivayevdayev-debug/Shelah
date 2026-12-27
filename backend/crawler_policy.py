@@ -17,7 +17,9 @@ Tiers, checked in this order (first match wins):
   Moderate caps; bare page.
 
 Caps are per bot family (the matched name), not per IP: crawlers spread
-across many addresses. Edge-cached pages never reach the function, so they
+across many addresses. Search engines' caps are per family and network
+(IPv4 /16, IPv6 /32), so a faked User-Agent cannot use up the real
+crawler's. Edge-cached pages never reach the function, so they
 are free and uncounted.
 """
 

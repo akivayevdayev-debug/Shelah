@@ -116,34 +116,21 @@ class _SharedFakeRedis:
         self._store[key] = value
 
 
-class TestDailyStudyCacheRedisTier:
-    """Simulated cold-instance coverage for _DAILY_STUDY_CACHE's
-    redis_prefix tier -- this cache previously had NO cross-instance layer
-    at all (see backend/sefaria.py's comment on _DAILY_STUDY_CACHE), which
-    is why /api/daily-study logs showed a consistent ~800ms with no fast
-    sample ever observed."""
+class TestDailyStudyCacheIsMemoryOnly:
+    """A five-minute entry that costs one short Sefaria call to rebuild is not
+    worth metered Redis commands (/api/daily-study is also held at the CDN)."""
 
-    def test_cold_instance_gets_value_from_redis_without_a_network_call(self, monkeypatch, mock_outbound_http):
-        monkeypatch.setattr(cache_module, "_shared_redis_client", _SharedFakeRedis())
+    def test_nothing_is_written_to_redis(self, monkeypatch, mock_outbound_http):
+        shared = _SharedFakeRedis()
+        monkeypatch.setattr(cache_module, "_shared_redis_client", shared)
         _mock_calendars_response(mock_outbound_http)
 
-        warm = sefaria_module.get_daily_study()
+        sefaria_module.get_daily_study()
 
-        # Simulate a brand new instance: only the in-process TTLCache is
-        # wiped, exactly like a fresh Fluid Compute instance's empty
-        # process -- the fake shared Redis is untouched.
-        sefaria_module._DAILY_STUDY_CACHE.clear()
-        cold = sefaria_module.get_daily_study()
-
-        assert cold == warm
-        calendar_calls = [
-            c for c in mock_outbound_http.calls if "api/calendars" in c.request.url
-        ]
-        assert len(calendar_calls) == 1
+        assert shared._store == {}
 
     def test_without_redis_configured_a_cold_instance_still_refetches(self, monkeypatch, mock_outbound_http):
-        """Control case: confirms the test above is exercising the Redis
-        tier specifically, not some other cache layer."""
+        """Clearing memory forces a real refetch."""
         monkeypatch.setattr(cache_module, "_shared_redis_client", None)
         _mock_calendars_response(mock_outbound_http)
 

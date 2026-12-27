@@ -296,3 +296,85 @@ class TestTTLCacheRedisIntegration:
         result = cache.get_or_fetch("k", lambda: calls.append(1) or "should-not-be-used")
         assert result == "from-redis"
         assert calls == []
+
+
+# ─── Fewer commands, fewer bytes ────────────────────────────────────────────
+
+class _DictRedis:
+    def __init__(self):
+        self.values: dict[str, str] = {}
+        self.gets = 0
+
+    def get(self, key):
+        self.gets += 1
+        return self.values.get(key)
+
+    def setex(self, key, ttl_seconds, value):
+        self.values[key] = value
+
+
+@pytest.fixture
+def dict_redis(monkeypatch):
+    fake = _DictRedis()
+    monkeypatch.setattr(cache_module, "_shared_redis_client", fake)
+    return fake
+
+
+def test_a_repeated_miss_asks_redis_once_until_the_memory_expires(dict_redis, monkeypatch):
+    now = [100.0]
+    monkeypatch.setattr(cache_module.time, "monotonic", lambda: now[0])
+    cache = TTLCache(ttl=60, redis_prefix="p:")
+
+    assert [cache.get("k") for _ in range(50)] == [None] * 50
+    assert dict_redis.gets == 1
+    dict_redis.values["p:k"] = '"from-another-instance"'
+    now[0] += cache_module.NEGATIVE_TTL_SECONDS
+    assert cache.get("k") == "from-another-instance"
+
+
+def test_setting_a_key_forgets_the_miss(dict_redis):
+    cache = TTLCache(ttl=60, redis_prefix="p:")
+    cache.get("k")
+    cache.set("k", "v")
+    cache.delete("k")
+    assert cache.get("k") == "v"  # asked again, not answered from the remembered miss
+
+
+def test_remembered_misses_are_bounded(dict_redis):
+    cache = TTLCache(maxsize=10, redis_prefix="p:")
+    for i in range(100):
+        cache.get(i)
+    assert len(cache._misses) == 10
+
+
+def test_a_filtered_key_never_touches_redis(dict_redis):
+    cache = TTLCache(redis_prefix="p:", redis_filter=lambda key: key == "shared")
+    cache.set("local", 1)
+    assert cache.get("other") is None
+    assert (dict_redis.gets, dict_redis.values) == (0, {})
+    cache.set("shared", 1)
+    assert dict_redis.values == {"p:shared": "1"}
+
+
+def test_large_values_are_compressed_and_read_back(dict_redis):
+    value = {"text": "בראשית ברא " * 2000}
+    cache_module.redis_cache_set("k", value, 60)
+    assert dict_redis.values["k"].startswith("z1:")
+    assert len(dict_redis.values["k"]) < 2000
+    assert cache_module.redis_cache_get("k") == value
+
+
+def test_plain_values_written_before_compression_still_read(dict_redis):
+    dict_redis.values["k"] = '{"a": "' + "x" * 5000 + '"}'
+    assert cache_module.redis_cache_get("k") == {"a": "x" * 5000}
+
+
+def test_a_corrupt_compressed_value_is_a_miss(dict_redis):
+    dict_redis.values["k"] = "z1:not-base64!"
+    assert cache_module.redis_cache_get("k") is None
+
+
+def test_a_value_too_large_for_redis_is_not_stored(dict_redis, monkeypatch):
+    monkeypatch.setattr(cache_module, "_MAX_STORED_CHARS", 100)
+    cache_module.redis_cache_set("k", "y" * 3000 + "".join(map(chr, range(0x4e00, 0x4f00))), 60)
+    assert dict_redis.values == {}

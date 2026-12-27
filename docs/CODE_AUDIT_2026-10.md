@@ -63,7 +63,7 @@ The audit ran in two passes: the first on 2026-10-16, the follow-up on 2026-10-1
 | ID | Severity | Title | Status | Location (file:line) | Fixed in commit |
 |----|----------|-------|--------|----------------------|-----------------|
 | O1 | MEDIUM | Agent loop's forced final round may be rejected by the Anthropic API | Open: needs one live call to confirm | `backend/ask_pipeline.py:148`, `backend/claude.py:3191` | none |
-| O2 | MEDIUM | Rate limiter `INCR` then `EXPIRE` can leave a counter with no TTL | Open: needs a live Redis check | `backend/rate_limit.py:416-422` | none |
+| O2 | MEDIUM | Rate limiter `INCR` then `EXPIRE` can leave a counter with no TTL | Fixed: keys carry the window number | `backend/rate_limit.py` | `tests/test_rate_limit.py` |
 | O3 | MEDIUM | Global cost breaker reads a failed Supabase call as `$0`; the page fetch has no `.order()` | Open: design call | `backend/cost_meter.py:257-290`, `:374-430` | none |
 | O4 | LOW | `TTLCache` back-fills a Redis hit with the default TTL; `delete()`/`clear()` skip Redis | Open (latent) | `backend/cache.py:174-186`, `:218-224` | none |
 | O5 | LOW | Conversation message and its citations are two inserts; racing retries can store two replies | Open: needs an RPC or idempotency key | `backend/routes_conversations.py:287-299`, `:398-419` | none |

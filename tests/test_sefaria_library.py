@@ -526,11 +526,8 @@ def _simulate_cold_instance():
 
 
 class TestGetLibraryIndexRedisTier:
-    """Simulated cold-instance coverage for the Redis tier added to
-    sl._cache (via TTLCache's redis_prefix) and to the pruned/adjusted
-    _library_index_view_cache layer -- the two caches get_library_index()
-    stacks, both of which previously started empty on every fresh Vercel
-    instance. No live Redis is available in this environment, so a shared
+    """Simulated cold-instance coverage for the Redis tier get_library_index()
+    reads its raw index through (sl._cache's redis_prefix). No live Redis is available in this environment, so a shared
     fake stands in for it, same technique tests/test_rate_limit.py already
     uses for _RedisStore -- the two instances below only share the fake
     Redis, never each other's in-process state, which is exactly the
@@ -552,38 +549,15 @@ class TestGetLibraryIndexRedisTier:
             matching = [c for c in rsps.calls if "/index" in c.request.url]
             assert len(matching) == 1  # instance B never re-fetched from Sefaria
 
-    def test_cold_instance_skips_the_prune_pass_too(self, monkeypatch):
-        """Warming _cache alone isn't enough -- get_library_index()'s own
-        deepcopy+prune pass would still re-run on every cold instance
-        without the dedicated view-cache Redis entry. Assert the prune
-        helper does no additional work on the simulated cold call.
-
-        _prune_and_fix_library_index() recurses into itself for nested
-        contents/children, so the wrapped call count after ONE top-level
-        get_library_index() call is already >1 for non-trivial input --
-        the assertion below only cares that a second, "cold" call adds
-        zero further calls, not the exact recursive fan-out of the first."""
-        monkeypatch.setattr(cache_module, "_shared_redis_client", _SharedFakeRedis())
-        prune_calls = []
-        real_prune = sl._prune_and_fix_library_index
-
-        def _counting_prune(*args, **kwargs):
-            prune_calls.append(1)
-            return real_prune(*args, **kwargs)
-
-        monkeypatch.setattr(sl, "_prune_and_fix_library_index", _counting_prune)
-
+    def test_the_adjusted_view_is_not_stored_in_redis(self, monkeypatch):
+        """The view is as big as the raw index and cheap to rebuild from it."""
+        shared = _SharedFakeRedis()
+        monkeypatch.setattr(cache_module, "_shared_redis_client", shared)
         with responses_lib.RequestsMock(assert_all_requests_are_fired=False) as rsps:
             rsps.add(responses_lib.GET, f"{sl.SEFARIA_API}/index",
                      json=[{"title": "X"}], status=200)
-
             sl.get_library_index()
-            calls_after_warm = len(prune_calls)
-            assert calls_after_warm > 0
-
-            _simulate_cold_instance()
-            sl.get_library_index()
-            assert len(prune_calls) == calls_after_warm  # no additional prune work
+        assert list(shared._store) == [f"sefaria_http:{sl.SEFARIA_API}/index"]
 
     def test_no_shared_redis_means_cold_instance_recomputes(self, monkeypatch):
         """Control case: confirms the above tests are actually exercising

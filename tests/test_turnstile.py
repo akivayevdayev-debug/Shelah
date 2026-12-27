@@ -49,7 +49,7 @@ async def test_challenge_threshold_is_per_ip():
 async def test_challenge_required_fails_open_on_store_error(monkeypatch):
     import backend.rate_limit as rate_limit_mod
 
-    class _BoomStore:
+    class _BoomStore(rate_limit_mod._RateLimitStore):
         async def incr(self, *_args, **_kwargs):
             raise rate_limit_mod._StoreUnavailable("boom")
 
