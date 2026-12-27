@@ -461,3 +461,63 @@ class TestThroughTheCronRoute:
         response = test_client.get("/api/devtools/retention-enforce", headers=CRON_HEADERS)
         assert response.status_code == 200
         assert response.get_json()["inactive_accounts"] == {"stopped": "error"}
+
+
+class TestDoubtEndsTheRun:
+    def _result(self, world, monkeypatch, override):
+        original = world.handler
+
+        def handler(request):
+            return override(request) or original(request)
+
+        monkeypatch.setattr(
+            job, "_http_client", lambda: httpx.Client(transport=httpx.MockTransport(handler)))
+        return world.run()
+
+    @pytest.mark.parametrize("headers", [{}, {"date": "yesterday"}])
+    def test_a_missing_or_unreadable_clerk_clock(self, world, monkeypatch, headers):
+        world.add()
+        result = self._result(world, monkeypatch, lambda r: httpx.Response(
+            200, headers=headers, json=[]) if r.url.path == "/v1/users" else None)
+        assert result["stopped"] == "clock_unconfirmed"
+        assert (world.writes, world.emails, world.deleted) == ([], [], [])
+
+    @pytest.mark.parametrize("body", [[], {}, {"total_count": -1}, {"total_count": "5"}])
+    def test_a_malformed_account_total_deletes_nobody(self, world, monkeypatch, body):
+        world.add()
+        world.run()
+        world.now += timedelta(days=31)
+        result = self._result(world, monkeypatch, lambda r: httpx.Response(
+            200, json=body) if r.url.path == "/v1/users/count" else None)
+        assert result["stopped"] == "clerk_malformed_count" and world.deleted == []
+
+    def test_an_account_already_gone_is_not_deleted_again(self, world):
+        world.add()
+        world.run()
+        world.on_get = lambda user_id: world.users.pop(user_id, None)
+        result = world.run(days=31)
+        assert result["delete_due"] == 1 and result["deleted"] == 0 and world.deleted == []
+
+    def test_an_email_provider_that_keeps_timing_out_stops_the_run(self, world, monkeypatch):
+        for n in range(5):
+            world.add(f"user_{n}")
+
+        def timeout(request):
+            if request.url.host == "api.resend.com":
+                raise httpx.ConnectTimeout("to " + EMAIL)
+
+        result = self._result(world, monkeypatch, timeout)
+        assert result["stopped"] == "email_failing" and result["email_failed"] == 3
+        # No warning is recorded for an email that never left.
+        assert [world.warning(f"user_{n}") for n in range(5)] == [None] * 5
+
+    def test_an_unexpected_error_reports_its_type_only(self, world, monkeypatch):
+        errors = []
+        monkeypatch.setattr(job, "_capture_backend_error", lambda event, err, ctx: errors.append((event, str(err))))
+
+        def boom(request):
+            raise httpx.ConnectError("https://api.clerk.com/v1/users/user_secret")
+
+        result = self._result(world, monkeypatch, boom)
+        assert result["stopped"] == "error"
+        assert errors == [("inactivity_run_failed", "ConnectError")]

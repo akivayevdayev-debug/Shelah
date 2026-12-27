@@ -122,6 +122,8 @@ def main():
                 wins["before"] += 1
             rows.append({"question": question, "after_was": new_side, "verdict": verdict})
     count = len(rows)
+    if not count:
+        raise SystemExit("no answers to compare in the before and after files")
     summary = {
         "answers_judged": count,
         "mean_score": {side: {n: round(v / count, 2) for n, v in totals[side].items()} for side in totals},

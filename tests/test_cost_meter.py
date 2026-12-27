@@ -14,6 +14,8 @@ nothing here touches the network.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
 from backend import cost_meter
@@ -889,3 +891,77 @@ async def test_breaker_alerts_once_per_day_not_on_every_recompute(monkeypatch, f
     await cost_meter.is_global_cost_breaker_tripped()
 
     assert len(captured_alerts) == 1
+
+
+# ─── failure paths of the background writes and alert markers ───────────────
+
+@pytest.mark.parametrize("settle", [True, False])
+def test_an_abandoned_call_keeps_the_answer_budget_unless_it_is_the_answer(monkeypatch, settle):
+    import contextvars
+
+    from backend.logging_setup import bind_budget_reservation, get_budget_reservation
+
+    seen = []
+
+    async def record(**call):
+        seen.append((call["model"], get_budget_reservation()))
+
+    monkeypatch.setattr(cost_meter, "record_llm_call", record)
+    writer = ThreadPoolExecutor(max_workers=1)
+    monkeypatch.setattr(cost_meter, "_abandoned_writes", writer)
+
+    def call():
+        bind_budget_reservation("reservation-1")
+        cost_meter.record_abandoned_llm_call(settle=settle, model="m")
+
+    contextvars.copy_context().run(call)
+    writer.shutdown(wait=True)
+    assert seen == [("m", "reservation-1" if settle else "")]
+
+
+def test_an_abandoned_call_at_shutdown_is_logged_not_raised(monkeypatch):
+    logged = []
+    monkeypatch.setattr(cost_meter.logger, "warning", lambda message, *args: logged.append(message % args))
+    writer = ThreadPoolExecutor(max_workers=1)
+    writer.shutdown()
+    monkeypatch.setattr(cost_meter, "_abandoned_writes", writer)
+    cost_meter.record_abandoned_llm_call(model="m-late")
+    assert len(logged) == 1 and "not recorded" in logged[0] and "m-late" in logged[0]
+
+
+class _DeadStore:
+    async def get(self, key):
+        raise ConnectionError("down")
+
+
+async def test_an_unreachable_store_does_not_silence_the_breaker_page():
+    assert await cost_meter._first_breaker_alert_today(_DeadStore()) is True
+
+
+async def test_an_unreachable_store_does_not_silence_the_fallback_alert(monkeypatch):
+    from datetime import datetime, timezone
+
+    from backend import rate_limit
+
+    now = datetime.now(timezone.utc).isoformat()
+    rows = [{"route": "/ask", "request_id": f"r{i}", "provider": p, "created_at": now}
+            for i in range(20) for p in ("gemini", "anthropic")]
+    sent = []
+    monkeypatch.setattr(cost_meter, "_capture_backend_error", lambda event, *a: sent.append(event))
+    monkeypatch.setattr(rate_limit, "get_shared_store", lambda: _DeadStore())
+    assert await cost_meter.maybe_alert_claude_fallback_share(rows) is True
+    assert sent == ["claude_fallback_share_high"]
+
+    def broken(*args):
+        raise RuntimeError("webhook down")
+
+    monkeypatch.setattr(cost_meter, "_capture_backend_error", broken)
+    assert await cost_meter.maybe_alert_claude_fallback_share(rows) is False
+
+
+async def test_a_zero_budget_never_pauses_guests(monkeypatch):
+    async def state():
+        return {"configured": True, "threshold_usd": 0, "total_usd": 5.0}
+
+    monkeypatch.setattr(cost_meter, "is_global_cost_breaker_tripped", state)
+    assert await cost_meter.guests_paused() is False

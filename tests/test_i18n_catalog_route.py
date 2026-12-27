@@ -76,3 +76,11 @@ def test_the_page_stays_far_smaller_than_every_language_inlined(client):
 
 def test_the_legal_pages_still_carry_only_the_language_list():
     assert not any(i18n._LANGUAGE_LIST["strings"].values())
+
+
+@pytest.mark.parametrize("asked,served", [("he", "he"), ("en", "en"), ("xx", "en"), ("", "en")])
+def test_the_names_route_serves_one_languages_table(client, asked, served):
+    body = client.get(f"/api/i18n/names?lang={asked}").get_json()
+    assert body["lang"] == served and body["version"] == i18n.CATALOGS.names_version
+    assert body["names"] == ({} if served == "en" else i18n.CATALOGS.names_for(served))
+    assert bool(body["names"]) is (served == "he")

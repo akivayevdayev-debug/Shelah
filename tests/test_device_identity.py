@@ -231,3 +231,47 @@ class TestFastApiAsk:
             headers={"X-Forwarded-For": "203.0.113.75", "Authorization": "Bearer junk",
                      "Cookie": f"{device.DEVICE_COOKIE}={TOKEN}"})
         assert pipeline == [device.owner_for_token(TOKEN)], response.status_code
+
+
+class TestHistoryOwnerGuard:
+    @pytest.fixture
+    def guarded(self, monkeypatch):
+        app = Flask(__name__)
+        reached = []
+
+        @app.route("/h")
+        @device.require_history_owner
+        def history():
+            from flask import g
+            reached.append(g.history_owners)
+            return "ok"
+
+        def verify(token):
+            if token == "bad.bad.bad":
+                raise ValueError("signature")
+            return {"sub": "user_abc"}
+
+        monkeypatch.setattr(device.auth, "_verify_clerk_token", verify)
+        return app.test_client(), reached
+
+    def test_a_bad_token_is_refused_even_with_a_device_cookie(self, guarded):
+        client, reached = guarded
+        client.set_cookie(device.DEVICE_COOKIE, TOKEN)
+        assert client.get("/h", headers={"Authorization": "Bearer bad.bad.bad"}).status_code == 401
+        assert reached == []
+
+    def test_account_device_or_nothing(self, guarded):
+        client, reached = guarded
+        assert client.get("/h").status_code == 401
+        assert client.get("/h", headers={"Authorization": "Bearer a.b.c"}).status_code == 200
+        client.set_cookie(device.DEVICE_COOKIE, TOKEN)
+        assert client.get("/h").status_code == 200
+        assert reached == [("user_abc",), (device.owner_for_token(TOKEN),)]
+
+
+def test_releasing_a_binding_from_another_context_is_harmless():
+    import contextvars
+
+    binding = contextvars.copy_context().run(device.bind_device, {})
+    device.release_device(binding)
+    assert device.current_history_owner() is None

@@ -79,3 +79,16 @@ def test_the_real_tasks_load_the_timezone_finder():
 
     preload._timezone_finder()
     assert zmanim_engine._tf is not None
+
+
+def test_every_real_task_runs_cleanly(monkeypatch):
+    """A renamed import or loader would only show as a warning in production."""
+    from backend import claude
+
+    loaded, warnings = [], []
+    monkeypatch.setattr(preload.logger, "warning", lambda *a, **k: warnings.append(k["extra"]))
+    monkeypatch.setattr(claude, "_ensure_anthropic_loaded", lambda: loaded.append("anthropic"))
+    monkeypatch.setattr(claude, "_ensure_genai_loaded", lambda: loaded.append("genai"))
+    preload._run(preload.TASKS)
+    assert loaded == ["anthropic", "genai"]
+    assert warnings == []

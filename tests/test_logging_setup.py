@@ -894,3 +894,81 @@ class TestSubmitWithContext:
                 future.result(timeout=5)
         finally:
             pool.shutdown(wait=True)
+
+
+class TestLateIntegrations:
+    """The AI SDKs are imported after start-up, so Sentry's integrations for them
+    are attached later (attach_late_integrations)."""
+
+    @pytest.fixture
+    def sentry(self, monkeypatch):
+        import sentry_sdk
+        from sentry_sdk import integrations
+
+        current, added = {}, []
+        monkeypatch.setattr(logging_setup, "_sentry_enabled", True)
+        monkeypatch.setattr(logging_setup, "sentry_sdk", sentry_sdk)
+        monkeypatch.setattr(sentry_sdk, "get_client",
+                            lambda: type("C", (), {"integrations": current, "options": {}})())
+
+        def setup(new, **kwargs):
+            added.extend(i.identifier for i in new)
+            return {i.identifier: i for i in new}
+
+        monkeypatch.setattr(integrations, "setup_integrations", setup)
+        monkeypatch.setattr(logging_setup, "_make_integrations", lambda specs: [
+            type("I", (), {"identifier": spec[1]})() for spec in specs])
+        import anthropic  # noqa: F401  -- the SDK whose integration should appear
+
+        return current, added
+
+    def test_each_integration_is_added_once(self, sentry):
+        current, added = sentry
+        logging_setup.attach_late_integrations()
+        logging_setup.attach_late_integrations()
+        assert "AnthropicIntegration" in added and len(added) == len(set(added))
+        assert set(current) == set(added)
+
+    def test_nothing_happens_when_sentry_is_off(self, sentry, monkeypatch):
+        _, added = sentry
+        monkeypatch.setattr(logging_setup, "_sentry_enabled", False)
+        logging_setup.attach_late_integrations()
+        assert added == []
+
+    def test_a_tracing_failure_never_reaches_the_answer(self, sentry, monkeypatch):
+        from sentry_sdk import integrations
+
+        logged = []
+        monkeypatch.setattr(logging.getLogger("backend.logging_setup"), "warning",
+                            lambda message, *a, **k: logged.append(message))
+
+        def broken(*args, **kwargs):
+            raise RuntimeError("sdk changed")
+
+        monkeypatch.setattr(integrations, "setup_integrations", broken)
+        logging_setup.attach_late_integrations()
+        assert logged == ["sentry_late_integrations_failed"]
+
+
+def test_a_library_that_is_not_installed_is_skipped():
+    made = logging_setup._make_integrations((("no_such_module", "X"), ("collections", "OrderedDict")))
+    assert [type(item) for item in made] == [OrderedDict]
+
+
+@pytest.mark.parametrize("breadcrumb_fails", [False, True])
+def test_a_security_block_is_logged_with_labels_only(monkeypatch, breadcrumb_fails):
+    crumbs, logged = [], []
+    monkeypatch.setattr(logging_setup._security_block_logger, "warning",
+                        lambda message, **kw: logged.append((message, kw["extra"])))
+
+    def add_breadcrumb(**crumb):
+        if breadcrumb_fails:
+            raise RuntimeError("sentry down")
+        crumbs.append(crumb)
+
+    monkeypatch.setattr(logging_setup, "_sentry_enabled", True)
+    monkeypatch.setattr(logging_setup, "sentry_sdk", type("S", (), {"add_breadcrumb": staticmethod(add_breadcrumb)}))
+    logging_setup.log_security_block("input", "prompt_injection_pattern", ["b", "a", "a"])
+    assert logged == [("security_block", {
+        "stage": "input", "reason": "prompt_injection_pattern", "categories": ["a", "b"]})]
+    assert [c["message"] for c in crumbs] == ([] if breadcrumb_fails else ["input:prompt_injection_pattern"])

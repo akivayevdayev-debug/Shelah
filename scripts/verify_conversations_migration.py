@@ -89,6 +89,11 @@ def _check_one_table_structure(table_meta, table_name, expected_cmds) -> int:
     else:
         fail(f"{table_name}.rls_enabled = false -- every row would be world-readable")
         failures += 1
+    if table_meta.get("rls_forced"):
+        ok(f"{table_name}.rls_forced = true")
+    else:
+        fail(f"{table_name}.rls_forced = false -- the table owner bypasses every policy")
+        failures += 1
 
     policies = table_meta.get("policies", [])
     present_cmds = {p.get("cmd") for p in policies if p.get("cmd") in _EXPECTED_POLICY_CMDS}

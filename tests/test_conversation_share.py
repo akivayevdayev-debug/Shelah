@@ -292,3 +292,56 @@ class TestPublicRead:
         response = test_client.get(f"/api/public/answer/{token}")
         assert response.status_code == 500
         assert "db down" not in response.get_data(as_text=True)
+
+
+class TestShareEdges:
+    def test_a_token_with_no_subject_is_401(self, test_client, db, monkeypatch):
+        _as(monkeypatch, "")
+        assert test_client.post(_url(), headers=AUTH_HEADERS).status_code == 401
+        assert db.tables["conversations"][0]["share_id"] is None
+
+    def test_no_database_is_an_error_not_a_share(self, test_client, owner, monkeypatch):
+        monkeypatch.setattr(conversations_module, "_get_user_scoped_supabase_client", lambda: None)
+        monkeypatch.setattr(conversations_module, "_get_supabase_client", lambda: None)
+        assert test_client.post(_url(), headers=AUTH_HEADERS).status_code in (403, 503)  # by RLS mode
+
+    @pytest.mark.parametrize("winner,status", [("firstWinnerTokenAAAAAA", 200), (None, 404)])
+    def test_two_first_shares_at_once_keep_the_first_link(
+            self, test_client, db, owner, monkeypatch, winner, status):
+        real = share_module._latest_message_id
+
+        def someone_else_first(supabase, conversation_id):
+            snapshot = real(supabase, conversation_id)
+            row = db.tables["conversations"][0]
+            if winner:
+                supabase.tables["conversations"] = [{**row, "share_id": None}]
+                before = supabase.table
+                calls = []
+
+                def table(name):
+                    # The update sees the winner's token already in place.
+                    if name == "conversations" and not calls:
+                        calls.append(1)
+                        supabase.tables["conversations"][0]["share_id"] = winner
+                    return before(name)
+
+                monkeypatch.setattr(supabase, "table", table)
+            else:
+                row["deleted_at"] = "2026-10-06T11:00:00Z"
+            return snapshot
+
+        monkeypatch.setattr(share_module, "_latest_message_id", someone_else_first)
+        response = test_client.post(_url(), headers=AUTH_HEADERS)
+        assert response.status_code == status
+        if winner:
+            assert response.get_json()["share_token"] == winner
+
+    @pytest.mark.parametrize("broken", ["no_snapshot", "no_finished_turn"])
+    def test_a_share_with_nothing_to_show_is_404(self, test_client, db, owner, broken):
+        token = test_client.post(_url(), headers=AUTH_HEADERS).get_json()["share_token"]
+        if broken == "no_snapshot":
+            db.tables["conversations"][0]["share_snapshot_msg_id"] = None
+        else:
+            for message in db.tables["messages"]:
+                message["status"] = "error"
+        assert test_client.get(f"/api/public/answer/{token}").status_code == 404

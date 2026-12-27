@@ -318,3 +318,43 @@ def test_legal_pages_carry_the_language_list():
 def test_each_switched_on_language_passes_the_catalog_check(code):
     from scripts.check_locale import check
     assert check(code) == []
+
+
+def test_check_locale_reports_each_fault_and_exits_1(tmp_path, monkeypatch, capsys):
+    from scripts import check_locale
+
+    def write(name, data):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    write("meta.json", {"locales": [{"code": "he", "script": "Hebrew"}], "keep_names": ["Sefaria"],
+                        "script_exempt": ["shell.brand"]})
+    write("en/shell.json", {"hi": "Hi {name}", "gone": "Gone", "blank": "B", "latin": "L", "brand": "B",
+                            "kept": "On {name}", "number": "7"})
+    write("en/privacy.json", {"body": "Legal"})
+    write("en/terms.json", {"body": "Legal"})
+    write("en/menu.json", {"a": "A"})
+    write("he/shell.json", {"hi": "שלום", "blank": " ", "latin": "Latin still", "brand": "Shelah",
+                            "kept": "ב-Sefaria {name}", "number": "7", "extra": "עוד"})
+    monkeypatch.setattr(check_locale, "LOCALES", tmp_path)
+    monkeypatch.setattr("sys.argv", ["check_locale.py", "he"])
+
+    assert check_locale.main() == 1
+    assert check_locale.check("he") == [
+        "menu: file missing",  # missing legal files are allowed, this one is not
+        "shell.gone: missing",
+        "shell.extra: not in English",
+        "shell.blank: empty",
+        "shell.hi: placeholders differ",
+        "shell.latin: mostly not Hebrew: 'Latin still'",
+    ]
+    assert "he: 6 problem(s)" in capsys.readouterr().out
+
+
+def test_check_locale_passes_a_catalog_that_is_complete(monkeypatch, capsys):
+    from scripts import check_locale
+
+    monkeypatch.setattr("sys.argv", ["check_locale.py", "he"])
+    monkeypatch.setattr(check_locale, "check", lambda code: [])
+    assert check_locale.main() == 0
+    assert "he: 0 problem(s)" in capsys.readouterr().out

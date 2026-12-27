@@ -150,3 +150,16 @@ def test_a_change_that_cannot_reach_production_skips_the_deploy(tmp_path, change
 ])
 def test_a_change_that_can_reach_production_is_deployed(tmp_path, changed):
     assert not _deploy_is_skipped(tmp_path, changed)
+
+
+def test_decoy_pages_that_cannot_be_written_do_not_fail_the_deploy(tmp_path, monkeypatch, capsys):
+    from backend import decoy_pages
+
+    def broken(folder):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(decoy_pages, "enabled", lambda: True)
+    monkeypatch.setattr(decoy_pages, "write", broken)
+    vercel_build.main(tmp_path)
+    assert (tmp_path / "favicon.ico").is_file() and (tmp_path / "sitemap.xml").is_file()
+    assert "extra pages not written" in capsys.readouterr().out

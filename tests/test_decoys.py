@@ -838,3 +838,48 @@ def test_no_tell_in_addresses_or_file_names(on, client, tmp_path):
     names += [_enter(client, "/graphql").text.replace(ticket, "")]
     for name in names:
         assert not GIVEAWAYS.search(name.encode()), name
+
+
+def test_junk_tickets_and_corrupt_state_read_as_nothing():
+    assert decoys.read_ticket("abc") is None  # bad base64 padding
+    assert decoys.read_ticket("é" * 32) is None
+    assert decoys._load("{broken") == {} and decoys._load("[1]") == {}
+    assert decoys._agent_label("") == "none"
+
+
+def test_a_store_that_dies_between_read_and_write_is_recorded_locally(on, client, monkeypatch):
+    class ReadOnly(_FakeRedis):
+        async def eval(self, script, numkeys, *args):
+            if script == decoys.WRITE_SCRIPT:
+                raise rate_limit._StoreUnavailable("down")
+            return await super().eval(script, numkeys, *args)
+
+        async def zrevrange(self, key, start, stop):
+            raise rate_limit._StoreUnavailable("down")
+
+    monkeypatch.setattr(rate_limit, "_store", ReadOnly())
+    _enter(client)
+    hits = _recorded()  # the admin page also falls back to this instance's log
+    assert [hit["path"] for hit in hits] == ["/old-admin"]
+
+
+def test_local_memory_of_clients_is_bounded(on, client, monkeypatch):
+    monkeypatch.setattr(decoys, "_LOG_KEEP", 1)
+    for n in range(4):
+        _enter(client, headers={**FETCH, "x-forwarded-for": f"198.51.{n}.9"})
+    assert len(decoys._memory.states) == 3
+
+
+@pytest.mark.parametrize("failure", [RuntimeError("boom"), TimeoutError()])
+def test_recording_never_raises(monkeypatch, failure):
+    logged = []
+    monkeypatch.setattr(decoys.logger, "warning", lambda message, *a, **k: logged.append(message))
+    async def broken(*args):
+        raise failure
+
+    monkeypatch.setattr(decoys, "_record", broken)
+    asyncio.run(decoys._record_quietly({}, "entrance", "/old-admin", "n"))
+    if isinstance(failure, TimeoutError):
+        assert decoys._memory.slow_until > 0  # then records locally for a while
+    else:
+        assert logged == ["probe_record_failed"]

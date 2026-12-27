@@ -147,3 +147,66 @@ def test_a_ref_led_by_a_book_number_is_kept():
 def test_a_ref_led_by_a_roman_book_number_is_kept():
     plan = question_plan.parse('{"refs": ["II Kings 2:11"], "hebrew": [], "english": []}')
     assert plan["refs"] == ["II Kings 2:11"]
+
+
+def test_a_field_that_is_not_a_list_is_empty():
+    assert question_plan.parse(_reply(refs="Numbers 13:32"))["refs"] == []
+
+
+def test_without_a_client_there_is_no_model_plan(monkeypatch):
+    from backend import claude
+
+    monkeypatch.undo()
+    monkeypatch.setattr(claude, "_get_client", lambda: None)
+    assert question_plan._ask_model("q") is None
+
+
+def test_a_call_that_times_out_is_recorded_without_settling_the_answer_budget(monkeypatch):
+    from types import SimpleNamespace
+
+    import pytest
+
+    from backend import claude
+
+    def create(**request):
+        raise TimeoutError("slow")
+
+    abandoned = []
+    monkeypatch.undo()
+    monkeypatch.setattr(claude, "_get_client", lambda: SimpleNamespace(messages=SimpleNamespace(create=create)))
+    monkeypatch.setattr(claude, "record_abandoned_anthropic_call",
+                        lambda exc, request, **kw: abandoned.append(kw))
+    with pytest.raises(TimeoutError):
+        question_plan._ask_model("q")
+    assert abandoned == [{"settle": False}]
+
+
+def test_a_cost_row_that_fails_is_swallowed(monkeypatch):
+    from types import SimpleNamespace
+
+    from backend import cost_meter
+
+    async def record(**row):
+        raise RuntimeError("supabase down")
+
+    monkeypatch.setattr(cost_meter, "record_llm_call", record)
+    ThreadPoolExecutor(max_workers=1).submit(
+        question_plan._record_cost, "m", SimpleNamespace(usage=None)).result(timeout=1)
+
+
+def test_a_slow_plan_is_given_up_on_and_the_cache_stays_bounded(monkeypatch):
+    released = threading.Event()
+    monkeypatch.setattr(question_plan.health, "is_up", lambda service: True)
+    monkeypatch.setattr(question_plan, "PLAN_WAIT_SECONDS", 0.01)
+    monkeypatch.setattr(question_plan, "_ask_model", lambda q: released.wait(2))
+    try:
+        assert question_plan.plan("a slow question") is None
+    finally:
+        released.set()
+    monkeypatch.setattr(question_plan, "PLAN_WAIT_SECONDS", 2)
+    monkeypatch.setattr(question_plan, "_plans", {})
+    monkeypatch.setattr(question_plan, "_PLAN_CACHE_MAX", 1)
+    monkeypatch.setattr(question_plan, "_ask_model", lambda q: {"refs": [], "hebrew": [], "english": [q]})
+    question_plan.plan("first")
+    question_plan.plan("second")
+    assert list(question_plan._plans) == ["second"]

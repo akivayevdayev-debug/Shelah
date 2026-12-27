@@ -245,3 +245,51 @@ def test_editing_blocks_only_after_the_row_is_shown_to_be_theirs(test_client, db
     db.rows[0]["question_hash"] = hashlib.sha256(body["question"].encode()).hexdigest()
     assert test_client.patch(f"/api/feedback/{ROW}", json=body).status_code == 200
     assert [vote[:2] for vote in votes] == [("not_helpful", body["question"])]
+
+
+def test_an_edit_without_a_database_is_503(test_client, monkeypatch):
+    monkeypatch.setattr(feedback_module, "_get_supabase_client", lambda: None)
+    test_client.set_cookie(DEVICE_COOKIE, DEVICE)
+    response = test_client.patch(f"/api/feedback/{ROW}", json={"verdict": "helpful"})
+    assert response.status_code == 503
+
+
+@pytest.mark.parametrize("error,status", [(_APIError("PGRST204"), 404), (RuntimeError("secret detail"), 500)])
+def test_a_database_error_on_edit(test_client, monkeypatch, error, status):
+    class Broken:
+        def table(self, name):
+            raise error
+
+    monkeypatch.setattr(feedback_module, "_get_supabase_client", lambda: Broken())
+    test_client.set_cookie(DEVICE_COOKIE, DEVICE)
+    response = test_client.patch(f"/api/feedback/{ROW}", json={"verdict": "helpful"})
+    assert response.status_code == status
+    assert "secret detail" not in response.get_data(as_text=True)
+
+
+def test_an_edit_that_updates_no_row_is_404(test_client, monkeypatch):
+    database = _DB()
+
+    class Vanishing(_Query):
+        def execute(self):
+            return _Result([]) if self.op == "update" else super().execute()
+
+    database.table = lambda name: Vanishing(database, name)
+    monkeypatch.setattr(feedback_module, "_get_supabase_client", lambda: database)
+    test_client.set_cookie(DEVICE_COOKIE, OTHER_DEVICE)
+    assert test_client.patch(f"/api/feedback/{OTHER_ROW}", json={"verdict": "helpful"}).status_code == 404
+
+
+def test_a_failing_cache_block_never_loses_the_rating(test_client, monkeypatch):
+    def broken(*args, **kwargs):
+        raise RuntimeError("redis down")
+
+    seen = []
+    database = _DB()
+    database.table = lambda name: _Query(database, name)
+    monkeypatch.setattr(feedback_module, "_get_supabase_client", lambda: database)
+    monkeypatch.setattr(feedback_module.common_answers, "downvote", broken)
+    monkeypatch.setattr(feedback_module, "_capture_backend_error", lambda event, *a: seen.append(event))
+    response = test_client.post("/api/feedback", json={"question": "q", "verdict": "not_helpful"})
+    assert response.status_code == 200
+    assert seen == ["common_answer_block_failed"] and database.rows[-1]["verdict"] == "not_helpful"

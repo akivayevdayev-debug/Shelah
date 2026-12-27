@@ -208,3 +208,96 @@ def test_the_route_without_a_database_suggests_nothing(test_client, monkeypatch)
     response = test_client.get("/api/suggestions/daily", headers=AUTH_HEADERS)
     assert response.status_code == 200
     assert response.get_json()["items"] == []
+
+
+# --- spend guards and the route's edges -------------------------------------------
+
+def test_an_unknown_breaker_state_means_do_not_spend(monkeypatch):
+    async def unreadable():
+        raise RuntimeError("store down")
+
+    monkeypatch.setattr("backend.cost_meter.is_global_cost_breaker_tripped", unreadable)
+    assert ds._breaker_tripped() is True
+
+
+@pytest.mark.parametrize("tripped", [True, False])
+def test_the_breaker_state_is_passed_through(monkeypatch, tripped):
+    async def state():
+        return {"tripped": tripped}
+
+    monkeypatch.setattr("backend.cost_meter.is_global_cost_breaker_tripped", state)
+    assert ds._breaker_tripped() is tripped
+
+
+def test_the_call_is_costed_to_the_suggestions_route(monkeypatch):
+    rows = []
+
+    async def record(**row):
+        rows.append(row)
+
+    monkeypatch.setattr("backend.cost_meter.record_llm_call", record)
+    ds._record_cost("m", SimpleNamespace(usage=SimpleNamespace(input_tokens=30, output_tokens=7)))
+    assert (rows[0]["route"], rows[0]["input_tokens"], rows[0]["output_tokens"]) == ("/api/suggestions/daily", 30, 7)
+
+
+def test_a_cost_row_that_fails_does_not_lose_the_suggestions(monkeypatch):
+    async def record(**row):
+        raise RuntimeError("supabase down")
+
+    monkeypatch.setattr("backend.cost_meter.record_llm_call", record)
+    ds._record_cost("m", SimpleNamespace(usage=None))
+
+
+def test_a_failed_model_call_is_still_recorded_as_possibly_billed(monkeypatch):
+    from backend import claude
+
+    def create(**request):
+        raise TimeoutError("slow")
+
+    abandoned = []
+    monkeypatch.setattr(claude, "_get_client", lambda: SimpleNamespace(messages=SimpleNamespace(create=create)))
+    monkeypatch.setattr(claude, "record_abandoned_anthropic_call",
+                        lambda exc, request, **kw: abandoned.append((type(exc), kw["route"])))
+    with pytest.raises(TimeoutError):
+        ds._ask_model(["Q"], "en")
+    assert abandoned == [(TimeoutError, "/api/suggestions/daily")]
+
+
+def test_the_in_process_cache_is_bounded_and_expires(monkeypatch):
+    monkeypatch.setattr(ds, "_memory", {})
+    monkeypatch.setattr(ds, "_MEMORY_MAX", 2)
+    for key in ("a", "b", "c"):
+        ds._memory_set(key, [key], 60)
+    assert ds._memory_get("a") is None and ds._memory_get("c") == ["c"]
+    ds._memory_set("c", ["c"], -1)
+    assert ds._memory_get("c") is None
+
+
+@pytest.mark.parametrize("strict,expected", [(False, "service"), (True, None)])
+def test_strict_rls_never_falls_back_to_the_service_key(monkeypatch, strict, expected):
+    import app as app_module
+
+    monkeypatch.setattr(app_module, "_get_user_scoped_supabase_client", lambda: None)
+    monkeypatch.setattr(app_module, "_get_supabase_client", lambda: "service")
+    monkeypatch.setattr(app_module, "STRICT_SUPABASE_RLS", strict)
+    assert routes_module._client() == expected
+
+
+def test_a_token_with_no_subject_is_401(test_client, monkeypatch):
+    monkeypatch.setattr(auth_module, "_verify_clerk_token", lambda token: {"sub": " "})
+    monkeypatch.setattr(ds, "for_reader", lambda *a: pytest.fail("spent for nobody"))
+    assert test_client.get("/api/suggestions/daily", headers=AUTH_HEADERS).status_code == 401
+
+
+def test_an_unexpected_error_gives_the_built_in_suggestions(test_client, monkeypatch):
+    seen = []
+
+    def boom(*args):
+        raise RuntimeError("secret detail")
+
+    monkeypatch.setattr(auth_module, "_verify_clerk_token", lambda token: {"sub": OWNER, "sid": "s"})
+    monkeypatch.setattr(ds, "for_reader", boom)
+    monkeypatch.setattr(routes_module, "_capture_backend_error", lambda event, err, ctx: seen.append((event, ctx)))
+    response = test_client.get("/api/suggestions/daily", headers=AUTH_HEADERS)
+    assert response.status_code == 200 and response.get_json()["items"] == []
+    assert seen[0][0] == "daily_suggestions_failed" and OWNER not in str(seen[0][1])
