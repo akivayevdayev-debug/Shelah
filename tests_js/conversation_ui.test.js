@@ -1914,3 +1914,18 @@ test('a box filled while it is not laid out keeps its CSS height instead of coll
         page.close();
     }
 });
+
+test('the common-answers list is not fetched ahead on Data Saver or 2G', async () => {
+    const asked = async (slow) => {
+        const page = await openAsk({ before: (window) => { window.ShelahSlowNet = () => slow; } });
+        try {
+            page.clock.tick(5000);
+            await page.flush();
+            return page.calls.some((call) => call.url.startsWith('/api/ai/common-answers'));
+        } finally {
+            page.close();
+        }
+    };
+    assert.equal(await asked(false), true);
+    assert.equal(await asked(true), false);
+});

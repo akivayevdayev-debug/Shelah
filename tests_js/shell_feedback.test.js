@@ -435,3 +435,32 @@ test('the comment window waits while the reader is writing', async () => {
         page.close();
     }
 });
+
+test('"Add a comment" stays while a keyboard or pointer reader is on it, then leaves without dropping focus', async () => {
+    const page = await openFeedbackPage(withRowId);
+    try {
+        const closeWindow = holdCommentWindow(page);
+        const heldTimeout = page.window.setTimeout;
+        const retries = [];
+        page.window.setTimeout = (fn, ms, ...args) => (ms === 2000 ? retries.push(fn) : heldTimeout(fn, ms, ...args));
+        render(page, {});
+        page.click(page.$$('.answer-feedback-btn')[0]);
+        await page.settle();
+        const toggle = commentToggle(page);
+        toggle.focus();
+        let resting = true;
+        toggle.matches = (selector) => resting && selector === ':focus-visible';
+        await closeWindow();
+        assert.equal(commentToggle(page), toggle, 'not removed from under the reader');
+
+        resting = false;
+        toggle.dispatchEvent(new page.window.Event('mouseleave'));
+        assert.equal(retries.length, 1, 'a moment more once they leave');
+        retries.shift()();
+        await page.settle();
+        assert.equal(commentToggle(page), null);
+        assert.equal(page.document.activeElement, page.$('.answer-feedback-edit'), 'focus moves to Edit');
+    } finally {
+        page.close();
+    }
+});

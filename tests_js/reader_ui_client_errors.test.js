@@ -54,3 +54,23 @@ test('ResizeObserver noise is never reported', async () => {
     await flush();
     assert.equal(posts.length, 0);
 });
+
+test('a rejected promise is reported with where it happened, and a failed report is swallowed', async () => {
+    const listeners = {};
+    const posts = [];
+    const window = { addEventListener: (type, handler) => { listeners[type] = handler; }, location: { href: 'http://localhost/text/Genesis.1' } };
+    const fetch = async (url, options) => { posts.push(JSON.parse(options.body)); throw new TypeError('offline'); };
+    const mod = await loadEsmModule('static/js/reader-ui.js', { window, document: {}, fetch });
+    mod.namespace.installGlobalErrorBoundary();
+
+    listeners.unhandledrejection({ reason: 'plain string reason' });
+    listeners.unhandledrejection({});
+    listeners.error({});
+    await flush();
+    assert.deepEqual(posts.map((p) => [p.type, p.message]), [
+        ['unhandledrejection', 'plain string reason'],
+        ['unhandledrejection', 'Unhandled promise rejection'],
+        ['window.error', 'Unknown client error'],
+    ]);
+    assert.equal(posts[0].url, 'http://localhost/text/Genesis.1');
+});

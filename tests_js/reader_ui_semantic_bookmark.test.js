@@ -129,3 +129,82 @@ test('a single click on the bound button issues exactly one POST /api/bookmarks/
         },
     );
 });
+
+const signedIn = async (base) => ({ ...base, Authorization: 'Bearer test-token' });
+const reply = (status, body) => ({ status, ok: status < 300, json: async () => body });
+
+test('signed out, or with a broken auth helper, saved notes are neither requested nor sent', async () => {
+    for (const authHeaders of [undefined, async () => { throw new Error('clerk not ready'); }, async () => null]) {
+        const fetchMock = makeFetchMock({ ok: true });
+        await withReaderUi({ window: { authHeaders, getSelection: () => ({ toString: () => 'passage' }) }, fetch: fetchMock }, async ({ mod }) => {
+            assert.deepEqual(await mod.namespace.loadSemanticBookmarks(), []);
+            await assert.rejects(mod.namespace.saveSemanticBookmark('note'), { userMessageKey: 'please_sign_in_to_save_study' });
+            assert.equal(fetchMock.calls.length, 0);
+        });
+    }
+});
+
+test('saving with nothing open or selected asks the reader to open a text first', async () => {
+    const fetchMock = makeFetchMock({ ok: true });
+    await withReaderUi({ window: { authHeaders: signedIn }, fetch: fetchMock }, async ({ mod }) => {
+        await assert.rejects(mod.namespace.saveSemanticBookmark(), { userMessageKey: 'open_a_text_and_optionally_highlight' });
+        assert.equal(fetchMock.calls.length, 0);
+    });
+});
+
+test('a server refusal is surfaced: expired session, the server message, or a generic one', async () => {
+    const cases = [
+        [reply(401, {}), { userMessageKey: 'please_sign_in_to_save_study' }],
+        [reply(200, { ok: false, error: 'Too many notes' }), /Too many notes/],
+        [{ status: 500, ok: false, json: async () => { throw new SyntaxError('html'); } }, /Failed to save semantic bookmark/],
+    ];
+    for (const [response, expected] of cases) {
+        await withReaderUi({
+            window: { authHeaders: signedIn, getSelection: () => ({ toString: () => 'passage' }) },
+            fetch: async () => response,
+        }, async ({ mod }) => {
+            await assert.rejects(mod.namespace.saveSemanticBookmark('n'), expected);
+        });
+    }
+});
+
+test('a list request that fails or returns nothing useful shows no saved notes', async () => {
+    const replies = [
+        async () => reply(500, {}),
+        async () => { throw new TypeError('offline'); },
+        async () => ({ ok: true, json: async () => { throw new SyntaxError('bad'); } }),
+    ];
+    for (const fetch of replies) {
+        await withReaderUi({ window: { authHeaders: signedIn }, fetch }, async ({ mod }) => {
+            assert.deepEqual(await mod.namespace.loadSemanticBookmarks(), []);
+        });
+    }
+});
+
+test('the button says Saved or Retry, returns to its label, and a failure is logged', async () => {
+    for (const [status, label, color] of [[200, 'saved', 'bg-emerald-700'], [500, 'retry', 'bg-rose-700']]) {
+        const sent = [];
+        const timers = [];
+        await withReaderUi({
+            window: {
+                authHeaders: signedIn,
+                getSelection: () => ({ toString: () => 'passage' }),
+                setTimeout: (fn) => timers.push(fn),
+            },
+            fetch: async (url, opts) => { sent.push([url, opts]); return reply(status, { ok: status === 200 }); },
+        }, async ({ mod, button }) => {
+            const classes = new Set();
+            button.classList = { add: (c) => classes.add(c), remove: (c) => classes.delete(c) };
+            button.textContent = 'Save note';
+            mod.namespace.installSemanticBookmarking();
+            await button.dispatchClick();
+            assert.equal(button.textContent, label);
+            assert.ok(classes.has(color));
+            timers.forEach((fn) => fn());
+            assert.equal(button.textContent, 'Save note');
+            assert.equal(classes.size, 0);
+            const logged = sent.filter(([url]) => url === '/api/client-errors');
+            assert.equal(logged.length, status === 200 ? 0 : 1);
+        });
+    }
+});

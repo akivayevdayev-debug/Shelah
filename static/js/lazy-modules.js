@@ -384,7 +384,14 @@ export function installKeyboardGate({ importer, win = window, doc = document }) 
         started = true;
         doc.removeEventListener("pointerdown", onPress, true);
         form.removeEventListener("focusin", onFocus);
-        keyboard.load().then(replay, () => { started = false; });
+        keyboard.load().then(replay, () => {
+            started = false;
+            listen();
+        });
+    };
+    const listen = () => {
+        doc.addEventListener("pointerdown", onPress, { capture: true, passive: true });
+        form.addEventListener("focusin", onFocus);
     };
     function onPress(event) {
         if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
@@ -394,7 +401,6 @@ export function installKeyboardGate({ importer, win = window, doc = document }) 
     function onFocus() {
         if (touchType) start();
     }
-    doc.addEventListener("pointerdown", onPress, { capture: true, passive: true });
-    form.addEventListener("focusin", onFocus);
+    listen();
     return { load: () => keyboard.load() };
 }

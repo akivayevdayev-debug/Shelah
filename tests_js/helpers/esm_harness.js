@@ -197,14 +197,10 @@ async function loadEsmModule(entryPath, globals) {
     const entryUrl = pathToFileURL(entryAbsPath);
     entryUrl.searchParams.set(CTX_PARAM, ctx);
 
-    try {
-        const namespace = await import(entryUrl.href);
-        return { namespace };
-    } finally {
-        // The preamble reads its globals once, while the graph evaluates
-        // (inside the awaited import above); nothing needs them afterwards.
-        contexts.delete(ctx);
-    }
+    // The context is kept: a module may import() a sibling later (the calendar's
+    // subscribe panel), and that copy's preamble reads the same globals.
+    const namespace = await import(entryUrl.href);
+    return { namespace };
 }
 
 module.exports = { loadEsmModule, rebaseCoverageResult };

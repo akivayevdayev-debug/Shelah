@@ -454,3 +454,59 @@ test('the library category window shows book names in the language on screen and
         page.close();
     }
 });
+
+test('on a phone, a picker sheet follows a drag: a long pull closes it, a small slow one springs back', async () => {
+    const page = await open();
+    try {
+        page.media.set('(max-width: 1023px)', true);
+        let now = 0;
+        page.window.performance.now = () => now;
+        const modal = page.$('#libraryCategoryModal');
+        const card = modal.querySelector(':scope > div');
+        const header = page.$('#libraryCategoryHeader');
+        const list = page.$('#libraryCategoryBody');
+        Object.defineProperty(card, 'offsetHeight', { configurable: true, value: 400 });
+        const show = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+        const pointer = (type, clientY) => header.dispatchEvent(new page.window.MouseEvent(type, { bubbles: true, button: 0, clientY }));
+        const touch = (type, clientY) => {
+            const event = new page.window.Event(type, { bubbles: true, cancelable: true });
+            Object.defineProperty(event, 'touches', { value: [{ clientY }] });
+            list.dispatchEvent(event);
+            return event;
+        };
+
+        show();
+        pointer('pointerdown', 100);
+        pointer('pointermove', 120);
+        now = 500;
+        pointer('pointermove', 125);
+        assert.equal(card.style.transform, 'translateY(5px)', 'the sheet follows the finger');
+        now = 1000;
+        pointer('pointerup', 125);
+        assert.equal(card.style.transform, '');
+        assert.equal(modal.classList.contains('hidden'), false);
+
+        pointer('pointerdown', 100);
+        pointer('pointermove', 120);
+        pointer('pointermove', 20);
+        assert.match(card.style.transform, /translateY\(-/, 'pulled up past the top it only gives a little');
+        pointer('pointercancel', 20);
+
+        // Scrolling the list is not a pull.
+        show();
+        touch('touchstart', 300);
+        touch('touchmove', 200);
+        touch('touchmove', 500);
+        assert.equal(card.style.transform, '');
+
+        touch('touchstart', 100);
+        touch('touchmove', 120);
+        now = 1100;
+        assert.equal(touch('touchmove', 420).defaultPrevented, true);
+        touch('touchend', 420);
+        assert.equal(modal.classList.contains('hidden'), true, 'a long pull closes the sheet');
+        assert.equal(card.style.transform, '', 'ready for the next open');
+    } finally {
+        page.close();
+    }
+});

@@ -669,3 +669,32 @@ test('cost tiles: money and shares format, unknowns read n/a', () => {
     assert.equal(text.perAnswer[1], 'over 1 billed answer');
     assert.equal(api.costTileText(null).usd[0], 'n/a');
 });
+
+test('the Sign in link remembers this page, so signing in comes back to the digest', async () => {
+    const page = await openAdmin({ clerk: 'signed-out' });
+    const link = page.$('adminStateActions').querySelector('a');
+    const click = (init) => {
+        const event = new page.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init });
+        link.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    click({ metaKey: true });
+    assert.equal(page.window.sessionStorage.getItem('shelah:authReturn'), null, 'a new tab is left to the browser');
+    assert.equal(click(), true);
+    const stored = JSON.parse(page.window.sessionStorage.getItem('shelah:authReturn'));
+    assert.equal(stored.path, '/admin/feedback');
+    assert.ok(Date.now() - stored.at < 5000);
+    page.close();
+});
+
+test('a failed cost request leaves the digest on screen', async () => {
+    const page = await openAdmin({
+        digest: (url) => {
+            if (url.includes('ai-costs')) throw new TypeError('offline');
+            return response(200, { rows: [row()] });
+        },
+    });
+    assert.equal(page.shell.dataset.view, 'ready');
+    assert.equal(page.rows().length, 1);
+    page.close();
+});

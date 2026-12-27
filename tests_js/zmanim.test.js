@@ -736,3 +736,124 @@ test('localizedHolidayName maps pyluach spellings to the catalog keys', async ()
     assert.equal(mod.namespace.localizedHolidayName('Purim', deps), 'T(Purim)');
     assert.equal(mod.namespace.localizedHolidayName('', deps), 'T(Regular Day)');
 });
+
+// installDailyPrewarm(): today's texts are fetched ahead for a visitor who stays.
+async function prewarmPage({ slow = false, readyState = 'complete', controller = true } = {}) {
+    const listeners = new Map();
+    const timers = [];
+    const posted = [];
+    const window = {
+        ShelahSlowNet: () => slow,
+        addEventListener: (type, fn) => listeners.set(type, fn),
+        removeEventListener: (type, fn) => { if (listeners.get(type) === fn) listeners.delete(type); },
+        setTimeout: (fn, delay) => { timers.push({ fn, delay }); },
+    };
+    const worker = { postMessage: (message) => posted.push(message) };
+    const navigator = {
+        serviceWorker: { controller: controller ? worker : null, ready: Promise.resolve({ active: worker }) },
+    };
+    const fetchFn = makeRoutingFetch([
+        [(url) => url === '/api/daily-study', makeJsonResponse({ daf_yomi: { ref: 'Berakhot 2a' } })],
+        [() => true, makeJsonResponse({})],
+    ]);
+    const document = createFakeDocument();
+    document.readyState = readyState;
+    const { namespace } = await loadEsmModule(ZMANIM_PATH, {
+        window, document, navigator, fetch: fetchFn, localStorage: createFakeLocalStorage(),
+    });
+    namespace.installDailyPrewarm();
+    const fire = async (delay) => {
+        for (const timer of timers.splice(0).filter((t) => t.delay === delay)) timer.fn();
+        for (let i = 0; i < 6; i += 1) await new Promise((resolve) => setImmediate(resolve));
+    };
+    return { listeners, timers, posted, fetchFn, fire };
+}
+
+test('the day\'s texts are fetched ahead only after a first touch, and handed to the service worker', async () => {
+    const page = await prewarmPage();
+    assert.equal(page.fetchFn.calls.length, 0, 'nothing competes with the page load');
+    page.listeners.get('pointerdown')();
+    assert.equal(page.listeners.has('scroll'), false, 'the other wake listeners are gone');
+    await page.fire(1000);
+    assert.deepEqual(page.fetchFn.calls, ['/api/daily-study', '/api/text/Berakhot%202a?autotranslate=0']);
+    assert.deepEqual(page.posted, [{ type: 'PREWARM_DAILY', refs: ['Berakhot 2a'] }]);
+});
+
+test('with no touch the fetch starts on its own later, once, after the page has loaded', async () => {
+    const page = await prewarmPage({ readyState: 'loading', controller: false });
+    assert.equal(page.timers.length, 0, 'waits for load');
+    page.listeners.get('load')();
+    await page.fire(12000);
+    page.listeners.get('pointerdown')?.();
+    await page.fire(1000);
+    assert.equal(page.fetchFn.calls.filter((url) => url === '/api/daily-study').length, 1);
+    assert.equal(page.posted.length, 1, 'a worker not yet in control gets the refs once it is ready');
+});
+
+test('on Data Saver or 2G nothing is fetched ahead', async () => {
+    const page = await prewarmPage({ slow: true });
+    assert.equal(page.listeners.size, 0);
+    assert.equal(page.timers.length, 0);
+    assert.equal(page.fetchFn.calls.length, 0);
+});
+
+test('the Retry button asks again at once and clears the error when it works', async () => {
+    const fetchFn = makeSequenceFetch([
+        makeJsonResponse({ error: 'no data' }),
+        makeJsonResponse({ zmanim: {}, metadata: { location_label: 'Haifa' } }),
+    ]);
+    // The fake elements drop listeners: keep the button's click to press it.
+    const document = createFakeDocument();
+    const createElement = document.createElement;
+    let press;
+    document.createElement = (tag) => {
+        const el = createElement(tag);
+        el.addEventListener = (type, fn) => { if (type === 'click') press = fn; };
+        return el;
+    };
+    const { mod, timer } = await loadZmanim({ fetch: fetchFn, document });
+    const label = document.getElementById('zmanLoc');
+    label.classList.add('sk-line');
+
+    await mod.namespace.fetchZmanimAPI({ lat: 32.8, lon: 35 }, makeDeps());
+    assert.equal(label.classList.contains('sk-line'), false, 'no endless shimmer on a failed first load');
+    assert.equal(label.innerText, tFor('en')('zmanim.unavailable'));
+
+    press();
+    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(fetchFn.calls.length, 2);
+    assert.equal(fetchFn.calls[1], fetchFn.calls[0], 'the same place is asked for');
+    assert.equal(label.innerText, 'Haifa');
+    assert.equal(document.getElementById('zmanimWarning').dataset.zmanimLoadError, undefined);
+    assert.equal(timer.setTimeout.calls.some((call) => call.delay === 3000), false, 'the timed retry is cancelled');
+});
+
+test('a city the reader picks is kept and shown, with its zone named in the tooltip', async () => {
+    const { mod, document, localStorage } = await loadZmanim();
+    mod.namespace.setCurrentZmanimLocationLabel('Safed');
+    mod.namespace.cacheZmanimLocation({ lat: 32.96, lon: 35.5 });
+    assert.equal(document.getElementById('zmanLoc').innerText, 'Safed');
+    assert.deepEqual(mod.namespace.getZmanimLocation(), { lat: 32.96, lon: 35.5, label: 'Safed', timezone: '' });
+    assert.equal(localStorage.getItem("Sh'elahLastLocation"), JSON.stringify({ lat: 32.96, lon: 35.5 }));
+});
+
+test('installZmanim redraws the countdown as soon as a hidden tab is shown again', async () => {
+    const soon = new Date(Date.now() + 3600 * 1000).toISOString();
+    const fetchFn = makeSequenceFetch([makeJsonResponse({
+        zmanim: { Sunset: '7:45 PM' }, metadata: { zmanim_iso: { Sunset: soon } },
+    })]);
+    const document = createFakeDocument();
+    let visibility;
+    document.addEventListener = (type, fn) => { if (type === 'visibilitychange') visibility = fn; };
+    const { mod, timer } = await loadZmanim({ fetch: fetchFn, document });
+    await mod.namespace.installZmanim(makeDeps());
+    timer.setTimeout.calls.length = 0;
+
+    document.hidden = true;
+    visibility();
+    assert.equal(timer.setTimeout.calls.length, 0, 'still hidden: nothing to redraw');
+    document.hidden = false;
+    visibility();
+    assert.equal(timer.setTimeout.calls.length, 1);
+});

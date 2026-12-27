@@ -195,7 +195,7 @@ function createDocument() {
 
 const tick = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const config = { sheet: false, fetchImpl: null, hebrewRef: null };
+const config = { sheet: false, fetchImpl: null, hebrewRef: null, motion: undefined, now: 0, frames: [] };
 const fetchCalls = [];
 
 const shared = (async () => {
@@ -207,6 +207,7 @@ const shared = (async () => {
         matchMedia: (query) => ({ matches: query === SHEET_QUERY ? config.sheet : false, addEventListener() {} }),
         get ShelahHebrewRef() { return config.hebrewRef; },
         ShelahI18n: createTranslator(catalog),
+        get ShelahMotion() { return config.motion; },
     };
     const fetch = async (url) => {
         fetchCalls.push(url);
@@ -217,8 +218,9 @@ const shared = (async () => {
         window,
         document,
         fetch,
-        requestAnimationFrame: () => 1,
-        cancelAnimationFrame() {},
+        requestAnimationFrame: (fn) => config.frames.push(fn),
+        cancelAnimationFrame() { config.frames.length = 0; },
+        performance: { now: () => config.now },
     });
     return { api: window.ShelahCalendarDetail, document, window };
 })();
@@ -226,7 +228,7 @@ const shared = (async () => {
 async function loadCard({ sheet = false, fetchImpl = null, hebrewRef = null } = {}) {
     const { api, document } = await shared;
     await api.close({ immediate: true });
-    Object.assign(config, { sheet, fetchImpl, hebrewRef });
+    Object.assign(config, { sheet, fetchImpl, hebrewRef, motion: undefined, now: 0 });
     fetchCalls.length = 0;
     document.activeElement = null;
     const scroll = document.body.querySelector('.cal-detail__scroll');
@@ -506,4 +508,171 @@ test('on a phone, a tap on the sheet header without a drag leaves the sheet open
     grip.fire('pointerup');
     assert.equal(api.isOpen(), true);
     assert.equal(document.body.querySelector('.cal-detail__scrim').style.transition, '');
+});
+
+// ── Where the times are for ─────────────────────────────────────────────────
+
+test('a location with no name is named by its time zone, or its coordinates without one', async () => {
+    const fetchImpl = async () => ({
+        ok: true,
+        json: async () => ({ timezone: 'Asia/Jerusalem', days: { '2026-09-11': { candles: '2026-09-11T18:20:00+03:00' }, '2026-09-13': {} } }),
+    });
+    for (const [location, expected] of [
+        [{ lat: 31.01, lon: 35.01, timezone: 'Asia/Jerusalem' }, /^Times for Israel Time$/],
+        [{ lat: 31.02, lon: 35.02, timezone: 'Not/A_Zone' }, /^Times for A Zone$/],
+        [{ lat: 31.03, lon: 35.03 }, /^Times for 31\.03, 35\.03$/],
+    ]) {
+        const { api, rowText } = await loadCard({ fetchImpl });
+        openRoshHashana(api, { location });
+        await tick(5);
+        assert.match(rowText('where'), expected);
+    }
+});
+
+// ── Popover and sheet movement ──────────────────────────────────────────────
+
+const chipAt = (document, box) => {
+    const chip = document.createElement('button');
+    chip.gone = false;
+    Object.defineProperty(chip, 'isConnected', { get: () => !chip.gone });
+    chip.getBoundingClientRect = () => ({ ...box, right: box.left + box.width, bottom: box.top + box.height });
+    return chip;
+};
+const nextFrame = () => config.frames.splice(0).forEach((fn) => fn());
+
+test('the popover stays with its chip when the calendar reflows, and closes when the chip is gone', async () => {
+    const { api, document } = await loadCard();
+    const panel = document.body.querySelector('.cal-detail__panel');
+    const box = { left: 100, top: 300, width: 80, height: 24 };
+    const chip = chipAt(document, box);
+    openRoshHashana(api, { anchor: chip });
+    assert.equal(panel.dataset.placement, 'right');
+    const first = panel.style.left;
+
+    nextFrame();
+    box.left = 1100; // the grid re-flowed: no room to the right any more
+    nextFrame();
+    assert.equal(panel.dataset.placement, 'left');
+    assert.notEqual(panel.style.left, first);
+
+    chip.gone = true;
+    nextFrame();
+    assert.equal(api.isOpen(), false);
+});
+
+test('a chip with no room beside it gets the card below, arrow under the chip', async () => {
+    const { api, document } = await loadCard();
+    const panel = document.body.querySelector('.cal-detail__panel');
+    openRoshHashana(api, { anchor: chipAt(document, { left: 100, top: 20, width: 1100, height: 24 }) });
+    assert.equal(panel.dataset.placement, 'bottom');
+    assert.ok(document.body.querySelector('.cal-detail__arrow').style.left.endsWith('px'));
+});
+
+function springs() {
+    const calls = [];
+    const record = (from, to, _spring, options) => {
+        calls.push({ from, to, options });
+        options?.onUpdate?.(to);
+        options?.onComplete?.();
+        return { stop() {} };
+    };
+    config.motion = { springValue: record, springAnimate: (el, keyframes) => { calls.push({ keyframes }); return { stop() {} }; } };
+    return calls;
+}
+
+test('a popover grows out of its chip and folds back into it', async () => {
+    const { api, document } = await loadCard();
+    const calls = springs();
+    openRoshHashana(api, { anchor: chipAt(document, { left: 100, top: 300, width: 80, height: 24 }) });
+    await api.close();
+    assert.deepEqual(calls.map((c) => c.keyframes.transform), [['scale(0.5)', 'scale(1)'], ['scale(1)', 'scale(0.5)']]);
+    assert.equal(api.isOpen(), false);
+});
+
+test('pulling the sheet down far dismisses it at the finger\'s speed', async () => {
+    const { api, document } = await loadCard({ sheet: true });
+    const calls = springs();
+    openRoshHashana(api);
+    const grip = document.body.querySelector('.cal-detail__drag');
+    grip.fire('pointerdown', { button: 0, clientY: 50, pointerId: 1 });
+    grip.fire('pointermove', { clientY: 80 });
+    config.now = 50;
+    grip.fire('pointermove', { clientY: 480 });
+    calls.length = 0;
+    grip.fire('pointerup');
+    await tick(1);
+    assert.equal(api.isOpen(), false);
+    assert.equal(calls[0].to, 480, 'it leaves by its own height');
+    assert.ok(calls[0].options.velocity > 1000);
+});
+
+test('a short, slow pull springs back, and pulling up only gives a little', async () => {
+    const { api, document } = await loadCard({ sheet: true });
+    openRoshHashana(api);
+    const grip = document.body.querySelector('.cal-detail__drag');
+    const panel = document.body.querySelector('.cal-detail__panel');
+    grip.fire('pointerdown', { button: 0, clientY: 300, pointerId: 1 });
+    grip.fire('pointermove', { clientY: 290 });
+    config.now = 200;
+    grip.fire('pointermove', { clientY: 90 });
+    const lifted = Number(/translateY\((-?[\d.]+)px\)/.exec(panel.style.transform)[1]);
+    assert.ok(lifted < 0 && lifted > -200, `rubber band, got ${lifted}`);
+
+    config.now = 1000;
+    grip.fire('pointermove', { clientY: 320 });
+    config.now = 1200;
+    grip.fire('pointermove', { clientY: 330 });
+    grip.fire('pointercancel');
+    assert.equal(api.isOpen(), true);
+    assert.equal(panel.style.transform, '', 'back in place');
+});
+
+test('a pull-down from the top of the card\'s text drags the sheet; scrolling the text does not', async () => {
+    const { api, document, scroll } = await loadCard({ sheet: true });
+    openRoshHashana(api);
+    const panel = document.body.querySelector('.cal-detail__panel');
+    let prevented = 0;
+    const touch = (type, y) => scroll.fire(type, { touches: [{ clientY: y }], cancelable: true, preventDefault: () => { prevented += 1; } });
+
+    touch('touchstart', 300);
+    touch('touchmove', 200); // upwards: the text scrolls
+    touch('touchmove', 500);
+    assert.equal(panel.style.transform, '');
+    assert.equal(prevented, 0);
+
+    touch('touchstart', 100);
+    touch('touchmove', 130);
+    config.now = 40;
+    touch('touchmove', 500);
+    assert.match(panel.style.transform, /translateY/);
+    assert.ok(prevented > 0, 'the browser does not scroll as well');
+    touch('touchend', 500);
+    await tick(1);
+    assert.equal(api.isOpen(), false);
+});
+
+// ── "Add to my calendar" ────────────────────────────────────────────────────
+
+test('the calendar header button opens the subscribe panel in the page\'s language', async () => {
+    const fs = require('node:fs');
+    const { JSDOM } = require('jsdom');
+    const page = fs.readFileSync(require('node:path').join(__dirname, 'fixtures', 'index_page.txt'), 'utf8');
+    const { window } = new JSDOM(page, { url: 'https://shelah.test/' });
+    const { document } = window;
+    document.documentElement.lang = 'he';
+    const loaded = [];
+    window.ShelahI18n = { ...createTranslator(catalog), hasCatalog: () => false, loadCatalog: async (lang) => { loaded.push(lang); } };
+    window.matchMedia = () => ({ matches: false, addEventListener() {} });
+    await loadEsmModule(MODULE_PATH, { window, document });
+    const button = document.getElementById('calFeedBtn');
+    const panel = document.getElementById('calFeed');
+    assert.equal(panel.hidden, true);
+    button.click();
+    for (let i = 0; i < 200 && panel.hidden; i += 1) await tick(2);
+
+    assert.deepEqual(loaded, ['he']);
+    assert.equal(panel.hidden, false);
+    assert.equal(panel.lang, 'he');
+    assert.equal(button.getAttribute('aria-expanded'), 'true');
+    window.close();
 });

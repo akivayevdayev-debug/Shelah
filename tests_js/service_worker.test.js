@@ -713,3 +713,47 @@ test('CACHE_ASSETS keeps the static files the first visit already loaded, and no
     const shell = [...caches.stores.entries()].find(([name]) => name.startsWith('shelah-shell-'))[1];
     assert.equal(shell.size, 1);
 });
+
+test('offline: a private API answers a JSON 503, and a hashed script never seen answers 503', async (t) => {
+    const { caches, dispatch } = loadWorker(t, { fetchImpl: async () => { throw new TypeError('offline'); } });
+    const notes = await dispatch('/api/bookmarks/semantic');
+    assert.equal(notes.response.status, 503);
+    assert.deepEqual(await notes.response.json(), { error: 'Offline' });
+    const script = await dispatch('/static/min/js/chunks/chunk-ABCDEFGH.js');
+    assert.equal(script.response.status, 503);
+    for (const store of caches.stores.values()) assert.equal(store.size, 0);
+});
+
+test('losing the network midway through prewarm, asset caching or the siddur keeps what did arrive', async (t) => {
+    const { caches, dispatchMessage } = loadWorker(t, {
+        fetchImpl: async (url) => {
+            if (/Shabbat|gone\.js|shacharit/.test(String(url))) throw new TypeError('offline');
+            return jsonResponse({ ok: true });
+        },
+    });
+    const stored = (prefix) => [...[...caches.stores].find(([name]) => name.startsWith(prefix))[1].keys()];
+
+    await dispatchMessage({ type: 'PREWARM_DAILY', refs: ['Shabbat 2a', 'Berakhot 2a'] });
+    assert.ok(stored('shelah-prewarm-').every((url) => url.includes('Berakhot')));
+    assert.equal(stored('shelah-prewarm-').length, 2);
+
+    await dispatchMessage({ type: 'CACHE_ASSETS', urls: [`${ORIGIN}/static/gone.js`, `${ORIGIN}/static/here.js`] });
+    assert.deepEqual(stored('shelah-shell-'), [`${ORIGIN}/static/here.js`]);
+
+    await dispatchMessage({ type: 'PRECACHE_SIDDUR', rite: 'ashkenaz', version: 'abcdef', services: ['shacharit', 'mincha'] });
+    const kept = stored('shelah-siddur-');
+    assert.equal(kept.length, 2, 'the contents and the service that arrived');
+    assert.ok(!kept.some((url) => url.includes('shacharit')));
+});
+
+test('writes and other sites are left to the browser: the worker never answers them', (t) => {
+    const { listeners } = loadWorker(t, { fetchImpl: async () => new Response('x') });
+    for (const request of [
+        new Request(`${ORIGIN}/api/user/preferences`, { method: 'POST' }),
+        new Request('https://www.sefaria.org/api/texts/Genesis.1'),
+    ]) {
+        let answered = false;
+        listeners.fetch({ request, respondWith() { answered = true; }, waitUntil() {} });
+        assert.equal(answered, false, `${request.method} ${request.url}`);
+    }
+});
