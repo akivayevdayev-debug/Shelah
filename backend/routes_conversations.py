@@ -46,13 +46,14 @@ from backend.device_identity import filter_owner, history_owners
 from backend import answer_fallbacks
 from backend import answer_language as _answer_language
 from backend import small_talk
-from backend import ask_progress, claude, common_answers, flask_progress_stream, reading_context, text_trust, web_lookup
+from backend import ask_progress, claude, common_answers, flask_progress_stream, guest_cap, reading_context, text_trust, web_lookup
 from backend.ai_notes import record_ai_note
 from backend.cost_gates import (
     bind_cost_attribution,
     budget_exhausted_message,
     clear_cost_attribution,
     evaluate_cost_gates_sync,
+    run_gate_sync,
 )
 from backend.helpers import (
     _coerce_int,
@@ -690,9 +691,29 @@ def _earlier_questions(conversation_history, limit=_MAX_RETRIEVAL_CONTEXT_QUESTI
     return [q for q in questions if q][:limit]
 
 
+def _free_reply(user_id, question, mode, canonical_lens, answer_language,
+                conversation_history, web_search, reading_ref):
+    """(result, common, common_scope, asker) for a reply that needs no model:
+    result is a greeting or off-topic refusal, common another reader's stored
+    answer to this first question. Both None when a model has to be asked."""
+    asker = common_answers.asker_id(user_id, None)
+    common = common_scope = None
+    # "Hello", "shalom", "thanks": a short reply in the page's language
+    # (backend/small_talk.py), else the off-topic refusal, else None.
+    result = small_talk.result(question, answer_language) or claude.off_topic_block_result(
+        question, answer_language, in_thread=bool(conversation_history or reading_ref))
+    if result is None and not conversation_history and not reading_ref:
+        # A first question another reader already asked is answered at once.
+        common_scope = common_answers.scope(
+            answer_language, mode, canonical_lens, web_search,
+            common_answers.version(claude.PROMPT_VERSION, claude.AI_ANSWER_PROVIDER))
+        common = common_answers.lookup(question, common_scope, common_answers.KIND_THREAD, asker)
+    return result, common, common_scope, asker
+
+
 def _synthesize_and_store_assistant_reply(
     supabase, conversation_id, user_id, question, mode, canonical_lens,
-    answer_language, conversation_history, web_search=None, reading_ref=None,
+    answer_language, conversation_history, web_search=None, reading_ref=None, free=None,
 ):
     """Runs AI synthesis for one conversation turn and persists the
     assistant's reply as a message row, or a status="error" placeholder on
@@ -703,18 +724,9 @@ def _synthesize_and_store_assistant_reply(
         # A question that is plainly not about Jewish law or learning is refused
         # before any retrieval, whatever the thread so far was about.
         ctx: dict[str, Any] | None = None
-        common = common_scope = None
-        asker = common_answers.asker_id(user_id, None)
-        # "Hello", "shalom", "thanks": a short reply in the page's language
-        # (backend/small_talk.py), else the off-topic refusal, else None.
-        result = small_talk.result(question, answer_language) or claude.off_topic_block_result(
-            question, answer_language, in_thread=bool(conversation_history or reading_ref))
-        if result is None and not conversation_history and not reading_ref:
-            # A first question another reader already asked is answered at once.
-            common_scope = common_answers.scope(
-                answer_language, mode, canonical_lens, web_search,
-                common_answers.version(claude.PROMPT_VERSION, claude.AI_ANSWER_PROVIDER))
-            common = common_answers.lookup(question, common_scope, common_answers.KIND_THREAD, asker)
+        result, common, common_scope, asker = free or _free_reply(
+            user_id, question, mode, canonical_lens, answer_language,
+            conversation_history, web_search, reading_ref)
         if isinstance(common, dict):
             result, result_error = {}, ""
         elif result is not None:
@@ -807,6 +819,18 @@ def _seconds_until_next_utc_midnight(now=None):
     now = now or datetime.now(timezone.utc)
     next_midnight = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     return max(1, math.ceil((next_midnight - now).total_seconds()))
+
+
+def _enforce_conversation_question_limit(user_id):
+    """The same daily question count asgi.py's /ask applies to an account
+    (guest_cap.USER_DAILY_QUESTIONS), with the same message."""
+    if not run_gate_sync(guest_cap.user_daily_ceiling_reached(user_id)):
+        return None
+    message = (
+        f"Daily AI question limit reached for this account ({guest_cap.USER_DAILY_QUESTIONS} a day). "
+        "Please try again after midnight UTC."
+    )
+    return jsonify({"error": message, "code": "daily_budget_exhausted"}), 402
 
 
 def _enforce_conversation_cost_gates(user_id, answer_language=None):
@@ -999,12 +1023,22 @@ def _run_conversation_ask(supabase, conversation_id, user_id, question, retry_of
             question = claude.sanitize_user_query(user_message.get("content", ""))
             history_before = user_message.get("created_at")
 
-        gate_response = _enforce_conversation_cost_gates(user_id, answer_language)
-        if gate_response:
-            return gate_response
+        limit_response = _enforce_conversation_question_limit(user_id)
+        if limit_response:
+            return limit_response
 
         conversation_history = _fetch_conversation_history(
             supabase, conversation_id, before=history_before)
+
+        # As on /ask, a free reply reserves no budget; the gates come right
+        # before paid work, and before anything is written.
+        free = _free_reply(
+            user_id, question, mode, canonical_lens, answer_language,
+            conversation_history, web_search, reading_ref)
+        if free[0] is None and not isinstance(free[1], dict):
+            gate_response = _enforce_conversation_cost_gates(user_id, answer_language)
+            if gate_response:
+                return gate_response
 
         if user_message is None:
             user_message = _insert_user_turn(supabase, conversation_id, question)
@@ -1024,7 +1058,7 @@ def _run_conversation_ask(supabase, conversation_id, user_id, question, retry_of
         assistant_message = _synthesize_and_store_assistant_reply(
             supabase, conversation_id, user_id, question, mode, canonical_lens,
             answer_language, conversation_history, web_search=web_search,
-            reading_ref=reading_ref,
+            reading_ref=reading_ref, free=free,
         )
     # The conversation header as it stands after this turn (title may have
     # just been auto-derived above), so the client can update its header and

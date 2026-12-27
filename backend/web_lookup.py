@@ -284,17 +284,19 @@ async def lookup_async(query: str, language: str = "en") -> Optional[Dict[str, A
         if client is None:
             return None
         model = claude._CLAUDE_FALLBACK_MODEL
-        response = await asyncio.wait_for(
-            client.messages.create(
-                model=model,
-                max_tokens=_LOOKUP_MAX_OUTPUT_TOKENS,
-                system=_LOOKUP_SYSTEM,
-                tools=[_search_tool()],
-                messages=[{"role": "user", "content": _prompt(query, language)}],
-                **claude._anthropic_request_options(model, "low", thinking=False),
-            ),
-            timeout=_timeout_seconds(),
+        request = dict(
+            model=model,
+            max_tokens=_LOOKUP_MAX_OUTPUT_TOKENS,
+            system=_LOOKUP_SYSTEM,
+            tools=[_search_tool()],
+            messages=[{"role": "user", "content": _prompt(query, language)}],
+            **claude._anthropic_request_options(model, "low", thinking=False),
         )
+        try:
+            response = await asyncio.wait_for(client.messages.create(**request), timeout=_timeout_seconds())
+        except BaseException as exc:
+            claude.record_abandoned_anthropic_call(exc, request, extra_cost_usd=WEB_SEARCH_COST_USD)
+            raise
         tokens_in, tokens_out = claude._anthropic_usage_tokens(getattr(response, "usage", None))
         searches = int(getattr(getattr(response.usage, "server_tool_use", None), "web_search_requests", 0) or 0)
         await record_llm_call(

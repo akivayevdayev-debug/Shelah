@@ -8,6 +8,7 @@ All other routes are served by the mounted Flask WSGI app.
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 import logging
 import time
 from typing import Annotated, Any
@@ -22,7 +23,7 @@ import app as flask_app_module
 from backend import answer_language as _answer_language
 from backend import small_talk
 from backend.compression import CompressionMiddleware
-from backend import ask_pipeline, ask_progress, claude, common_answers, guest_cap, reading_context, search, text_trust, web_lookup
+from backend import ask_pipeline, ask_progress, claude, common_answers, guest_cap, question_plan, reading_context, search, text_trust, web_lookup
 from backend.ask_payloads import (
     build_ai_answer_payload,
     build_source_fallback_payload,
@@ -212,6 +213,58 @@ async def _build_tool_context() -> dict[str, Any]:
 # request shape to anyone, and nothing here uses them.
 fastapi_app = FastAPI(title="Shelah ASGI", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None)
 
+# Body cap, ASGI side: app.py's MAX_CONTENT_LENGTH only protects requests that
+# reach Werkzeug/Flask through the WSGIMiddleware mount below, not the native
+# routes. request_id_middleware refuses a declared Content-Length over it;
+# BodyCapMiddleware counts the bytes of a body that declares none.
+_MAX_ASGI_BODY_BYTES = 256 * 1024
+
+
+class BodyCapMiddleware:
+    """413 for an over-cap body with no usable Content-Length (chunked).
+
+    Such a body is read here, up to the cap, before the app runs (so nothing
+    acts on a truncated one) and its chunks are then handed on unchanged.
+    Requests with a Content-Length (the server enforces that framing) and all
+    responses pass straight through."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or not self._length_unknown(scope):
+            await self.app(scope, receive, send)
+            return
+
+        messages: deque = deque()
+        total = 0
+        while True:
+            message = await receive()
+            messages.append(message)
+            total += len(message.get("body", b""))
+            if total > _MAX_ASGI_BODY_BYTES:
+                response = JSONResponse(status_code=413, content={"error": "Request body too large."})
+                await response(scope, receive, send)
+                return
+            if message["type"] != "http.request" or not message.get("more_body", False):
+                break
+
+        async def replay():
+            return messages.popleft() if messages else await receive()
+
+        await self.app(scope, replay, send)
+
+    @staticmethod
+    def _length_unknown(scope) -> bool:
+        headers = dict(scope.get("headers") or [])
+        if b"transfer-encoding" in headers:
+            return True
+        return scope.get("method") not in ("GET", "HEAD", "OPTIONS") and b"content-length" not in headers
+
+
+# Added first, so it runs innermost: a rate-limited request is refused unread.
+fastapi_app.add_middleware(BodyCapMiddleware)
+
 # The single rate-limit enforcement point for
 # both native FastAPI routes and every Flask route reached through the
 # WSGIMiddleware mount below (see backend/rate_limit.py's module docstring
@@ -239,14 +292,6 @@ fastapi_app.add_middleware(
 )
 
 _request_logger = get_logger("shelah.request.asgi")
-
-# Body cap, ASGI side: app.py's MAX_CONTENT_LENGTH only
-# protects requests that reach Werkzeug/Flask through the WSGIMiddleware
-# mount below -- it does nothing for this file's native FastAPI routes
-# (same reason the rate limiter needed its own independent check here). Checked via the Content-Length header only (no body
-# read) so an oversized request is rejected before any parsing work happens.
-_MAX_ASGI_BODY_BYTES = 256 * 1024
-
 
 @fastapi_app.middleware("http")
 async def request_id_middleware(request: Request, call_next):
@@ -1052,10 +1097,9 @@ def _attach_guest_usage(guest, result):
     return {**result, "meta": meta}
 
 
-async def _enforce_ask_async_budget(user_id, client_ip):
-    """Raise 402 once the caller's daily AI usage budget is exhausted.
-    Split out of ask_async() (SonarCloud python:S3776). Guests also stop at
-    the per-IP daily ceiling, or while the global budget is past 80%."""
+async def _enforce_ask_async_ceilings(user_id, client_ip):
+    """Question-count limits: guests stop at the per-IP daily ceiling or while
+    the global budget is past 80%, accounts at their daily question count."""
     if not user_id:
         detail = await guest_cap.ceiling_refusal(client_ip)
         if detail:
@@ -1068,6 +1112,13 @@ async def _enforce_ask_async_budget(user_id, client_ip):
                 "Please try again after midnight UTC."
             ),
         )
+
+
+async def _enforce_ask_async_budget(user_id, client_ip):
+    """Reserve this question's worst-case cost, or raise 402 once the caller's
+    daily AI usage budget is exhausted. Call only right before paid work (the
+    context stage's search planner is the first paid call): a free reply must
+    not reserve money."""
     budget = await check_user_budget_and_enforce(user_id, client_ip)
     if not budget["allowed"]:
         raise HTTPException(
@@ -1094,13 +1145,15 @@ def _resolve_ask_async_request_params(payload):
     return mode, canonical_lens, answer_language
 
 
-async def _resolve_ask_async_breaker_response(ask_cache_key, mode, canonical_lens, answer_language, ctx):
+async def _resolve_ask_async_breaker_response(
+    ask_cache_key, mode, canonical_lens, answer_language, ctx, *, paused=False,
+):
     """If the global cost breaker is tripped, return a (marked-stale)
     cached payload or the breaker-paused payload; otherwise None so the
-    caller proceeds to real AI synthesis. Split out of ask_async()
-    (SonarCloud python:S3776)."""
-    breaker = await is_global_cost_breaker_tripped()
-    if not breaker["tripped"]:
+    caller proceeds to real AI synthesis. ``paused``: it was already tripped
+    when this question started, so nothing was reserved for it. Split out of
+    ask_async() (SonarCloud python:S3776)."""
+    if not paused and not (await is_global_cost_breaker_tripped())["tripped"]:
         return None
 
     cached_payload = flask_app_module._get_cached_ask_payload(ask_cache_key)
@@ -1365,7 +1418,7 @@ async def _ask_async_impl(
 
     await _enforce_ask_async_turnstile_gate(user_id, client_ip, payload.turnstile_token)
     guest = await _enforce_ask_async_guest_cap(user_id, question, payload.history_ids)
-    await _enforce_ask_async_budget(user_id, client_ip)
+    await _enforce_ask_async_ceilings(user_id, client_ip)
 
     mode, canonical_lens, answer_language = _resolve_ask_async_request_params(payload)
     # The texts the AI quotes use this community's versions (backend/text_trust.py).
@@ -1412,6 +1465,12 @@ async def _ask_async_impl(
             if common is not None:
                 return _attach_guest_usage(guest, common)
 
+        # A paused day spends nothing: no search planner, and no reservation,
+        # which would itself count toward the total that keeps the pause on.
+        paused = (await is_global_cost_breaker_tripped())["tripped"]
+        question_plan.set_paused(paused)
+        if not paused:
+            await _enforce_ask_async_budget(user_id, client_ip)
         ctx = await _collect_ask_async_context(
             question, canonical_lens, user_id, answer_language, bearer_token=authorization,
             retrieval_context=guest.retrieval_context if guest is not None else (),
@@ -1436,7 +1495,7 @@ async def _ask_async_impl(
             return _attach_guest_usage(guest, strict_result)
 
         breaker_response = await _resolve_ask_async_breaker_response(
-            ask_cache_key, mode, canonical_lens, answer_language, ctx)
+            ask_cache_key, mode, canonical_lens, answer_language, ctx, paused=paused)
         if breaker_response is not None:
             return _attach_guest_usage(guest, breaker_response)
 

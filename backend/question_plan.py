@@ -127,7 +127,7 @@ def _ask_model(question: str) -> Optional[dict[str, list[str]]]:
     if client is None:
         return None
     model = claude._CLAUDE_FALLBACK_MODEL
-    response = client.messages.create(
+    request = dict(
         model=model,
         max_tokens=_MAX_OUTPUT_TOKENS,
         system=_SYSTEM,
@@ -135,6 +135,13 @@ def _ask_model(question: str) -> Optional[dict[str, list[str]]]:
         timeout=PLAN_WAIT_SECONDS,
         **claude._anthropic_request_options(model, "low", thinking=False),
     )
+    # No SDK retry: a plan later than PLAN_WAIT_SECONDS is dropped anyway.
+    client = client.with_options(max_retries=0) if hasattr(client, "with_options") else client
+    try:
+        response = client.messages.create(**request)
+    except Exception as exc:
+        claude.record_abandoned_anthropic_call(exc, request, settle=False)
+        raise
     _cost_executor.submit(contextvars.copy_context().run, _record_cost, model, response)
     text = "".join(getattr(block, "text", "") for block in getattr(response, "content", None) or [])
     return parse(text)
@@ -158,11 +165,20 @@ def _record_cost(model: str, response: Any) -> None:
         logger.debug("question_plan: cost not recorded: %s", type(exc).__name__)
 
 
+# Set per request while the site-wide AI budget is used up: the search then
+# runs on the question's own words, and no model is paid.
+_paused: contextvars.ContextVar[bool] = contextvars.ContextVar("question_plan_paused", default=False)
+
+
+def set_paused(paused: bool) -> None:
+    _paused.set(bool(paused))
+
+
 def plan(question: str) -> Optional[dict[str, list[str]]]:
     """What to search for to answer ``question`` (see the module docstring), or
     None when it cannot be had in time. Never raises."""
     question = str(question or "").strip()
-    if not question or not health.is_up("claude"):
+    if not question or _paused.get() or not health.is_up("claude"):
         return None
     key = " ".join(question.lower().split())
     now = time.monotonic()

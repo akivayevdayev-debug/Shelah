@@ -11,6 +11,8 @@ scripts/sql/migrate_answer_feedback_edit.sql runs, feedback is still saved,
 just without the device column, and guests' rows can't be edited.
 """
 
+import hashlib
+
 import pytest
 
 import backend.routes_feedback as feedback_module
@@ -225,3 +227,21 @@ def test_an_edited_comment_is_sanitised_and_capped(test_client, db, monkeypatch)
 def test_the_edit_route_shares_the_feedback_rate_limit_class():
     import backend.rate_limit as rate_limit_mod
     assert rate_limit_mod.classify_route(f"/api/feedback/{ROW}") == "feedback"
+
+
+def test_editing_blocks_only_after_the_row_is_shown_to_be_theirs(test_client, db, monkeypatch):
+    votes = []
+    monkeypatch.setattr(feedback_module, "_block_common_answer", lambda *a: votes.append(a))
+    _signed_in(monkeypatch, "user_me")
+    body = {"verdict": "not_helpful", "comment": "", "question": "can i cook on shabbos"}
+
+    assert test_client.patch(f"/api/feedback/{OTHER_ROW}", json=body).status_code == 404
+    assert votes == []
+
+    db.rows[0]["question_hash"] = hashlib.sha256(b"a different question").hexdigest()
+    assert test_client.patch(f"/api/feedback/{ROW}", json=body).status_code == 200
+    assert votes == []
+
+    db.rows[0]["question_hash"] = hashlib.sha256(body["question"].encode()).hexdigest()
+    assert test_client.patch(f"/api/feedback/{ROW}", json=body).status_code == 200
+    assert [vote[:2] for vote in votes] == [("not_helpful", body["question"])]

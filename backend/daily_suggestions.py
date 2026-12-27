@@ -13,7 +13,8 @@ Built to cost almost nothing:
   backend/question_plan.py makes before an answer.
 * One call per reader per UTC day per language at most. The result is kept in
   the shared Redis cache (and in this instance's memory) until midnight UTC,
-  and the browser keeps it for the day too, so it asks once a day.
+  and the browser keeps it for the day too, so it asks once a day. An empty or
+  failed reply is kept for ten minutes, then may be asked again.
 * A reader with nothing asked yet costs nothing: no model call, an empty list,
   and the page keeps its built-in suggestions.
 
@@ -45,6 +46,9 @@ _MAX_QUESTION_CHARS = 110
 _MAX_OUTPUT_TOKENS = 220
 _TIMEOUT_SECONDS = 8.0
 _MEMORY_MAX = 2048
+# An empty reply or a failed call is remembered this long, so it is not asked
+# again on every page load.
+_EMPTY_TTL_SECONDS = 600
 
 _LANGUAGE_NAMES = {
     "en": "English", "he": "Hebrew", "es": "Spanish", "ru": "Russian",
@@ -61,6 +65,8 @@ _SYSTEM = (
 
 _memory: dict[str, tuple[float, list[str]]] = {}
 _memory_lock = threading.Lock()
+# One lock per reader/language/day being filled right now.
+_filling: dict[str, threading.Lock] = {}
 
 
 def today_utc(now: Optional[datetime] = None) -> str:
@@ -140,7 +146,7 @@ def _ask_model(questions: list[str], lang: str) -> list[str]:
     if client is None:
         return []
     model = claude._CLAUDE_FALLBACK_MODEL
-    response = client.messages.create(
+    request = dict(
         model=model,
         max_tokens=_MAX_OUTPUT_TOKENS,
         system=_SYSTEM.format(n=COUNT, lang=_LANGUAGE_NAMES[lang]),
@@ -148,6 +154,13 @@ def _ask_model(questions: list[str], lang: str) -> list[str]:
         timeout=_TIMEOUT_SECONDS,
         **claude._anthropic_request_options(model, "low", thinking=False),
     )
+    # No SDK retry: the page's built-in suggestions are the fallback.
+    client = client.with_options(max_retries=0) if hasattr(client, "with_options") else client
+    try:
+        response = client.messages.create(**request)
+    except Exception as exc:
+        claude.record_abandoned_anthropic_call(exc, request, route="/api/suggestions/daily")
+        raise
     _record_cost(model, response)
     text = "".join(getattr(block, "text", "") for block in getattr(response, "content", None) or [])
     return parse(text, questions)
@@ -195,7 +208,7 @@ def for_reader(user_id: str, lang: str, load_questions) -> list[str]:
     """Today's suggestions for ``user_id`` in ``lang``. ``load_questions()``
     returns the reader's recent question lines, newest first; it is only
     called on a cache miss. Never raises."""
-    from backend.cache import redis_cache_get, redis_cache_set
+    from backend.cache import redis_cache_get
 
     lang = normalize_language(lang)
     key = cache_key(user_id, lang, today_utc())
@@ -206,6 +219,21 @@ def for_reader(user_id: str, lang: str, load_questions) -> list[str]:
             cached = [q for q in shared if isinstance(q, str)][:COUNT]
     if cached is not None:
         return cached
+
+    with _memory_lock:
+        lock = _filling.setdefault(key, threading.Lock())
+    try:
+        with lock:
+            cached = _memory_get(key)  # filled while this call waited
+            return cached if cached is not None else _fill(key, lang, load_questions)
+    finally:
+        with _memory_lock:
+            if _filling.get(key) is lock:
+                del _filling[key]
+
+
+def _fill(key: str, lang: str, load_questions) -> list[str]:
+    from backend.cache import redis_cache_set
 
     ttl = seconds_until_midnight_utc()
     try:
@@ -223,8 +251,11 @@ def for_reader(user_id: str, lang: str, load_questions) -> list[str]:
         items = _ask_model(questions, lang)
     except Exception as exc:  # noqa: BLE001 - fail closed to the built-in suggestions
         logger.warning("daily_suggestions: model call failed: %s", type(exc).__name__)
+        # This instance only: a passing fault must not blank other instances.
+        _memory_set(key, [], min(ttl, _EMPTY_TTL_SECONDS))
         return []
-    if items:
-        _memory_set(key, items, ttl)
-        redis_cache_set(key, items, ttl)
+    if not items:
+        ttl = min(ttl, _EMPTY_TTL_SECONDS)
+    _memory_set(key, items, ttl)
+    redis_cache_set(key, items, ttl)
     return items

@@ -24,7 +24,7 @@ deliberately a little pessimistic (``CHARS_PER_TOKEN``), and these are limits to
 nudge a sign-in, not billing.
 
 Two ceilings sit beside those and need no device: ``GUEST_DAILY_QUESTIONS_PER_IP``
-(50) AI questions per hashed IP per UTC day, counted in the shared rate-limit
+(30) AI questions per hashed IP per UTC day, counted in the shared rate-limit
 store (Redis across instances, in-process when it is down or unset, as
 backend/rate_limit.py does), and the global cost breaker's early stage: once
 the day's AI spend passes ``GUEST_PAUSE_BUDGET_FRACTION`` (80%) of
@@ -67,6 +67,9 @@ GUEST_DAILY_QUESTIONS_PER_IP = _env_int("GUEST_DAILY_QUESTIONS_PER_IP", 30)
 # Signed-in readers: questions per account per UTC day (owner's choice,
 # 2026-12-11), on top of the per-account dollar budget in cost_meter.
 USER_DAILY_QUESTIONS = _env_int("USER_DAILY_QUESTIONS", 80)
+# AI summaries of saved bookmarks per account per UTC day; past it the bookmark
+# is saved without one.
+BOOKMARK_DAILY_SUMMARIES = _env_int("BOOKMARK_DAILY_SUMMARIES", 30)
 _IP_DAY_KEY_PREFIX = "guest_cap:ip_day:"
 _IP_DAY_WINDOW_SECONDS = 26 * 60 * 60  # a UTC day plus slack; the key carries the date
 
@@ -286,6 +289,14 @@ async def user_daily_ceiling_reached(user_id, *, now=None) -> bool:
     now = now or datetime.now(timezone.utc)
     key = f"{_IP_DAY_KEY_PREFIX}user:{now.strftime('%Y-%m-%d')}:{keyed_hash(str(user_id))}"
     return await _day_count(key) > USER_DAILY_QUESTIONS
+
+
+async def bookmark_summary_ceiling_reached(user_id, *, now=None) -> bool:
+    """Count one bookmark summary against the account's UTC day and say whether
+    BOOKMARK_DAILY_SUMMARIES is now exceeded. Same store as the counts above."""
+    now = now or datetime.now(timezone.utc)
+    key = f"{_IP_DAY_KEY_PREFIX}bookmark:{now.strftime('%Y-%m-%d')}:{keyed_hash(str(user_id))}"
+    return await _day_count(key) > BOOKMARK_DAILY_SUMMARIES
 
 
 async def _day_count(key) -> int:

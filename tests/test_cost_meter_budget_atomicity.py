@@ -347,7 +347,7 @@ async def test_record_llm_call_settles_reservation_instead_of_inserting(monkeypa
         input_tokens=100, output_tokens=50, route="/ask",
     )
 
-    assert fake_client.query.eq_calls == [("reservation_id", "resv-9")]
+    assert fake_client.query.eq_calls == [("reservation_id", "resv-9"), ("reserved", True)]
     assert fake_client.query.updated_with["provider"] == "gemini"
     assert fake_client.query.updated_with["reserved"] is False
     assert "created_at" not in fake_client.query.updated_with
@@ -394,7 +394,7 @@ async def test_record_llm_call_second_call_in_same_request_inserts_normally(monk
         provider="anthropic", model="claude-haiku-4-5", input_tokens=10, output_tokens=10,
     )
 
-    assert len(fake_client.query.eq_calls) == 1  # only one settle happened
+    assert fake_client.query.eq_calls.count(("reservation_id", "resv-1")) == 1  # only one settle happened
     assert len(insert_calls) == 1  # the second call was a normal insert
 
 

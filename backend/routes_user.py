@@ -16,7 +16,9 @@ from uuid import uuid4
 
 from flask import Blueprint, jsonify, request, g
 
-from backend import claude
+from backend import claude, guest_cap
+from backend.cost_gates import run_gate_sync
+from backend.cost_meter import is_global_cost_breaker_tripped
 from backend.rag import split_web_pages
 from backend.auth import (
     _verify_clerk_token,
@@ -296,6 +298,22 @@ def user_preferences():
         return jsonify({"error": "Failed to sync user preferences to the cloud."}), 500
 
 
+def _bookmark_summary_allowed(user_id):
+    """False once today's global AI budget or this account's daily summary
+    count is used up. The breaker goes first so a paused day spends no count.
+    Fails open: a check that errors must not lose the summary."""
+    async def check():
+        if (await is_global_cost_breaker_tripped())["tripped"]:
+            return False
+        return not await guest_cap.bookmark_summary_ceiling_reached(user_id)
+
+    try:
+        return run_gate_sync(check())
+    except Exception as e:
+        _capture_backend_error("bookmark_summary_gate_failed", e, {"user_id_hash": hash_user_id(user_id)})
+        return True
+
+
 def _semantic_bookmark_create_response(table, user_id, payload, ref):
     """POST branch of semantic_bookmarks(): validate the payload, optionally
     AI-summarize, and insert the new bookmark record. `ref` is computed by
@@ -312,7 +330,9 @@ def _semantic_bookmark_create_response(table, user_id, payload, ref):
         return jsonify({"error": "A reference or text segment is required."}), 400
 
     summary_error = ""
-    if not ai_summary and segment_text:
+    if not ai_summary and segment_text and not _bookmark_summary_allowed(user_id):
+        summary_error = "summary_limit_reached"
+    elif not ai_summary and segment_text:
         summary_result = claude.summarize_with_gemini(
             segment_text, notes=notes)
         ai_summary = str(summary_result.get(

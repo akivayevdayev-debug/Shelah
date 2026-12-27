@@ -80,6 +80,15 @@ def _short_field(payload, key, default, max_chars):
     return sanitize_user_query(str(payload.get(key) or ""), max_chars=max_chars) or default
 
 
+def _same_question(submitted, stored):
+    """Whether feedback names the question its history row answered (folded as
+    the common-answer cache folds it; history keeps 2000 characters)."""
+    def key(text):
+        return common_answers.question_key(sanitize_user_query(str(text or "")[:2000]))
+
+    return key(submitted) == key(stored)
+
+
 def _linked_answer(supabase, payload, user_id):
     """{"history_id", "shared_view"} for the stored answer this feedback is
     about, or {} when it isn't one the caller may point at. Best effort: a
@@ -95,10 +104,14 @@ def _linked_answer(supabase, payload, user_id):
             return {"history_id": rows[0]["id"], "shared_view": True} if rows else {}
         if user_id and _HISTORY_ID_RE.match(history_id):
             rows = (
-                supabase.table(SUPABASE_ASK_HISTORY_TABLE).select("id")
+                supabase.table(SUPABASE_ASK_HISTORY_TABLE).select("id,question")
                 .eq("id", history_id).eq("user_id", user_id).limit(1).execute()
             ).data or []
-            return {"history_id": rows[0]["id"], "shared_view": False} if rows else {}
+            # Their own row, but about another question: it proves nothing
+            # about this one, which is what a "not helpful" could block.
+            if not rows or not _same_question(payload.get("question"), rows[0].get("question")):
+                return {}
+            return {"history_id": rows[0]["id"], "shared_view": False}
     except Exception:
         return {}
     return {}
@@ -234,7 +247,6 @@ def edit_feedback(row_id):
     if invalid:
         return invalid
     verdict, comment = fields
-    _block_common_answer(verdict, str(payload.get("question") or ""), _get_request_user_id())
 
     owner = _owner_filter(_get_request_user_id())
     if not owner:
@@ -244,7 +256,7 @@ def edit_feedback(row_id):
         if not supabase_client:
             return jsonify({"error": "Supabase not configured"}), 503
         rows = (
-            supabase_client.table(SUPABASE_ANSWER_FEEDBACK_TABLE).select("id, verdict")
+            supabase_client.table(SUPABASE_ANSWER_FEEDBACK_TABLE).select("id, verdict, question_hash")
             .eq("id", row_id).eq(*owner).limit(1).execute()
         ).data or []
         # The server's notes carry no user_id or device, so the owner filter
@@ -263,4 +275,8 @@ def edit_feedback(row_id):
         return jsonify({"error": "Could not save feedback"}), 500
     if not updated:
         return not_found
+    # The vote counts only for the question this row, now known to be theirs, was about.
+    question = str(payload.get("question") or "").strip()
+    if rows[0].get("question_hash") in (None, hashlib.sha256(question.encode("utf-8")).hexdigest()):
+        _block_common_answer(verdict, question, _get_request_user_id())
     return jsonify({"success": True, "id": row_id}), 200

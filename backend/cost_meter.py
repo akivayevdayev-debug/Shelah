@@ -8,9 +8,11 @@ thread so it never blocks the request path.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import logging
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -155,15 +157,18 @@ def _settle_usage_reservation(reservation_id: str, row: dict[str, Any]) -> None:
             return
         settle_row = {k: v for k, v in row.items() if k != "created_at"}
         settle_row["reserved"] = False
+        # Only a still-unsettled row: model calls run in copied contexts that
+        # each hold this id (a hedge race), and only the first may claim it.
         result = (
             client.table("ai_usage_log")
             .update(settle_row)
             .eq("reservation_id", reservation_id)
+            .eq("reserved", True)
             .execute()
         )
         if not (result.data or []):
-            # Reservation row no longer exists (TTL-expired and swept by
-            # expire_stale_budget_reservations(), or never created) --
+            # Reservation row already settled by another call of this request,
+            # swept by expire_stale_budget_reservations(), or never created --
             # still record the real spend rather than silently dropping it.
             _insert_usage_row(row)
     except Exception as exc:
@@ -238,6 +243,30 @@ this SETTLES that reservation in place with
         logger.debug("cost_meter background write failed: %s", exc)
 
 
+# A cancelled call's row is written off the request: the canceller (the hedge
+# winner, a budget wait_for) must not wait on a database write.
+_abandoned_writes = ThreadPoolExecutor(max_workers=2, thread_name_prefix="cost-abandoned")
+
+
+def record_abandoned_llm_call(*, settle: bool = True, **call: Any) -> None:
+    """Record a call that was dispatched and then cancelled or timed out: the
+    provider may bill it, but its usage never arrives. ``call`` holds
+    record_llm_call()'s arguments, with estimated token counts.
+    ``settle=False`` for a call that must leave the request's reservation
+    alone (it is not the answer call)."""
+    context = contextvars.copy_context()
+
+    def write() -> None:
+        if not settle:
+            bind_budget_reservation("")
+        asyncio.run(record_llm_call(**call))
+
+    try:
+        _abandoned_writes.submit(context.run, write)
+    except RuntimeError:  # interpreter shutting down
+        logger.warning("abandoned AI call not recorded: model=%r", call.get("model"))
+
+
 # ── Daily budget alert ───────────────────────────────────────────────────────
 
 _DAILY_BUDGET_ENV = "DAILY_BUDGET_USD"
@@ -264,6 +293,15 @@ _USAGE_FETCH_COLUMNS = "cost_usd,provider,request_id,route,created_at"
 _USAGE_FETCH_MAX_PAGES = 200
 
 
+def _is_abandoned_reservation(row: dict[str, Any], cutoff: datetime) -> bool:
+    """A reservation older than its TTL: its request never dispatched a call
+    (or died), so it is not spend. An unreadable date counts."""
+    if not isinstance(row, dict) or row.get("provider") != "reservation":
+        return False
+    when = _row_time(row)
+    return when is not None and when < cutoff
+
+
 def _fetch_today_usage_rows() -> list[dict[str, Any]]:
     """Synchronous Supabase read — called via asyncio.to_thread.
 
@@ -272,6 +310,9 @@ def _fetch_today_usage_rows() -> list[dict[str, Any]]:
     an un-paginated query would silently undercount total spend on any day
     with more calls than that cap — exactly the high-traffic days this
     budget check exists to catch.
+
+    Abandoned reservations are left out, matching what the reserve SQL does
+    per caller, so every total built on these rows ignores them.
     """
     try:
         from app import _get_supabase_client  # lazy import to avoid circular at module load
@@ -291,7 +332,8 @@ def _fetch_today_usage_rows() -> list[dict[str, Any]]:
                 .execute()
             )
             page = result.data if isinstance(result.data, list) else []
-            rows.extend(page)
+            cutoff = datetime.now(timezone.utc) - timedelta(minutes=_RESERVATION_TTL_MINUTES)
+            rows.extend(row for row in page if not _is_abandoned_reservation(row, cutoff))
             if len(page) < _USAGE_FETCH_PAGE_SIZE:
                 return rows
             offset += _USAGE_FETCH_PAGE_SIZE

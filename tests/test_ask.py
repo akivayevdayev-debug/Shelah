@@ -470,7 +470,7 @@ class TestAiModelTimeoutWiring:
         client = claude_module._get_client()
         assert client is not None
         assert client.timeout == claude_module.MODEL_REQUEST_TIMEOUT_SECONDS
-        assert client.max_retries == 2
+        assert client.max_retries == 1
 
     def test_async_anthropic_client_has_configured_timeout(self):
         import backend.claude as claude_module
@@ -480,7 +480,7 @@ class TestAiModelTimeoutWiring:
         client = claude_module._get_async_client()
         assert client is not None
         assert client.timeout == claude_module.MODEL_REQUEST_TIMEOUT_SECONDS
-        assert client.max_retries == 2
+        assert client.max_retries == 1
 
 
 class TestAiCitationFormatPrompt:

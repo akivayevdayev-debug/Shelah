@@ -606,6 +606,31 @@ def _ensure_genai_loaded() -> None:
     attach_late_integrations()
 
 
+# One SDK retry: every retried attempt can be billed, and each caller already
+# has its own fallback (the other model, or an answer without the extra step).
+ANTHROPIC_MAX_RETRIES = 1
+
+
+def record_abandoned_anthropic_call(
+    exc: BaseException, request: Dict[str, Any], *, route: str = "/ask",
+    extra_cost_usd: float = 0.0, settle: bool = True,
+) -> None:
+    """Keep the spend of a dispatched call visible when it was cancelled (a
+    hedge loser, a budget wait_for) or timed out: Anthropic may still bill it,
+    and no usage comes back. Estimated on the high side: the prompt's size and
+    the whole output ceiling. Any other error means nothing was billed."""
+    if not isinstance(exc, (asyncio.CancelledError, asyncio.TimeoutError)) and type(exc).__name__ != "APITimeoutError":
+        return
+    from backend.cost_meter import record_abandoned_llm_call
+
+    prompt_chars = len(str(request.get("system", ""))) + len(str(request.get("messages", "")))
+    record_abandoned_llm_call(
+        settle=settle, provider="anthropic", model=request["model"],
+        input_tokens=prompt_chars // 3, output_tokens=int(request.get("max_tokens") or 0),
+        route=route, request_id=get_request_id(), extra_cost_usd=extra_cost_usd,
+    )
+
+
 def _get_client():
     """Create/cache Anthropic client from environment at call-time."""
     global _cached_client, _cached_api_key
@@ -621,7 +646,7 @@ def _get_client():
         _cached_client = anthropic.Anthropic(
             api_key=api_key,
             timeout=MODEL_REQUEST_TIMEOUT_SECONDS,
-            max_retries=2,
+            max_retries=ANTHROPIC_MAX_RETRIES,
         )
         _cached_api_key = api_key
 
@@ -632,7 +657,7 @@ def _build_async_client(api_key: str):
     return anthropic.AsyncAnthropic(
         api_key=api_key,
         timeout=MODEL_REQUEST_TIMEOUT_SECONDS,
-        max_retries=2,
+        max_retries=ANTHROPIC_MAX_RETRIES,
     )
 
 
@@ -3781,10 +3806,14 @@ async def _call_anthropic_httpx_model(
         }
         # A reader watching a streamed ask sees the answer's opening as it is
         # written; otherwise one plain call.
-        message = await (
-            _stream_with_draft(client, request) if ask_progress.listening()
-            else client.messages.create(**request)
-        )
+        try:
+            message = await (
+                _stream_with_draft(client, request) if ask_progress.listening()
+                else client.messages.create(**request)
+            )
+        except BaseException as exc:
+            record_abandoned_anthropic_call(exc, request)
+            raise
         input_tokens, output_tokens = _anthropic_usage_tokens(getattr(message, "usage", None))
         await record_llm_call(
             provider="anthropic",
@@ -3966,7 +3995,11 @@ async def _call_anthropic_agentic_turn(
         create_kwargs["tool_choice"] = {"type": "none"}
 
     try:
-        message = await client.messages.create(**create_kwargs)
+        try:
+            message = await client.messages.create(**create_kwargs)
+        except BaseException as exc:
+            record_abandoned_anthropic_call(exc, create_kwargs)
+            raise
         input_tokens, output_tokens = _anthropic_usage_tokens(getattr(message, "usage", None))
         await record_llm_call(
             provider="anthropic",

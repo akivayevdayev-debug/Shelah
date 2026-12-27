@@ -1377,6 +1377,41 @@ class TestAskCostGates:
         assert client.table(MSG_TABLE).insert_calls == []
         assert client.table(CONV_TABLE).update_calls == []
 
+    def test_a_greeting_reserves_no_budget(self, test_client, authed, monkeypatch, cost_gates):
+        cost_gates.allowed = False
+        client = _ask_client()
+        monkeypatch.setattr(routes_conversations_module, "_get_user_scoped_supabase_client", lambda: client)
+        _patch_ai_pipeline(monkeypatch)
+
+        response = test_client.post(
+            "/api/conversations/conv-1/ask", json={"question": "hello"}, headers=AUTH_HEADERS
+        )
+
+        assert response.status_code == 201
+        assert cost_gates.budget_calls == []
+
+    def test_the_accounts_daily_question_count_applies(self, test_client, authed, monkeypatch, cost_gates):
+        async def reached(user_id):
+            return True
+
+        monkeypatch.setattr(routes_conversations_module.guest_cap, "user_daily_ceiling_reached", reached)
+        client = _ask_client()
+        monkeypatch.setattr(routes_conversations_module, "_get_user_scoped_supabase_client", lambda: client)
+        _patch_ai_pipeline(monkeypatch)
+
+        response = test_client.post(
+            "/api/conversations/conv-1/ask", json={"question": "q"}, headers=AUTH_HEADERS
+        )
+
+        assert response.status_code == 402
+        assert response.get_json() == {
+            "error": "Daily AI question limit reached for this account (80 a day). "
+                     "Please try again after midnight UTC.",
+            "code": "daily_budget_exhausted",
+        }
+        assert client.table(MSG_TABLE).insert_calls == []
+        assert cost_gates.budget_calls == []
+
     def test_missing_client_ip_is_passed_as_empty_string(self, test_client, authed, monkeypatch, cost_gates):
         monkeypatch.setattr(routes_conversations_module, "_extract_client_ip", lambda: None)
         client = _ask_client()

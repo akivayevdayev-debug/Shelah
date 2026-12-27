@@ -54,7 +54,7 @@ class _Query:
             if self.db.lookup_error:
                 raise self.db.lookup_error
             rows = [r for r in self.db.history if all(r.get(k) == v for k, v in self.filters)]
-            return _Result([{"id": r["id"]} for r in rows])
+            return _Result([{"id": r["id"], "question": r.get("question")} for r in rows])
         self.db.insert_attempts.append(dict(self.payload))
         if self.db.link_columns_missing and ("history_id" in self.payload or "shared_view" in self.payload):
             raise _APIError(self.db.link_columns_missing)
@@ -67,7 +67,8 @@ class _Query:
 class _DB:
     def __init__(self):
         self.history = [
-            {"id": ENTRY, "user_id": OWNER, "share_token": TOKEN, "is_public": True},
+            {"id": ENTRY, "user_id": OWNER, "share_token": TOKEN, "is_public": True,
+             "question": "May I carry on Shabbat?"},
             {"id": OTHER_ENTRY, "user_id": "user_other", "share_token": None, "is_public": False},
         ]
         self.feedback, self.insert_attempts, self.lookups = [], [], []
@@ -108,6 +109,11 @@ def test_owner_feedback_links_their_own_answer(test_client, db, as_owner):
 
 def test_someone_elses_history_id_is_not_linked(test_client, db, as_owner):
     _post(test_client, history_id=OTHER_ENTRY)
+    assert "history_id" not in db.feedback[-1]
+
+
+def test_their_own_history_id_about_another_question_is_not_linked(test_client, db, as_owner):
+    _post(test_client, history_id=ENTRY, question="Is it permitted to eat kitniyot?")
     assert "history_id" not in db.feedback[-1]
 
 

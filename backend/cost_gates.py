@@ -75,8 +75,14 @@ def evaluate_cost_gates_sync(user_id: str | None, client_ip: str) -> dict[str, A
     # Cleared first so the context copied onto the bridge thread can't carry
     # a stale reservation id back out when the per-user cap is disabled.
     bind_budget_reservation("")
-    future = submit_with_context(
-        claude._get_loop_bridge_executor(), asyncio.run, _evaluate_cost_gates(user_id, client_ip))
+    return run_gate_sync(_evaluate_cost_gates(user_id, client_ip))
+
+
+def run_gate_sync(coro) -> Any:
+    """Run a gate coroutine from a sync request thread (see the bridge note
+    above). Raises concurrent.futures.TimeoutError past
+    COST_GATE_TIMEOUT_SECONDS."""
+    future = submit_with_context(claude._get_loop_bridge_executor(), asyncio.run, coro)
     return future.result(timeout=COST_GATE_TIMEOUT_SECONDS)
 
 
