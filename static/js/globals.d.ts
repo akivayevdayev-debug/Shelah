@@ -153,6 +153,11 @@ interface Window {
     __shelahEarlyErrors?: unknown[];
 
     ShelahI18n: ShelahI18nApi;
+    /** Icon name to SVG path; the built shell.js sets it, source files do not. */
+    ShelahIconPaths?: Record<string, string>;
+    ShelahConvIconPaths?: Record<string, string>;
+    /** True on Data Saver or 2G, where the browser reports it. */
+    ShelahSlowNet?: () => boolean;
     ShelahLoadRegion?: ShelahLoadRegionApi;
     ShelahCommunityLabels?: ShelahCommunityLabelsApi;
     ShelahHebrewRef?: ShelahHebrewRefApi;
