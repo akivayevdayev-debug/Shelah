@@ -38,8 +38,12 @@ function createFakeCaches() {
             return [...store(name)].find(([key]) => key.split('?')[0] === bare)?.[1];
         },
             put: async (request, response) => {
-                store(name).set(typeof request === 'string' ? request : request.url, response);
+                const url = typeof request === 'string' ? request : request.url;
+                store(name).delete(url);
+                store(name).set(url, response);
             },
+            keys: async () => [...store(name).keys()],
+            delete: async (url) => store(name).delete(url),
         }),
         match: async () => undefined,
         keys: async () => [...stores.keys()],
@@ -635,4 +639,77 @@ test('an unhashed or hand-versioned script stays network-first', async (t) => {
         deploy = 2;
         assert.equal(await (await dispatch(path)).response.text(), 'v2', path);
     }
+});
+
+// ── Weak connections ────────────────────────────────────────────────────
+
+const runtimeStore = (caches) => [...caches.stores.entries()].find(([name]) => name.startsWith('shelah-runtime-'))[1];
+
+test('a visited page opens from the cache when the network is slower than the timeout, and refreshes behind', async (t) => {
+    let release;
+    let slow = false;
+    const { caches, listeners } = loadWorker(t, {
+        fetchImpl: () => (slow
+            ? new Promise((resolve) => { release = () => resolve(new Response('new', { status: 200 })); })
+            : Promise.resolve(new Response('old', { status: 200 }))),
+    });
+    const navigate = () => {
+        const event = {
+            request: { url: `${ORIGIN}/text/Genesis.1`, method: 'GET', mode: 'navigate' },
+            waited: [],
+            respondWith(promise) { this.responded = promise; },
+            waitUntil(promise) { this.waited.push(promise); },
+        };
+        listeners.fetch(event);
+        return event;
+    };
+    const first = navigate();
+    await first.responded;
+    await Promise.all(first.waited);
+
+    slow = true;
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const second = navigate();
+    let answered = null;
+    void second.responded.then(async (response) => { answered = await response.text(); });
+    const flush = async () => { for (let i = 0; i < 20; i += 1) await new Promise((r) => setImmediate(r)); };
+    await flush();
+    assert.equal(answered, null, 'the network gets its chance first');
+    t.mock.timers.tick(3000);
+    await flush();
+    assert.equal(answered, 'old');
+    release();
+    await Promise.all(second.waited);
+    assert.equal(await runtimeStore(caches).get(`${ORIGIN}/text/Genesis.1`).text(), 'new');
+});
+
+test('a private or no-store page is never kept', async (t) => {
+    const { caches, dispatch } = loadWorker(t, {
+        fetchImpl: async () => new Response('mine', { status: 200, headers: { 'cache-control': 'private, no-store' } }),
+    });
+    await dispatch('/admin/feedback', { navigate: true });
+    await dispatch('/api/zmanim?remembered=1');
+    for (const store of caches.stores.values()) assert.equal(store.size, 0);
+});
+
+test('the page cache keeps only the most recent visits', async (t) => {
+    const { caches, dispatch } = loadWorker(t, { fetchImpl: async () => new Response('page', { status: 200 }) });
+    for (let i = 0; i < 45; i += 1) await dispatch(`/text/Psalms.${i + 1}`, { navigate: true });
+    const kept = [...runtimeStore(caches).keys()];
+    assert.equal(kept.length, 40);
+    assert.ok(kept.includes(`${ORIGIN}/text/Psalms.45`) && !kept.includes(`${ORIGIN}/text/Psalms.1`));
+});
+
+test('CACHE_ASSETS keeps the static files the first visit already loaded, and nothing else', async (t) => {
+    const fetched = [];
+    const { caches, dispatchMessage } = loadWorker(t, {
+        fetchImpl: async (url) => { fetched.push(url); return new Response('x', { status: 200 }); },
+    });
+    await dispatchMessage({ type: 'CACHE_ASSETS', urls: [
+        `${ORIGIN}/static/min/js/shell.js?v=0123456789ab`, `${ORIGIN}/api/user/preferences`,
+        'https://cdn.jsdelivr.net/x.js', 'not a url', 7,
+    ] });
+    assert.deepEqual(fetched, [`${ORIGIN}/static/min/js/shell.js?v=0123456789ab`]);
+    const shell = [...caches.stores.entries()].find(([name]) => name.startsWith('shelah-shell-'))[1];
+    assert.equal(shell.size, 1);
 });

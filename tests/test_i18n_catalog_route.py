@@ -50,13 +50,17 @@ def test_an_unknown_language_is_a_404_and_is_not_cached(client):
     assert "no-store" in response.headers["Cache-Control"]
 
 
-def test_the_home_page_inlines_english_only_by_default(client):
+def test_the_home_page_inlines_english_only_by_default(client, monkeypatch):
+    # English comes with static/min/js/shell.js (tests/test_min_assets.py); it is
+    # written into the page only when that build is stale.
+    monkeypatch.setenv("SHELAH_INLINE_PAGE_DATA", "1")
     catalog = _page_catalog(client.get("/").get_data(as_text=True))
     assert _filled(catalog) == ["en"]
     assert catalog["catalog_versions"] == i18n.CATALOGS.catalog_versions
 
 
-def test_the_home_page_inlines_english_and_its_own_language(client):
+def test_the_home_page_inlines_english_and_its_own_language(client, monkeypatch):
+    monkeypatch.setenv("SHELAH_INLINE_PAGE_DATA", "1")
     catalog = _page_catalog(client.get("/?lang=he").get_data(as_text=True))
     assert _filled(catalog) == ["en", "he"]
     assert catalog["strings"]["he"] == i18n.CATALOGS.client_strings("he")

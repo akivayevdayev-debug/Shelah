@@ -333,13 +333,15 @@ Offline: the first time a reader opens a siddur page, `keepOffline` posts `PRECA
 
 | Request | Strategy |
 |---|---|
-| HTML navigation, scripts, time-sensitive reads (`/api/zmanim*`, `/api/daily-study`, `/api/parasha`, `/api/holidays`) | Network first, cached copy only when offline |
+| HTML navigation | Network first; a visited page opens from its copy if the network takes over 2.8 s, and offline. `private`/`no-store` pages are never kept; 40 pages at most |
+| Content-hashed scripts and chunks | Cache first |
+| Other scripts, time-sensitive reads (`/api/zmanim*`, `/api/daily-study`, `/api/parasha`, `/api/holidays`) | Network first, cached copy only when offline |
 | Static assets and other API reads | Stale-while-revalidate |
 | `/api/user/`, `/api/bookmarks/`, `/api/auth/`, `/api/client-errors`, `/api/conversations`, `/api/public/answer` | **Never cached** (per-user or revocable data) |
 | Failed navigation with nothing cached | `/static/offline.html` |
 | Daily-study refs (Daf Yomi, Rambam, parasha) | Prewarmed by `zmanim.js` through a message to the worker |
 
-`/static/min/js/` scripts count as scripts (network first), and `CORE_ASSETS` precaches the minified files the shell uses. `tests_js/service_worker.test.js` covers the routing rules.
+The files a first visit loaded are kept when the page posts `CACHE_ASSETS`, so none is downloaded twice; `CORE_ASSETS` holds only what a page doesn't fetch itself. `tests_js/service_worker.test.js` covers the routing rules.
 
 ---
 

@@ -366,3 +366,34 @@ class TestInlineAsset:
         (tmp_path / "js" / "s.js").write_text("var s = '</style>';")
         monkeypatch.setattr(module_versions, "STATIC_DIR", tmp_path)
         assert "</style>" in str(module_versions.inline_asset("js/s.js"))
+
+
+class TestPageData:
+    """static/min/js/shell.js starts with the English strings and script-drawn
+    icons, so the page doesn't carry them."""
+
+    def _page(self, client, path="/"):
+        return client.get(path).get_data(as_text=True)
+
+    def test_the_page_leaves_them_to_the_shell_script(self, test_client, monkeypatch):
+        monkeypatch.delenv("SHELAH_SOURCE_ASSETS", raising=False)
+        html = self._page(test_client)
+
+        assert module_versions.shell_has_page_data()
+        assert module_versions.asset_url("js/shell.js").startswith("/static/min/")
+        assert 'id="phosphorPaths"' not in html and 'id="convIconPaths"' not in html
+        catalog = json.loads(re.search(r'id="i18n-catalog">(.*?)</script>', html, re.S)[1])
+        assert catalog["strings"]["en"] == {}
+
+    def test_the_file_holds_what_the_page_would_have_inlined(self, test_client, monkeypatch):
+        monkeypatch.delenv("SHELAH_SOURCE_ASSETS", raising=False)
+        built = (module_versions.STATIC_DIR / "min/js/shell.js").read_text(encoding="utf-8")
+        monkeypatch.setenv("SHELAH_INLINE_PAGE_DATA", "1")
+        html = self._page(test_client)
+
+        for block, name in (("phosphorPaths", "ShelahIconPaths"), ("convIconPaths", "ShelahConvIconPaths")):
+            inline = json.loads(re.search(rf'id="{block}">(.*?)</script>', html, re.S)[1])
+            assert json.loads(re.search(rf"^window\.{name}=(.*);$", built, re.M)[1]) == inline
+        catalog = json.loads(re.search(r'id="i18n-catalog">(.*?)</script>', html, re.S)[1])
+        strings = re.search(r'addStrings\("en",(\{.*?\})\);$', built, re.M)[1]
+        assert json.loads(strings) == catalog["strings"]["en"]

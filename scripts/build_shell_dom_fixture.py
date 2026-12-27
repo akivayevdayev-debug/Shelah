@@ -21,6 +21,7 @@ longer matches the committed file; rerun this script to refresh it:
 Takes no arguments: the output path is fixed, never built from the command line.
 """
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -52,6 +53,10 @@ def render_home_page() -> str:
     """``GET /`` through the Flask test client, normalized."""
     sys.path.insert(0, str(REPO_ROOT))
     from app import app  # noqa: PLC0415 -- importing it configures logging and reads .env
+
+    # The strings and icons written into the page, not left to the built shell.js:
+    # the jsdom tests run no built file.
+    os.environ["SHELAH_INLINE_PAGE_DATA"] = "1"
 
     response = app.test_client().get("/")
     if response.status_code != 200:

@@ -262,8 +262,16 @@
             return request;
         }
 
+        // The default language's strings, when the page gets them with
+        // static/min/js/shell.js instead of inlining them. Text already in
+        // the page block wins.
+        function addStrings(lang, table) {
+            strings[lang] = { ...table, ...strings[lang] };
+        }
+
         return Object.freeze({
             translate,
+            addStrings,
             name,
             localName,
             loadNames,

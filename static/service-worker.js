@@ -3,13 +3,14 @@
     - Precache shell assets.
     - Stale-while-revalidate for runtime/static/API reads.
     - Network-first for HTML navigation, unhashed scripts and time-sensitive API reads,
-      with the cached copy as the offline fallback.
+      with the cached copy as the offline fallback. A visited page also answers
+      from its copy when the network takes longer than NAVIGATION_TIMEOUT_MS.
     - Cache-first for content-hashed scripts (?v=<hash>, esbuild chunks).
     - Daily-study prewarm channel for Daf Yomi / Rambam / Parasha refs.
     - The siddur, whole, for offline use once a reader opens it.
 */
 
-const CACHE_VERSION = "v26-20261210";
+const CACHE_VERSION = "v27-20261227";
 const SHELL_CACHE = `shelah-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `shelah-runtime-${CACHE_VERSION}`;
 const API_CACHE = `shelah-api-${CACHE_VERSION}`;
@@ -26,6 +27,14 @@ const SIDDUR_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SIDDUR_VERSION_RE = /^[0-9a-f]{6,64}$/;
 const SIDDUR_MAX_SERVICES = 100;
 
+const NAVIGATION_TIMEOUT_MS = 2800;
+// Entries kept, oldest dropped first: a page is ~400 KB unpacked.
+const MAX_PAGES = 40;
+const MAX_API_REPLIES = 200;
+
+// Only what a page load doesn't itself fetch. The hashed scripts, stylesheet
+// and fonts the first visit used are kept from its CACHE_ASSETS message, under
+// the URLs it asked for, so nothing is downloaded twice.
 const CORE_ASSETS = [
     "/",
     "/static/apple-touch-icon.png",
@@ -33,14 +42,6 @@ const CORE_ASSETS = [
     "/static/favicon-512.png",
     "/static/offline.html",
     "/manifest.webmanifest",
-    "/service-worker.js",
-    // The minified build the page serves (scripts/build_assets.mjs): the
-    // stylesheet bundle, the page script and the module entries. The chunks
-    // the entries import (content-hashed names) are kept as they are fetched.
-    "/static/min/css/app.css",
-    "/static/min/js/shell.js",
-    "/static/min/js/main.js",
-    "/static/min/js/motion.js",
 ];
 
 const PRIVATE_API_PREFIXES = [
@@ -80,6 +81,17 @@ function isCacheableResponse(response) {
     return Boolean(response) && response.ok && response.type !== "opaque";
 }
 
+// The server marks a per-user or must-not-keep answer this way.
+function isStorable(response) {
+    return isCacheableResponse(response)
+        && !/no-store|private/i.test(response.headers.get("cache-control") || "");
+}
+
+async function trimCache(cache, max) {
+    const keys = await cache.keys();
+    await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((key) => cache.delete(key)));
+}
+
 // Sh'elah's JSON API endpoints (e.g. /api/text/<ref>) report "not found"
 // as HTTP 200 with an `error` field in the body, not a 4xx/5xx status --
 // isCacheableResponse() alone can't see that and would cache the failure
@@ -87,7 +99,7 @@ function isCacheableResponse(response) {
 // the cache version bumps. Only used for the API cache; static/runtime
 // assets are never JSON-with-error shaped.
 async function isCacheableApiResponse(response) {
-    if (!isCacheableResponse(response)) {
+    if (!isStorable(response)) {
         return false;
     }
     const contentType = response.headers.get("content-type") || "";
@@ -123,6 +135,9 @@ async function staleWhileRevalidate(request, cacheName, event, fallbackFactory, 
             // (isCacheableApiResponse); Promise.resolve() covers both.
             if (await Promise.resolve(isCacheable(response))) {
                 await cache.put(request, response.clone());
+                if (cacheName === API_CACHE) {
+                    await trimCache(cache, MAX_API_REPLIES);
+                }
             }
             return response;
         })
@@ -222,26 +237,61 @@ function isSpaPath(pathname) {
     return SPA_PATH_PATTERNS.some((pattern) => pattern.test(pathname));
 }
 
-async function networkFirstNavigation(request) {
-    try {
-        const fresh = await fetch(request);
-        if (isCacheableResponse(fresh)) {
-            await cachePut(RUNTIME_CACHE, request, fresh);
+// Network first, but a page visited before stops waiting after
+// NAVIGATION_TIMEOUT_MS and opens from its copy while the fresh one is still
+// stored for next time. The response is never held back for the cache write,
+// so the page keeps painting as it arrives.
+async function networkFirstNavigation(event) {
+    const { request } = event;
+    const cache = await caches.open(RUNTIME_CACHE);
+    const network = Promise.resolve(event.preloadResponse).then((preloaded) => preloaded || fetch(request));
+    const stored = network.then(async (fresh) => {
+        if (isStorable(fresh)) {
+            await cache.put(request, fresh.clone());
+            await trimCache(cache, MAX_PAGES);
         }
         return fresh;
-    } catch {
-        const cache = await caches.open(RUNTIME_CACHE);
-        const cached = await cache.match(request);
-        if (cached) {
-            return cached;
+    });
+    // A failed cache write (a full disk) must not fail the page.
+    const arrived = network.catch(() => null);
+    event.waitUntil(stored.catch(() => null));
+    const cached = await cache.match(request);
+    if (cached) {
+        let timer;
+        const fresh = await Promise.race([
+            arrived,
+            new Promise((resolve) => { timer = setTimeout(resolve, NAVIGATION_TIMEOUT_MS, null); }),
+        ]);
+        clearTimeout(timer);
+        return fresh || cached;
+    }
+    const fresh = await arrived;
+    if (fresh) {
+        return fresh;
+    }
+    if (isSpaPath(new URL(request.url).pathname)) {
+        const shell = await caches.match("/");
+        if (shell) {
+            return shell;
         }
-        if (isSpaPath(new URL(request.url).pathname)) {
-            const shell = await caches.match("/");
-            if (shell) {
-                return shell;
+    }
+    return caches.match("/static/offline.html");
+}
+
+// The static files a page has loaded, asked of the worker once it is in
+// control: the browser's own cache answers these, so this costs no transfer.
+async function cacheAssets(urls) {
+    const cache = await caches.open(SHELL_CACHE);
+    const wanted = urls.filter((url) => typeof url === "string"
+        && url.startsWith(`${self.location.origin}/static/`));
+    for (const url of wanted.slice(0, 80)) {
+        try {
+            if (!(await cache.match(url))) {
+                await cachePut(SHELL_CACHE, url, await fetch(url));
             }
+        } catch {
+            // Offline: a later visit asks again.
         }
-        return caches.match("/static/offline.html");
     }
 }
 
@@ -383,6 +433,9 @@ self.addEventListener("activate", (event) => {
             );
         })
     );
+    // The page request starts while the worker is still starting up, which on
+    // a slow phone takes hundreds of milliseconds.
+    event.waitUntil(Promise.resolve(self.registration?.navigationPreload?.enable()));
     self.clients.claim();
 });
 
@@ -397,6 +450,8 @@ self.addEventListener("message", (event) => {
     if (data.type === "PREWARM_DAILY") {
         const refs = Array.isArray(data.refs) ? data.refs : [];
         event.waitUntil(prewarmDailyRefs(refs));
+    } else if (data.type === "CACHE_ASSETS" && Array.isArray(data.urls)) {
+        event.waitUntil(cacheAssets(data.urls));
     } else if (data.type === "PRECACHE_SIDDUR") {
         event.waitUntil(precacheSiddur(data));
     }
@@ -415,7 +470,7 @@ self.addEventListener("fetch", (event) => {
     }
 
     if (request.mode === "navigate") {
-        event.respondWith(networkFirstNavigation(request));
+        event.respondWith(networkFirstNavigation(event));
         return;
     }
 

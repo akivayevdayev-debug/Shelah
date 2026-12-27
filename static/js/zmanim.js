@@ -133,6 +133,8 @@ const PREWARM_WAKE_EVENTS = ["pointerdown", "keydown", "touchstart", "scroll"];
 
 export function installDailyPrewarm() {
     const run = () => {
+        // The day's texts are not fetched ahead on Data Saver or 2G.
+        if (window.ShelahSlowNet?.()) return;
         let started = false;
         const start = () => {
             if (started) return;

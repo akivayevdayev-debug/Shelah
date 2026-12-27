@@ -171,7 +171,8 @@ class Catalogs:
             for code in self.enabled
         }
 
-    def client_catalog(self, with_strings: bool = True, inline: Iterable[str] | None = None) -> dict[str, Any]:
+    def client_catalog(self, with_strings: bool = True, inline: Iterable[str] | None = None,
+                       default_elsewhere: bool = False) -> dict[str, Any]:
         """What static/js/i18n.js needs: the switched-on languages and their
         client-namespace strings. Without strings it is just the language
         list, for pages whose scripts only switch the language (the legal
@@ -180,8 +181,12 @@ class Catalogs:
         Strings are written in only for the default language and the codes in
         ``inline`` (a page's own language); every other language is fetched
         by the browser when it is shown (``catalog_versions`` names the URL's
-        ``v``). ``inline=None`` writes every language (tests, tooling)."""
+        ``v``). ``inline=None`` writes every language (tests, tooling).
+        ``default_elsewhere`` leaves the default language's strings out too:
+        the page gets them with static/min/js/shell.js."""
         wanted = None if inline is None else {self.default, *inline}
+        if default_elsewhere and wanted is not None:
+            wanted.discard(self.default)
         return {
             "default": self.default,
             "strict": self.strict,
@@ -245,16 +250,16 @@ def load(directory: Path = LOCALES_DIR, strict: bool | None = None) -> Catalogs:
 
 CATALOGS = load()
 _LANGUAGE_LIST = CATALOGS.client_catalog(with_strings=False)
-_CLIENT_CATALOGS: dict[str, dict[str, Any]] = {}
+_CLIENT_CATALOGS: dict[tuple[str, bool], dict[str, Any]] = {}
 
 
-def page_client_catalog(code: str) -> dict[str, Any]:
+def page_client_catalog(code: str, default_elsewhere: bool = False) -> dict[str, Any]:
     """The page block for a page in language ``code``: English and ``code``
     inline, the other languages left to GET /api/i18n/catalog/<code>."""
-    code = CATALOGS.normalize(code)
-    if code not in _CLIENT_CATALOGS:
-        _CLIENT_CATALOGS[code] = CATALOGS.client_catalog(inline=(code,))
-    return _CLIENT_CATALOGS[code]
+    key = (CATALOGS.normalize(code), default_elsewhere)
+    if key not in _CLIENT_CATALOGS:
+        _CLIENT_CATALOGS[key] = CATALOGS.client_catalog(inline=(key[0],), default_elsewhere=default_elsewhere)
+    return _CLIENT_CATALOGS[key]
 
 
 def translate(code: str, key: str, **values: Any) -> str:
@@ -428,7 +433,8 @@ def register(app: Any) -> None:
         html_lang_attrs=html_lang_attrs,
         meta_text=meta_text,
         locale_head=locale_head,
-        i18n_client_catalog=lambda with_strings=True: page_client_catalog(request_lang()) if with_strings else _LANGUAGE_LIST,
+        i18n_client_catalog=lambda with_strings=True, default_elsewhere=False: (
+            page_client_catalog(request_lang(), default_elsewhere) if with_strings else _LANGUAGE_LIST),
         i18n_head_languages=lambda: {code: CATALOGS.locales[code].dir for code in CATALOGS.enabled},
         i18n_keyed_page=keyed_page,
         i18n_inline_codes=inline_codes,

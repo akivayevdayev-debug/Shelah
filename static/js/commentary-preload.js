@@ -88,7 +88,7 @@ export function createCommentaryPreloader(options) {
         now = () => Date.now(),
         setTimer = (fn, ms) => setTimeout(fn, ms),
         clearTimer = (id) => clearTimeout(id),
-        saveData = () => Boolean(win.navigator?.connection?.saveData),
+        saveData = () => Boolean(win.navigator?.connection?.saveData || win.ShelahSlowNet?.()),
     } = options;
 
     let settleTimer = null;

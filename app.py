@@ -758,6 +758,7 @@ def _inject_asset_url():
         "asset_url": module_versions.asset_url,
         "inline_asset": module_versions.inline_asset,
         "page_css": module_versions.page_css,
+        "shell_has_page_data": module_versions.shell_has_page_data,
     }
 
 

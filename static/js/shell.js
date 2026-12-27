@@ -14,13 +14,14 @@
  * Its top-level const/let/function declarations are globals shared with all of them,
  * exactly as they were inline.
  *
- * Nothing here is templated: the icon paths it draws are read from the page's
- * <script type="application/json" id="phosphorPaths"> (rendered from
+ * Nothing here is templated: the icon paths it draws come from
+ * window.ShelahIconPaths (written in front of the built file), else the page's
+ * <script type="application/json" id="phosphorPaths"> (both from
  * templates/components/icons.html, which knows the icon set).
  */
 
 // SVG path data for the icons this script draws (see the header).
-const PHOSPHOR_PATHS = (() => {
+const PHOSPHOR_PATHS = window.ShelahIconPaths || (() => {
     try {
         return JSON.parse(document.getElementById('phosphorPaths')?.textContent || '{}');
     } catch {
@@ -2823,6 +2824,11 @@ function hasParenthetical(text) {
 
                 await navigator.serviceWorker.register('/service-worker.js?swv=3', { updateViaCache: 'none' });
                 logReliability('service-worker-registered');
+                const { active } = await navigator.serviceWorker.ready;
+                active?.postMessage({
+                    type: 'CACHE_ASSETS',
+                    urls: performance.getEntriesByType('resource').map((entry) => entry.name),
+                });
             } catch (/** @type {any} */ error) {
                 logReliability('service-worker-register-failed', { message: error.message });
             }
@@ -4394,6 +4400,10 @@ function hasParenthetical(text) {
                 }
             }
             document.documentElement.style.setProperty('--reader-topbar-offset', `${topbarOffset}px`);
+
+            // A cold text link holds the reader bar's place with CSS alone until
+            // the script shows the bar; measuring now would take that away.
+            if (document.documentElement.dataset.coldView === 'text' && readerTopBar?.classList.contains('hidden')) return;
 
             let rightSidebarOffset = topbarOffset;
             const readerActive = Boolean(reader && !reader.classList.contains('hidden'));
@@ -12243,7 +12253,7 @@ function hasParenthetical(text) {
         function prefetchText(ref) {
             const requestedRef = String(ref || '').replace(/\s+/g, ' ').trim();
             if (!requestedRef || textPayloadCache.has(requestedRef)) return;
-            if (navigator.connection?.saveData) return;
+            if (navigator.connection?.saveData || window.ShelahSlowNet?.()) return;
             const key = textPrefetchKey(requestedRef);
             if (textPrefetches.has(key)) return;
             const pending = tryTextCandidates(requestedRef, [requestedRef])
@@ -13346,7 +13356,7 @@ function hasParenthetical(text) {
             // download and parse inside the tap, and the first open froze for
             // ~300ms on a throttled phone. Once the button is on screen, warm it
             // in idle time instead -- visitors who never scroll to it pay nothing.
-            if (btn && 'IntersectionObserver' in window) {
+            if (btn && 'IntersectionObserver' in window && !window.ShelahSlowNet?.()) {
                 const seen = new IntersectionObserver((entries) => {
                     if (!entries.some((entry) => entry.isIntersecting)) return;
                     seen.disconnect();

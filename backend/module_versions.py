@@ -41,7 +41,8 @@ from pathlib import Path
 
 from markupsafe import Markup
 
-STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+STATIC_DIR = ROOT_DIR / "static"
 JS_DIR = STATIC_DIR / "js"
 _URL_PREFIX = "/static/js/"
 _HASH_LENGTH = 12
@@ -51,6 +52,7 @@ _HASH_RE = re.compile(rf"^[0-9a-f]{{{_HASH_LENGTH}}}$")
 _ES_MODULE_RE = re.compile(rb"^(?:import|export)\s", re.MULTILINE)
 # Real module names only, not an editor backup or an iCloud "main 2.js" copy.
 _NAME_RE = re.compile(r"^[\w.-]+\.js$")
+_CATALOG_NAME_RE = re.compile(r"^[\w-]+\.json$")
 
 
 @lru_cache(maxsize=256)
@@ -230,6 +232,23 @@ def _min_name(name):
     if base in manifest["js"]["modules"]["entries"] and _modules_fresh(manifest):
         return f"min/{name}"
     return name
+
+
+def shell_has_page_data():
+    """True while static/min/js/shell.js is what the page gets and begins with
+    the English client strings and script-drawn icon paths that the catalogs
+    and icons.html hold now. Otherwise the shell writes both into the page, as
+    it does with ``SHELAH_INLINE_PAGE_DATA=1`` (the test fixture's page)."""
+    manifest = _manifest()
+    data = manifest.get("data") if manifest else None
+    if not data or os.environ.get("SHELAH_INLINE_PAGE_DATA", "").strip() == "1":
+        return False
+    sources = data["sources"]
+    present = {f"locales/{data['lang']}/{p.name}" for p in (ROOT_DIR / "locales" / data["lang"]).glob("*.json")
+               if _CATALOG_NAME_RE.match(p.name)}
+    return (present <= sources.keys()
+            and _min_name(data["file"]) != data["file"]
+            and all(_source_sha(ROOT_DIR / rel) == sha for rel, sha in sources.items()))
 
 
 def page_css(kind):

@@ -229,7 +229,7 @@ function composerStartsThread() {
 // stays instant. Once per setting (the module remembers what it loaded).
 function loadCommonAnswers() {
     const setting = composerSetting();
-    if (!setting) return;
+    if (!setting || window.ShelahSlowNet?.()) return;
     commonAnswers ||= createCommonAnswers();
     const run = () => void commonAnswers.load(setting);
     if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 2000 });
@@ -3083,7 +3083,8 @@ export function installConversationUI({ storeFactory = createConversationStore }
     mini?.restoreSize();
 
     try {
-        iconPaths = JSON.parse(document.getElementById("convIconPaths")?.textContent || "{}");
+        iconPaths = window.ShelahConvIconPaths
+            || JSON.parse(document.getElementById("convIconPaths")?.textContent || "{}");
     } catch {
         iconPaths = {};
     }

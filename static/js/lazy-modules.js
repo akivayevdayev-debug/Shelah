@@ -250,7 +250,7 @@ export function installConversationGate({ fetchModules, install, getRoute, win =
     if (!flagSet(win, AI_USED_KEY) && !flagSet(win, TIP_DISMISSED_KEY)) {
         const start = () => {
             for (const type of ["pointerdown", "keydown", "scroll", "wheel", "touchstart"]) doc.removeEventListener(type, start, true);
-            afterIdle(() => void load({ quiet: true }).catch(() => {}), win);
+            if (!win.ShelahSlowNet?.()) afterIdle(() => void load({ quiet: true }).catch(() => {}), win);
         };
         for (const type of ["pointerdown", "keydown", "scroll", "wheel", "touchstart"]) {
             doc.addEventListener(type, start, { capture: true, passive: true });

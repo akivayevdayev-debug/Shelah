@@ -80,13 +80,13 @@
     {% if ssr_text or request.path.startswith(('/text/', '/prayer/', '/siddur', '/community/')) %}
     <link rel="preload" href="/static/fonts/SILEOT.woff2" as="font" type="font/woff2" crossorigin>
     {% endif %}
-    <!-- no-flash theme: read the real persisted prefs blob (Sh'elahPrefs.theme —
+    {# no-flash theme: read the real persisted prefs blob (Sh'elahPrefs.theme —
          see APP_PREFS_KEY/setThemePreference below) before first paint. Falls back
-         to the OS preference for 'system'/unset, matching applyThemePreferenceClass(). -->
+         to the OS preference for 'system'/unset, matching applyThemePreferenceClass(). #}
     <script>(function(){var t='system';try{var raw=localStorage.getItem("Sh'elahPrefs");if(raw){var p=JSON.parse(raw).theme;if(p==='light'||p==='dark')t=p;}}catch(e){}if(t==='system'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.toggle('theme-dark',t==='dark');if(p==='light'||p==='dark'){var ms=document.querySelectorAll('meta[name="theme-color"][media]');for(var i=0;i<ms.length;i++){var m=ms[i];m.setAttribute('data-media',m.media);m.media=m.media.indexOf(t)>-1?'all':'not all';}}})()</script>
-    <!-- View transitions between views (static/js/motion.js transitionView) are
+    {# View transitions between views (static/js/motion.js transitionView) are
          behind a flag: VIEW_TRANSITIONS=true on the server (app.py), or this
-         browser's localStorage "shelah.viewTransitions" = "on" / "off". -->
+         browser's localStorage "shelah.viewTransitions" = "on" / "off". #}
     {#- Weak or battery-saving devices get solid bars and panels instead of live
         backdrop blur (style.css "lite-device"): Data Saver, 2 GB of memory or
         less, Samsung Internet (its blur stutters while content scrolls under
@@ -94,15 +94,18 @@
         count is not used: Safari reports a small fixed number on every iPhone,
         and every iPhone draws the glass smoothly. Motion itself stays; it only
         animates transform and opacity, which the GPU handles on any phone. #}
-    <script>(function(){try{var n=navigator,c=n.connection||{},lag=+localStorage.getItem('shelah.liteDevice')>Date.now();if(lag||c.saveData||(n.deviceMemory&&n.deviceMemory<=2)||/SamsungBrowser/.test(n.userAgent))document.documentElement.classList.add('lite-device');}catch(e){}})()</script>
+    <script>(function(){try{var n=navigator,c=n.connection||{},lag=+localStorage.getItem('shelah.liteDevice')>Date.now();if(lag||c.saveData||/2g$/.test(c.effectiveType||'')||(n.deviceMemory&&n.deviceMemory<=2)||/SamsungBrowser/.test(n.userAgent))document.documentElement.classList.add('lite-device');}catch(e){}})()</script>
+    {# Data Saver or a 2G link: nothing is fetched ahead of being asked for
+       (idle and hover prefetches, the Motion library). Safari reports neither. #}
+    <script>window.ShelahSlowNet=function(){var c=navigator.connection||{};return !!c.saveData||/2g$/.test(c.effectiveType||'')};</script>
     <script>try{var v=localStorage.getItem('shelah.viewTransitions'),r=document.documentElement;if(v==='on')r.setAttribute('data-view-transitions','');else if(v==='off')r.removeAttribute('data-view-transitions');}catch(e){}</script>
-    <!-- The analytics consent banner is in the HTML and painted with the first
+    {# The analytics consent banner is in the HTML and painted with the first
          frame (it is the page's largest text block, so it is also what LCP
          measures); a recorded choice hides it here, before that frame, rather
-         than the banner waiting for the body script to decide. -->
+         than the banner waiting for the body script to decide. #}
     <script>try{var c=localStorage.getItem("Sh'elahAnalyticsConsent");if(c==='granted'||c==='denied')document.documentElement.setAttribute('data-consent-set','');}catch(e){}</script>
     <noscript><style>#analyticsConsentBanner{display:none}</style></noscript>
-    <!-- no-flash language: the boot code's decision (end of <body>, "Load saved
+    {# no-flash language: the boot code's decision (end of <body>, "Load saved
          language preference") made before first paint, so a Hebrew visit paints
          right-to-left from the first frame instead of reflowing once the body
          script runs. L is the switched-on languages and their directions
@@ -110,26 +113,26 @@
          default unless the visitor chose a language; then the saved choice.
          Until toggleLanguage swaps the [data-he] texts in, style.css hides the
          English ones (data-lang-pending); the timer is a backstop should the
-         body script fail. -->
+         body script fail. #}
     <script>(function(){var d=document.documentElement,L={{ i18n_head_languages()|tojson }},l='en';try{var q=new URLSearchParams(location.search).get('lang');if(L.hasOwnProperty(q)){l=q;}else{var il=/asia\/jerusalem/i.test(String(Intl.DateTimeFormat().resolvedOptions().timeZone||''));var r=(il&&localStorage.getItem("Sh'elahLanguageManuallySet")!=='1')?'he':(localStorage.getItem('preferredLanguage')||(il?'he':'en'));l=L.hasOwnProperty(r)?r:'en';}}catch(e){}var V={{ i18n_head_catalogs()|tojson }};if(V.hasOwnProperty(l)){var cl=document.createElement('link');cl.rel='preload';cl.as='fetch';cl.crossOrigin='anonymous';cl.href='/api/i18n/catalog/'+l+'?v='+V[l];document.head.appendChild(cl);}d.setAttribute('lang',l);d.setAttribute('dir',L[l]==='rtl'?'rtl':'ltr');d.classList.toggle('rtl',L[l]==='rtl');if(l!=='en'){d.setAttribute('data-lang-pending','');setTimeout(function(){d.removeAttribute('data-lang-pending');},4000);}if(l==='he'){if(!document.querySelector('link[rel="preload"][href*="SILEOT"]')){var pl=document.createElement('link');pl.rel='preload';pl.as='font';pl.type='font/woff2';pl.crossOrigin='anonymous';pl.href='/static/fonts/SILEOT.woff2';document.head.appendChild(pl);}}})()</script>
-    <!-- The auth slot's likely shape before Clerk loads: its __client_uat cookie
+    {# The auth slot's likely shape before Clerk loads: its __client_uat cookie
          (readable, not a credential) is a non-zero timestamp while a session
          exists, so the slot is held at the profile button's width instead of
-         Sign In's (style.css #authControls). A wrong guess costs one shift. -->
+         Sign In's (style.css #authControls). A wrong guess costs one shift. #}
     <script>(function(){try{var m=document.cookie.match(/(?:^|;\s*)__client_uat(?:_[^=]*)?=([^;]*)/);if(m&&m[1]&&m[1]!=='0')document.documentElement.classList.add('auth-likely-in');}catch(e){}})()</script>
-    <!-- A cold load of a page view (/text/, /prayer/, /community/, /history, or their old
+    {# A cold load of a page view (/text/, /prayer/, /community/, /history, or their old
          query forms) paints the reader and its skeleton, not the home grid it
          is about to replace (#homeGrid / #reader rules in the <style> just below).
          finishViewSwap() and goHome() clear the flag; the timer
-         only matters if the app script never runs. -->
-    <script>(function(){try{var d=document.documentElement,p=location.pathname,q=new URLSearchParams(location.search);if(/^\/(text|prayer|community)\/./.test(p)||/^\/history\/?$/.test(p)||q.get('text')||q.get('prayer')||q.get('community')||q.get('history')){d.setAttribute('data-cold-view',/^\/text\/./.test(p)||q.get('text')?'text':'');setTimeout(function(){d.removeAttribute('data-cold-view');},8000);}}catch(e){}})()</script>
-    <!-- The cold-load rules sit in the head, not with the footer's CSS further down: a
+         only matters if the app script never runs. #}
+    <script>(function(){try{var d=document.documentElement,p=location.pathname,q=new URLSearchParams(location.search);if(/^\/(text|prayer|community)\/./.test(p)||/^\/history\/?$/.test(p)||q.get('text')||q.get('prayer')||q.get('community')||q.get('history')){d.setAttribute('data-cold-view',/^\/text\/./.test(p)||q.get('text')?'text':'');addEventListener('load',function(){setTimeout(function(){d.removeAttribute('data-cold-view');},8000);},{once:true});}}catch(e){}})()</script>
+    {# The cold-load rules sit in the head, not with the footer's CSS further down: a
          first paint that comes before they are parsed puts the home grid on screen and
-         then moves the reader (CLS), which a long server-rendered text page makes likely. -->
+         then moves the reader (CLS), which a long server-rendered text page makes likely. #}
     <style>
-    /* Cold load of a page view: the reader and its skeleton from
+    {# Cold load of a page view: the reader and its skeleton from
        the first paint (audit L-1), and no home grid to paint and
-       take away again. */
+       take away again. #}
     html[data-cold-view] #homeGrid {
         display: none;
     }
@@ -139,17 +142,25 @@
     html[data-cold-view] #reader.hidden #readerSkeleton.hidden {
         display: flex;
     }
-    /* A text's toolbar takes its place from the first paint, unseen, so
+    {# A text's toolbar takes its place from the first paint, unseen, so
        the column below it doesn't drop when the app shows it (the skeleton's
-       rows, or a server-rendered chapter, would move with it). */
+       rows, or a server-rendered chapter, would move with it). #}
     html[data-cold-view="text"] #readerTopBar.hidden {
         display: flex;
         visibility: hidden;
     }
-    /* A /text/ page arrives with its rows in the side-by-side layout
+    {# Below 1024px the content row runs under the bars by their measured
+       height (style.css); until the script has measured them, count the
+       reader bar held above, or the row moves when it does (CLS). #}
+    @media (max-width: 1023px) {
+        html[data-cold-view="text"] .library-shell {
+            --bar-top-total: var(--right-sidebar-top-offset, calc(var(--bar-height) + env(safe-area-inset-top) + 45px));
+        }
+    }
+    {# A /text/ page arrives with its rows in the side-by-side layout
        (backend/text_ssr.py). Below 1024px the reader draws the
        interleaved one instead, whose English block sits 0.5rem
-       lower; the same gap here, so the swap moves nothing. */
+       lower; the same gap here, so the swap moves nothing. #}
     @media (max-width: 1023px) {
         .reader-side-row > .reader-text-en {
             margin-top: 0.5rem;
@@ -157,35 +168,35 @@
     }
     </style>
     {% if sentry_dsn_browser %}
-    <!-- Sentry error monitoring. Loaded from Sentry's own CDN
+    {# Sentry error monitoring. Loaded from Sentry's own CDN
          (not npm/jsdelivr — no frontend bundling step exists yet) with an SRI hash, placed before the other CDN scripts
          below so it can capture their load errors too. This is the plain
          errors-only bundle: no Replay, no tracing code shipped at all
          (static/js/sentry-init.js also sets tracesSampleRate: 0 — belt and
          suspenders). A true no-op when SENTRY_DSN_BROWSER is unset: this
-         whole block is absent from the rendered page, not just disabled. -->
+         whole block is absent from the rendered page, not just disabled. #}
     <script>
         window.__SHELAH_SENTRY_DSN__ = {{ sentry_dsn_browser | tojson }};
         window.__SHELAH_SENTRY_ENV__ = {{ sentry_environment | tojson }};
         window.__SHELAH_SENTRY_RELEASE__ = {{ sentry_release | tojson }};
     </script>
-    <!-- The SDK and its init are `defer`red: a synchronous cross-origin script
+    {# The SDK and its init are `defer`red: a synchronous cross-origin script
          here held the parser (and so the first paint) for a DNS + TLS + download
          round before anything else was read. They still run, in this order and
          ahead of the module scripts, before DOMContentLoaded. Errors thrown
          before then are queued by the listener below and handed to the SDK by
-         sentry-init.js once it is up. -->
+         sentry-init.js once it is up. #}
     <script>(function(w){var q=w.__shelahEarlyErrors=[];function pu(x){if(q.length<10)q.push(x);}function oe(ev){pu(ev.error||ev.message);}function or(ev){pu(ev.reason);}w.addEventListener('error',oe);w.addEventListener('unhandledrejection',or);w.__shelahEarlyErrorsStop=function(){w.removeEventListener('error',oe);w.removeEventListener('unhandledrejection',or);};})(window)</script>
     <script defer src="https://browser.sentry-cdn.com/11.21.0/bundle.min.js"
             integrity="sha384-KrF9AZd1AOOU7gmZ+4Q3bLJ2lYSeaaHjUq6PNpYpEVrEg6G2EvnZRWAJtoMeVpaO"
             crossorigin="anonymous"></script>
     <script defer src="{{ asset_url('js/sentry-init.js') }}"></script>
     {% endif %}
-    <!-- Every ES module import goes to a URL carrying a hash of that module's
+    {# Every ES module import goes to a URL carrying a hash of that module's
          bytes (backend/module_versions.py), so a deploy's main.js never runs
-         an old router.js from a cache (audit L-10). Before any module loads. -->
+         an old router.js from a cache (audit L-10). Before any module loads. #}
     <script type="importmap">{{ module_import_map | tojson }}</script>
-    <!-- Stylesheets marked data-async-css are fetched without holding the first
+    {# Stylesheets marked data-async-css are fetched without holding the first
          paint (media="print" until they have loaded, then this listener makes them
          apply). The listener comes before the first of them, and a capture listener
          on document is what sees a <link>'s load event, which does not bubble.
@@ -194,45 +205,49 @@
          failed, or four seconds have passed: whatever builds markup the critical
          CSS never saw (a deep-linked view) waits for it so that markup never
          shows unstyled. With no such link (the originals are linked below) it is
-         already settled. -->
+         already settled. #}
     <script>(function(d,w){var s=function(){},p=new Promise(function(r){s=function(){w.ShelahStyles.done=true;r()}});w.ShelahStyles={ready:p,done:false};function gate(t){return t&&t.tagName==='LINK'&&t.hasAttribute('data-css-gate')}d.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='LINK'&&t.hasAttribute('data-async-css')){t.media='all';if(gate(t))s()}},true);d.addEventListener('error',function(e){if(gate(e.target)){e.target.media='all';s()}},true);d.addEventListener('DOMContentLoaded',function(){if(!d.querySelector('link[data-css-gate]'))s()});setTimeout(s,4000)})(document,window)</script>
-    <!-- topbar_shared.js and hebrew-ref.js are inline: the body's own inline scripts
+    {# topbar_shared.js and hebrew-ref.js are inline: the body's own inline scripts
          call swapPendingLanguage() and window.ShelahHebrewRef while the parser is
          still reading, so an external file here would be a blocking request ahead
-         of the first paint. -->
-    <script type="application/json" id="i18n-catalog">{{ i18n_client_catalog()|tojson }}</script>
+         of the first paint. #}
+    {#- The English client strings and the script-drawn icons come in front of
+        the built shell.js (scripts/build_assets.mjs), so they are cached with
+        it; a stale build writes both into the page instead. #}
+    {% set page_data = shell_has_page_data() %}
+    <script type="application/json" id="i18n-catalog">{{ i18n_client_catalog(default_elsewhere=page_data)|tojson }}</script>
     <script>{{ inline_asset('js/i18n.js') }}</script>
     <script>{{ inline_asset('js/topbar_shared.js') }}</script>
     <script>{{ inline_asset('js/hebrew-ref.js') }}</script>
     <script defer src="{{ asset_url('js/community-labels.js') }}"></script>
-    <!-- window.ShelahLoadRegion: how async regions load, fail and retry (audit L-8). -->
+    {# window.ShelahLoadRegion: how async regions load, fail and retry (audit L-8). #}
     <script defer src="{{ asset_url('js/load-region.js') }}"></script>
-    <!-- Sh'elah's own type (tokens.css). The two Latin faces every page draws
+    {# Sh'elah's own type (tokens.css). The two Latin faces every page draws
          first are preloaded; the metric-matched fallbacks keep the swap from
-         moving the page. -->
+         moving the page. #}
     <link rel="preload" href="/static/fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/static/fonts/hanken-grotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <!-- DOMPurify stays eager: reader text uses it on its first render to keep
-         Sefaria's emphasis tags. marked (AI answers only) loads via ShelahLibs. -->
+    {# DOMPurify stays eager: reader text uses it on its first render to keep
+         Sefaria's emphasis tags. marked (AI answers only) loads via ShelahLibs. #}
     <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.4.17/dist/purify.min.js"
             integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
             crossorigin="anonymous"></script>
     {% set css = page_css(css_kind) %}
     {% if css and css.critical %}
-    <!-- The CSS the first paint of this kind of page uses, inline (the paint no
+    {# The CSS the first paint of this kind of page uses, inline (the paint no
          longer waits for a stylesheet request), and the whole stylesheet bundle
          behind it, which applies as soon as it has loaded. The bundle holds
          every sheet listed in the fallback below, in that order, minified; the
          critical CSS is the subset of it that matches the server-rendered page
-         (scripts/build_critical_css.mjs, npm run build:critical). -->
+         (scripts/build_critical_css.mjs, npm run build:critical). #}
     <style>{{ inline_asset(css.critical, 'style') }}</style>
     <link rel="stylesheet" href="{{ css.bundle }}" media="print" data-async-css data-css-gate>
     <noscript><link rel="stylesheet" href="{{ css.bundle }}"></noscript>
     {% elif css %}
     <link rel="stylesheet" href="{{ css.bundle }}">
     {% else %}
-    <!-- The originals, in cascade order (scripts/build_assets.mjs CSS_ORDER; a test
-         keeps the two lists equal). Used while static/min/ is not current. -->
+    {# The originals, in cascade order (scripts/build_assets.mjs CSS_ORDER; a test
+         keeps the two lists equal). Used while static/min/ is not current. #}
     <link rel="stylesheet" href="{{ asset_url('css/tokens.css') }}">
     <link rel="stylesheet" href="{{ asset_url('style.css') }}">
     <link rel="stylesheet" href="{{ asset_url('css/typography.css') }}">
@@ -251,7 +266,7 @@
     <link rel="stylesheet" href="{{ asset_url('css/tailwind.css') }}">
     {% endif %}
 
-    <!-- Libraries a visit may never need are fetched when something asks for them,
+    {# Libraries a visit may never need are fetched when something asks for them,
          not with the page (each pinned, with its SRI hash, as the script tags
          were): FullCalendar when the calendar is about to open (shell.js
          openCalendarModal and the calendar button's hover/focus/touch), Clerk
@@ -265,8 +280,8 @@
          window.__internal_ClerkUICtor before Clerk.load; FullCalendar 7 needs
          Temporal, which the polyfill only supplies where the browser lacks it,
          and its Classic theme needs the core). An entry's css loads before its
-         script, so the calendar never paints unstyled. -->
-    <script>(function(w,d){var L={temporal:{src:"https://cdn.jsdelivr.net/npm/temporal-polyfill@1.0.8/global.js",integrity:"sha384-juQ1ZqXt4SBEofympxfiJZzN/3yCcg4mJXIkVPBa8hhIXueuJTjKMoKbomzbmdB/",ready:function(){return!!w.Temporal}},fullcalendarcore:{deps:["temporal"],src:"https://cdn.jsdelivr.net/npm/fullcalendar@7.1.4/all/global.js",integrity:"sha384-/1OTngcqHKnd/BE8e47zr3gtGSmj0QV6IKBpfJGIjB7ApdnOghWX7Nju4RKghrKn",ready:function(){return!!w.FullCalendar}},fullcalendar:{deps:["fullcalendarcore"],css:[["https://cdn.jsdelivr.net/npm/fullcalendar@7.1.4/skeleton.css","sha384-Khb5aNCwgolrH0XUCGIP+i/DV/w/kdsIFEkSbGx185aHYZhBUBD8vMnCjx11fmWM"],["https://cdn.jsdelivr.net/npm/fullcalendar@7.1.4/themes/classic/theme.css","sha384-2aGV/VuChm9mQlrfCUhYe/ImdZfZ2Tg0Mjlzv1A37x/ggD+8cSR+3kd11Z0+S1KO"],["https://cdn.jsdelivr.net/npm/fullcalendar@7.1.4/themes/classic/palette.css","sha384-0awbN7leMDXzyw9bchwFr3H6OMf5Nt1nJF6kyOm3IAsLFa0qH3Rh4G5u8wfC5b+A"]],src:"https://cdn.jsdelivr.net/npm/fullcalendar@7.1.4/themes/classic/global.js",integrity:"sha384-VtiMneUVvChYbyaeGsCdpTfnasn9St1m1xgzOiLA4XDuay7TQE1TWyBJGyc47TXg",ready:function(){return!!(w.FullCalendar&&w.FullCalendar.globalPlugins.length)}},marked:{src:"https://cdn.jsdelivr.net/npm/marked@18.1.3/lib/marked.umd.js",integrity:"sha384-tp/syYhgK+FeVVrz2SPmgKX5atVZ8P8hReAvOPUn58M265VNy1IbdmZAY7Jmd0gF",ready:function(){return!!w.marked}},dompurify:{src:"https://cdn.jsdelivr.net/npm/dompurify@3.4.17/dist/purify.min.js",integrity:"sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx",ready:function(){return!!w.DOMPurify}},motion:{src:"https://cdn.jsdelivr.net/npm/motion@14.9.1/dist/motion.js",integrity:"sha384-Tf4POONnr0PkHnugSMSt0Br0cyoxZ1pxYEZsoniM1ufOGlDNIRGB3E9DnzgdXZvE",ready:function(){return!!w.Motion}}{% if clerk_publishable_key %},clerkui:{src:"https://cdn.jsdelivr.net/npm/@clerk/ui@1.42.3/dist/ui.browser.js",integrity:"sha384-g7iSr1s8bdZMKxEOnY2+JGYN5iWsIEYzpfhMaIezxogPrLQCH6/PaDb+TjWYYLFT",ready:function(){return!!w.__internal_ClerkUICtor}},clerk:{deps:["clerkui"],src:"https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.42.2/dist/clerk.browser.js",integrity:"sha384-n4BW8kKPhitA8MIyE1eZDotCDDlEBCVrTbjYNPw4QlcvzQ1CSF3UPtzUbTYdI+7K",attrs:{"data-clerk-publishable-key":{{ clerk_publishable_key | tojson }}},ready:function(){return!!w.Clerk}}{% endif %}},P={};function t(e,a,i){return new Promise(function(r){var s=d.createElement(e);for(var k in a)s.setAttribute(k,a[k]);s.integrity=i;s.crossOrigin='anonymous';s.onload=function(){r(true)};s.onerror=function(){s.remove();r(false)};d.head.appendChild(s)})}w.ShelahLibs={load:function(n){var l=L[n];if(!l)return Promise.resolve(false);if(l.ready())return Promise.resolve(true);return P[n]||(P[n]=(l.deps||[]).reduce(function(p,m){return p.then(function(ok){return ok&&w.ShelahLibs.load(m)})},Promise.resolve(true)).then(function(ok){return ok&&Promise.all((l.css||[]).map(function(c){return t('link',{rel:'stylesheet',href:c[0]},c[1])}))}).then(function(ok){return!!ok&&ok.every(Boolean)&&t('script',Object.assign({src:l.src},l.attrs),l.integrity).then(function(ok){return ok&&l.ready()})}).then(function(ok){if(!ok)delete P[n];return ok}))}};function motion(){w.ShelahLibs.load('motion')}['pointerover','touchstart','keydown','scroll'].forEach(function(e){w.addEventListener(e,motion,{once:true,passive:true,capture:true})});w.addEventListener('load',function(){setTimeout(motion,3000)});if(L.clerk&&(d.documentElement.classList.contains('auth-likely-in')||/\/(signin|profile|settings|chat|history|answer|a|conversation)(\/|$)/.test(w.location.pathname)||/[?&](chat|conversation|a|history|auth)=/.test(w.location.search)))w.ShelahLibs.load('clerk')})(window,document)</script>
+         script, so the calendar never paints unstyled. #}
+    <script>(function(w,d){var L={temporal:{src:"https://cdn.jsdelivr.net/npm/temporal-polyfill@1.0.8/global.js",integrity:"sha384-juQ1ZqXt4SBEofympxfiJZzN/3yCcg4mJXIkVPBa8hhIXueuJTjKMoKbomzbmdB/",ready:function(){return!!w.Temporal}},fullcalendarcore:{deps:["temporal"],src:"https://cdn.jsdelivr.net/npm/fullcalendar@7.1.4/all/global.js",integrity:"sha384-/1OTngcqHKnd/BE8e47zr3gtGSmj0QV6IKBpfJGIjB7ApdnOghWX7Nju4RKghrKn",ready:function(){return!!w.FullCalendar}},fullcalendar:{deps:["fullcalendarcore"],css:[["https://cdn.jsdelivr.net/npm/fullcalendar@7.1.4/skeleton.css","sha384-Khb5aNCwgolrH0XUCGIP+i/DV/w/kdsIFEkSbGx185aHYZhBUBD8vMnCjx11fmWM"],["https://cdn.jsdelivr.net/npm/fullcalendar@7.1.4/themes/classic/theme.css","sha384-2aGV/VuChm9mQlrfCUhYe/ImdZfZ2Tg0Mjlzv1A37x/ggD+8cSR+3kd11Z0+S1KO"],["https://cdn.jsdelivr.net/npm/fullcalendar@7.1.4/themes/classic/palette.css","sha384-0awbN7leMDXzyw9bchwFr3H6OMf5Nt1nJF6kyOm3IAsLFa0qH3Rh4G5u8wfC5b+A"]],src:"https://cdn.jsdelivr.net/npm/fullcalendar@7.1.4/themes/classic/global.js",integrity:"sha384-VtiMneUVvChYbyaeGsCdpTfnasn9St1m1xgzOiLA4XDuay7TQE1TWyBJGyc47TXg",ready:function(){return!!(w.FullCalendar&&w.FullCalendar.globalPlugins.length)}},marked:{src:"https://cdn.jsdelivr.net/npm/marked@18.1.3/lib/marked.umd.js",integrity:"sha384-tp/syYhgK+FeVVrz2SPmgKX5atVZ8P8hReAvOPUn58M265VNy1IbdmZAY7Jmd0gF",ready:function(){return!!w.marked}},dompurify:{src:"https://cdn.jsdelivr.net/npm/dompurify@3.4.17/dist/purify.min.js",integrity:"sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx",ready:function(){return!!w.DOMPurify}},motion:{src:"https://cdn.jsdelivr.net/npm/motion@14.9.1/dist/motion.js",integrity:"sha384-Tf4POONnr0PkHnugSMSt0Br0cyoxZ1pxYEZsoniM1ufOGlDNIRGB3E9DnzgdXZvE",ready:function(){return!!w.Motion}}{% if clerk_publishable_key %},clerkui:{src:"https://cdn.jsdelivr.net/npm/@clerk/ui@1.42.3/dist/ui.browser.js",integrity:"sha384-g7iSr1s8bdZMKxEOnY2+JGYN5iWsIEYzpfhMaIezxogPrLQCH6/PaDb+TjWYYLFT",ready:function(){return!!w.__internal_ClerkUICtor}},clerk:{deps:["clerkui"],src:"https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.42.2/dist/clerk.browser.js",integrity:"sha384-n4BW8kKPhitA8MIyE1eZDotCDDlEBCVrTbjYNPw4QlcvzQ1CSF3UPtzUbTYdI+7K",attrs:{"data-clerk-publishable-key":{{ clerk_publishable_key | tojson }}},ready:function(){return!!w.Clerk}}{% endif %}},P={};function t(e,a,i){return new Promise(function(r){var s=d.createElement(e);for(var k in a)s.setAttribute(k,a[k]);s.integrity=i;s.crossOrigin='anonymous';s.onload=function(){r(true)};s.onerror=function(){s.remove();r(false)};d.head.appendChild(s)})}w.ShelahLibs={load:function(n){var l=L[n];if(!l)return Promise.resolve(false);if(l.ready())return Promise.resolve(true);return P[n]||(P[n]=(l.deps||[]).reduce(function(p,m){return p.then(function(ok){return ok&&w.ShelahLibs.load(m)})},Promise.resolve(true)).then(function(ok){return ok&&Promise.all((l.css||[]).map(function(c){return t('link',{rel:'stylesheet',href:c[0]},c[1])}))}).then(function(ok){return!!ok&&ok.every(Boolean)&&t('script',Object.assign({src:l.src},l.attrs),l.integrity).then(function(ok){return ok&&l.ready()})}).then(function(ok){if(!ok)delete P[n];return ok}))}};function motion(){if(!(w.ShelahSlowNet&&w.ShelahSlowNet()))w.ShelahLibs.load('motion')}['pointerover','touchstart','keydown','scroll'].forEach(function(e){w.addEventListener(e,motion,{once:true,passive:true,capture:true})});w.addEventListener('load',function(){setTimeout(motion,3000)});if(L.clerk&&(d.documentElement.classList.contains('auth-likely-in')||/\/(signin|profile|settings|chat|history|answer|a|conversation)(\/|$)/.test(w.location.pathname)||/[?&](chat|conversation|a|history|auth)=/.test(w.location.search)))w.ShelahLibs.load('clerk')})(window,document)</script>
     <script>
         window.APP_CLERK = {
             publishableKey: {{ clerk_publishable_key | tojson }},
@@ -276,7 +291,7 @@
     {# Clerk's SDK is loaded by window.ShelahLibs (above): early for a visit that may be
        signed in, else when someone signs in (shell.js ensureClerk). #}
 
-    <!-- Cloudflare Turnstile (Managed) -- anti-abuse gate for anonymous /ask
+    {# Cloudflare Turnstile (Managed) -- anti-abuse gate for anonymous /ask
          traffic (backend/turnstile.py, docs/SECURITY.md §8). Token callbacks
          are defined here, ahead of the api.js script tag, so there is no
          race between Turnstile's own async/defer script finishing its
@@ -287,16 +302,16 @@
          BOTH the feature flag is on and a site key is configured -- a site
          key can be present in an environment's secrets well before the
          flag is flipped on (a deploy-time decision, not this markup's),
-         and the widget must not start silently phoning home before then. -->
+         and the widget must not start silently phoning home before then. #}
     <script>
         window.APP_TURNSTILE = {
             enabled: JSON.parse('{{ turnstile_enabled | tojson }}'),
             siteKey: {{ turnstile_site_key | tojson }},
         };
         window.__turnstileToken = '';
-        // The challenge modal (#turnstileModal) opens only when Cloudflare
-        // needs the visitor to interact, and closes itself once a token (or
-        // an error) comes back -- nothing about Turnstile lives in the top bar.
+        {# The challenge modal (#turnstileModal) opens only when Cloudflare #}
+        {# needs the visitor to interact, and closes itself once a token (or #}
+        {# an error) comes back -- nothing about Turnstile lives in the top bar. #}
         (function () {
             let lastFocus = null;
             function modalParts() {
@@ -334,10 +349,10 @@
             window.__turnstileToken = token || '';
             window.hideTurnstileModal();
         };
-        // The widget runs only when the server asks for a check (shell.js
-        // resetTurnstileChallenge, on a turnstile_required answer): it never
-        // runs on page load, never retries itself and never refreshes an
-        // expired token, so the challenge can't come back on its own.
+        {# The widget runs only when the server asks for a check (shell.js #}
+        {# resetTurnstileChallenge, on a turnstile_required answer): it never #}
+        {# runs on page load, never retries itself and never refreshes an #}
+        {# expired token, so the challenge can't come back on its own. #}
         window.onTurnstileExpired = function () {
             window.__turnstileToken = '';
         };
@@ -350,16 +365,16 @@
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     {% endif %}
 
-    <!-- Vercel Speed Insights loads with Web Analytics, after consent (shell.js loadVercelAnalytics). -->
+    {# Vercel Speed Insights loads with Web Analytics, after consent (shell.js loadVercelAnalytics). #}
 </head>
 
 <body class="library-shell bg-slate-50 font-sans text-slate-900 h-screen overflow-hidden flex flex-col">
-    <!-- Skip-to-content link (keyboard accessibility) -->
+    {# Skip-to-content link (keyboard accessibility) #}
     <a href="#mainContainer" class="skip-to-content" {{ lang_attrs('common.skip_to_main_content') }}>{{ _('common.skip_to_main_content') }}</a>
 
-    <!-- Privacy-respecting analytics consent banner. Shown from the first frame;
+    {# Privacy-respecting analytics consent banner. Shown from the first frame;
          hidden by the head script (html[data-consent-set]) when a choice is
-         already recorded, and by initAnalyticsConsent() once one is made. -->
+         already recorded, and by initAnalyticsConsent() once one is made. #}
     <section id="analyticsConsentBanner" aria-label="{{ _('home.aria_analytics_consent') }}" {{ aria_attrs('home.aria_analytics_consent') }}>
         <p>
             <span {{ lang_attrs('home.we_use_cookieless_privacy_first_analytics') }}>{{ _('home.we_use_cookieless_privacy_first_analytics') }}</span>
@@ -371,17 +386,17 @@
     </section>
     <script>swapPendingLanguage(document.getElementById('analyticsConsentBanner'))</script>
 
-    <!-- Mobile drawer backdrop — starts below the topbar -->
+    {# Mobile drawer backdrop — starts below the topbar #}
     <div id="mobileDrawerBackdrop" aria-hidden="true"
         class="hidden fixed left-0 right-0 bottom-0 bg-slate-900/45 backdrop-blur-[1px] z-85 lg:hidden"
         style="top: var(--topbar-height, 3.4rem);">
     </div>
 
 
-            <!-- TOP NAVIGATION BAR (Sefaria Style) -->
+            {# TOP NAVIGATION BAR (Sefaria Style) #}
             <header role="banner"
                 class="topbar sticky top-0 z-200 text-slate-800 py-1.5 px-2 lg:py-1.5 lg:px-3 shadow-xs border-b flex flex-wrap lg:flex-nowrap justify-between items-center shrink-0 gap-1.5 lg:gap-2">
-                <!-- mobileNavBtn removed: Library tab in bottom nav covers this action -->
+                {# mobileNavBtn removed: Library tab in bottom nav covers this action #}
 
                 <button type="button" id="brandHomeBtn" class="topbar-brand flex items-center gap-1.5 shrink-0"
                     aria-label="{{ _('home.aria_go_to_home') }}" {{ aria_attrs('home.aria_go_to_home') }} data-onclick="goHome">
@@ -395,7 +410,7 @@
                     </span>
                 </button>
 
-                <!-- Library Button (Desktop Homepage Only) — placed after brand for natural flow -->
+                {# Library Button (Desktop Homepage Only) — placed after brand for natural flow #}
                 {# Hidden until applySidebarVisibility shows it (home, with the library
                    sidebar closed): painting it first narrowed the search box for a frame. #}
                 <button id="topbarLibraryBtn" type="button"
@@ -405,16 +420,16 @@
                     <span class="text-xs font-medium" {{ lang_attrs('home.library') }}>{{ _('home.library') }}</span>
                 </button>
 
-                <!-- Top Navigation Menu Toggle + Search Bar -->
+                {# Top Navigation Menu Toggle + Search Bar #}
                 <div
                     class="topbar-search-wrap relative z-40 order-3 w-full lg:order-0 lg:w-auto flex-1 max-w-4xl flex items-center justify-center gap-2 min-w-0">
                     <div class="w-full min-w-0">
-                        <!-- Search Form -->
+                        {# Search Form #}
                         <form id="searchForm" role="search" aria-label="{{ _('home.aria_search_texts') }}" {{ aria_attrs('home.aria_search_texts') }} class="w-full relative min-w-0">
-                            <!-- Decorative loading halo: a gold-and-blue gradient that orbits
+                            {# Decorative loading halo: a gold-and-blue gradient that orbits
                                  the bar while body.search-loading is set (static/css/ai.css).
                                  Absolutely positioned with a negative z-index, so it never
-                                 affects layout or covers the input text or the suggestions. -->
+                                 affects layout or covers the input text or the suggestions. #}
                             <div class="search-liftoff-underlay" aria-hidden="true"></div>
                             <input type="text" id="searchInput"
                                 role="combobox" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false"
@@ -424,50 +439,50 @@
                                 class="w-full bg-[#fbf8f1] hover:bg-[#f8f2e8] transition text-sm sm:text-base p-2 pl-4 pr-14 rounded-full border border-[#d8d0c2] focus:border-[#b8aa90] focus:ring-2 focus:ring-[#d9cdb8]/80 focus:bg-[#fffdf8] focus:outline-hidden"
                                 autocomplete="off" required>
                             <div id="searchIcon" class="absolute right-3 top-2 text-slate-400" aria-hidden="true">
-                                <!-- Wrapped separately from the AI badge below so
+                                {# Wrapped separately from the AI badge below so
                                      body.search-loading can fade/pulse each one on its
                                      own transform without the two fighting over
-                                     #searchIcon's own translateY(-50%) centering. -->
+                                     #searchIcon's own translateY(-50%) centering. #}
                                 <span class="search-icon-glass">{{ phosphor('magnifying-glass', size=20, class='h-5 w-5') }}</span>
                                 <span class="ai-hint-icon search-ai-sparkle" title="{{ _('home.powered_by_ai') }}" aria-label="{{ _('home.powered_by_ai') }}" {{ aria_attrs('home.powered_by_ai') }}>{{ phosphor('sparkle', size=15, class='h-[15px] w-[15px]') }}</span>
                             </div>
-                            <!-- On-screen Hebrew/English keyboard (static/js/hebrew-keyboard.js):
+                            {# On-screen Hebrew/English keyboard (static/js/hebrew-keyboard.js):
                                  the button sits just inside the bar beside the search icon;
                                  the panel opens under the bar at its full width. Hidden until
-                                 the script sees a keyboard-less touch screen in touch use. -->
+                                 the script sees a keyboard-less touch screen in touch use. #}
                             <button type="button" id="hebrewKeyboardBtn" class="search-kbd-btn" hidden
                                 aria-label="{{ _('keyboard.hebrew_keyboard') }}" {{ aria_attrs('keyboard.hebrew_keyboard') }}
                                 aria-expanded="false" aria-controls="hebrewKeyboard"
                                 title="{{ _('keyboard.on_screen_keyboard') }}">{{ phosphor('keyboard', size=18, class='h-[18px] w-[18px]') }}</button>
-                            <!-- Real submit control for keyboard/AT users -- WCAG 2.1 AA
+                            {# Real submit control for keyboard/AT users -- WCAG 2.1 AA
                                  (SC 3.2.2 / H32.2, caught by pa11y-ci). The
                                  search icon above is decorative; submission already works via
                                  Enter in #searchInput (see the form's 'submit' listener), but
                                  the form previously had no focusable/activatable submit
-                                 element at all, which some assistive tech relies on. -->
+                                 element at all, which some assistive tech relies on. #}
                             <button type="submit" class="sr-only" {{ lang_attrs('home.search') }}>{{ _('home.search') }}</button>
 
                             <div id="hebrewKeyboard" class="hebrew-kbd hidden" role="group" aria-label="{{ _('keyboard.hebrew_keyboard') }}" {{ aria_attrs('keyboard.hebrew_keyboard') }}></div>
                             <div id="searchSuggestions" role="listbox" aria-label="{{ _('shell.search_suggestions') }}" {{ aria_attrs('shell.search_suggestions') }}
                                 class="hidden absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-lg z-80 max-h-80 overflow-y-auto">
                             </div>
-                            <!-- "Searching…" when suggestions are slow, then how many came
-                                 (fetchOmniboxSuggestions). -->
+                            {# "Searching…" when suggestions are slow, then how many came
+                                 (fetchOmniboxSuggestions). #}
                             <output id="searchSuggestStatus" class="sr-only block"></output>
-                            <!-- What Sh'elah is doing while a question asked from this bar
+                            {# What Sh'elah is doing while a question asked from this bar
                                  loads (conversation-ui.js renderBarStatus): the running step
                                  and the finished ones, the same two rows as the panel's
                                  status. The panel stays shut until the answer lands, so this
-                                 and the halo above are the only loading cues. -->
+                                 and the halo above are the only loading cues. #}
                             <div id="searchLiveStatus" class="search-live" data-active="false"
                                 role="status" aria-live="polite"></div>
                         </form>
                     </div>
-                    <!-- Ask Sh'elah, right beside the search bar (desktop): opens the
+                    {# Ask Sh'elah, right beside the search bar (desktop): opens the
                          conversation as the floating corner widget. Conversation
                          history lives in the panel's header; on phones the search
                          tray (#mobileSearchTray) carries Ask + history instead.
-                         Wired by static/js/conversation-ui.js. -->
+                         Wired by static/js/conversation-ui.js. #}
                     <button id="topbarAskBtn" type="button"
                         class="topbar-ask-btn hidden lg:inline-flex shrink-0"
                         aria-controls="convPanel" aria-expanded="false"
@@ -560,7 +575,7 @@
                             </template>
 
                             <div class="border-t border-slate-100 pt-2">
-                                <!-- Appearance: Light / Dark / System (radiogroup; shell.js wires keys + live system follow) -->
+                                {# Appearance: Light / Dark / System (radiogroup; shell.js wires keys + live system follow) #}
                                 <div id="themeSegmented" class="theme-seg" role="radiogroup"
                                     aria-label="{{ _('shell.theme_group_label') }}" {{ aria_attrs('shell.theme_group_label') }}>
                                     <span class="theme-seg__thumb" aria-hidden="true"></span>
@@ -583,8 +598,8 @@
                                     {{ lang_attrs('home.save_study_note') }}>{{ _('home.save_study_note') }}</button>
                             </div>
 
-                            <!-- Export needs an open text: syncSettingsExportControls() hides this
-                                 whole row everywhere else. -->
+                            {# Export needs an open text: syncSettingsExportControls() hides this
+                                 whole row everywhere else. #}
                             <div id="exportControls" class="export-text-only hidden grid grid-cols-2 gap-2 border-t border-slate-100 pt-2">
                                 <label id="exportFormatField" class="col-span-2 text-xs text-slate-600">
                                     <span {{ lang_attrs('home.export_format') }}>{{ _('home.export_format') }}</span>
@@ -604,12 +619,12 @@
                         </div>
                     </div>
 
-                    <!-- Ask Sh'elah on phones: the same gradient mark as #topbarAskBtn,
+                    {# Ask Sh'elah on phones: the same gradient mark as #topbarAskBtn,
                          which lives inside the search wrap (hidden below lg). Sits right
                          after settings so syncHebrewDateMobilePosition() still measures
                          the brand/controls gap from #settingsMenuBtn. Own gradient ids:
                          url(#...) into a display:none subtree paints nothing. Wired by
-                         static/js/conversation-ui.js. -->
+                         static/js/conversation-ui.js. #}
                     <button id="mobileTopbarAskBtn" type="button"
                         class="topbar-ask-btn inline-flex lg:hidden shrink-0"
                         aria-controls="convPanel" aria-expanded="false"
@@ -661,25 +676,25 @@
                     </div>
 
                     <div id="hebrewDateDisplay" class="text-xs font-serif italic text-slate-500 mr-1">Today</div>
-                    <!-- Today's Hebrew date from the browser's own calendar, in the
+                    {# Today's Hebrew date from the browser's own calendar, in the
                          API's spelling (pyluach month names), so the topbar paints
                          at its real width instead of growing from "Today" when
                          /api/zmanim answers (it may still move a day at the
                          location's sunset). A Hebrew load paints the Hebrew form
                          (ShelahHebrewRef.hebrewDate, the same one
-                         refreshHebrewDateDisplay makes) so nothing swaps later. -->
+                         refreshHebrewDateDisplay makes) so nothing swaps later. #}
                     <script>(function(){var el=document.getElementById('hebrewDateDisplay');try{var v={};new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).formatToParts(new Date()).forEach(function(x){v[x.type]=x.value;});var n={Tishri:'Tishrei',Heshvan:'Cheshvan',Tevet:'Teves',Nisan:'Nissan',Tamuz:'Tammuz','Adar I':'Adar 1','Adar II':'Adar 2'};if(el&&v.day&&v.month&&/^\d+$/.test(v.year||'')){var t=v.day+' '+(n[v.month]||v.month)+' '+v.year,r=window.ShelahHebrewRef,h=document.documentElement.getAttribute('lang')==='he'&&r?r.hebrewDate(v.day,n[v.month]||v.month,v.year):'';el.textContent=h||t;el.setAttribute('data-en',t);el.setAttribute('data-he',h);if(h)el.setAttribute('dir','rtl');}}catch(e){}})()</script>
-                    <!-- Language control (components/language_menu.html) -->
+                    {# Language control (components/language_menu.html) #}
                     {{ language_menu() }}
                 </div>
             </header>
             <script>swapPendingLanguage(document.querySelector('header[role="banner"]'))</script>
 
-    <!-- READER TOPBAR: sits at body level, directly below main topbar, spanning all columns -->
+    {# READER TOPBAR: sits at body level, directly below main topbar, spanning all columns #}
     <div id="readerTopBar"
         class="hidden sticky z-40 reader-topbar-shell px-1 py-1">
         <div class="reader-topbar-track">
-            <!-- Library button — left anchor, in-track -->
+            {# Library button — left anchor, in-track #}
             <button id="readerLibraryTopBarBtn" type="button"
                 class="reader-topbar-icon-btn reader-topbar-library-track" aria-label="{{ _('shell.library') }}" title="{{ _('shell.library') }}" {{ aria_attrs('shell.library') }}>
                 <span class="contents" aria-hidden="true">{{ phosphor('book-open', size=16, class='h-4 w-4') }}</span>
@@ -723,8 +738,8 @@
                             </span>
                         </label>
 
-                        <!-- Which edition and translation (static/js/text-versions.js);
-                             hidden until a text with a choice is open. -->
+                        {# Which edition and translation (static/js/text-versions.js);
+                             hidden until a text with a choice is open. #}
                         <fieldset id="readerVersionPicker" class="reader-version-picker reader-settings__group hidden"
                             aria-describedby="readerVersionHint">
                             <legend class="reader-settings__label" {{ lang_attrs('home.text_version') }}>{{ _('home.text_version') }}</legend>
@@ -780,9 +795,9 @@
                                 <span {{ lang_attrs('home.shul_mode') }}>{{ _('home.shul_mode') }}</span>
                                 <input id="shulModeToggle" type="checkbox" class="reader-switch" />
                             </label>
-                            <!-- Only relevant once Shul Mode is on; applyShulMode() reveals this
+                            {# Only relevant once Shul Mode is on; applyShulMode() reveals this
                                  with a smooth height/opacity transition (see .shul-sub-controls in
-                                 style.css) instead of always rendering it. -->
+                                 style.css) instead of always rendering it. #}
                             <div id="shulSubControls" class="shul-sub-controls">
                                 <div class="shul-sub-controls-inner">
                                     <label class="flex reader-toggle-row">
@@ -820,7 +835,7 @@
             class="sidebar-show-tab hidden items-center gap-1 absolute left-3 top-3 z-30 px-2 py-1 rounded-md border border-slate-200 bg-white/85 text-slate-500 text-[10px] font-medium tracking-wide hover:bg-white hover:text-slate-700"
             {{ lang_attrs('home.library') }} aria-label="{{ _('home.aria_show_library') }}" {{ aria_attrs('home.aria_show_library') }}>{{ _('home.library') }}</button>
 
-        <!-- Column 1: Library (Left) -->
+        {# Column 1: Library (Left) #}
         <nav id="leftSidebar" aria-label="{{ _('home.aria_library_navigation') }}" {{ aria_attrs('home.aria_library_navigation') }}
             class="navigator-pane mobile-drawer mobile-drawer-left w-64 xl:w-72 border-r p-6 overflow-y-auto hidden lg:block shrink-0 custom-scrollbar">
             <div
@@ -839,8 +854,8 @@
                     class="text-xs text-slate-500 hover:text-slate-800 font-semibold"
                     {{ lang_attrs('home.hide') }}>{{ _('home.hide') }}</button>
             </div>
-            <!-- Continue reading: the last two places read (text + verse), drawn by
-                 shell.js renderContinueReading; hidden until there is history. -->
+            {# Continue reading: the last two places read (text + verse), drawn by
+                 shell.js renderContinueReading; hidden until there is history. #}
             <section id="continueReading" class="continue-reading" aria-labelledby="continueReadingHeading" hidden>
                 <h3 id="continueReadingHeading" class="text-xs font-bold text-slate-400 mb-3" {{ lang_attrs('home.continue_reading') }}>{{ _('home.continue_reading') }}</h3>
                 <ul id="continueReadingList" class="continue-reading-list"></ul>
@@ -1160,8 +1175,8 @@
                 <h3 class="text-xs font-bold text-slate-400 mt-6 mb-3"
                     {{ lang_attrs('home.prayer_services') }}>
                     {{ _('home.prayer_services') }}</h3>
-                <!-- The siddur (Edot HaMizrach): one curated tree, the same one the
-                     Texts menu shows (static/js/siddur-reader.js tocMarkup). -->
+                {# The siddur (Edot HaMizrach): one curated tree, the same one the
+                     Texts menu shows (static/js/siddur-reader.js tocMarkup). #}
                 <details class="group cursor-pointer" open>
                     <summary data-shelf="siddur" class="font-semibold hover:text-[var(--ink-heading)] list-none border-b pb-2 mb-2"
                         {{ lang_attrs('home.siddur') }}>{{ _('home.siddur') }}</summary>
@@ -1261,12 +1276,12 @@
                 </div>
         </nav>
 
-        <!-- Column 2: Main Area (Center) -->
+        {# Column 2: Main Area (Center) #}
         <main id="mainContainer" aria-label="{{ _('home.aria_main_content') }}" {{ aria_attrs('home.aria_main_content') }}
             class="content-canvas flex-1 bg-[#faf7f0] relative flex flex-col overflow-y-auto">
 
 
-            <!-- HOME: BROWSE THE LIBRARY GRID -->
+            {# HOME: BROWSE THE LIBRARY GRID #}
             <div id="homeGrid"{% if ssr_text %} style="display: none"{% endif %}
                 class="home-typography w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-12">
                 <h1 class="sr-only" {{ lang_attrs('home.shelah_torah_encyclopedia') }}>{{ _('home.shelah_torah_encyclopedia') }}</h1>
@@ -1360,13 +1375,13 @@
                                 </span>
                             </h2>
 
-                            <!-- City Search Popover -->
+                            {# City Search Popover #}
                             <div id="citySearchPopover"
                                 class="hidden absolute right-0 mt-1 z-200 w-72 bg-[#faf7f0] border border-[#d7cebc] rounded-xl shadow-xl p-3"
                                 style="top: auto;">
-                                <!-- text-[#64748b] (Tailwind slate-500) was 4.45:1 against this popover's #faf7f0 bg,
+                                {# text-[#64748b] (Tailwind slate-500) was 4.45:1 against this popover's #faf7f0 bg,
                                      under the 4.5:1 AA text threshold; #566175 clears 5.5:1+ here and against the
-                                     calendar-modal header gradient below that shares this same hardcoded hex. -->
+                                     calendar-modal header gradient below that shares this same hardcoded hex. #}
                                 <p class="text-[11px] font-bold text-[#566175] mb-2"
                                     {{ lang_attrs('home.search_by_city') }}>{{ _('home.search_by_city') }}</p>
                                 <div class="flex gap-2">
@@ -1381,8 +1396,8 @@
                                         <span class="contents" aria-hidden="true">{{ phosphor('magnifying-glass', size=16, class='h-4 w-4') }}</span>
                                     </button>
                                 </div>
-                                <!-- Places as the reader types (shell.js, /api/geocode/suggest): a country
-                                     with several time zones lists one city per zone. -->
+                                {# Places as the reader types (shell.js, /api/geocode/suggest): a country
+                                     with several time zones lists one city per zone. #}
                                 <ul id="citySuggestList" role="listbox" class="city-suggest-list hidden"
                                     aria-label="{{ _('shell.matching_places') }}" {{ aria_attrs('shell.matching_places') }}></ul>
                                 <p id="citySuggestStatus" class="sr-only" role="status" aria-live="polite"></p>
@@ -1444,12 +1459,12 @@
                                     <span class="text-slate-500" {{ lang_attrs('home.earliest_mincha') }}>{{ _('home.earliest_mincha') }}</span>
                                     <b class="text-slate-700 tabular-nums" id="zMincha">--:--</b>
                                 </div>
-                                <!-- Fast Starts/Ends: only shown on a fast day (Tzom Gedaliah, 10
+                                {# Fast Starts/Ends: only shown on a fast day (Tzom Gedaliah, 10
                                      Teves, Taanit Esther, 17 Tammuz, Tisha B'Av, Yom Kippur), driven
                                      by backend/zmanim_engine.py's _compute_fast_times(). Musaf/Candle
                                      Lighting/Havdalah never fire on a plain fast day (see that
                                      function's docstring), so these are the fast's own start/end
-                                     indicators rather than duplicating those Yom-Tov-only rows. -->
+                                     indicators rather than duplicating those Yom-Tov-only rows. #}
                                 <div id="zRowFastStart" data-zman-row="Fast Starts"
                                     class="flex justify-between items-center py-1.5 border-b border-slate-100 hidden">
                                     <span class="text-slate-500" {{ lang_attrs('home.fast_starts') }}>{{ _('home.fast_starts') }}</span>
@@ -1502,11 +1517,11 @@
                                     <b class="text-slate-700 tabular-nums" id="zMidnight">--:--</b>
                                 </div>
                             </div>
-                            <!-- Musaf, candle lighting and Havdalah only exist on some days
+                            {# Musaf, candle lighting and Havdalah only exist on some days
                                  (zmanim.js shows each row once /api/zmanim has its time). Start
                                  them as today most likely is, so the list paints at its final
                                  height: candles on Friday, Musaf + Havdalah on Shabbat, Musaf on
-                                 Rosh Chodesh. A Yom Tov still adjusts when the answer lands. -->
+                                 Rosh Chodesh. A Yom Tov still adjusts when the answer lands. #}
                             <script>(function(){try{var d=new Date(),w=d.getDay(),rc=false;try{var n=Number(new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric'}).format(d));rc=n===1||n===30;}catch(e){}var on=function(id,v){var el=document.getElementById(id);if(el&&v)el.classList.remove('hidden');};on('zRowCandles',w===5);on('zRowMusaf',w===6||rc);on('zRowHavdalah',w===6);}catch(e){}})()</script>
 
                             <button type="button" data-onclick="openCalendarModal" class="home-calendar-btn">
@@ -1562,13 +1577,13 @@
                     </aside>
                 </div>
 
-                <!-- POPULAR TEXTS QUICK ACCESS -->
+                {# POPULAR TEXTS QUICK ACCESS #}
                 <div class="mt-12 border-t pt-8">
                     <h3 class="text-lg font-serif text-slate-700 mb-6" {{ lang_attrs('home.popular_texts') }}>{{ _('home.popular_texts') }}
                     </h3>
                     <output class="grid grid-cols-2 md:grid-cols-4 gap-3" id="popularTextsGrid"
                         aria-live="polite" aria-busy="true">
-                        <!-- Populated via JS from /api/library/popular -->
+                        {# Populated via JS from /api/library/popular #}
                         <span class="sr-only" {{ lang_attrs('home.loading_library') }}>{{ _('home.loading_library') }}</span>
                         <div class="p-3 rounded-sm border border-[#ddd4c3] bg-[#fffaf1] space-y-2" aria-hidden="true">
                             <div class="sk-line" style="height:1.5rem;width:70%"></div>
@@ -1597,13 +1612,13 @@
             </div>
             <script>swapPendingLanguage(document.getElementById('homeGrid'))</script>
 
-            <!-- READER: SCHOLARLY ARTICLE VIEW -->
+            {# READER: SCHOLARLY ARTICLE VIEW #}
             <article id="reader" class="{% if not ssr_text %}hidden {% endif %}w-full max-w-4xl mx-auto p-4 sm:p-6 lg:p-12 pb-24 sm:pb-32">
                 <header class="mb-10 text-center">
                     <h1 id="readerTitle" class="text-2xl lg:text-3xl font-serif text-navy mb-4 font-bold">{% if ssr_text %}{{ ssr_text.title }}{% endif %}</h1>
                     <p id="readerSubtitle" class="hidden text-sm text-slate-500 font-serif -mt-2 mb-4"></p>
-                    <!-- Hidden until setCurrentView knows the page is Sh'elah's own
-                         (a community page), never over Sefaria's text. -->
+                    {# Hidden until setCurrentView knows the page is Sh'elah's own
+                         (a community page), never over Sefaria's text. #}
                     <nav id="readerKindBadge" aria-label="{{ _('siddur_reader.breadcrumb') }}" {{ aria_attrs('siddur_reader.breadcrumb') }}
                         class="hidden flex justify-center items-center gap-2 text-sm text-slate-500 font-bold">
                         <ol class="flex items-center gap-2">
@@ -1615,8 +1630,8 @@
                         {{ lang_attrs('home.shul_mode_auto_scroll_active') }}>{{ _('home.shul_mode_auto_scroll_active') }}</p>
                 </header>
 
-                <!-- Drawn in place of the text while a text, prayer or community
-                     loads (showReaderSkeleton; loading.css .reader-skeleton). -->
+                {# Drawn in place of the text while a text, prayer or community
+                     loads (showReaderSkeleton; loading.css .reader-skeleton). #}
                 <div id="readerSkeleton" class="reader-skeleton hidden" aria-hidden="true">
                     <div class="sk-reader-para"></div>
                     <div class="sk-reader-para"></div>
@@ -1630,11 +1645,11 @@
                     <div class="sk-reader-para"></div>
                 </div>
 
-                <!-- Main Synthesis Text -->
+                {# Main Synthesis Text #}
                 <div id="readerContent" class="prose prose-slate max-w-none font-serif leading-relaxed text-slate-800">
                 </div>
 
-                <!-- Sefaria Side-by-Side Dual Pane Sources -->
+                {# Sefaria Side-by-Side Dual Pane Sources #}
                 <div id="readerSources" class="mt-12 space-y-8 pt-10">{% if ssr_text %}<div class="reader-source-clean mb-6" data-text-chunk-index="0" data-text-chunk-ref="{{ ssr_text.requested_ref }}"><div class="reader-source-lines">{{ ssr_text.rows_html }}</div></div>{% endif %}</div>
                 {% if ssr_text %}
                 {# The same payload /api/text/<ref> sends, so readText can adopt the rows above
@@ -1655,7 +1670,7 @@
 
         </main>
 
-        <!-- Column 3: Commentary Sidebar (Right) -->
+        {# Column 3: Commentary Sidebar (Right) #}
         {# Starts hidden at every width: home never shows it, and applySidebarVisibility
            un-hides it once a text with commentary is open. Painting it and then
            taking it away moved the whole home grid (in RTL, its start edge). #}
@@ -1687,13 +1702,13 @@
     </div>
 
     <nav id="mobileBottomTabs" class="mobile-bottom-tabs lg:hidden" aria-label="{{ _('home.aria_mobile_quick_navigation') }}" {{ aria_attrs('home.aria_mobile_quick_navigation') }}>
-        <!-- Active-tab pill: one element that slides between the buttons (see
-             syncMobileTabIndicator); the buttons themselves stay transparent. -->
+        {# Active-tab pill: one element that slides between the buttons (see
+             syncMobileTabIndicator); the buttons themselves stay transparent. #}
         <span id="mobileTabIndicator" class="mobile-tab-indicator" aria-hidden="true"></span>
-        <!-- Icon over label, both centered in equal columns, so the tabs read as
+        {# Icon over label, both centered in equal columns, so the tabs read as
              evenly spaced whatever each label's width. Labels live in their own
              span: the language toggle sets textContent on any [data-en] element,
-             which would erase the icon if it sat on the button. -->
+             which would erase the icon if it sat on the button. #}
         <button type="button" class="mobile-tab-btn" data-mobile-tab="home">
             <span class="mobile-tab-btn__icon">{{ phosphor('house', size=20) }}</span>
             <span class="mobile-tab-btn__label" {{ lang_attrs('home.tab_home') }}>{{ _('home.tab_home') }}</span>
@@ -1716,14 +1731,14 @@
     </nav>
 
     {% if turnstile_enabled and turnstile_site_key %}
-    <!-- Cloudflare Turnstile (Managed mode, configured in the Cloudflare
+    {# Cloudflare Turnstile (Managed mode, configured in the Cloudflare
          dashboard for this site key). The widget runs invisibly for the vast
          majority of visitors (data-appearance="interaction-only"); only when
          Cloudflare's risk engine asks for an interactive challenge does
          onTurnstileBeforeInteractive() open this small centred modal, and the
          token/error callbacks close it again. The shell stays rendered
          (visibility, not display:none) so the background check can run while
-         it is closed; `inert` keeps it out of the tab order until then. -->
+         it is closed; `inert` keeps it out of the tab order until then. #}
     <dialog open id="turnstileModal" class="dialog-box-reset turnstile-modal" aria-modal="true"
         aria-labelledby="turnstileModalTitle" aria-describedby="turnstileModalDesc" inert>
         <div class="turnstile-modal__scrim" aria-hidden="true"></div>
@@ -1741,13 +1756,13 @@
     </dialog>
     {% endif %}
 
-    <!-- Calendar Modal -->
+    {# Calendar Modal #}
     <dialog id="calendarModal"
         class="hidden fixed inset-0 z-100 m-0 w-full h-full max-w-none max-h-none bg-slate-900/55 backdrop-blur-[3px] flex items-start justify-center px-4 pb-4 pt-14"
         aria-labelledby="calendarModalTitle">
         <div tabindex="-1" autofocus class="bg-[#faf7f0] rounded-xl shadow-[0_12px_32px_rgba(40,32,18,0.16),0_1px_3px_rgba(40,32,18,0.08)] w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col relative border border-[#d7cebc]"
             style="box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 4px 12px rgba(78,64,30,0.12);">
-            <!-- Modal Header -->
+            {# Modal Header #}
             <div class="cal-modal-header flex items-center justify-between px-6 py-3 border-b border-[#d7cebc]">
                 <div class="flex items-center gap-3">
                     <div class="cal-modal-mark flex items-center justify-center shrink-0">
@@ -1759,8 +1774,8 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <!-- "Add to my calendar": opens #calFeed below (static/js/calendar-feed-panel.js,
-                         fetched on the first tap). A calendar glyph with Phosphor's plus as its badge. -->
+                    {# "Add to my calendar": opens #calFeed below (static/js/calendar-feed-panel.js,
+                         fetched on the first tap). A calendar glyph with Phosphor's plus as its badge. #}
                     <button id="calFeedBtn" type="button" class="cal-feed-btn"
                         aria-haspopup="dialog" aria-expanded="false" aria-controls="calFeed"
                         aria-label="{{ _('calendar_detail.feed_open') }}" {{ aria_attrs('calendar_detail.feed_open') }}>
@@ -1774,22 +1789,22 @@
                     </button>
                 </div>
             </div>
-            <!-- Calendar Content -->
+            {# Calendar Content #}
             <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#faf7f0]">
                 <div id="calendarLoadError"
                     class="hidden mb-3 text-xs font-bold p-2">
                 </div>
                 <div id="calendar" class="min-h-[400px]"></div>
-                <!-- Selected-day agenda: the month grid's chips are too narrow on phones to
+                {# Selected-day agenda: the month grid's chips are too narrow on phones to
                      show a full holiday name, so the tapped day's events are listed here
-                     in full. Filled by renderCalendarAgenda(). -->
+                     in full. Filled by renderCalendarAgenda(). #}
                 <section id="calendarAgenda" class="cal-agenda" aria-labelledby="calendarAgendaHeading" hidden>
                     <h3 id="calendarAgendaHeading" class="cal-agenda-heading" {{ lang_attrs('home.selected_day') }}>{{ _('home.selected_day') }}</h3>
                     <p id="calendarAgendaHebrew" class="cal-agenda-hebrew" lang="he"></p>
                     <ul id="calendarAgendaList" class="cal-agenda-list" aria-live="polite"></ul>
                 </section>
             </div>
-            <!-- Add to my calendar: covers the card; filled by static/js/calendar-feed-panel.js. -->
+            {# Add to my calendar: covers the card; filled by static/js/calendar-feed-panel.js. #}
             <section id="calFeed" class="cal-feed" role="dialog" aria-modal="true" aria-labelledby="calFeedTitle" hidden>
                 <div class="cal-feed__card">
                 <template data-feed-pin>{{ phosphor('map-pin', size=18) }}</template>
@@ -1849,9 +1864,9 @@
         </div>
     </dialog>
 
-    <!-- Calendar detail card: anchored popover on desktop, bottom sheet on phones.
+    {# Calendar detail card: anchored popover on desktop, bottom sheet on phones.
          Built and driven by static/js/calendar-detail.js; a sibling of #calendarModal
-         (not a child) so it can stack above it in the top layer. -->
+         (not a child) so it can stack above it in the top layer. #}
     <dialog id="calDetail" class="cal-detail" data-mode="popover" aria-labelledby="calDetailTitle">
         <div class="cal-detail__scrim"></div>
         <div class="cal-detail__panel" tabindex="-1">
@@ -1870,7 +1885,7 @@
         </div>
     </dialog>
 
-    <!-- Texts Menu Modal (Browse Prayers, Communities, and Text Library) -->
+    {# Texts Menu Modal (Browse Prayers, Communities, and Text Library) #}
     <div id="textsMenuModal"
         class="fixed inset-0 z-100 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4 hidden">
         <div
@@ -1885,7 +1900,7 @@
             </div>
 
             <div class="overflow-y-auto flex-1 px-6 py-6 custom-scrollbar">
-                <!-- Siddur Section: the curated Edot HaMizrach siddur first -->
+                {# Siddur Section: the curated Edot HaMizrach siddur first #}
                 <div class="mb-8">
                     <h3 class="font-serif text-lg font-bold text-[var(--ink-heading)] mb-4 pb-2 border-b" {{ lang_attrs('home.siddur') }}>{{ _('home.siddur') }}</h3>
                     <div id="siddurTocMenu" class="siddur-toc-mount" aria-busy="true">
@@ -1896,7 +1911,7 @@
                     </div>
                 </div>
 
-                <!-- Communities Section -->
+                {# Communities Section #}
                 <div class="mb-8">
                     <h3 class="font-serif text-lg font-bold text-[var(--ink-heading)] mb-4 pb-2 border-b"
                         {{ lang_attrs('home.community_customs') }}>{{ _('home.community_customs') }}
@@ -1908,7 +1923,7 @@
                     </output>
                 </div>
 
-                <!-- Text Library Section -->
+                {# Text Library Section #}
                 <div>
                     <h3 class="font-serif text-lg font-bold text-[var(--ink-heading)] mb-4 pb-2 border-b"
                         {{ lang_attrs('home.text_library_browse_categories') }}>Text Library</h3>
@@ -1953,18 +1968,18 @@
         </div>
     </dialog>
 
-    <!-- ═══ Conversation UI (design artifact "Conversation UI Placement Options") ═══
+    {# ═══ Conversation UI (design artifact "Conversation UI Placement Options") ═══
          One panel, several sizes: data-size = overlay | full | mini, data-layout =
          desktop | mobile (on phones overlay renders as a bottom sheet and mini as
          the #convPip bar). It is the same element and transcript at every size, so
          switching keeps the thread and its scroll position. Rendered from
          conversation-store.js by static/js/conversation-ui.js; styles in
-         static/css/conversation.css. -->
+         static/css/conversation.css. #}
     <div id="convScrim" class="conv-scrim hidden" aria-hidden="true"></div>
     <dialog open id="convPanel" class="dialog-box-reset conv-panel hidden" data-size="overlay" data-layout="desktop" aria-modal="true" aria-labelledby="convTitle" tabindex="-1">
         <aside id="convSidebar" class="conv-sidebar" aria-labelledby="convSidebarHeading">
-            <!-- The homepage lockup (same classes as #brandHomeBtn in the top bar),
-                 so the full page reads as part of the same site. -->
+            {# The homepage lockup (same classes as #brandHomeBtn in the top bar),
+                 so the full page reads as part of the same site. #}
             <button type="button" class="topbar-brand conv-sidebar__brand flex items-center gap-1.5 shrink-0"
                 aria-label="{{ _('home.aria_go_to_home') }}" {{ aria_attrs('home.aria_go_to_home') }} data-conv-action="home">
                 <span class="text-navy font-hebrew topbar-brand-icon font-semibold leading-tight">
@@ -2000,8 +2015,8 @@
                     <p id="convSubtitle" class="conv-subtitle"></p>
                 </div>
                 <div class="conv-header__actions">
-                    <!-- Public link to the whole conversation (static/js/conversation-share.js).
-                         Saved threads only; on phones it moves into the menu. -->
+                    {# Public link to the whole conversation (static/js/conversation-share.js).
+                         Saved threads only; on phones it moves into the menu. #}
                     <div class="conv-share-wrap conv-needs-thread">
                         <button type="button" id="convShareBtn" class="conv-icon-btn conv-share-btn"
                             data-conv-action="share" data-shared="false" aria-haspopup="dialog" aria-expanded="false"
@@ -2009,8 +2024,8 @@
                             aria-label="{{ _('conversation.share_this_conversation_publicly') }}" title="{{ _('conversation.share_this_conversation_publicly') }}" {{ aria_attrs('conversation.share_this_conversation_publicly') }}>
                             <span class="contents" aria-hidden="true">{{ phosphor('share-network', size=16, class='h-4 w-4') }}</span>
                         </button>
-                        <!-- Already shared: pressing Share asks before it stops, rather
-                             than copying the link again behind the user's back. -->
+                        {# Already shared: pressing Share asks before it stops, rather
+                             than copying the link again behind the user's back. #}
                         <dialog open id="convSharePop" class="dialog-box-reset conv-sharepop hidden" aria-modal="false"
                             aria-labelledby="convSharePopTitle">
                             <p id="convSharePopTitle" class="conv-sharepop__title"
@@ -2026,7 +2041,7 @@
                         </dialog>
                     </div>
                     <div class="conv-menu-wrap">
-                        <!-- The one settings control: full page also shows the community on it. -->
+                        {# The one settings control: full page also shows the community on it. #}
                         <button type="button" id="convMenuBtn" class="conv-icon-btn conv-menu-btn" aria-haspopup="true"
                             aria-expanded="false" aria-controls="convMenu"
                             aria-label="{{ _('home.conversation_settings') }}" title="{{ _('home.conversation_settings') }}" {{ aria_attrs('home.conversation_settings') }}>
@@ -2055,9 +2070,9 @@
                             </div>
                             <div class="conv-menu__rule" aria-hidden="true"></div>
                             <p class="conv-eyebrow" id="convWebSearchHeading" {{ lang_attrs('home.web_search') }}>{{ _('home.web_search') }}</p>
-                            <!-- The reader's switch for the AI's last-resort web lookup
+                            {# The reader's switch for the AI's last-resort web lookup
                                  (backend/web_lookup.py): on by default, saved with the
-                                 other AI defaults, sent as web_search only when off. -->
+                                 other AI defaults, sent as web_search only when off. #}
                             <button type="button" role="switch" aria-checked="true" id="convWebSearchSwitch"
                                 class="conv-web-opt" data-conv-websearch aria-labelledby="convWebSearchHeading"
                                 aria-describedby="convWebSearchHint">
@@ -2102,8 +2117,8 @@
                             </div>
                         </fieldset>
                     </div>
-                    <!-- Shows the theme it switches to: the moon while the page is light,
-                         the sun while it is dark (conversation.css .conv-theme-btn). -->
+                    {# Shows the theme it switches to: the moon while the page is light,
+                         the sun while it is dark (conversation.css .conv-theme-btn). #}
                     <button type="button" id="convThemeBtn" class="conv-icon-btn conv-theme-btn conv-only-full-desktop"
                         aria-label="{{ _('conversation.switch_to_dark_theme') }}" {{ aria_attrs('conversation.switch_to_dark_theme') }}
                         title="{{ _('conversation.switch_to_dark_theme') }}">
@@ -2145,16 +2160,16 @@
                     <p class="conv-empty__title font-serif" {{ lang_attrs('home.what_would_you_like_to_learn') }}>{{ _('home.what_would_you_like_to_learn') }}</p>
                     <p class="conv-empty__text"
                         {{ lang_attrs('home.ask_a_question_and_follow_up') }}>{{ _('home.ask_a_question_and_follow_up') }}</p>
-                    <!-- Signed out: a question still gets an answer (a one-shot /ask) and
+                    {# Signed out: a question still gets an answer (a one-shot /ask) and
                          can be followed up, within the guest limits (backend/guest_cap.py)
-                         -- say so up front. -->
+                         -- say so up front. #}
                     <p id="convSignedOutHint" class="conv-empty__hint conv-signin-callout hidden">
                         <span class="conv-signin-callout__icon" aria-hidden="true">{{ phosphor('lock-simple', size=16) }}</span>
                         <span class="conv-signin-callout__text"
                             {{ lang_attrs('home.you_can_ask_as_a_guest') }}>{{ _('home.you_can_ask_as_a_guest') }}</span>
                         <button type="button" class="conv-link-btn" data-conv-action="sign-in" {{ lang_attrs('home.sign_in_2') }}>{{ _('home.sign_in_2') }}</button>
                     </p>
-                    <!-- A few places to start; pressing one fills the question box (it does not send). -->
+                    {# A few places to start; pressing one fills the question box (it does not send). #}
                     <ul class="conv-suggest" aria-label="{{ _('home.aria_questions_to_start_with') }}" {{ aria_attrs('home.aria_questions_to_start_with') }}>
                         <li><button type="button" class="conv-suggest__btn" data-conv-suggest
                             {{ lang_attrs('home.what_blessing_do_i_say_when') }}>{{ _('home.what_blessing_do_i_say_when') }}</button></li>
@@ -2187,8 +2202,8 @@
             </output>
 
             <div class="conv-composer-shell">
-                <!-- A passing confirmation ("Public link copied"): floats over the page
-                     above the composer, so nothing on screen moves when it comes or goes. -->
+                {# A passing confirmation ("Public link copied"): floats over the page
+                     above the composer, so nothing on screen moves when it comes or goes. #}
                 <output id="convToast" class="conv-toast hidden" aria-live="polite" data-tone="success">
                     <span class="conv-toast__icon conv-toast__icon--success" aria-hidden="true">{{ phosphor('check-circle', size=18, class='h-[18px] w-[18px]') }}</span>
                     <span class="conv-toast__icon conv-toast__icon--warn" aria-hidden="true">{{ phosphor('warning', size=18, class='h-[18px] w-[18px]') }}</span>
@@ -2199,8 +2214,8 @@
                         <span class="contents" aria-hidden="true">{{ phosphor('x', size=12, class='h-3 w-3') }}</span>
                     </button>
                 </output>
-                <!-- A signed-out visitor's allowance is running low (or spent): says so above
-                     the box, with the way out (conversation-ui.js render, guestBannerText). -->
+                {# A signed-out visitor's allowance is running low (or spent): says so above
+                     the box, with the way out (conversation-ui.js render, guestBannerText). #}
                 <output id="convGuestBanner" class="conv-signin-follow hidden">
                     <span id="convGuestBannerText" class="conv-signin-follow__text"></span>
                     <button type="button" class="conv-signin-follow__btn" data-conv-action="sign-in" {{ lang_attrs('home.sign_in_2') }}>{{ _('home.sign_in_2') }}</button>
@@ -2210,8 +2225,8 @@
                     <div class="conv-composer__fill">
                         <label for="convInput" class="sr-only" {{ lang_attrs('home.ask_a_question') }}>{{ _('home.ask_a_question') }}</label>
                         <textarea id="convInput" rows="1" dir="auto" maxlength="2000" autocomplete="off"></textarea>
-                        <!-- Dictation with the device's own speech recognition
-                             (conversation-voice.js). Hidden where the browser has none. -->
+                        {# Dictation with the device's own speech recognition
+                             (conversation-voice.js). Hidden where the browser has none. #}
                         <button type="button" id="convMicBtn" class="conv-mic hidden" aria-pressed="false"
                             aria-label="{{ _('home.aria_dictate_your_question') }}" title="Dictate your question"
                             {{ aria_attrs('home.aria_dictate_your_question') }}>
@@ -2225,10 +2240,10 @@
                 </form>
                 <p class="conv-disclaimer"
                     {{ lang_attrs('home.ai_generated_educational_information_not_a') }}>{{ _('home.ai_generated_educational_information_not_a') }}</p>
-                <!-- The guest limit was reached (backend/guest_cap.py). A native modal dialog:
+                {# The guest limit was reached (backend/guest_cap.py). A native modal dialog:
                      it traps focus and closes on Escape by itself. Words are set by
                      conversation-ui.js (guestCapCopy) from the server's reason; the text
-                     here is only a default so the heading is never empty. -->
+                     here is only a default so the heading is never empty. #}
                 <dialog id="convGuestCap" class="conv-capdialog" aria-labelledby="convGuestCapTitle" aria-describedby="convGuestCapBody">
                     <div class="conv-capdialog__card">
                         <h2 id="convGuestCapTitle" class="conv-capdialog__title">You've reached the guest limit for this conversation</h2>
@@ -2242,9 +2257,9 @@
                 </dialog>
             </div>
         </div>
-        <!-- Share (a public link) for a search-bar answer (static/js/answer-link.js +
+        {# Share (a public link) for a search-bar answer (static/js/answer-link.js +
              answer-share.js). conversation-ui.js moves it into the answer turn
-             showing it, and back here before that turn re-renders. -->
+             showing it, and back here before that turn re-renders. #}
         <div id="convAnswerLinkPark" hidden>
             <div id="convAnswerLink" class="answer-link hidden">
                 <button type="button" class="answer-link-btn" data-state="idle"
@@ -2261,8 +2276,8 @@
                         <span class="answer-link-btn__tip" {{ lang_attrs('home.copied') }}>{{ _('home.copied') }}</span>
                     </span>
                 </button>
-                <!-- Public share state (static/js/answer-share.js): shown while
-                     this answer has a live public link. -->
+                {# Public share state (static/js/answer-share.js): shown while
+                     this answer has a live public link. #}
                 <p class="answer-share-state hidden">
                     <span class="answer-share-state__label">
                         <span class="contents" aria-hidden="true">{{ phosphor('globe-simple', size=16) }}</span>
@@ -2275,9 +2290,9 @@
                 <output class="answer-link-status" aria-live="polite"></output>
             </div>
         </div>
-        <!-- Desktop mini widget only (static/js/conversation-mini.js): resize from
+        {# Desktop mini widget only (static/js/conversation-mini.js): resize from
              the free corner (arrow keys work; Home restores the size) or either
-             free edge. Hidden everywhere else by conversation.css. -->
+             free edge. Hidden everywhere else by conversation.css. #}
         <span class="conv-resize conv-resize--x" data-resize-axis="x" aria-hidden="true"></span>
         <span class="conv-resize conv-resize--y" data-resize-axis="y" aria-hidden="true"></span>
         <button type="button" id="convResizeBtn" class="conv-resize conv-resize--corner"
@@ -2292,7 +2307,7 @@
             {{ lang_attrs('home.arrow_keys_resize_the_chat_home') }}>{{ _('home.arrow_keys_resize_the_chat_home') }}</span>
     </dialog>
 
-    <!-- Phone "minimized" state: a now-playing style bar above the tab bar. -->
+    {# Phone "minimized" state: a now-playing style bar above the tab bar. #}
     <div id="convPip" class="conv-pip hidden">
         <button type="button" id="convPipOpen" class="conv-pip__open">
             <span class="sr-only" {{ lang_attrs('conversation.expand') }}>{{ _('conversation.expand') }}</span>
@@ -2310,8 +2325,8 @@
         </button>
     </div>
 
-    <!-- Recent-conversations popover, shared by every history button (topbar,
-         mobile search tray, and the panel's own header). -->
+    {# Recent-conversations popover, shared by every history button (topbar,
+         mobile search tray, and the panel's own header). #}
     <dialog open id="convHistoryPop" class="dialog-box-reset conv-pop hidden" aria-labelledby="convHistoryPopHeading">
         <button type="button" class="conv-pop__new" data-conv-action="new">
             {{ phosphor('plus', size=14, class='h-3.5 w-3.5') }}
@@ -2325,8 +2340,8 @@
         </p>
     </dialog>
 
-    <!-- Phone search tray: rises above the tab bar while search is open, with the
-         AI conversation button and the history button side by side. -->
+    {# Phone search tray: rises above the tab bar while search is open, with the
+         AI conversation button and the history button side by side. #}
     <fieldset id="mobileSearchTray" class="mobile-search-tray hidden">
         <legend class="sr-only" {{ lang_attrs('home.ask_shelah') }}>{{ _('home.ask_shelah') }}</legend>
         <button type="button" id="mobileTrayAskBtn" class="mobile-search-tray__ask">
@@ -2342,10 +2357,10 @@
         </button>
     </fieldset>
 
-    <!-- AI discovery tip: shown to visitors who have never used the AI, anchored
+    {# AI discovery tip: shown to visitors who have never used the AI, anchored
          to the topbar "Ask AI" button (desktop) or the phone top bar's Ask button
          (phones); gone for good after the first AI use or "Not now".
-         Positioned and wired by static/js/conversation-ui.js. -->
+         Positioned and wired by static/js/conversation-ui.js. #}
     <dialog open id="aiDiscoveryTip" class="dialog-box-reset ai-tip hidden" aria-modal="false"
         aria-labelledby="aiDiscoveryTipTitle" aria-describedby="aiDiscoveryTipText">
         <span class="ai-tip__arrow" aria-hidden="true"></span>
@@ -2361,7 +2376,8 @@
         </div>
     </dialog>
 
-    <!-- Path data for the icons static/js/shell.js draws itself. -->
+    {% if not page_data %}
+    {# Path data for the icons static/js/shell.js draws itself. #}
     <script type="application/json" id="phosphorPaths">{
         "pause": "{{ phosphor_path('pause') }}",
         "warning": "{{ phosphor_path('warning') }}",
@@ -2394,13 +2410,14 @@
         "pin": "{{ phosphor_path('push-pin') }}",
         "warning": "{{ phosphor_path('warning-circle') }}"
     }</script>
+    {% endif %}
 
-    <!-- Privacy & Data Modal (self-serve data request: download / delete) -->
+    {# Privacy & Data Modal (self-serve data request: download / delete) #}
     <style>
-        /* Same material as the calendar and the chat panel: one warm surface,
+        {# Same material as the calendar and the chat panel: one warm surface,
            hairline dividers, serif title, navy as the only accent. Red is kept
            for the one irreversible control and its failure message. Motion is
-           ShelahMotion's "window" preset (presentEl/dismissEl), not CSS. */
+           ShelahMotion's "window" preset (presentEl/dismissEl), not CSS. #}
         #privacyDataModal { background: var(--surface-scrim); }
         .privacy-card {
             display: flex;
@@ -2417,9 +2434,9 @@
             --privacy-fill: var(--accent-primary);
             --privacy-danger: var(--accent-red);
         }
-        /* Dark theme's accent/red are tuned as text colours, so the light label
+        {# Dark theme's accent/red are tuned as text colours, so the light label
            on them falls under AA (3.1:1 and 2.5:1). Deeper fills for these two
-           buttons only, as #analyticsConsentAccept does: ~5:1 and ~5.2:1. */
+           buttons only, as #analyticsConsentAccept does: ~5:1 and ~5.2:1. #}
         :is([data-theme="dark"], body.theme-dark) .privacy-card {
             --privacy-fill: color-mix(in srgb, var(--accent-primary) 72%, black);
             --privacy-danger: color-mix(in srgb, var(--accent-red) 65%, black);
@@ -2466,7 +2483,7 @@
             line-height: 1.45;
             color: var(--ink-secondary);
         }
-        /* 44px hit area around a 32px disc (the calendar card's close). */
+        {# 44px hit area around a 32px disc (the calendar card's close). #}
         .privacy-close {
             flex: none;
             position: relative;
@@ -2537,8 +2554,8 @@
         .privacy-btn--primary { background: var(--privacy-fill); color: var(--ink-on-accent); }
         .privacy-btn--primary:not(:disabled):hover { background: color-mix(in srgb, var(--privacy-fill) 86%, black); }
         .privacy-btn--primary:disabled { opacity: 0.6; }
-        /* Outlined until DELETE is typed, filled once it can act: the state
-           change is shape and fill, not colour alone. */
+        {# Outlined until DELETE is typed, filled once it can act: the state
+           change is shape and fill, not colour alone. #}
         .privacy-btn--danger {
             border-color: var(--surface-border);
             background: transparent;
@@ -2554,8 +2571,8 @@
 
         .privacy-confirm { display: grid; gap: var(--sp-2); }
         .privacy-confirm__label { font-size: 0.8125rem; font-weight: 500; color: var(--ink-primary); }
-        /* The destructive section's title and the phrase to type read red;
-           --accent-red is tuned as a text colour in both themes. */
+        {# The destructive section's title and the phrase to type read red;
+           --accent-red is tuned as a text colour in both themes. #}
         .privacy-section--danger .privacy-section__title,
         .privacy-confirm__word { color: var(--accent-red); }
         .privacy-confirm__word { font-weight: 600; letter-spacing: 0.02em; }
@@ -2581,7 +2598,7 @@
             font: inherit;
             font-size: 0.9375rem;
             letter-spacing: 0.04em;
-            /* The focus ring (box-shadow) lands at once: no repaint per frame. */
+            {# The focus ring (box-shadow) lands at once: no repaint per frame. #}
             transition: border-color var(--motion-dur-fast) var(--motion-ease-decel);
         }
         .privacy-input::placeholder { color: var(--ink-secondary); opacity: 0.7; }
@@ -2616,8 +2633,8 @@
         }
         .privacy-link:hover { color: var(--ink-heading); text-decoration: underline; text-underline-offset: 3px; }
 
-        /* Status line under an action: an icon plus the message, tinted by
-           outcome. Set by _setPrivacyStatus(); kind is also on data-kind. */
+        {# Status line under an action: an icon plus the message, tinted by
+           outcome. Set by _setPrivacyStatus(); kind is also on data-kind. #}
         .privacy-status {
             display: flex;
             align-items: flex-start;
@@ -2724,7 +2741,7 @@
         </div>
     </dialog>
 
-    <!-- Library Category Browser Modal -->
+    {# Library Category Browser Modal #}
     <div id="libraryCategoryModal"
         class="hidden fixed inset-0 z-108 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
         <div
@@ -2760,29 +2777,29 @@
         </div>
     </div>
 
-    <!-- The app's main script (static/js/shell.js). It was an inline script here,
+    {# The app's main script (static/js/shell.js). It was an inline script here,
          ~600 KB of the HTML fetched and parsed ahead of the first paint; it is a
          deferred file now. Order matters, so the dispatcher and the Motion CDN
          script that follow are deferred too and keep their place after it: this
          script registers the capture listener that records the clicked control,
-         and actions.js's has to run after it (tests/test_inline_handlers.py). -->
+         and actions.js's has to run after it (tests/test_inline_handlers.py). #}
     {# Accessible names and tooltips carry their text per language (aria_attrs: data-aria-<code>).
        The conversation script applies them only once it has started; this keeps the rest of the
        page's names in the language on screen from the first paint and on every switch. #}
     <script>(function(){var d=document,h=d.documentElement;function go(){var i=window.ShelahI18n,l=h.getAttribute('lang')||'en',o=i&&i.chain?i.chain(l):[l,'en'];d.querySelectorAll('[data-aria-en]').forEach(function(e){var t='';for(var k=0;k<o.length&&!t;k++){t=e.getAttribute('data-aria-'+o[k])||'';}if(!t)return;e.setAttribute('aria-label',t);if(e.hasAttribute('title'))e.setAttribute('title',t);});}go();new MutationObserver(go).observe(h,{attributes:true,attributeFilter:['lang']});})()</script>
     <script defer src="{{ asset_url('js/shell.js') }}"></script>
-    <!-- Delegated data-onclick / data-oninput dispatcher (replaces inline
+    {# Delegated data-onclick / data-oninput dispatcher (replaces inline
          onclick="..."; the CSP forbids those). It must come AFTER the inline
          script above: its click listener is registered on `document` in the
          capture phase, and capture listeners run in registration order. The
          script above registers the one that records the clicked control
          (markTriggerPending reads it), and an inline onclick used to run after
          every capture listener, so this one has to as well.
-         tests/test_inline_handlers.py pins the order. -->
+         tests/test_inline_handlers.py pins the order. #}
     <script defer src="{{ asset_url('js/actions.js') }}"></script>
-    <!-- Motion One / motion.dev (vanilla animation engine): loaded by window.ShelahLibs
+    {# Motion One / motion.dev (vanilla animation engine): loaded by window.ShelahLibs
          (head); static/js/motion.js wraps it as window.Motion and degrades gracefully
-         to instant state-changes until it has loaded (see its _motionAnimate() fallback). -->
+         to instant state-changes until it has loaded (see its _motionAnimate() fallback). #}
     <script defer src="{{ asset_url('js/clerk-appearance.js') }}"></script>
     <script type="module" src="{{ module_url('motion.js') }}"></script>
     <script type="module" src="{{ module_url('calendar-detail.js') }}"></script>

@@ -18,7 +18,8 @@ _SPEC.loader.exec_module(build_shell_dom_fixture)
 normalize = build_shell_dom_fixture.normalize
 
 
-def test_fixture_is_the_page_the_server_renders(test_client):
+def test_fixture_is_the_page_the_server_renders(test_client, monkeypatch):
+    monkeypatch.setenv("SHELAH_INLINE_PAGE_DATA", "1")
     rendered = normalize(test_client.get("/").get_data(as_text=True))
     committed = build_shell_dom_fixture.FIXTURE_PATH.read_text(encoding="utf-8")
     # No assert message on the long strings: pytest would print both.
