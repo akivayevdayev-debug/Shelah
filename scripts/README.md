@@ -21,6 +21,7 @@ Operational one-offs and setup utilities. None embed credentials. All auth and D
 
 - `a11y_dark_scan.js`: the dark-theme half of the WCAG 2.1 AA gate (`npm run test:a11y:dark`; `pa11y-ci` covers light).
 - `merge_lcov.py`: merges duplicate per-file records in the JS lcov output so SonarCloud reads coverage correctly (part of `npm run test:coverage`).
+- `test_python.sh`: the whole pytest suite in four processes with one combined coverage result (CI and `finish.sh`).
 - `check_prompt_doc_sync.py`: advisory pre-commit report comparing status claims in `claude_code_prompts.md` with `plan.md`. It never blocks a commit.
 
 ## One-time (setup / migration)

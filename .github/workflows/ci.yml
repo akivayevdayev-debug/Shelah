@@ -83,10 +83,10 @@ jobs:
         # scope pytest.ini enforces locally): pytest's own gate is switched off
         # for this one run only because it would otherwise average the wider
         # scope into that number.
-        run: |
-          pytest --cov=app --cov=asgi --cov=api --cov=scripts \
-            --cov-report=xml --cov-fail-under=0
-          coverage report --include='backend/*' --fail-under=85
+        #
+        # scripts/test_python.sh runs every test file once, in four processes
+        # (the runner has four cores), then combines their coverage.
+        run: scripts/test_python.sh --coverage
 
       - name: Upload Python coverage for SonarCloud
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -97,7 +97,7 @@ jobs:
           retention-days: 1
 
   js:
-    name: js (assets, tsc, node tests)
+    name: js (assets, tsc)
     # Pinned, not ubuntu-latest: that label moves to Ubuntu 26.04 from
     # 2026-10-19 (actions/runner-images#14748). Move to 26.04 on purpose, once
     # a run there is green.
@@ -105,14 +105,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python (scripts/merge_lcov.py runs in test:coverage)
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: "3.14"
-          cache: "pip"
 
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -141,8 +133,38 @@ jobs:
       - name: Type-check JavaScript (tsc --checkJs via jsconfig.json, no emit)
         run: npm run typecheck:js
 
+  js-tests:
+    name: js tests (${{ matrix.shard }}/4)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    # Pinned, not ubuntu-latest: that label moves to Ubuntu 26.04 from
+    # 2026-10-19 (actions/runner-images#14748). Move to 26.04 on purpose, once
+    # a run there is green.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install Node dependencies
+        # --ignore-scripts (SonarCloud githubactions:S6505): no dependency's
+        # install/postinstall script runs on the runner. The only package
+        # with one is puppeteer (pulled in by pa11y-ci), whose postinstall
+        # downloaded Chrome; that download is now the explicit, separate step
+        # below instead of an implicit lifecycle script. Every other script
+        # we use (`npm test`, `npm run test:a11y`) is run by name, not by npm
+        # lifecycle hooks, so --ignore-scripts does not affect them.
+        run: npm ci --ignore-scripts
+
       - name: Node unit tests (node --test)
-        # Runs the whole tests_js suite. tests_js/sentry_init.test.js verifies that
+        # The four shards together run the whole tests_js suite. tests_js/sentry_init.test.js verifies that
         # halachic question/answer text, Clerk auth tokens, and session cookies never
         # reach Sentry, and tests_js/reader_ui_semantic_bookmark.test.js covers the
         # same exposure for the reader's bookmark payloads. These tests gate
@@ -153,19 +175,20 @@ jobs:
         # `Cannot find module` — confirmed on Node v26.7.0 locally; this
         # step is the first run against the CI runner's pinned Node 24 specifically.
         #
-        # `npm run test:coverage` is the same suite (same files, same blocking
-        # exit code) plus an lcov report for SonarCloud
-        # (sonar.javascript.lcov.reportPaths). tests_js/helpers/esm_harness.js
-        # rebases each per-test module copy's V8 coverage onto the file on disk
-        # so Node merges the copies itself; scripts/merge_lcov.py folds any
-        # record that still arrives duplicated into one per file.
-        run: npm run test:coverage
+        # `npm run test:coverage:raw` is the same suite (same files, same blocking
+        # exit code) plus an lcov report. Each shard runs a quarter of the files;
+        # the sonar job folds the four reports into one with scripts/merge_lcov.py.
+        # tests_js/helpers/esm_harness.js rebases each per-test module copy's V8
+        # coverage onto the file on disk so Node merges the copies itself.
+        env:
+          TEST_SHARD: ${{ matrix.shard }}/4
+        run: npm run test:coverage:raw
 
       - name: Upload JS coverage for SonarCloud
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-js
-          path: coverage/lcov.info
+          name: coverage-js-${{ matrix.shard }}
+          path: coverage/lcov.raw.info
           if-no-files-found: error
           retention-days: 1
 
@@ -368,7 +391,7 @@ jobs:
 
   sonar:
     name: sonar (SonarCloud scan)
-    needs: [python, js]
+    needs: [python, js-tests]
     # Pinned, not ubuntu-latest: that label moves to Ubuntu 26.04 from
     # 2026-10-19 (actions/runner-images#14748). Move to 26.04 on purpose, once
     # a run there is green.
@@ -384,11 +407,16 @@ jobs:
         with:
           name: coverage-python
 
-      - name: Download JS coverage
+      - name: Download JS coverage (one report per shard)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: coverage-js
-          path: coverage
+          pattern: coverage-js-*
+          path: coverage/shards
+
+      - name: Merge JS coverage
+        run: |
+          test "$(ls coverage/shards/*/lcov.raw.info | wc -l)" -eq 4
+          cat coverage/shards/*/lcov.raw.info | python3 scripts/merge_lcov.py > coverage/lcov.info
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@22918119ff8e1ca75a623e15c8296b6ea4fbe28f # v8.2.1
@@ -400,7 +428,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [python, js, a11y, security, sonar]
+    needs: [python, js, js-tests, a11y, security, sonar]
     runs-on: ubuntu-24.04
     steps:
       - name: Every job succeeded
