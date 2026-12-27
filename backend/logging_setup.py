@@ -353,7 +353,7 @@ def setup_logging(level: str | None = None) -> logging.Logger:
 
     # Suppress chatty third-party loggers when root is INFO or below.
     if numeric_level <= logging.INFO:
-        for noisy in ("httpx", "hpack", "anthropic"):
+        for noisy in ("httpx", "httpx2", "hpack", "anthropic"):  # their lines carry request URLs
             logging.getLogger(noisy).setLevel(logging.WARNING)
 
     return root

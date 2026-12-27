@@ -11,6 +11,7 @@ import logging
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 
+import httpx
 import pytest
 
 import backend.logging_setup as logging_setup
@@ -115,6 +116,8 @@ class TestSetupLogging:
     def test_suppresses_noisy_third_party_loggers_at_info(self):
         logging_setup.setup_logging(level="INFO")
         assert logging.getLogger("httpx").level == logging.WARNING
+        # httpx logs under its own module name; those lines hold account ids.
+        assert logging.getLogger(httpx.__name__).level == logging.WARNING
         assert logging.getLogger("anthropic").level == logging.WARNING
 
 
