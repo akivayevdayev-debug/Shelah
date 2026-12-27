@@ -10,6 +10,8 @@ bottom of this file).
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 import app as flask_app_module
@@ -19,7 +21,6 @@ from backend import cache_policy
 # ─── classify_cache_tier: pure unit tests ───────────────────────────────────
 
 @pytest.mark.parametrize("path", [
-    "/api/library/index",
     "/api/library/leaf-refs",
     "/api/library/popular",
     "/api/texts-index",
@@ -303,9 +304,66 @@ def test_browsers_keep_the_five_minute_page_cache(test_client):
     assert test_client.get("/").headers["Cache-Control"] == "public, max-age=300, must-revalidate"
 
 
-def test_a_missing_page_is_not_kept_at_the_edge(test_client):
+def test_a_missing_page_is_kept_only_briefly_at_the_edge(test_client):
+    """Long enough to absorb a crawler repeating a dead URL, short enough that
+    a text which failed to load is not "missing" for long after it returns."""
     response = test_client.get("/no-such-page-anywhere")
-    assert (response.status_code, "Vercel-CDN-Cache-Control" in response.headers) == (404, False)
+    assert response.status_code == 404
+    assert response.headers["Vercel-CDN-Cache-Control"] == "public, max-age=300"
+
+
+# ── Scanner probes ──────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("path", [
+    "/wp-login.php", "/wp-admin/install", "/blog/wp-includes/wlwmanifest.xml", "/xmlrpc.php",
+    "/.env", "/.git/config", "/app/.env.bak", "/backup.sql", "/site.zip", "/config.ini", "/index.PHP",
+])
+def test_a_scanner_probe_gets_a_tiny_404_kept_for_a_day(test_client, path):
+    response = test_client.get(path)
+    assert response.status_code == 404
+    assert response.get_data() == b"Not found"
+    assert response.mimetype == "text/plain"
+    assert response.headers["Vercel-CDN-Cache-Control"] == "public, max-age=86400"
+    assert response.headers["Cache-Control"] == "public, max-age=86400"
+
+
+@pytest.mark.parametrize("path", ["/.well-known/security.txt", "/no-such-page", "/text.old-things"])
+def test_an_ordinary_missing_address_still_gets_the_404_page(test_client, path):
+    response = test_client.get(path)
+    assert (response.status_code, response.mimetype) == (404, "text/html")
+
+
+def test_an_api_404_is_never_treated_as_a_probe(test_client):
+    response = test_client.get("/api/nope.php")
+    assert response.headers["Cache-Control"] == cache_policy.CACHE_TIER_PRIVATE
+    assert "Vercel-CDN-Cache-Control" not in response.headers
+
+
+_PROBE_SAMPLES = {"int": "1", "path": "Genesis.1.1", "string": "Ashkenazi", "default": "Ashkenazi"}
+
+
+def test_no_route_of_either_app_looks_like_a_probe():
+    """Every rule, with plausible values in its variables, plus real refs and
+    names: none of them may match the scanner pattern."""
+    import asgi
+
+    rules = [str(rule) for rule in flask_app_module.app.url_map.iter_rules()]
+    rules += [getattr(route, "path", "") for route in asgi.fastapi_app.routes]
+    paths = [re.sub(r"<(?:(\w+):)?\w+>", lambda m: _PROBE_SAMPLES[m.group(1) or "default"], rule) for rule in rules]
+    paths += [
+        "/text/Genesis.1.1", "/text/Shulchan_Arukh,_Orach_Chayim.1", "/api/text/I_Samuel.1",
+        "/prayer/Modeh%20Ani", "/community/Ashkenazi", "/siddur/edot-hamizrach/shacharit", "/sitemap-1.xml",
+    ]
+    assert paths
+    for path in paths:
+        assert not flask_app_module.is_scanner_path(path), path
+
+
+# ── The library tree ────────────────────────────────────────────────────────
+
+def test_the_library_tree_is_kept_for_a_week_at_the_edge_and_an_hour_in_the_browser():
+    assert cache_policy.classify_cache_tier("GET", "/api/library/index") == (
+        "public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800")
 
 
 def test_an_api_answer_gets_no_page_edge_header(test_client):

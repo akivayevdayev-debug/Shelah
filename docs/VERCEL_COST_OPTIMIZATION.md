@@ -1,6 +1,6 @@
 # Vercel cost optimization
 
-**Status (2026-10-02):** the config corrections, the CDN cache-tier table, the client-side polling audit and the no-warmers rule are implemented and tested. Two items remain with the operator because they need dashboard or live-deploy access: recording a 30-day usage baseline, and confirming the Vercel spend cap and usage alerts are set. This document covers the billing model, the cache-tier implementation, and those open measurements. See `.agents/ENGINEERING_RULES.md`'s "Cost & caching" section for the two rules this document backs, and `docs/SECURITY.md` §7 for the WAF layer that sits in front of all of this and is the actual largest invocation-avoidance lever (WAF-mitigated traffic costs nothing on any of the four meters below).
+**Status (2026-10-02):** the config corrections, the CDN cache-tier table, and the client-side polling audit are implemented and tested. Two items remain with the operator because they need dashboard or live-deploy access: recording a 30-day usage baseline, and confirming the Vercel spend cap and usage alerts are set. This document covers the billing model, the cache-tier implementation, and those open measurements. See `.agents/ENGINEERING_RULES.md`'s "Cost & caching" section for the two rules this document backs, and `docs/SECURITY.md` §7 for the WAF layer that sits in front of all of this and is the actual largest invocation-avoidance lever (WAF-mitigated traffic costs nothing on any of the four meters below).
 
 ## 1. The billing model
 
@@ -27,7 +27,8 @@ Four independent meters. **Provisioned Memory is the one that dominates Sh'elah*
 
 | Tier | Header | Routes |
 |---|---|---|
-| Immutable | `public, s-maxage=86400, stale-while-revalidate=604800` | `/api/library/index`, `/api/library/leaf-refs`, `/api/library/popular`, `/api/texts-index`, `/api/text/*`, `/api/prayer/*`, `/api/siddur/full/*`, `/api/siddur/section-refs/*`, `/api/siddur/v2/day`, `/api/siddur/v2/service/*`, `/api/library/category/*` |
+| Library tree | `public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800` | `/api/library/index`, cut to the fields the client reads; never cached when empty |
+| Immutable | `public, s-maxage=86400, stale-while-revalidate=604800` | `/api/library/leaf-refs`, `/api/library/popular`, `/api/texts-index`, `/api/text/*`, `/api/prayer/*`, `/api/siddur/full/*`, `/api/siddur/section-refs/*`, `/api/siddur/v2/day`, `/api/siddur/v2/service/*`, `/api/library/category/*` |
 | Deterministic-by-date | `public, s-maxage=3600, stale-while-revalidate=86400` | `/api/zmanim`, `/api/zmanim/month`, `/api/zmanim/days`, `/api/holidays` |
 | Today's or this week's answer, no date in the URL | `public, s-maxage=3600` | `/api/parasha`, `/api/daily-study` |
 | Corpus-derived | `public, s-maxage=3600, stale-while-revalidate=86400` | `/api/communities/list`, `/api/communities`, `/api/prayers/list`, `/api/word/meaning`, `/api/library/search`, `/api/search/suggest`, `/api/geocode`, `/api/community/*`, `/api/siddur/v2/toc/*` |
@@ -39,9 +40,13 @@ Only `GET` is ever promoted to a public tier. The siddur's table of contents get
 
 **`X-Deploy-Hash` header:** added on every non-private cacheable response, sourced from the existing `SENTRY_RELEASE` constant (`app.py`, itself `VERCEL_GIT_COMMIT_SHA`) rather than inventing a second deploy-identifier constant. **Verified 2026-08-23:** Vercel's CDN doesn't auto-purge on deploy in the sense of an active delete. Instead its cache key includes the unique deployment URL, so each deployment gets a distinct cache namespace and a promoted deployment's traffic naturally misses the previous deployment's (now-orphaned) entries rather than serving them stale. The practical guarantee this codebase relies on (a fresh deploy won't keep serving stale cached content) holds, but `X-Deploy-Hash` itself plays no role in that mechanism. Vercel doesn't key its cache on custom response headers. It remains **diagnostic-only**: useful for matching a served response to the deploy that produced it, not for cache invalidation.
 
-**HTML pages at the edge (2026-11-12):** every 200 HTML page that is not a stopgap also carries `Vercel-CDN-Cache-Control: public, max-age=3600, stale-while-revalidate=86400` (`HTML_EDGE_CACHE_CONTROL` in `app.py`). Vercel's CDN alone reads that header and drops it before the browser, so browsers keep the 5-minute `Cache-Control` while the edge holds a page for an hour and then serves it stale while it fetches a fresh one. Putting `s-maxage` in `Cache-Control` instead would not work: Vercel consumes it and sends browsers `max-age=0`. Re-confirmed the same day that a deploy starts a fresh cache: a `/api/library/index` answer that had been a HIT came back as a MISS with the new `X-Deploy-Hash` right after a deploy.
+**HTML pages at the edge (2026-11-12):** every 200 HTML page that is not a stopgap also carries `Vercel-CDN-Cache-Control: public, max-age=86400, stale-while-revalidate=604800` (`HTML_EDGE_CACHE_CONTROL` in `app.py`). Vercel's CDN alone reads that header and drops it before the browser, so browsers keep the 5-minute `Cache-Control` while the edge holds a page for a day and then serves it stale while it fetches a fresh one. Putting `s-maxage` in `Cache-Control` instead would not work: Vercel consumes it and sends browsers `max-age=0`. Re-confirmed the same day that a deploy starts a fresh cache: a `/api/library/index` answer that had been a HIT came back as a MISS with the new `X-Deploy-Hash` right after a deploy.
 
-**Static assets:** not re-verified on a live deploy. The project's rewrite rules already exclude `static/`, `favicon.ico`, `manifest.webmanifest`, `service-worker.js` from the function route. Confirming this on a live preview deploy (checking response headers show no function involvement) is a deploy-time verification step, not something checkable from a headless session, so it is flagged as an open item below.
+**Static assets (CDN, not the function):** `scripts/vercel_build.py` (`vercel.json` `buildCommand`) writes `static/`, `sitemap.xml`, `favicon.ico` and the manifest into `.vercel/output/static`. Not `public/`: with `vercel build` (CLI 69.6.1), files a build command creates there are not published. The headers `app.py` would add are repeated in `vercel.json`, and `tests/test_vercel_cdn.py` compares the two. The Flask routes remain, so anything missing from the CDN is served as before.
+
+**404s at the edge:** a scanner probe (`app.py::is_scanner_path`) gets a 9-byte plain 404 held for a day; other HTML 404s are held for 5 minutes.
+
+**Skipped deploys:** `scripts/vercel_ignore.sh` (`ignoreCommand`) skips commits that touch only files neither the build nor the site reads.
 
 **Client-side invocation audit:** done. `grep`-swept every `fetch(...)` and `setInterval(...)` call across `static/js/*.js` and `templates/index.html`. Found exactly one polling interval, `openDevtoolsInspector()` in `templates/index.html`, which polls `/api/devtools/heartbeat` every 15s. It is correctly gated: only starts when the hidden devtools-inspector panel (Alt+Shift+I) is explicitly opened, and `clearInterval`'d in `closeDevtoolsInspector()`. No unconditional polling, no re-fetch-on-interval pattern, and no duplicate-fetch-on-load pattern was found running for ordinary visitors. No fix was needed here.
 
@@ -51,7 +56,7 @@ Only `GET` is ever promoted to a public tier. The siddur's table of contents get
 
 ## 5. Invocation reduction & the "stay inactive" rule
 
-- **No warmers:** confirmed none exist (the client-side audit above covers this. No code path pings a route on an interval "to keep it warm"). Codified as a standing rule in `.agents/ENGINEERING_RULES.md`.
+- **One warmer:** `.github/workflows/keep-warm.yml` requests `/api/async/health` every 5 minutes, to spare visitors a cold start. A 30-day month is at most 8,640 invocations (0.9% of Hobby's 1M), about 10 MB of transfer (0.1% of 10 GB) and, since memory is billed only while a request is in flight, about 0.5 GB-hours of 360 at 0.1 s a warm ping on 2 GB (24, or 7%, if every ping took 5 s). Kept for that reason. The client still polls nothing unprompted.
 - **Uptime monitoring reconciliation:** already fully documented in `docs/RUNBOOKS.md` (5-minute interval, static-asset primary check + low-frequency `/api/health` secondary check) from earlier work and is not duplicated here.
 - **`/api/health` (`/api/stack/health`) cheapness:** verified by reading `backend/routes_devtools.py::stack_health()` directly. It makes no outbound network calls or Sefaria/AI fan-out; the one Supabase-adjacent call (`bool(_get_supabase_client())`) only checks whether a cached client object exists, it does not make a request. Also auth-gated (`@require_clerk_auth`), so it isn't reachable by anonymous scanners either. No change needed.
 - **Background work:** `_store_user_memory_summary`/`_store_ask_history` remain correctly awaited in-request (not converted to fire-and-forget). Converting them would extend Provisioned Memory billing past the response without a matching user benefit, which is the trap the "stay inactive" rule exists to avoid. Left untouched.
@@ -62,8 +67,7 @@ Only `GET` is ever promoted to a public tier. The siddur's table of contents get
 - **`.agents/ENGINEERING_RULES.md`** carries the cache-tier and no-warmers rules.
 - **Still open. These need the operator or a live deploy, and they cannot be done from a headless session:**
   - **Baseline capture.** 30 days of Vercel Usage-dashboard figures per meter (Usage → Last 30 days → by Project/Region), plus the cached-vs-uncached request ratio, need to be recorded before the cache tiers' impact can be measured. Capture it, then re-measure 7 and 30 days later.
-  - **Preview-deploy verification.** Confirm cacheable routes return the expected headers and show CDN `HIT` on a second request; confirm `/ask` and every authed route still show `no-store`; confirm static assets are edge-served; confirm no cross-user leakage on any cached route (fetch as user A, then as user B, compare). All of this needs a real preview deployment, not just the offline test suite.
-  - **Static-asset verification**, noted above.
+  - **Preview-deploy verification.** Confirm cacheable routes return the expected headers and show CDN `HIT` on a second request; confirm `/ask` and every authed route still show `no-store`; confirm `/static/*`, `/sitemap.xml`, `/favicon.ico` and the manifest answer without the function (`x-vercel-cache: HIT`) with the headers in `vercel.json`; confirm no cross-user leakage on any cached route (fetch as user A, then as user B, compare). All of this needs a real preview deployment, not just the offline test suite.
 
 ## 7. Exit criteria status
 
@@ -80,6 +84,6 @@ Only `GET` is ever promoted to a public tier. The siddur's table of contents get
 
 - **Search-cardinality/cache-key ordering** (e.g. `/api/library/search`'s query-parameter order affecting cache-key uniqueness at the CDN). It is a hit-rate optimization, not a correctness issue, and it was deliberately deprioritized.
 
-- **Scheduled work:** `vercel.json` carries exactly two crons, `budget-check` (13:00 UTC) and `retention-enforce` (14:00 UTC): two invocations a day, neither a keep-warm ping.
+- **Scheduled work:** `vercel.json` carries exactly two crons, `budget-check` (13:00 UTC) and `retention-enforce` (14:00 UTC): two invocations a day (the keep-warm ping is in section 5).
 
 AI-provider (Gemini/Claude) circuit breakers are wired: `backend/claude.py` consults `health.is_healthy()` / `record_success` / `record_failure` at every provider entry point, so an open circuit stops spend on a dead provider (shipped 2026-08-20).

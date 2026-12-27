@@ -242,6 +242,13 @@ def _sitemap_part(number):
     return _urlset(chunks[number - 1])
 
 
+def sitemap_files():
+    """Every sitemap file by name, for scripts/vercel_build.py to publish."""
+    chunks = _sitemap_chunks()
+    parts = {f"sitemap-{n}.xml": _sitemap_part(n) for n in range(1, len(chunks) + 1)} if len(chunks) > 1 else {}
+    return {"sitemap.xml": _sitemap_body(), **parts}
+
+
 @routes_pages.route("/about", methods=["GET"])
 def about():
     return render_template(

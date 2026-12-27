@@ -39,12 +39,16 @@ CACHE_TIER_DATED = "public, s-maxage=3600, stale-while-revalidate=86400"
 CACHE_TIER_CURRENT = "public, s-maxage=3600"
 CACHE_TIER_CORPUS = "public, s-maxage=3600, stale-while-revalidate=86400"
 CACHE_TIER_PRIVATE = "private, no-store"
+# The whole library tree: hundreds of KB even compressed, and it changes when a
+# removals report is committed (a deploy, which empties the edge cache) or
+# Sefaria adds a work. So a week at the edge, and an hour in the browser so
+# that reopening the site's Texts menu does not download it again.
+CACHE_TIER_LIBRARY_TREE = "public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800"
 
 # Sefaria/Torah-library content: sourced from an external, independently
 # versioned corpus our own deploys don't mutate the *content* of.
 _IMMUTABLE_EXACT = {
     "/api/siddur/v2/day",  # a pure function of ?date=&il= (backend/siddur_day.py), same answer forever
-    "/api/library/index",
     "/api/library/leaf-refs",
     "/api/library/popular",
     "/api/texts-index",
@@ -116,6 +120,8 @@ def classify_cache_tier(method: str, path: str, status: int = 200) -> str | None
     stale-while-revalidate behind it (Prayers audit R7).
     """
     if method == "GET" and status < 400:
+        if path == "/api/library/index":
+            return CACHE_TIER_LIBRARY_TREE
         if path in _IMMUTABLE_EXACT or path.startswith(_IMMUTABLE_PREFIXES) or \
                 path.startswith(_IMMUTABLE_CATEGORY_PREFIX):
             return CACHE_TIER_IMMUTABLE

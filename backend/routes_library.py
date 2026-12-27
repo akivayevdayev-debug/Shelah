@@ -58,7 +58,33 @@ def library_index():
     """Returns report-adjusted Sefaria library tree (non-loading removals pruned, fix refs applied)."""
     from backend.sefaria_library import get_library_index
     data = get_library_index()
-    return jsonify(data)
+    if not data:
+        # Sefaria unreachable: an empty tree must not stay at the edge.
+        g.cache_tier_force_private = True
+    return jsonify(_slim_library_tree(data))
+
+
+# What the tree in static/js/shell.js reads (getLibraryNodeLabels,
+# getLibraryNodeChildren, resolveLibraryNodeRef, shouldHideLibraryNode).
+# Sefaria's index also carries descriptions, categories and ordering data that
+# make up most of its size.
+_TREE_FIELDS = ("title", "key", "heTitle", "category", "heCategory", "hidden", "firstSectionRef", "ref")
+
+
+def _slim_library_tree(nodes):
+    """A copy of the tree with only those fields; the cached one is untouched."""
+    if not isinstance(nodes, list):
+        return nodes
+    slim = []
+    for node in nodes:
+        if not isinstance(node, dict):
+            continue
+        kept = {field: node[field] for field in _TREE_FIELDS if node.get(field)}
+        for field in ("contents", "children"):
+            if node.get(field):
+                kept[field] = _slim_library_tree(node[field])
+        slim.append(kept)
+    return slim
 
 
 def _strip_title_prefix_from_ref(ref_body, canonical_title, index_title):

@@ -1091,6 +1091,10 @@ RESOURCE_RELOAD_SECONDS = 60 * 5
 # refreshes it: crawlers walking the sitemap kept missing an hour-long cache
 # and every miss ran the function (Fast Origin Transfer, 2026-12-13).
 HTML_EDGE_CACHE_CONTROL = "public, max-age=86400, stale-while-revalidate=604800"
+# A missing page (404): long enough to absorb a crawler repeating a dead URL,
+# short enough that a text that failed to load is not "missing" for long.
+NOT_FOUND_EDGE_CACHE_CONTROL = "public, max-age=300"
+SCANNER_404_CACHE_CONTROL = "public, max-age=86400"
 # Flask session cookie lifetime. NOT an auth control -- Clerk auth is
 # stateless JWT-per-request (backend/auth.py) and never touches Flask's
 # session. The only thing stored here is a last-known lat/lon for zmanim/
@@ -1290,6 +1294,8 @@ def apply_response_cache_policy(response):
             # Vercel's CDN alone reads this header (and drops it before the
             # browser), so the edge keeps a page far longer than browsers do.
             response.headers["Vercel-CDN-Cache-Control"] = HTML_EDGE_CACHE_CONTROL
+        elif not stopgap and response.status_code == 404:
+            response.headers["Vercel-CDN-Cache-Control"] = NOT_FOUND_EDGE_CACHE_CONTROL
 
     return response
 
@@ -1512,12 +1518,33 @@ def service_worker():
     )
 
 
+# Addresses only a scanner asks for: nothing here is a route or a text
+# (tests/test_cache_policy.py checks both apps' URL maps). Matched only after
+# routing has already failed.
+_SCANNER_PATH_RE = re.compile(
+    r"(?:^|/)(?:\.(?!well-known(?:/|$))[^/]*|wp-[^/]*"
+    r"|[^/]*\.(?:php\d?|phtml|aspx?|jsp|cgi|env|sql|bak|old|swp|zip|rar|7z|tar|t?gz|ini|pem|dll|exe))(?=/|$)",
+    re.IGNORECASE)
+
+
+def is_scanner_path(path):
+    return not path.startswith(("/api/", "/static/")) and bool(_SCANNER_PATH_RE.search(path))
+
+
 @app.errorhandler(404)
 def not_found(_error):
     if request.path.startswith("/static/"):
         # A missing asset (stale bundle name, a scanner probing paths) gets
         # a few bytes, not the full HTML page.
         return "Not found", 404, {"Content-Type": "text/plain; charset=utf-8"}
+    if is_scanner_path(request.path):
+        # The same few bytes for a day, so a probe repeating itself never
+        # reaches the function again.
+        return "Not found", 404, {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": SCANNER_404_CACHE_CONTROL,
+            "Vercel-CDN-Cache-Control": SCANNER_404_CACHE_CONTROL,
+        }
     return render_template(
         "404.html",
         clerk_publishable_key=CLERK_PUBLISHABLE_KEY,
