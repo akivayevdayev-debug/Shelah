@@ -8,15 +8,16 @@ shared helpers/constants are now imported from ``app`` and ``backend``.
 """
 
 import asyncio
+import functools
 import hmac
 import json
 import os
 import time
 from typing import Any
 
-from flask import Blueprint, jsonify, make_response, render_template, request, g
+from flask import Blueprint, abort, jsonify, make_response, render_template, request, g
 
-from backend import cost_meter, rate_limit
+from backend import cost_meter, decoys, rate_limit
 from backend.auth import CLERK_ENFORCE_AUTH, maybe_require_clerk_auth, require_admin, require_clerk_auth
 from backend.helpers import _is_same_origin_request, _json_object_body
 from backend.ip_hash import keyed_hash
@@ -137,6 +138,55 @@ def admin_feedback_page():
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+def _only_when_on(view):
+    """With the layer off these addresses do not exist, as before it."""
+    @functools.wraps(view)
+    def guarded(*args, **kwargs):
+        if not decoys.switched_on():
+            abort(404)
+        return view(*args, **kwargs)
+    return guarded
+
+
+@routes_devtools.route("/admin/security", methods=["GET"])
+@_only_when_on
+def admin_security_page():
+    """Probes of unused addresses (backend/decoys.py). A data-free shell, like
+    /admin/feedback: the two APIs below decide access."""
+    response = make_response(render_template(
+        "admin_security.html",
+        clerk_publishable_key=CLERK_PUBLISHABLE_KEY,
+        clerk_enforce_auth=CLERK_ENFORCE_AUTH,
+    ))
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@routes_devtools.route("/api/devtools/security-digest", methods=["GET"])
+@_only_when_on
+@require_clerk_auth
+@require_admin
+def security_digest():
+    return jsonify(asyncio.run(decoys.digest()))
+
+
+@routes_devtools.route("/api/devtools/security-switch", methods=["POST"])
+@_only_when_on
+@require_clerk_auth
+@require_admin
+def security_switch():
+    """Closes or reopens the entrances. DECOYS_ENABLED stays the master."""
+    is_open = _json_object_body().get("open")
+    if not isinstance(is_open, bool):
+        return jsonify({"error": "open must be true or false"}), 400
+    try:
+        asyncio.run(decoys.set_open(is_open))
+    except rate_limit._StoreUnavailable:
+        return jsonify({"error": "The shared store is unavailable"}), 503
+    return jsonify({"open": is_open})
 
 
 @routes_devtools.route("/api/devtools/feedback-digest", methods=["GET"])

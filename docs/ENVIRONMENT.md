@@ -57,6 +57,8 @@ Every value below already has a working default in code. Set one only to overrid
 | `SUPABASE_CONVERSATIONS_TABLE`, `SUPABASE_MESSAGES_TABLE`, `SUPABASE_CITATIONS_TABLE`, `SUPABASE_ANSWER_FEEDBACK_TABLE` | `conversations`, `messages`, `citations`, `answer_feedback` | Supabase table names for the conversations feature and answer feedback; override only in a test project |
 | `SHELAH_SOURCE_ASSETS` | unset | `1` makes the shell serve the source files under `static/` instead of the committed `static/min/` build (`backend/module_versions.py`); `scripts/build_critical_css.mjs` and the tests that read the sources set it |
 | `SUPABASE_PREFS_TABLE`, `SUPABASE_COMMUNITY_KNOWLEDGE_TABLE`, `SUPABASE_USER_MEMORIES_TABLE`, `SUPABASE_STUDY_BOOKMARKS_TABLE`, `SUPABASE_ASK_HISTORY_TABLE` | `user_preferences`, `community_knowledge`, `user_memories`, `study_bookmarks`, `ask_history` | Supabase table-name overrides. Only needed if your tables are named differently from the defaults |
+| `DECOYS_ENABLED` | `false` | Answers probes of unused addresses with static invented pages and records them at `/admin/security` (`docs/SECURITY.md` §5). Also read at build time, which writes the pages |
+| `DECOY_SECRET` | `FLASK_SECRET_KEY` | Signs the links of those pages and seeds their text. With neither set (16+ characters) the feature stays off |
 | `VERCEL`, `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA` | — | Set automatically by the Vercel platform (production-runtime detection, Sentry environment/release tagging). Do not set these manually |
 
 **Never commit real values for any of the above.** `.env` is gitignored; use `.env.example`'s blank placeholders as the template.

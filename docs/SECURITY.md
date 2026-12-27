@@ -440,6 +440,14 @@ Other controls:
   they go back to the model, and a failed loop falls back to the plain path.
   See `docs/AI_TOOLS.md`.
 
+- **Probes of unused addresses** (`backend/decoys.py`, off unless
+  `DECOYS_ENABLED`): a scripted request for an address such as `/wp-login.php`
+  or `/backup` gets an access-code form leading into static, invented pages
+  (`static/r/`, written by the build only when on). A browser page visit or
+  named crawler is left alone on all of them. Nothing is blocked, no body is
+  read, nothing typed or sent in a header is stored raw, and alerts and
+  `/admin/security` are the only output.
+
 ## 6. AuthN/Z review
 
 - **`_verify_clerk_token`** (`backend/auth.py`): `algorithms` is hardcoded to

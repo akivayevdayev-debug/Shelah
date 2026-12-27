@@ -26,9 +26,16 @@ OUTPUT = ROOT / ".vercel" / "output" / "static"
 ROOT_COPIES = {"favicon.ico": "favicon.svg", "manifest.webmanifest": "manifest.webmanifest"}
 
 
+def _write_decoy_pages(folder: Path) -> None:
+    """The CDN pages of backend/decoys.py; none unless DECOYS_ENABLED."""
+    from backend import decoy_pages
+
+    if decoy_pages.enabled():
+        decoy_pages.write(folder)
+
+
 def _sitemap_files():
     """{file name: XML}, exactly what the routes would answer."""
-    sys.path.insert(0, str(ROOT))
     import app  # noqa: F401  -- first: backend.routes_pages imports from it
     from backend.routes_pages import sitemap_files
 
@@ -36,10 +43,16 @@ def _sitemap_files():
 
 
 def main(output: Path = OUTPUT) -> None:
+    sys.path.insert(0, str(ROOT))
     shutil.copytree(ROOT / "static", output / "static", dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("*.md", ".*", "* [0-9].*"))
     for name, source in ROOT_COPIES.items():
         shutil.copyfile(ROOT / "static" / source, output / name)
+    try:
+        _write_decoy_pages(output / "static" / "r")
+    except Exception:  # those addresses then 404; never fail a deploy
+        traceback.print_exc()
+        print("warning: extra pages not written")
     try:
         for name, body in _sitemap_files().items():
             (output / name).write_text(body, encoding="utf-8")

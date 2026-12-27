@@ -1,0 +1,169 @@
+{% from "components/icons.html" import phosphor %}
+<!DOCTYPE html>
+<html lang="{{ html_lang() }}" dir="{{ html_dir() }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#f3ede0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
+    {% include 'components/theme_bootstrap.html' %}
+    <title>Address probes – Sh'elah</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset_url('css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('style.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/tailwind.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/legal.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/site-footer.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/admin.css') }}">
+</head>
+
+<body class="font-sans min-h-screen overflow-x-hidden flex flex-col">
+    <a href="#mainContent" class="skip-to-content">Skip to main content</a>
+
+    {% include 'components/legal_topbar.html' %}
+
+    <main id="mainContent" class="flex-1">
+        <div class="legal-hero" lang="en" dir="ltr">
+            <h1>Address probes</h1>
+            <p class="subtitle">Who asks for addresses this site does not have. Operator access only.</p>
+        </div>
+
+        <div class="admin-shell" lang="en" dir="ltr">
+            <div class="legal-toolbar">
+                <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span>Back to Sh'elah</span></a>
+                <div class="admin-toolbar-actions">
+                    <button type="button" id="probeRefresh" class="admin-btn" disabled>Refresh</button>
+                    <button type="button" id="probeSwitch" class="admin-btn admin-btn--primary" disabled>Close entrances</button>
+                </div>
+            </div>
+
+            <noscript><p>This page needs JavaScript to sign in and load the records.</p></noscript>
+            <p id="probeStatus" role="status" aria-live="polite">Loading…</p>
+            <p class="admin-card-sub">Closing the entrances takes effect within a minute. Pages already published
+                stay reachable until the next deploy. The DECOYS_ENABLED setting overrides this switch.</p>
+
+            <dl class="admin-tiles">
+                <div class="admin-tile"><dt>State</dt><dd id="probeState" class="admin-tile-value">–</dd></div>
+                <div class="admin-tile"><dt>Recorded today</dt><dd id="probeToday" class="admin-tile-value">–</dd></div>
+                <div class="admin-tile"><dt>Flagged clients</dt><dd id="probeFlagged" class="admin-tile-value">–</dd></div>
+                <div class="admin-tile"><dt>Kept hits</dt><dd id="probeKept" class="admin-tile-value">–</dd></div>
+            </dl>
+
+            <section class="admin-card admin-section" aria-labelledby="flaggedTitle">
+                <h2 id="flaggedTitle" class="admin-card-title">Flagged clients</h2>
+                <div class="admin-mini-wrap" role="region" aria-label="Flagged clients" tabindex="0">
+                    <table class="admin-mini">
+                        <caption class="visually-hidden">Flagged clients</caption>
+                        <thead><tr><th scope="col">Last seen</th><th scope="col">Network</th><th scope="col">Score</th><th scope="col">Flagged hits</th><th scope="col">User agent</th></tr></thead>
+                        <tbody id="flaggedRows"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="admin-card admin-section" aria-labelledby="hitsTitle">
+                <h2 id="hitsTitle" class="admin-card-title">Recent hits</h2>
+                <div class="admin-mini-wrap" role="region" aria-label="Recent hits" tabindex="0">
+                    <table class="admin-mini">
+                        <caption class="visually-hidden">Recent hits, newest first</caption>
+                        <thead><tr><th scope="col">Time</th><th scope="col">Path</th><th scope="col">Method</th><th scope="col">What</th><th scope="col">Network</th><th scope="col">Score</th><th scope="col">Note</th><th scope="col">User agent</th></tr></thead>
+                        <tbody id="hitRows"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    {% with current='' %}{% include 'components/legal_footer.html' %}{% endwith %}
+
+    {% include 'components/legal_scripts.html' %}
+    <script>
+    // Everything shown comes from strangers' requests: textContent only.
+    document.addEventListener('DOMContentLoaded', () => {
+        const $ = (id) => document.getElementById(id);
+        const say = (text) => { $('probeStatus').textContent = text; };
+        const when = (t) => new Date(t * 1000).toLocaleString('en-GB');
+        let entrancesOpen = true;
+
+        const clerkReady = () => new Promise((resolve) => {
+            const started = Date.now();
+            (function poll() {
+                if (window.Clerk && window.Clerk.loaded) return resolve(window.Clerk);
+                if (Date.now() - started > 8000) return resolve(null);
+                setTimeout(poll, 100);
+            })();
+        });
+
+        async function call(path, body) {
+            const clerk = await clerkReady();
+            const token = clerk && clerk.session ? await clerk.session.getToken() : null;
+            if (!token) throw new Error('Sign in with an operator account on the home page, then come back.');
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 10000);
+            try {
+                const response = await fetch(path, {
+                    method: body ? 'POST' : 'GET',
+                    headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+                    body: body ? JSON.stringify(body) : undefined,
+                    signal: controller.signal,
+                });
+                if (response.status === 401 || response.status === 403) throw new Error('This account is not an operator.');
+                if (!response.ok) throw new Error('The request failed (' + response.status + ').');
+                return await response.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function rows(target, items, cells) {
+            $(target).replaceChildren(...items.map((item) => {
+                const row = document.createElement('tr');
+                for (const value of cells(item)) {
+                    const cell = document.createElement('td');
+                    cell.textContent = value;
+                    row.append(cell);
+                }
+                return row;
+            }));
+        }
+
+        async function load() {
+            $('probeRefresh').disabled = $('probeSwitch').disabled = true;
+            try {
+                const data = await call('/api/devtools/security-digest');
+                entrancesOpen = data.open;
+                $('probeState').textContent = !data.enabled ? 'Off' : data.open ? 'Open' : 'Closed';
+                $('probeToday').textContent = data.today + ' of ' + data.daily_cap;
+                $('probeFlagged').textContent = data.flagged.length;
+                $('probeKept').textContent = data.hits.length;
+                $('probeSwitch').textContent = data.open ? 'Close entrances' : 'Open entrances';
+                $('probeSwitch').disabled = !data.enabled;
+                rows('flaggedRows', data.flagged, (c) => [when(c.t), c.net, c.score, c.hits, c.ua]);
+                rows('hitRows', data.hits.slice(0, 200), (h) => [
+                    when(h.t), h.path, h.method, h.kind, h.net, h.score,
+                    h.flag ? 'flagged' : '', h.ua]);
+                say(data.shared ? 'Up to date.' : 'No shared store: showing this server instance only.');
+            } catch (error) {
+                say(error.message);
+            }
+            $('probeRefresh').disabled = false;
+        }
+
+        $('probeRefresh').addEventListener('click', load);
+        $('probeSwitch').addEventListener('click', async () => {
+            $('probeSwitch').disabled = true;
+            try {
+                await call('/api/devtools/security-switch', { open: !entrancesOpen });
+                await load();
+            } catch (error) {
+                say(error.message);
+                $('probeSwitch').disabled = false;
+            }
+        });
+        load();
+    });
+    </script>
+</body>
+
+</html>

@@ -32,6 +32,8 @@ actually knows which branch it took.
 
 from __future__ import annotations
 
+from backend.utils.env import env_bool
+
 CACHE_TIER_IMMUTABLE = "public, s-maxage=86400, stale-while-revalidate=604800"
 CACHE_TIER_DATED = "public, s-maxage=3600, stale-while-revalidate=86400"
 # The answer changes with the date but the URL doesn't say which date, so an
@@ -139,6 +141,7 @@ def _private_default(path: str) -> str | None:
     """Fail-safe default: every /api/* route plus the two historical
     always-private aliases get an explicit no-store; anything else is left
     for the caller's own (unchanged) static/HTML branch."""
-    if path.startswith("/api/") or path in {"/ask", "/set_location", "/admin/feedback"}:
+    if path.startswith("/api/") or path in {"/ask", "/set_location", "/admin/feedback"} \
+            or (path == "/admin/security" and env_bool("DECOYS_ENABLED", False)):
         return CACHE_TIER_PRIVATE
     return None

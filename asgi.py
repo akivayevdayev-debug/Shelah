@@ -48,6 +48,7 @@ from backend.helpers import _canonicalize_community_name
 from backend.cache_policy import classify_cache_tier
 from backend.cost_meter import check_user_budget_and_enforce, is_global_cost_breaker_tripped
 from backend.rate_limit import RateLimitMiddleware
+from backend.decoys import DecoyMiddleware
 from backend import turnstile as _turnstile
 from backend.cost_gates import client_key_for
 from backend import preload, startup_timing
@@ -275,6 +276,10 @@ fastapi_app.add_middleware(BodyCapMiddleware)
 # logged with a request_id like every other response, while rate limiting
 # still fully precedes route dispatch (FastAPI or Flask) either way.
 fastapi_app.add_middleware(RateLimitMiddleware)
+
+# Added after the limiter, so it runs ahead of it: the decoy addresses
+# (backend/decoys.py, off by default) use nobody's page quota.
+fastapi_app.add_middleware(DecoyMiddleware)
 
 # Compress at the origin. Vercel bills "Fast Origin Transfer" on the bytes a
 # function sends to its CDN, and those went out uncompressed: a /text/ page
