@@ -40,10 +40,10 @@ jobs:
       - name: Validate the case file
         run: python scripts/eval_golden.py --validate-only
 
-      # The threshold is a floor, not a target: raise it once a few nightly
-      # runs show the real hit rate.
+      # A floor, not a target: with the search planner off, every nightly run
+      # from 2026-12-13 to 2026-12-27 scored 0.275. Lower means search got worse.
       - name: Run retrieval eval
-        run: python scripts/eval_golden.py --min-hit-rate 0.5 --out build/eval/golden-retrieval.json
+        run: python scripts/eval_golden.py --min-hit-rate 0.25 --out build/eval/golden-retrieval.json
 
       - name: Upload results
         if: always()
