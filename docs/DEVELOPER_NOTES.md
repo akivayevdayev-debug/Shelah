@@ -32,22 +32,22 @@ Entry points:
 | File | Owns |
 |---|---|
 | `asgi.py` | The deployed ASGI app: native `/ask`, request-id and cache-policy middleware, `RateLimitMiddleware`, the Flask mount |
-| `app.py` | The Flask app: configuration, security headers, blueprint registration, the Sefaria/zmanim helpers the blueprints import, and a sync `/ask` that production never reaches. It is kept at parity with the native route (`tests/test_ask_transport_parity.py`) |
+| `app.py` | The Flask app: configuration, security headers, blueprint registration, and the Sefaria/zmanim helpers the blueprints import. It has no `/ask` |
 | `api/index.py` | The Vercel entry point |
 
 Request-path modules (all under `backend/`):
 
 | Area | Modules |
 |---|---|
-| Answering | `ask_pipeline` (agentic loop), `ask_payloads` (response builders shared by both transports), `ask_progress` (NDJSON progress events), `claude` (prompts, providers, circuit breakers), `ai_tools` (the 22-tool registry), `citation_markers` (`[n]` source markers), `retrieval_guard` (prompt-injection screen for retrieved text), `rag` (Supabase community knowledge, user memory, identity context) |
-| Cost and abuse | `cost_meter` (price table, spend ledger), `cost_gates` (the same gates for sync routes), `rate_limit` (middleware and the route classes), `turnstile`, `cache` (small TTL and Redis helpers) |
-| Sources and text | `sefaria_library` (library, text, links), `sefaria` (topic-to-reference table), `search` (Wikipedia, Halachipedia, Hebcal), `ref_aliases`, `utils/search_provider` (retrieval and corpus matching), `utils/text_engine` (normalisation and answer formatting), `customs` (community minhag JSON), `data_service` (`ShelahEngine` facade) |
-| Calendar | `calendar_service` (pyluach-first dates), `zmanim_engine` (zmanim, omer, month events) |
+| Answering | `ask_pipeline` (agentic loop), `ask_payloads` (response builders), `ask_progress` (NDJSON progress events), `claude` (prompts, providers, circuit breakers), `ai_tools` (the 22-tool registry), `citation_markers` (`[n]` source markers), `retrieval_guard` (prompt-injection screen for retrieved text), `question_plan` and `source_search` (what to search for, and ranking the results), `common_answers` (stored answers to common questions), `web_lookup` (last-resort web search), `daily_suggestions`, `rag` (Supabase community knowledge, user memory, identity context) |
+| Cost and abuse | `cost_meter` (price table, spend ledger), `cost_gates` (the same gates for sync routes), `rate_limit` (middleware and the route classes), `guest_cap` and `device_identity` (signed-out limits), `turnstile`, `crawler_policy` and `crawler_lite` (crawler limits and light pages), `decoys` and `decoy_pages` (off by default, see [`SECURITY.md`](SECURITY.md)), `cache` (small TTL and Redis helpers) |
+| Sources and text | `sefaria_library` (library, text, links), `sefaria` (topic-to-reference table), `search` (Wikipedia, Halachipedia, Hebcal), `ref_aliases`, `verse_search`, `text_trust` (which texts and versions are shown), `text_ssr` (server-rendered text pages), `utils/search_provider` (retrieval and corpus matching), `utils/text_engine` (normalisation and answer formatting), `customs` (community minhag JSON), `data_service` (`ShelahEngine` facade) |
+| Calendar | `calendar_service` (pyluach-first dates), `zmanim_engine` (zmanim, omer, month events), `jewish_days` (holidays and learning schedules), `parasha`, `minhag` (community setting), `ics_feed` (calendar subscriptions) |
 | Siddur | `siddur_data` (reads the checked-in `data/siddur/`), `siddur_lines` (typed lines), `siddur_day` (what changes on a given Hebrew day), `sidebar_bundle` (commentary-sidebar preload) |
-| Platform | `auth` (Clerk JWT checks), `cache_policy` (CDN tiers), `helpers` (shared constants and word-meaning utilities), `health_check` (provider circuit breaker), `logging_setup` (JSON logs, request id, PII scrubbing), `module_versions` (content-hashed module URLs), `page_meta` |
+| Platform | `auth` (Clerk JWT checks), `cache_policy` (CDN tiers), `helpers` (shared constants and word-meaning utilities), `health_check` (provider circuit breaker), `logging_setup` (JSON logs, request id, PII scrubbing), `module_versions` (content-hashed module URLs), `page_meta`, `i18n` (catalogs in `locales/`), `csp`, `compression`, `preload` (loads heavy libraries after the first response), `inactive_accounts` (two-year account cleanup, off by default) |
 
 Blueprints (registered from `_BLUEPRINTS` in `app.py`; a failed registration is logged as critical):
-`routes_library`, `routes_prayers`, `routes_siddur`, `routes_calendar`, `routes_community`, `routes_user`, `routes_conversations`, `routes_answer_share`, `routes_spa_paths`, `routes_devtools`, `routes_legal`, `routes_privacy`, `routes_pages`, `routes_feedback`, `routes_webhooks`. New routes go in a blueprint under `backend/`, not in `app.py`.
+`routes_library`, `routes_prayers`, `routes_siddur`, `routes_calendar`, `routes_community`, `routes_user`, `routes_conversations`, `routes_answer_share`, `routes_conversation_share`, `routes_spa_paths`, `routes_devtools`, `routes_legal`, `routes_privacy`, `routes_pages`, `routes_feedback`, `routes_common_answers`, `routes_suggestions`, `routes_i18n`, `routes_webhooks`. New routes go in a blueprint under `backend/`, not in `app.py`.
 
 Rules that bite:
 
@@ -59,7 +59,7 @@ Rules that bite:
 
 ## 3. Frontend map
 
-`templates/index.html` is the shell and the classic script (about 14,500 lines); `static/js/` holds the 31 ES modules; `static/css/` holds 16 sheets plus the legacy `static/style.css`; `static/service-worker.js` is the offline layer. Everything about how they connect (import map and content-hashed URLs, bridges, state shape, the routing grammar, theme tokens and motion rules, the service worker's per-route strategies, how to add a module) is in [`FRONTEND.md`](FRONTEND.md). Per-directory notes: [`../templates/DEVELOPER_NOTES.md`](../templates/DEVELOPER_NOTES.md), [`../static/DEVELOPER_NOTES.md`](../static/DEVELOPER_NOTES.md).
+`templates/index.html` is the shell's markup and `static/js/shell.js` its classic main script (about 15,400 lines); the rest of `static/js/` is mostly ES modules; `static/css/` holds the per-surface sheets, next to the legacy `static/style.css`; `static/service-worker.js` is the offline layer. Everything about how they connect (import map and content-hashed URLs, bridges, state shape, the routing grammar, theme tokens and motion rules, the service worker's per-route strategies, how to add a module) is in [`FRONTEND.md`](FRONTEND.md). Per-directory notes: [`../templates/DEVELOPER_NOTES.md`](../templates/DEVELOPER_NOTES.md), [`../static/DEVELOPER_NOTES.md`](../static/DEVELOPER_NOTES.md).
 
 ## 4. Data and content
 
@@ -90,7 +90,7 @@ Use the project virtualenv (`.venv`); the local Python version is pinned in `.py
 Notes:
 
 - The page serves `static/min/` (minified CSS/JS, critical CSS inlined) only while its manifest matches the sources; an unbuilt edit silently falls back to the originals. Set `SHELAH_SOURCE_ASSETS=1` to always serve the originals while developing, and run the two build commands before committing (`docs/FRONTEND.md` §1).
-- Use `asgi-dev` when you touch `/ask`. The Flask-only server answers `/ask` through the sync copy in `app.py`, which has no per-stage ceilings, no progress stream and no `RateLimitMiddleware` (that is registered once, in `asgi.py`).
+- Use `asgi-dev` when you touch `/ask`. The Flask-only server has no `/ask` and no `RateLimitMiddleware`; both live in `asgi.py`.
 - `uvicorn --reload` can miss edits to `templates/index.html`. When a template change does not appear, restart the server fully.
 - A local `/ask` returns 429 when Redis is not configured, because the `llm` rate-limit class fails closed. Set `RATE_LIMIT_REDIS_URL` (see `.env.example`) or test through the unit suite.
 - `pytest.ini` enforces a coverage floor of 85% on `backend/` and `asyncio_mode = auto`. Raise the floor as coverage grows; do not lower it.
@@ -105,7 +105,7 @@ Notes:
 
 - `.github/workflows/ci.yml`: ruff (blocking), the pre-commit security scan over all files (bandit and gitleaks, blocking), `pip-audit` (blocking), pytest with the coverage floor, Node tests with coverage, the dual-theme accessibility scan, and SonarCloud.
 - `.github/workflows/rls-verify.yml`: live Row Level Security acceptance check against the real project. Manual only (`workflow_dispatch`): the weekly schedule was disabled on 2026-09-15 because the test users' Clerk session ids expire, which fails the run without any RLS regression. Run it by hand, with fresh session ids, after touching auth or RLS configuration.
-- `.pre-commit-config.yaml`: bandit and gitleaks block the commit; a documentation-sync check prints an advisory report and never blocks.
+- `.pre-commit-config.yaml`: bandit and gitleaks block the commit.
 - Vercel skips builds for commits that touch only documentation (`ignoreCommand` in `vercel.json`).
 
 ## 8. Where to look when something is wrong

@@ -35,7 +35,7 @@ asgi.py  (FastAPI)
         └── Cloudflare Turnstile (siteverify), Sentry
 ```
 
-Every route except `POST /ask` and `GET /api/async/health` is a Flask route. It is reached through the WSGI mount and runs on a worker thread. `app.py` also defines a synchronous `POST /ask`. In production the native FastAPI route matches first, so the Flask copy never runs there. `tests/test_ask_transport_parity.py` checks that both return the same payload shape, so they cannot drift apart.
+Every route except `POST /ask` and `GET /api/async/health` is a Flask route. It is reached through the WSGI mount and runs on a worker thread. `tests/test_ask_transport_parity.py` pins the shape of `/ask`'s response and checks that the conversation ask, a Flask route, stays in step with it.
 
 ---
 

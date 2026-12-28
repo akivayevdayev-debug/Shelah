@@ -22,7 +22,6 @@ class TestOwnerForToken:
         owner = device.owner_for_token(TOKEN)
         assert owner.startswith("device:")
         assert TOKEN not in owner
-        assert device.is_device_owner(owner)
 
     def test_same_token_same_owner_different_token_different_owner(self):
         first, again = device.owner_for_token(TOKEN), device.owner_for_token(TOKEN)
@@ -33,10 +32,6 @@ class TestOwnerForToken:
     @pytest.mark.parametrize("bad", [None, "", "short", "x" * 100, "has spaces " * 4, "semi;colon" * 5])
     def test_a_cookie_we_did_not_issue_is_no_identity(self, bad):
         assert device.owner_for_token(bad) is None
-
-    def test_a_clerk_sub_is_never_a_device_owner(self):
-        assert not device.is_device_owner("user_2abcDEF")
-
 
 class TestBinding:
     def test_a_visitor_without_a_cookie_gets_a_minted_one(self):

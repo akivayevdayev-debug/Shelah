@@ -113,12 +113,6 @@ class TestSiddurData:
     def test_find_misses(self, args):
         assert siddur_data.find(*args) is None
 
-    def test_find_by_ref_accepts_a_segment_ref(self):
-        service, section = siddur_data.find_by_ref("Siddur Edot HaMizrach, Weekday Mincha, Amida 12")
-        found = (service["slug"], section["slug"])
-        assert found == ("mincha", "amida")
-        assert siddur_data.find_by_ref("Siddur Edot HaMizrach, Weekday Mincha, Amidah") is None
-
     @pytest.mark.parametrize("query, expected", [
         ("Shacharit", ("shacharit", None)),
         ("ערבית לימי החול", ("arbit", None)),

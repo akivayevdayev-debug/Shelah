@@ -6,7 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-Everything since 1.0.0 (2026-09-16). Nothing has been tagged since, so this section covers about 240 commits up to 2026-10-03.
+Everything since 1.0.0 (2026-09-16); nothing has been tagged since. The entries up to 2026-10-03 follow the newer ones.
+
+### October to December 2026
+
+Added:
+
+- Interface in Spanish, Russian, French, German and Arabic, next to English and Hebrew.
+- A choice of text versions, verse search and an on-screen Hebrew keyboard.
+- A community setting (Sephardi, Mizrahi or Ashkenazi) that the calendar and haftarah follow.
+- Calendar subscriptions (iCalendar feeds) with a choice of holidays, zmanim and daily study.
+- Stored answers to common questions, daily suggested questions, and a last-resort web lookup limited to Orthodox sites.
+- Limits on guest conversations, and tighter per-user AI limits.
+- A cleanup that warns and then deletes accounts inactive for two years. Off by default.
+
+Changed:
+
+- Simple questions go to Gemini and harder ones to Claude Haiku, each with the other as fallback. The AI's tools are on by default.
+- Self-hosted fonts: Newsreader, Hanken Grotesk and Frank Ruhl Libre replace Cardo and Inter.
+- Static files are served from the CDN, pages are smaller, and visited pages open from the device when the network stalls.
+- Fewer Redis commands per request, and separate limits and lighter pages for crawlers.
+- CI runs the tests in parallel.
+
+Removed:
+
+- The Flask copy of `/ask`. FastAPI is the only one.
+- The archived guides in `docs/archive/`, the finished planning files (`plan.md`, `claude_code_prompts.md`) and their checker. They remain in the git history.
 
 ### Added
 - **Ask Sh'elah conversations.** Multi-turn AI conversations stored per user (Supabase `conversations`, `messages`, `citations`), shown in an in-page panel that cross-fades rather than opening a modal, with a history popover and, on phones, a search tray. Search answers open in the same panel. The Mode and Community selects moved into the panel.

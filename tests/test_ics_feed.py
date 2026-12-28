@@ -484,14 +484,6 @@ def test_every_learning_kind_and_mark_has_entries():
         assert any(jewish_days.calendar_marks(kind, start + timedelta(days=n)) for n in range(400)), kind
 
 
-def test_daily_rambam_matches_the_published_cycle():
-    day = date(2026, 12, 12)
-    three, one = jewish_days.daily_rambam(day, 3), jewish_days.daily_rambam(day, 1)
-    assert (three.title_name, three.label) == ("The Sanhedrin and the Penalties within Their Jurisdiction", "1-3")
-    assert three.ref == "Mishneh Torah, The Sanhedrin and the Penalties within Their Jurisdiction 1-3"
-    assert (one.title_name, one.label) == ("Oaths", "1")
-
-
 def test_outside_the_window_there_is_no_learning():
     assert jewish_days.learning("rambam3", date(1990, 1, 1)) is None
     assert jewish_days.calendar_marks("molad", date(1990, 1, 1)) is None

@@ -2792,9 +2792,8 @@ def build_prompt(question, sefaria_sources, wiki, halachipedia=None, mode="balan
     # A wrapper is emitted only when its section actually has content (AI_SECURITY_REVIEW
     # follow-up F): every prompt otherwise carried two empty
     # <retrieved_context> pairs even on a question with no web/Halachipedia hits,
-    # pure token overhead with nothing inside to protect. PROMPT_VERSION bumped
-    # for this (prompt text changes on the empty-section path) -- see
-    # scripts/check_prompt_doc_sync.py / DECISIONS.md for the quoted string.
+    # pure token overhead with nothing inside to protect. PROMPT_VERSION was
+    # bumped for this (prompt text changes on the empty-section path).
     halachipedia_section = _wrap_retrieved_context(
         "whitelisted_external_web",
         "WHITELISTED EXTERNAL CONTEXT (HEBREWBOOKS / HALACHIPEDIA / CONTEMPORARY POSKIM / RESPONSA)",

@@ -59,10 +59,6 @@ def _owner_of(token: str) -> str:
     return OWNER_PREFIX + hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
-def is_device_owner(owner) -> bool:
-    return str(owner or "").startswith(OWNER_PREFIX)
-
-
 @dataclass
 class DeviceBinding:
     """This request's device: its owner id and cookie value, and whether the

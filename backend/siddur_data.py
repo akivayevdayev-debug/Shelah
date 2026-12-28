@@ -75,16 +75,6 @@ def siddur_path(rite: str, service: str | None = None, section: str | None = Non
     return "/" + "/".join(parts)
 
 
-def find_by_ref(ref: str, rite: str = DEFAULT_RITE) -> tuple[dict, dict] | None:
-    """The TOC entry whose Sefaria ref is ``ref`` (or its segment, "<ref> 5")."""
-    wanted = str(ref or "").strip()
-    for _occasion, entry in iter_services(rite):
-        for sec in entry["sections"]:
-            if wanted == sec["ref"] or wanted.startswith(sec["ref"] + " "):
-                return entry, sec
-    return None
-
-
 def search_services(query: str, rite: str = DEFAULT_RITE) -> tuple[dict, dict | None] | None:
     """Best TOC match for a free-text prayer name ("Shacharit", "ערבית",
     "weekday arvit", "Amida of Mincha", "Shema"), as (service, section or

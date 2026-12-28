@@ -2,7 +2,7 @@
 
 > ⚠️ **Hand-maintained reference, not machine-generated.**
 > This file was reconstructed by hand on 2026-08-21 against the repo's own
-> `scripts/sql/*.sql` / `scripts/migrate_*.sql` files, cross-checked against
+> `scripts/sql/*.sql` files, cross-checked against
 > every table name and column read or written by `backend/*.py`, because the
 > previous version was wrong in almost every particular (wrong tenant key,
 > a `rag_identity_cache` table that doesn't exist, a `bookmarks` table that's
@@ -233,7 +233,7 @@ workflow adoption was considered and deliberately deferred, to avoid taking
 on that workflow-migration risk before the schema was even *recorded*).
 Schema changes are hand-pasted `.sql` files, run once
 in the Supabase SQL editor: base tables/functions live in `scripts/sql/`,
-additive `ALTER`s live in `scripts/migrate_*.sql`. There is no
+additive `ALTER`s live in `scripts/sql/migrate_*.sql`. There is no
 migration-tracking table, ordering convention, or rollback SQL. This doc
 plus each file's own header comment (provenance, dependencies) is the
 closest thing to one.

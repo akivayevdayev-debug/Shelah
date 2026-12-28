@@ -47,7 +47,6 @@ from backend.utils import search_provider as sp
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MERGE_LCOV_PATH = REPO_ROOT / "scripts" / "merge_lcov.py"
 VERIFY_INTEGRATIONS_PATH = REPO_ROOT / "scripts" / "verify_integrations.py"
-PROMPT_DOC_SYNC_PATH = REPO_ROOT / "scripts" / "check_prompt_doc_sync.py"
 
 HALACHIPEDIA_URL_RE = re.compile(r"https://halachipedia\.com/api\.php.*")
 HEBREWBOOKS_URL_RE = re.compile(r"https://www\.hebrewbooks\.org/search\.aspx.*")
@@ -772,53 +771,3 @@ class TestVerifyIntegrationsScript:
         assert code == 1
         assert "Sefaria error: offline" in out
         assert "Some checks failed" in out
-
-
-class TestCheckPromptDocSyncScriptEntryPoint:
-    PLAN = "## 5. Some section\n\nAll done. ✅\n"
-    PROMPTS_MISMATCH = "## Prompt 1 -- \xa75: thing\n\n\U0001f534 still open\n"
-    PROMPTS_MATCH = "## Prompt 1 -- \xa75: thing\n\n✅ done\n"
-
-    @staticmethod
-    def _fixed_documents(monkeypatch, plan, prompts):
-        documents = {"plan.md": plan, "claude_code_prompts.md": prompts}
-        real_read_text = Path.read_text
-        real_exists = Path.exists
-
-        def _read_text(self, *args, **kwargs):
-            if self.name in documents:
-                return documents[self.name]
-            return real_read_text(self, *args, **kwargs)
-
-        def _exists(self, *args, **kwargs):
-            return True if self.name in documents else real_exists(self, *args, **kwargs)
-
-        monkeypatch.setattr(Path, "read_text", _read_text)
-        monkeypatch.setattr(Path, "exists", _exists)
-
-    def test_strict_mode_exits_one_when_the_documents_disagree(self, monkeypatch, capsys):
-        self._fixed_documents(monkeypatch, self.PLAN, self.PROMPTS_MISMATCH)
-
-        code = _run_script_as_main(PROMPT_DOC_SYNC_PATH, ["--strict"], monkeypatch)
-
-        assert code == 1
-        out = capsys.readouterr().out
-        assert "Prompt 1 claims 'open' but plan.md \xa75 reads 'done'" in out
-
-    def test_strict_mode_exits_zero_when_the_documents_agree(self, monkeypatch, capsys):
-        self._fixed_documents(monkeypatch, self.PLAN, self.PROMPTS_MATCH)
-
-        code = _run_script_as_main(PROMPT_DOC_SYNC_PATH, ["--strict"], monkeypatch)
-
-        assert code == 0
-        assert "no status mismatches found" in capsys.readouterr().out
-
-    def test_default_mode_is_advisory_and_exits_zero_even_on_a_mismatch(
-        self, monkeypatch, capsys
-    ):
-        self._fixed_documents(monkeypatch, self.PLAN, self.PROMPTS_MISMATCH)
-
-        code = _run_script_as_main(PROMPT_DOC_SYNC_PATH, [], monkeypatch)
-
-        assert code == 0
-        assert "1 candidate mismatch" in capsys.readouterr().out

@@ -22,13 +22,13 @@ cp .env.example .env             # fill in what you need
 
 CI installs from the hash-locked `requirements.lock.txt` and `requirements-dev.lock.txt`. If you change `requirements.txt` or `requirements-dev.txt`, regenerate both lock files in the same PR.
 
-See the "Running it locally" section of [README.md](README.md) for the full setup, [docs/DEVELOPER_NOTES.md](docs/DEVELOPER_NOTES.md) for a map of the code and the dev-server commands, and [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) for what each variable actually does (reconciled against the live code, not just `.env.example`'s prose).
+See the "Run it locally" section of [README.md](README.md) for the full setup, [docs/DEVELOPER_NOTES.md](docs/DEVELOPER_NOTES.md) for a map of the code and the dev-server commands, and [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) for what each variable actually does (reconciled against the live code, not just `.env.example`'s prose).
 
 ## Running tests
 
 ```bash
-.venv/bin/python -m pytest      # about 4,700 tests
-npm test                        # about 630 Node tests for static/js, the service worker and the relay
+.venv/bin/python -m pytest
+npm test                        # static/js, the service worker and the relay
 ```
 
 - The Python suite runs **fully offline**: `tests/conftest.py` sets mock credentials and disables auth enforcement, so no live Clerk/Supabase/Sefaria/Hebcal/Gemini/Anthropic access is required.

@@ -23,9 +23,9 @@ as soon as the next commit lands.
 
 | Check | Result |
 |---|---|
-| Backend tests (`pytest`) | 4,700 passed |
-| Backend coverage (`--cov=backend`) | 99.8%, gate at `--cov-fail-under=85` (`pytest.ini`) |
-| Frontend tests (`npm test`, `node --test tests_js/*.test.js`) | 31 files, 628 tests |
+| Backend tests (`pytest`) | passing in CI |
+| Backend coverage (`--cov=backend`) | 99%, gate at `--cov-fail-under=85` (`pytest.ini`) |
+| Frontend tests (`npm test`, `node --test tests_js/*.test.js`) | passing in CI |
 | Accessibility scan (`npm run test:a11y`) | 8 pages × 2 themes = 16 checks, runs in CI |
 | Vercel deployment | single region `iad1`, 2 daily crons (`budget-check` 13:00 UTC, `retention-enforce` 14:00 UTC) |
 
@@ -79,12 +79,12 @@ visually distinct variant (icon and colour, never colour alone) for the
 `dangerous_or_illegal` classes. `classify_safety()` in `backend/claude.py`
 and the referral text set route those classes to a referral, never a
 "ruling." Tests: `tests/test_ask.py::TestSafetyClassMetaPropagation`
-(meta parity across both transports for ok, medical and domain-refusal) and
+(meta for ok, medical and domain-refusal) and
 `tests/test_rag.py::TestStoreAskHistory`.
 
 Degradation paths are tested end to end. With every circuit breaker forced
 open, `POST /ask` still returns a well-formed 200 with a non-empty answer,
-sources and `meta.fallback=true` on both transports
+sources and `meta.fallback=true`
 (`tests/test_ask.py::TestAskDegradationPath`). The primary AI call is
 gated too, not just the fallback: `backend/claude.py` consults
 `is_healthy()` before all four provider entry points (sync and async Gemini
@@ -221,7 +221,7 @@ healthy. Creating the monitoring account is an operator action.
 **Status: ✅ Done.**
 
 - **Coverage:** CI enforces `--cov-fail-under=85`; actual backend coverage is
-  99.8% (4,700 tests).
+  99%.
 - **Accessibility statement:** published at
   [`templates/accessibility.html`](../templates/accessibility.html).
 - **Automated WCAG 2.1 AA gate, both themes:** CI's "Accessibility scan" step

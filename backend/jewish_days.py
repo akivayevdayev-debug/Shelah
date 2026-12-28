@@ -465,8 +465,3 @@ def calendar_marks(kind: str, day: date, israel: bool = False) -> tuple[str, str
     """(english, hebrew) title of one of the MARK_KINDS on `day`, or None."""
     row = _row(kind, day, israel)
     return (row[0], row[1]) if row else None
-
-
-def daily_rambam(day: date, chapters: int = 3) -> Study | None:
-    """The day's Rambam: three chapters a day or one."""
-    return learning("rambam3" if chapters == 3 else "rambam1", day)

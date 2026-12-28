@@ -6,238 +6,121 @@
 [![CI](https://github.com/akivayevdayev-debug/Shelah/actions/workflows/ci.yml/badge.svg)](https://github.com/akivayevdayev-debug/Shelah/actions/workflows/ci.yml)
 [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=akivayevdayev-debug_Shelah_app&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=akivayevdayev-debug_Shelah_app)
 
-**[shelah.org](https://shelah.org)**, the Torah Encyclopedia, literally
+[shelah.org](https://shelah.org) is a free website for Jewish learning. Sh'elah (שאלה) is Hebrew for "question."
 
-Sh'elah (שאלה meaning question in Hebrew) is a Jewish learning website I built by myself (and yes ofc with ai as well because without it it would still be an idea long forgotten). It has three things:
+It has three parts:
 
-1. A searchable library of Torah and Judaic texts and commentary (all powered by Sefaria's texts, but made to actually feel easy to use), with customs broken out by community: Ashkenazi, Sefardi, Teimani, and a bunch of others.
-2. An AI assistant for Jewish life and learning, not just halacha. It handles Jewish law, texts, history, customs, and Jewish tasks like writing a d'var Torah or eulogy, planning a seder/Shabbat/study plan, prayer translations, a Jewish recipe, or explaining a holiday to kids. It pulls information from primary sources like the Torah and other Judaic texts instead of just guessing.
-3. The practical stuff people actually need every day: live prayer times (zmanim) and candle-lighting times based on where you are, and a Hebrew calendar with the weekly Torah portion built in.
+- A library of Jewish texts from Sefaria, with commentary, word translations, and customs listed by community.
+- An AI assistant that answers questions about Jewish law, texts, history, and customs, and cites the sources it used.
+- Daily tools: prayer times (zmanim) and candle lighting for your location, a Hebrew calendar with the weekly parasha, and a siddur.
 
-**Sh'elah is for learning, not for rulings.** The AI is not a rabbi and does not pretend to be one. Every answer ends by telling you to take real questions with halachic uncertainty to your own rabbi.
+Sh'elah is for learning. The AI is not a rabbi and does not give rulings, and every answer says to ask your own rabbi about a practical question.
 
-## What it does right now
+I build and maintain the site on my own, with AI coding tools. If something is broken, email contact@shelah.org.
 
-- Answers every part of a multi-part question on Jewish law, texts, history, customs, and Jewish tasks like the ones above, with the actual sources it used cited. It won't give binding rulings, and it refuses stuff with no Jewish angle (sorry, no plain chocolate cake recipes here °~°). You can rate any answer with thumbs up/down plus an optional comment.
-- Refuses to touch anything medical, mental-health, or abuse-related. Instead of the AI trying to answer, it sends you to real help. Halacha touches sensitive stuff, and an ai is the wrong thing to be answering those questions.
-- Has safeguards against weird off-topic questions and prompt injection (because we don't want the site getting hacked °~°).
-- A Torah/Judaic text library with commentary and word translations, shown in English and Hebrew side by side (with proper RTL layout in Hebrew).
-- Community-aware answers and customs for 13 traditions: Ashkenaz, Sefardic, Yemenite (Teimani), Moroccan, Persian, Syrian, Bukharian, Iraqi, Ethiopian, Georgian, Greek/Romaniote, Mountain Jewish (Kavkazi), Turkish/Ottoman Sefardic, and more as I add them.
-- Prayer services (Shacharit, Mincha, Aaravit) that know about your community's nusach.
-- Daily study stuff like Daf Yomi and Mishna Yomit, pulled live from Hebcal.
-- Guests get a limited number of questions before signing in (through Clerk). Once you're in, you get bookmarks and saved preferences. Anyone can share an answer with a link.
-- You can install it like an app on your phone (it's a PWA), and the core reading stuff works offline.
-- Live zmanim and candle-lighting times based on your real location, including fast start/end times and the right times on holidays.
-- A Hebrew calendar with the parashah, plus holiday cards with real clock times and links straight into the text.
-- Works in English and Hebrew, light and dark mode, and on desktop, tablets, and phones.
-- Every page has a real link. A specific text, a prayer, a calendar day, an AI answer, even your settings. Send someone the link and it opens exactly where you were.
-- You can export or delete your own account and data yourself.
-- Keyboard and screen-reader support, rate limiting, and a per-user daily AI spending cap so the site can stay free without me going broke (YIPEEEE!)
+## Features
 
-## What was hard
+Library and prayer:
 
-Getting the AI to have safeguards, not hallucinate, follow Judaic law and texts, and all set up took way longer than I originally expected. It's easy to make a chatbot that sounds confident; it's much harder to make one that cites where an answer actually comes from, doesn't quietly make things up, and knows when to deflect a question or a malicious prompt. I also spent a LOT of time on things nobody will ever see directly: locking down who can access what in the database, making sure a runaway request can't rack up a huge AI bill (because this site is made for the public to be free, and not to make me go broke °~°), and keeping the whole thing fast and not-broken across English and Hebrew, light and dark mode, and phone-sized screens. There’s also a bug where the page jumped up by 5-10 chapters at once which I fixed (and have been trying to fix that issue for MONTHS!)
+- Hebrew and English side by side, with commentary and tap-to-translate words
+- Customs datasets for 13 communities, including Ashkenazi, Sephardi, Yemenite, Moroccan, Persian, Syrian, Bukharian, Iraqi, Ethiopian, and Georgian
+- Prayer services by nusach
+- Daily study schedules such as Daf Yomi and Mishna Yomit
 
-## How it came together
+AI assistant:
 
-I posted devlogs the whole way through, so here's the (slightly cleaned up) version of how this thing went from "basic Q&A" to an actual shipped site.
+- Answers multi-part questions with numbered source citations
+- Helps with related tasks, such as writing a d'var Torah or planning a seder
+- Declines questions with no Jewish connection, and points medical, mental-health, and abuse questions to professional help
+- Lets readers rate, comment on, and share answers
 
-### The early build
+Calendar:
 
-When I first put Sh'elah up it could already answer questions using primary sources, search the library with customs split out by community, and calculate live zmanim and a Hebrew calendar. It worked, but it was early, and I was pretty upfront that a lot still needed doing like:
+- Zmanim, candle lighting, and fast start and end times by location
+- Holiday details with links into the texts
+- A calendar feed you can subscribe to
 
-- The AI only knew whatever got stuffed into the prompt ahead of time. No real tool use yet, so it couldn't go look anything up.
-- The safety layer was still in progress. I wanted anything medical, mental-health, or abuse-related to go to real professional resources instead of an AI ruling, and I didn't want a younger user getting graphic content when the real answer should just be "ask your rabbi for the details."
-- One backend file (the AI question-answering one) had gotten way too big to maintain.
-- The caching layer needed to handle a bunch of requests at once without breaking, and I needed circuit breakers so one third-party outage couldn't take the whole site down.
+Across the site:
 
-### Devlog 2: the update so I don't go broke (and to fix issues where the site just refused to load)
+- Interface in English, Hebrew, Spanish, Russian, French, German, and Arabic
+- Light and dark themes, phone to desktop layouts, keyboard and screen-reader support
+- A permanent link for every text, prayer, calendar day, and shared answer
+- Installable as an app, with offline access to pages you have already opened
+- Optional accounts for bookmarks, preferences, and conversations, with self-service data export and deletion
 
-- Removed a leftover routing rule in Vercel that was returning a 404 on the production site.
-- Added a server-side daily AI budget per user, so if someone goes way past normal usage they get rate limited and can't spam requests. Also fixed a bug where AI usage was being logged as $0 when it definitely wasn't.
-- Fixed a license mismatch and added a CONTRIBUTING.md and code of conduct.
-- Old logs and history get deleted on a schedule now, so trash doesn't pile up.
-- Built a dark-mode accessibility checker and fixed the contrast problems it found. Added circuit breakers so an external service failing doesn't crash the site.
-- Added About/Help/glossary pages, a sitemap, a feedback widget, and analytics you can opt into.
-- Added CI checks and Vercel Speed Insights.
-- Swapped the GPS permission popup for zmanim over to cookie/IP-based location instead.
+## How the AI works
 
-### Devlog 3: app cleanup
+A question to `POST /ask` goes through these steps:
 
-- Fixed a bug where a malformed cache config could crash the entire app on startup. (how fun!)
-- Split that giant AI question-answering file into smaller pieces, and added tests to make sure the Gemini version and the Claude version always answer the same way with the same guardrails.
-- Added a shared caching layer so the library, prayers, texts, daily study, and calendar pages stop hitting the database on every single request.
-- Moved rate limiting into one place for the whole site instead of having it scattered everywhere.
-- Cleaned up files the code was referencing that were never committed (which were causing boot errors).
-- Simplified some functions that had gotten too complicated to safely work on.
-- Sped up cold starts by only loading the AI libraries when they're actually needed.
+1. The request passes the rate limit, guest limit, and daily budget checks.
+2. `backend/rag.py` collects passages from Sefaria, matching community customs, and the reader's saved context if they are signed in.
+3. A simple question goes to Gemini (`gemini-3.5-flash-lite`) and a harder one to Claude (`claude-haiku-5-5`). Each is the other's fallback, and both follow the same rules.
+4. While answering, the model can call 22 read-only tools (`backend/ai_tools.py`) to look up texts, zmanim, and Hebrew dates. `AI_AGENTIC_TOOLS=false` turns this off.
+5. The answer is checked and its citations are matched to the sources before it is shown.
 
-### Devlog 4: security, accessibility, legal, and more cleanup!
+The system prompt sets the order in which sources may be used:
 
-- Fixed row-level security in Supabase so one user can't see another user's personal info, plus some security issues with Vercel and Clerk. Which was a pain to fix :<
-- Found out my login system and database weren't even linked to each other correctly, which was breaking every signed-in read and write.
-- Added an AI usage tracker and fixed the old usage records so the spending log is actually correct.
-- My webhook (discord error bot) was malfunctioning (and still kinda is in clerk :<) and no longer is! YAY MORE ERRORS FOR ME! (at least I'll know why they happen :|)
-- Fixed a bug where the site was incorrectly caching files in browsers, making things slower AND more expensive at the same time (yay less money to spend!!!!!)
-- Ran accessibility tests and fixed what they found.
-- Fixed some legal doc issues (Privacy Policy and ToS) so I don't get sued!!!
+1. Direct citations from Sefaria: Tanakh, Talmud, Mishneh Torah, Shulchan Aruch, and the major commentaries
+2. Broader matches from Sefaria, HebrewBooks, and Halachipedia
+3. Acharonim and modern poskim
+4. The model's own knowledge, only when the first three are empty or contradict each other
 
-### Devlog 5: the AI can finally go look things up ( I thought I had solved this issue before but apparently not), and more accessibility, legal, and security fixes!
+Web search is a last resort for facts the texts can't settle, such as whether a product is kosher. It is limited to a short list of Orthodox sites and can't be the only basis for a halachic answer. Readers can turn it off.
 
-- Built real tool use for the AI, so it can fetch live prayer times, calendar dates, and texts when it needs them instead of having everything pre-loaded into every single request. Judaic texts always come first, and web search is strictly a last resort. (It's behind an on/off switch, `AI_AGENTIC_TOOLS`, since every tool call is another paid model call and I want the rate limiting fully hardened before it's on for everyone.)
-- Filed the site for DMCA copyright protection.
-- Added self-serve privacy controls so you can export or delete your own account and data.
-- Added a feedback button on AI answers so people can flag bad ones directly.
-- Added keyboard/screen-reader support with tests for it in CI.
-- Fixed a security hole where a malicious link cited by the AI could run code, and built a bot check (Turnstile) for the AI endpoint.
-- Fixed the browser caching bug from last time. For real this time. Pages actually get served from cache now.
-- Fixed a bunch of small annoying bugs: the page jumping back while scrolling, the wrong section getting highlighted, calendar color glitches, animations not loading.
-- Fixed a security-check script that had been quietly failing every single scheduled run for over a week. Nobody told me. Not even the script.
-- Spent a lot of time simplifying complicated functions across the codebase.
+Safety measures:
 
-### Devlog 6: tests, tests, and more tests, and more bug fixes! (WHEN WILL THE BUGS EVER END)
+- Every answer carries a disclaimer that can't be dismissed, and the AI may not present itself as a rabbi.
+- A classifier replaces answers about medical, self-harm, abuse, or dangerous topics with a referral to professional help.
+- The minimum age is 13, or 16 in the EU and UK. Sensitive topics are answered in clinical, educational language. See the [age and safety policy](docs/AGE_AND_SAFETY_POLICY.md).
+- Retrieved text is treated as untrusted to limit prompt injection, and links in answers are sanitized.
+- Spending is capped per user and per day. A Turnstile bot check for anonymous questions is built but off by default (`TURNSTILE_ENABLED`).
 
-- Fixed dark mode colors that didn't match the rest of the site.
-- Added a star-shaped AI icon and animations on the search bar while the AI is thinking, plus fixed spacing issues in AI answers.
-- Added a commentary button to the reader's top bar so people actually know the sidebar exists.
-- Fixed zmanim on holidays and fast days, added fast start and end times, and gave the AI Hebrew-date math tools.
-- Finalized the legal pages with real operator info, registered a DMCA agent, and added an age confirmation.
-- Went through every single SonarCloud finding. The quality gate passes now, with security and reliability both rated A.
-- Wrote a huge batch of new tests. Coverage went from 60% to about 84%, and all 3,517 tests pass (yes ik it's a lot of tests). (Yes, somehow it was 60% before when I had explicitly added tests for 93% coverage · ~ ·)
-- Rotated a leaked Gemini key and cleaned it out of the repo history (correctly this time).
-- Merged two copies of the code that had drifted apart, so shared stuff like the AI answer builder only lives in one place now.
-- Rewrote the docs, added a changelog, documented every environment variable, and regenerated the database docs from the live schema.
+The site's [AI disclosure](https://shelah.org/ai-disclosure) explains which AI services are used and how data is handled. [docs/AI_TOOLS.md](docs/AI_TOOLS.md) covers the tools.
 
-### Devlog 7: the big punch list
+## Architecture
 
-- Gave every page its own real address. Any text, prayer, calendar day, or AI answer has a link that opens straight to it, even on refresh. Old-style links still redirect.
-- Made AI answers shareable with a Copy Link button. Private ones stay out of search engines.
-- Knocked out a 15-item punch list: infinite scroll no longer jumps around, the commentary sidebar loads way faster and lighter, calendar bugs fixed, parashah and commentary names are accurate and ranked properly, community pages have full Hebrew translations, the header date follows your actual location, loading spinners recover on their own if your connection drops, and Hebrew bold text isn't invisible anymore.
-- Completely redid EVERYTHING about the AI UI. The AI window grows out of the Ask button on desktop instead of just popping in, and rises up as a sheet on phones. Moved the Ask button onto the phone's top bar instead of hiding it behind a search tap. New small window, new fullscreen window, and chat share links that legitimately work.
-- Polished motion across the whole site: screens fade up, buttons feel right on hover/press/focus, and every emoji became a matching icon. (The calendar close button used to get *lighter* on hover. Now it darkens like everything else.)
-- Built a real holiday detail card for the calendar with accurate times and links into the reader.
-- Fixed prayer and reader text losing bold and italic formatting when it came in from the source library.
-- Locked down AI spending again: turns out the plain (non-agentic) chat route was quietly skipping the budget check, and a bug in the model-calling code could leak the API key. Both fixed, every path respects the daily budget now.
-- Added a circuit breaker to the rate limiter so database lag can't take the whole site down with it.
-- Cleared SonarCloud's backlog. Again.
-- Made Turnstile (the invisible spam check) actually invisible instead of showing its widget.
-- Merged a pile of parallel branches (calendar icons, translations, reader fixes, security fixes) back together cleanly.
-
-### Devlog 8: WE SHIP!!!!!
-
-- Redesigned parts of the AI look again so it doesn't look like AI slop :)
-- Gave the whole site real links and web addresses for everything, including chats and settings, so if you send someone a link they land exactly where you are. Honestly the single biggest fix, because before this you couldn't share what you were actually looking at.
-- Added `/signin` and `/profile` as real pages that layer on top of whatever you're looking at, so signing in from, say, a help page brings you right back to it.
-- Found out why the AI sometimes gave no answer at all: the sign-in check between the site and the database was rejecting valid logins, which quietly broke saving your conversations and preferences. That explained an on-and-off "no answer" bug. (YAY MORE BUGS FIXED)
-- Sped up word/translation lookups. A word Sefaria didn't recognize used to try several spellings against the dictionary and then several more against translation, one at a time. Now they run at the same time and it takes about a second (maybe 2 if it needs more sources).
-- Fixed animation and fading issues when switching reading layout, switching commentary verses, and jumping to a cited passage (which, it turned out, didn't actually highlight anything yet).
-- Fixed the reader losing its place. Scrolling to load more text, or loading a previous chapter, could silently jump the page's address to the wrong chapter. Now it tracks what you're actually reading, not whichever paragraph happened to load first. (I'VE BEEN TRYNA FIX THAT ISSUE FOR MONTHS!)
-- Cleaned up account and privacy stuff: a smaller profile menu, a delete-account warning that isn't half-pink in dark mode, and your data export actually includes your AI chats now.
-- Fixed a database error that had been showing up in the logs for a week from a migrations table that never existed. It exists now, with the right access rules.
-
-## What I'm proud of
-
-That it actually exists as a real product instead of just an idea living inside someone's head.
-
-The commentary and translations are genuinely fast now (they were super buggy and slow before), the calendar had a huge glow-up, and every page has a real link that opens back up exactly the way you left it.
-
-The whole thing was built by me, end to end. Yes, ofc I used AI to help, and without it this would've taken years. But it has a real test suite, real security practices, accessibility support, full legal docs and a copyright license. It's not a prototype held together by hopes and prayers.
-
-## Want to try it?
-
-Go to [shelah.org](https://shelah.org) and:
-
-- Ask it an actual halacha question and see if you get a real answer with sources instead of something vague and wrong. (If you're not Jewish, ask it something you've wondered about the Old Testament or Judaism in general!)
-- Open a Torah portion and look at the commentaries, or tap a word to see its translation.
-- Switch the site to Hebrew and see if anything breaks.
-- Try it on your phone.
-- Check the prayer times for where you are, and poke around the calendar.
-- Go absolutely bananas!
-
-If anything at all is broken, email me at **contact@shelah.org** and I'll try my best to fix it as soon as I can.
-
-## How the AI works (and how it stays in its lane) (Skip this if ur not into boring coding stuff)
-
-The `/ask` endpoint runs a retrieval pipeline: before the model sees your question at all, `backend/rag.py` pulls in live Sefaria results, the 13-community customs data, and your own saved context (if you're signed in). Gemini is the main model (`gemini-3.5-flash-lite`), and Claude (`claude-haiku-5-5`) answers when Gemini fails, times out, or is paused. After two real Gemini errors, Gemini is paused for 45 minutes and Claude answers alone (`backend/claude.py`). Both get the exact same guardrails, and there are tests that make sure that stays true.
-
-On top of that there's a tool-use layer (`backend/ai_tools.py`, 22 tools) so the AI can go fetch texts, zmanim, calendar dates, and Hebrew-date math when it actually needs them, instead of everything getting shoved into the prompt every time. It's switched on with `AI_AGENTIC_TOOLS=true` and is off by default. With it off, the AI still gets the Sefaria results, customs, and your saved context up front, just not the ability to go fetch more mid-answer. Why it's a switch: one question can turn into several tool rounds, which means several paid model calls, so it shouldn't be on until the rate limiter uses a shared store (`RATE_LIMIT_REDIS_URL`). Details in [docs/AI_TOOLS.md](docs/AI_TOOLS.md).
-
-**Where answers are allowed to come from**, in order (this is baked into the system prompt, `CORE_SYSTEM_PROMPT` in `backend/claude.py`):
-
-1. Direct, chapter-level Sefaria citations (Talmud, Tanakh, Shulchan Aruch, Mishneh Torah, the major commentaries)
-2. Broader keyword evidence from Sefaria, HebrewBooks, and Halachipedia
-3. Acharonim and modern poskim (19th–21st century responsa)
-4. The model's own knowledge, ONLY when 1–3 come up empty or clearly contradict each other
-
-A web lookup is a last resort, used only when the texts and the calendar math cannot settle a real-world fact (for example, whether a product is kosher). It runs through Anthropic's web search tool, limited to a short allow-list of Orthodox sites, and it is never allowed to be the only basis for a halachic answer. Visitors can turn it off under Web search in the chat menu.
-
-**The guardrails:**
-
-- Every answer carries a disclaimer you can't dismiss ("Please consult with your local Rabbi for a final ruling"), both in the AI window and in the reader. The AI is never allowed to claim it's a rabbi or that anything it says is a binding ruling (`NO_IMPERSONATION_DIRECTIVE`).
-- A safety classifier (`classify_safety()` in `backend/claude.py`) catches medical, mental-health/self-harm, abuse/minor-safety, and dangerous/illegal stuff, and swaps the answer for a much more prominent referral to real help.
-- Minimum age is 13+ (16+ in the EU/UK), with an age confirmation. There's also an age-appropriate output layer, so sensitive topics (like niddah) stay clinical and educational instead of explicit, without dumbing down the sourcing. The whole policy is in [docs/AGE_AND_SAFETY_POLICY.md](docs/AGE_AND_SAFETY_POLICY.md).
-- Prompt injection defenses, sanitized links in answers (after the malicious-link thing from devlog 5 :|), sitewide rate limiting, and the per-user daily budget. There's also a Turnstile bot check for anonymous asking that's built and wired up, but I currently have it switched off (`TURNSTILE_ENABLED`).
-- The full "here's what AI we use and how we handle your data" disclosure lives at [/ai-disclosure](https://shelah.org/ai-disclosure).
-
-## The stack
-
-- **Backend:** Flask + FastAPI together. FastAPI natively handles the async AI `POST /ask` pipeline and `GET /api/async/health`, and Flask handles everything else (it's mounted inside the FastAPI app, and most routes are Flask blueprints). New routes live in `backend/` as their own blueprints, not in `app.py`, which is still bigger than I'd like.
-- **Hosting:** Vercel, as one serverless function.
-- **Database:** Supabase (Postgres), with RLS so users can only see their own stuff.
-- **Auth:** Clerk.
-- **AI:** Gemini first, Claude as backup, with optional tool use (see above).
-- **Texts and calendar data:** Sefaria for texts, Hebcal for the calendar and zmanim, MyMemory / Google Translate for the translation fallback, plus the 13 community customs datasets in `customs/`.
-- **Frontend:** plain HTML/CSS/JS (ES modules), Tailwind, marked + DOMPurify for rendering AI answers safely.
-- **Keeping it alive:** Upstash Redis for the rate limiter, Turnstile for bot checks (built, currently switched off), Sentry and a Discord webhook for errors, circuit breakers on every external service, SonarCloud for code quality, and a lot of CI.
-
-### How it's wired together (ai made this part don't ask me how it all works I can't give u a clear answer unfortunately °~°)
+FastAPI (`asgi.py`) handles `/ask` and the async health check. Every other route belongs to a Flask app (`app.py`) mounted inside it, mostly as blueprints in `backend/`.
 
 ```
 Browser
   |
-  v
-Vercel (catch-all route → asgi.py)
+Vercel: static files from the CDN, everything else to asgi.py
   |
-  v
-asgi.py  (FastAPI app)
-  |-- async /ask pipeline (auth → rate limit → budget check → RAG / tools → AI → response)
-  |-- WSGIMiddleware → Flask app (app.py)
-        |-- HTML pages + /api/* endpoints
-        |-- backend/ blueprints for each area of the site
-              |
-              |-- Supabase    (preferences, bookmarks, conversations, ask history,
-              |                community knowledge, ai_usage_log)
-              |-- Sefaria API (texts, search, library tree)
-              |-- Hebcal API  (calendar, zmanim, parashah)
-              |-- Gemini      (main AI)
-              |-- Claude      (backup AI)
-              |-- MyMemory / Google Translate (translation fallback)
+asgi.py (FastAPI)
+  |-- /ask: limits -> retrieval and tools -> model -> response
+  |-- app.py (Flask): pages and /api/* through backend/routes_*.py
+        |
+        |-- Supabase: preferences, bookmarks, conversations, history, usage log
+        |-- Upstash Redis: rate limits and shared cache
+        |-- Sefaria: texts, search, library
+        |-- Hebcal: calendar and zmanim
+        |-- Gemini and Claude: answers
+        |-- MyMemory and Google Translate: translation fallback
 ```
 
-The full breakdown is in [docs/SERVICE_ARCHITECTURE.md](docs/SERVICE_ARCHITECTURE.md). The important pieces:
+Clerk handles sign-in. Errors go to Sentry and a Discord webhook. The frontend is plain HTML, CSS, and JavaScript modules with Tailwind, and has no framework.
 
-| File | What it does |
+| Path | Purpose |
 |---|---|
-| `app.py` | The Flask app: page routes, middleware, and wiring up the blueprints |
-| `asgi.py` | FastAPI wrapper that owns the async `/ask` pipeline and mounts Flask |
-| `backend/ask_pipeline.py` | The `/ask` flow itself, including the agentic tool loop |
-| `backend/ai_tools.py` | The AI's tool registry |
-| `backend/claude.py` | Model calls (Gemini first, Claude backup), prompts, safety classifier |
-| `backend/rag.py` | Builds the context the AI gets before answering |
-| `backend/auth.py` | Clerk JWT verification |
-| `backend/sefaria.py`, `backend/sefaria_library.py` | Sefaria client, library tree, text browsing |
-| `backend/calendar_service.py`, `backend/zmanim_engine.py` | Calendar, Daf Yomi, and zmanim math |
-| `backend/customs.py` | Loads and matches community customs |
-| `backend/cost_meter.py`, `backend/cost_gates.py` | AI spend tracking and the daily budget checks |
-| `backend/rate_limit.py` | The sitewide rate limiter (with its own circuit breaker) |
-| `backend/health_check.py` | Circuit breakers for external APIs |
-| `backend/cache.py`, `backend/cache_policy.py` | The shared caching layer and browser cache headers |
-| `backend/turnstile.py` | Bot check for anonymous `/ask` (off in production for now) |
-| `backend/routes_*.py` | Blueprints: library, calendar, community, prayers, user, privacy, conversations, siddur, answer sharing, feedback, legal, webhooks, devtools, and the deep-link paths |
+| `backend/ask_pipeline.py`, `backend/claude.py` | The `/ask` flow, model calls, prompts, and safety classifier |
+| `backend/rag.py`, `backend/ai_tools.py` | Context retrieval and the AI's tools |
+| `backend/sefaria.py`, `backend/sefaria_library.py` | Sefaria client and library tree |
+| `backend/calendar_service.py`, `backend/zmanim_engine.py` | Calendar and prayer times |
+| `backend/customs.py`, `customs/` | Community customs code and data |
+| `backend/auth.py` | Clerk token verification |
+| `backend/rate_limit.py`, `backend/cost_gates.py`, `backend/cost_meter.py` | Rate limits, AI budgets, and usage records |
+| `backend/cache.py`, `backend/cache_policy.py` | Shared cache and HTTP cache headers |
+| `backend/health_check.py` | Circuit breakers for outside services |
+| `templates/`, `static/` | Pages, scripts, styles, and the service worker |
+| `locales/` | Interface translations |
+| `scripts/` | Build and maintenance scripts, with SQL in `scripts/sql/` |
+| `tests/`, `tests_js/` | Python and JavaScript tests |
 
-## Running it locally (YES YOU TOO CAN RUN IT YOURSELF)
+[docs/SERVICE_ARCHITECTURE.md](docs/SERVICE_ARCHITECTURE.md) has the full description.
 
-You'll need Python 3.14 (that's what CI runs and what the lockfiles are built against, pinned in `.python-version`; 3.12+ might work but I haven't checked), plus your own Clerk project, Supabase project, and a Gemini and/or Anthropic API key.
+## Run it locally
+
+You need Python 3.14, Node.js for the frontend build and tests, a Clerk project, a Supabase project, and a Gemini or Anthropic API key.
 
 ```bash
 git clone https://github.com/akivayevdayev-debug/Shelah.git
@@ -248,39 +131,35 @@ source .venv/bin/activate      # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 cp .env.example .env           # then fill in your keys
+uvicorn asgi:app --reload --port 5002
 ```
 
-Every environment variable (required vs optional, defaults, what each one does) is documented in [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md). The ones you actually need to get going: `FLASK_SECRET_KEY`, `GEMINI_API_KEY` and/or `ANTHROPIC_API_KEY`, `CLERK_PUBLISHABLE_KEY`, `CLERK_JWT_ISSUER`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY`.
+Set at least these in `.env`:
 
-Heads up: `.env.example` is for local dev (`CLERK_ENFORCE_AUTH=false`), so don't ship it to production as-is. In the code, auth enforcement defaults to on when it runs on Vercel, but shelah.org sets `CLERK_ENFORCE_AUTH=false` on purpose, so anonymous asking is open there by design. You only need to sign in for the account stuff (bookmarks, saved preferences, conversations, answer history, sharing, and data export/delete); the exact list is in [docs/API.md](docs/API.md). Decide that one deliberately for your own deploy, and set `DAILY_BUDGET_USD` and `CRON_SECRET` yourself before a real deploy. And never commit real keys (ask me how I know °~°).
+- `FLASK_SECRET_KEY`
+- `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, or both
+- `CLERK_PUBLISHABLE_KEY` and `CLERK_JWT_ISSUER`
+- `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY`
 
-Then run it:
-
-```bash
-uvicorn asgi:fastapi_app --reload     # same setup as Vercel, runs on :8000
-# or
-python3 app.py                        # plain Flask, no async /ask, runs on :5001
-```
+[docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) lists every variable and its default. `python3 app.py` runs Flask alone on port 5001, without `/ask`.
 
 ## Tests
 
 ```bash
 pip install -r requirements-dev.txt
+npm install
+
 pytest
+npm test
 ```
 
-Right now that's 6,141 Python tests at about 99% `backend/` coverage, plus 1,738 JS tests (`npm test`, which is `node --test tests_js/*.test.js`).
+The tests run offline with outside services mocked, so they need no real keys. The build fails if coverage of `backend/` drops below 85%.
 
-- **Fully offline.** `tests/conftest.py` sets fake credentials and turns off auth enforcement, so everything external (Sefaria, Hebcal, Clerk, Supabase, Gemini, Anthropic) is mocked and you don't need any real keys.
-- **Coverage gate.** `pytest.ini` fails the build if `backend/` coverage drops under 85%. That number only goes up, never down.
-- **Golden-master rule.** Before I move or refactor anything, I write a test that pins down what it does *right now*, make sure it passes on the old code, then make the change and make sure the same test still passes. (Unless the whole point of the change is fixing that exact behavior, in which case the test gets flipped on purpose.) That's how I pulled a ton of code out of `app.py` into `backend/` without breaking stuff.
-- **CI** (`.github/workflows/ci.yml`) runs the whole suite with coverage, plus `ruff`, `pre-commit` with gitleaks + bandit for secrets and security, `pip-audit` for vulnerable dependencies (all three block the build), JS tests, a pa11y WCAG 2.1 AA scan of the main and legal pages in both light and dark mode, and SonarCloud. There's also a manually-triggered RLS check (`rls-verify.yml`) that makes sure the database access rules are still doing their job.
+`npm run finish` runs the asset builds, lint, and both test suites before a commit. `npm run probe` checks pages in a real browser. On GitHub, CI also runs secret and dependency scans, WCAG 2.1 AA checks in light and dark themes, and SonarCloud.
 
-## Deploying
+## Deploy
 
-### Vercel (what shelah.org runs on)
-
-`vercel.json` sends every request to `asgi.py`. All the env vars go in the Vercel dashboard (Settings → Environment Variables). Vercel Cron also hits the budget-check and data-retention jobs on a schedule (that's what `CRON_SECRET` is for).
+shelah.org runs on Vercel. Set the environment variables in the Vercel dashboard, then:
 
 ```bash
 vercel link       # first time only
@@ -288,77 +167,49 @@ vercel deploy     # preview
 vercel --prod     # production
 ```
 
-### Hosting it yourself
+To host it yourself:
 
 ```bash
-uvicorn asgi:fastapi_app --host 0.0.0.0 --port 8000 --workers 4    # ASGI
-# or
-gunicorn app:app --bind 0.0.0.0:5001 --workers 4                   # WSGI (no async /ask)
+uvicorn asgi:app --host 0.0.0.0 --port 8000 --workers 4
 ```
 
-## Where everything lives
+Before a public deploy:
 
-```
-.
-├── app.py                  Flask app: pages, middleware, blueprint wiring
-├── asgi.py                 FastAPI wrapper, owns the async /ask pipeline
-├── vercel.json             Vercel routing + cron jobs
-├── requirements*.txt       Python deps (+ hash-locked *.lock.txt versions)
-│
-├── backend/                Everything server-side: AI, auth, caching, rate limits,
-│   │                       Sefaria, calendar, customs, and all the routes_*.py blueprints
-│   └── utils/              text_engine.py + search_provider.py (pulled out of app.py)
-│
-├── templates/              index.html (the main app) + about, help, glossary,
-│                           legal pages, 404
-├── static/
-│   ├── js/                 ES modules: router, reader, AI/conversation UI, zmanim, calendar...
-│   ├── css/                tokens.css (design tokens) + per-feature stylesheets
-│   ├── service-worker.js   Offline support
-│   └── manifest.webmanifest
-│
-├── customs/                The 13 community customs datasets (+ schema.json)
-├── docs/                   All the deep documentation (see below)
-├── scripts/                Utility scripts + sql/ (Supabase schema and RLS policies)
-├── tests/                  Python tests
-└── tests_js/               JS tests
-```
+- Decide on `CLERK_ENFORCE_AUTH`. `.env.example` sets it to `false` for local work. shelah.org also uses `false` so visitors can ask without an account; account features still require sign-in.
+- Set `DAILY_BUDGET_USD`, the site-wide daily limit on AI spending. It is off when unset; the per-user limit defaults to $2.
+- Set `CRON_SECRET`, which protects the daily budget and data-retention jobs in `vercel.json`.
 
-## Docs
+## Documentation
 
 | Doc | What's in it |
 |---|---|
 | [SERVICE_ARCHITECTURE.md](docs/SERVICE_ARCHITECTURE.md) | How the modules fit together and how a request flows through them |
 | [API.md](docs/API.md) | Every route: method, path, params, auth, response |
 | [ENVIRONMENT.md](docs/ENVIRONMENT.md) | Every environment variable |
-| [AI_TOOLS.md](docs/AI_TOOLS.md) | The AI's tool-use layer and all 22 tools |
+| [AI_TOOLS.md](docs/AI_TOOLS.md) | The AI's tools and how they are used |
 | [OBSERVABILITY.md](docs/OBSERVABILITY.md) | Logging, request IDs, Sentry, cost tracking, circuit breakers |
 | [FRONTEND.md](docs/FRONTEND.md) | Templates, theming, motion rules, JS module map |
-| [DATABASE.md](docs/DATABASE.md) | The Supabase schema (generated from the live database) |
-| [DEVELOPER_NOTES.md](docs/DEVELOPER_NOTES.md) | Dev notes and conventions |
-| [SECURITY.md](docs/SECURITY.md) | Security findings: secrets, RLS, CSP, dependencies, input validation, auth, and how to report a vulnerability |
+| [DATABASE.md](docs/DATABASE.md) | The Supabase schema and access rules |
+| [DEVELOPER_NOTES.md](docs/DEVELOPER_NOTES.md) | A map of the code, local setup, and troubleshooting |
+| [SECURITY.md](docs/SECURITY.md) | Security controls, open items, and how to report a vulnerability |
 | [PRIVACY_OPERATIONS.md](docs/PRIVACY_OPERATIONS.md) | Account deletion flow, data retention, GDPR records, breach response |
 | [DPIA.md](docs/DPIA.md) | Data Protection Impact Assessment for the AI |
 | [RUNBOOKS.md](docs/RUNBOOKS.md) | Deploying, rolling back, incidents, backups, spend guardrails |
 | [AGE_AND_SAFETY_POLICY.md](docs/AGE_AND_SAFETY_POLICY.md) | Age policy and the age-appropriate AI output layer |
-| [LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) | The launch checklist, checked off against real evidence |
+| [LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) | Launch requirements and their status |
 | [ACCESSIBILITY_AUDIT.md](docs/ACCESSIBILITY_AUDIT.md) | WCAG 2.1 AA color-contrast audit, light and dark |
-| [CONTENT_QA.md](docs/CONTENT_QA.md) | How religious accuracy gets reviewed, and the "not rabbinically supervised" disclosure |
+| [CONTENT_QA.md](docs/CONTENT_QA.md) | How religious accuracy is reviewed |
 
-Old docs from earlier versions of the project are in [docs/archive/](docs/archive/). I kept them instead of deleting them. There's also a [CHANGELOG.md](CHANGELOG.md) if you want the version-by-version history.
+The [changelog](CHANGELOG.md) lists changes over time.
 
 ## Contributing
 
-It's just me right now, so there isn't a big contribution process, but issues, bug reports, and small PRs are totally welcome! [CONTRIBUTING.md](CONTRIBUTING.md) has the dev setup, how to run the tests, and the coding rules this repo follows (`.agents/ENGINEERING_RULES.md`). Everyone's expected to follow the [code of conduct](CODE_OF_CONDUCT.md) (adapted from the Contributor Covenant v2.1). Basically, be nice.
+Issues and small pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, tests, and coding rules, and the [code of conduct](CODE_OF_CONDUCT.md) applies.
 
-## Found a security issue?
+Please report security problems by email, not in a public issue. The address is in [docs/SECURITY.md](docs/SECURITY.md) under "Reporting a vulnerability."
 
-Please **don't** open a public issue for it. Email the address in [docs/SECURITY.md](docs/SECURITY.md) (under "Reporting a vulnerability") with the details and, if you can, how to reproduce it. That file also shows up in this repo's Security tab.
+## License
 
-## License and credits
+The code is [MIT licensed](LICENSE). The text, branding, and media on the Sh'elah site are © 2026, all rights reserved.
 
-- **My code:** [MIT licensed](LICENSE).
-- **The website's content:** all the text, branding, and media on the Sh'elah site are © 2026, all rights reserved.
-
-Sh'elah uses and shows a lot of third-party content that keeps its own license, and my MIT license **doesn't** relicense any of it: Sefaria (a mix of CC0, CC-BY, CC-BY-NC, and public domain, depending on the text), Hebcal, Wikipedia (CC-BY-SA), Halachipedia and HebrewBooks, the SILEOT font, and MIT-licensed libraries like Tailwind CSS, marked, and DOMPurify. Full attributions are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-
+Third-party content keeps its own license, and the MIT license does not cover it. That includes texts from Sefaria (CC0, CC-BY, CC-BY-NC, or public domain, depending on the text), Hebcal, Wikipedia (CC-BY-SA), Halachipedia, HebrewBooks, and the fonts and libraries the site uses. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

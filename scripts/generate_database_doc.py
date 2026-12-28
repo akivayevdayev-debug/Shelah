@@ -179,7 +179,7 @@ def render_doc(snapshot: dict, *, project_ref: str, generated_on: str) -> str:
         "workflow adoption was considered and deliberately deferred). "
         "Schema changes are hand-pasted `.sql` files, run once in the Supabase SQL "
         "editor: base tables/functions live in `scripts/sql/`, additive `ALTER`s live in "
-        "`scripts/migrate_*.sql`. There is no migration-tracking table, ordering "
+        "`scripts/sql/migrate_*.sql`. There is no migration-tracking table, ordering "
         "convention, or rollback SQL — this generated doc plus each file's own header "
         "comment (provenance, dependencies) is the closest thing to one.",
         "",

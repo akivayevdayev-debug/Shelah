@@ -40,22 +40,6 @@ def resolve_minhag(value) -> str:
     return normalize_minhag(value) or DEFAULT_MINHAG
 
 
-def follows_sephardi_haftarah(minhag) -> bool:
-    return resolve_minhag(minhag) != ASHKENAZI
-
-
-def haftarah_for(leyning, minhag) -> str | None:
-    """The haftarah this community reads from one Hebcal `leyning` object."""
-    if not isinstance(leyning, dict):
-        return None
-    if follows_sephardi_haftarah(minhag):
-        sephardic = leyning.get("haftarah_sephardic")
-        if isinstance(sephardic, str) and sephardic.strip():
-            return sephardic.strip()
-    value = leyning.get("haftarah")
-    return value.strip() if isinstance(value, str) and value.strip() else None
-
-
 def sefaria_custom(minhag) -> str:
     """The `custom` value Sefaria's calendars API takes for this community."""
     return _SEFARIA_CUSTOM[resolve_minhag(minhag)]

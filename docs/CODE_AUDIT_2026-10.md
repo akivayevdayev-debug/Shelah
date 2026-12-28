@@ -167,12 +167,9 @@ These are not fixed because they are unprovable from here or are a design call.
 
 ### O6 (LOW): dead code that has tests
 
-Production never calls these; deleting each means deleting its tests, so I left them:
+Production never calls these; deleting each means deleting its tests, so I left them (three were removed on 2026-12-27 and are no longer listed):
 
-- `ask_pipeline._build_agentic_system_text`
 - `claude.get_dispatchable_models`, `claude._get_client`
-- `device_identity.is_device_owner`
-- `siddur_data.find_by_ref`
 - `siddur_lines.build_lines`, `siddur_lines.english_is_aligned`
 - `search_provider._match_corpus`, `search_provider._build_last_resort_web_sources`
 - `text_engine._format_ui_answer`

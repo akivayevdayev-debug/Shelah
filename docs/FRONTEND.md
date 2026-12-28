@@ -1,6 +1,6 @@
 # Frontend architecture
 
-**Status (2026-10-02):** a single-page shell, `templates/index.html` (about 2,800 lines of markup) with its classic main script `static/js/shell.js` (about 12,200 lines), plus 31 ES and classic modules under `static/js/`, 16 stylesheets under `static/css/` (plus the legacy `static/style.css`), and a service worker. Sources are served as written, with content-hashed URLs from an import map, unless the committed build in `static/min/` is current for them (§1, "The minified build"), in which case the page ships that instead. Tests: `npm test` runs `node --test tests_js/*.test.js` (31 test files, one per module family).
+**Status (2026-12-27):** a single-page shell, `templates/index.html` (about 2,800 lines of markup) with its classic main script `static/js/shell.js` (about 15,400 lines), plus the ES and classic modules under `static/js/`, the stylesheets under `static/css/` (plus the legacy `static/style.css`), and a service worker. Sources are served as written, with content-hashed URLs from an import map, unless the committed build in `static/min/` is current for them (§1, "The minified build"), in which case the page ships that instead. Tests: `npm test` runs `node --test tests_js/*.test.js`.
 
 The shell is migrating, one feature at a time, from its classic main script, `static/js/shell.js` (a deferred file; it was inline in `index.html` until 2026-10-13, ~600 KB of the HTML parsed ahead of the first paint), to modules. `shell.js` still owns the reader, the library tree, view switching and the settings menus; everything newer (conversations, routing, stored answers, the siddur, the calendar detail card, citations) lives in modules.
 
@@ -233,13 +233,13 @@ The single source of truth, loaded before every other sheet.
 | Loading | `--load-skeleton-base`, `--load-skeleton-highlight`, `--load-skeleton-shimmer` |
 | Calendar | `--cal-event-holiday`, `--cal-event-shabbat`, … (kept in step with the backend's Hebcal colour palette) |
 | Geometry | `--radius-xs` to `--radius-full`, `--sp-1` to `--sp-12` (a 4 px / 8 px grid), `--shadow-sm/md/lg` |
-| Type | `--text-xs` to `--text-3xl` (fluid `clamp()` sizes; these are **sizes**, not colours), `--font-serif` (Cardo), `--font-sans` (Inter), `--font-hebrew` (Ezra SIL) |
+| Type | `--text-xs` to `--text-3xl` (fluid `clamp()` sizes; these are **sizes**, not colours), `--font-serif` (Newsreader), `--font-sans` (Hanken Grotesk), `--font-hebrew-display` (Frank Ruhl Libre), `--font-hebrew` (Ezra SIL) |
 | Motion | `--motion-dur-fast/base/slow` (150 / 220 / 400 ms), `--motion-ease-out/spring/decel`, `--motion-stagger` (40 ms), `--motion-dur-view-*`, `--motion-view-shift` |
 | Glass | `--glass-bg`, `--glass-edge`, `--glass-shadow` (the translucent surfaces) |
 
 Legacy aliases (`--surface-base`, `--text-main`, `--text-muted`, `--ink`, `--paper`, `--control-*`, …) remain so untouched sheets keep working; new code uses the semantic names above.
 
-Fonts: Ezra SIL is self-hosted (`static/fonts/SILEOT.woff2`, preloaded); Cardo and Inter come from Google Fonts. Size-matched local fallback faces (`Cardo Fallback`, `Ezra SIL Fallback`) keep text from reflowing when the web fonts swap in.
+Fonts: Newsreader, Hanken Grotesk, Frank Ruhl Libre and Ezra SIL are all self-hosted in `static/fonts/`. Size-matched local fallback faces (named `... Fallback`) keep text from reflowing when the web fonts swap in.
 
 ### Motion
 

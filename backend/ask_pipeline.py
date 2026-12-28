@@ -72,14 +72,6 @@ _AGENTIC_TOOLS_PREAMBLE = (
 )
 
 
-def _build_agentic_system_text(claude_module, dynamic_system_context: str) -> str:
-    """CORE_SYSTEM_PROMPT (+ dynamic context) plus the agentic-tools preamble."""
-    system_text = claude_module.CORE_SYSTEM_PROMPT
-    if dynamic_system_context:
-        system_text = f"{claude_module.CORE_SYSTEM_PROMPT}\n\n{dynamic_system_context}"
-    return f"{system_text}\n\n{_AGENTIC_TOOLS_PREAMBLE}"
-
-
 def _build_agentic_system_blocks(claude_module, dynamic_system_context: str) -> list[dict[str, Any]]:
     """The agentic system prompt as cache-friendly blocks: the fixed prompt and the
     tools preamble first, ending in the cache breakpoint, then the per-request

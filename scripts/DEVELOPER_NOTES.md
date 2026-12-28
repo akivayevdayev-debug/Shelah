@@ -30,7 +30,6 @@ What each script does and what it needs. [`README.md`](README.md) classifies the
 | `recompute_ai_usage_log_cost.py` | One-off backfill that recomputes historical `ai_usage_log.cost_usd` under the current price table. Mutates ledger rows, so it is not wired into any pipeline: run the dry run first and review it |
 | `a11y_dark_scan.js` | The dark-theme half of the WCAG 2.1 AA gate (`pa11y-ci` only exercises light). Run by `npm run test:a11y:dark` and by CI |
 | `merge_lcov.py` | Folds duplicate per-file records in Node's lcov output into one each, so SonarCloud reads JS coverage correctly (`npm run test:coverage`) |
-| `check_prompt_doc_sync.py` | The advisory pre-commit report that compares status claims in `claude_code_prompts.md` with `plan.md`. It never blocks a commit |
 
 ## SQL
 

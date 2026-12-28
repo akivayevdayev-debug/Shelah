@@ -397,10 +397,10 @@ needs the operator's explicit go-ahead given it touches production.
 
 **Pre-deploy:**
 
-- [ ] `pytest -q` green locally (full suite, 4,700 tests; the 85% coverage
+- [ ] `pytest -q` green locally (full suite; the 85% coverage
       floor in `pytest.ini` fails the run if it drops). Use the project
       virtualenv (`.venv/bin/python -m pytest`), not the system Python.
-- [ ] `npm test` green locally (628 frontend tests).
+- [ ] `npm test` green locally.
 - [ ] `ruff check .` clean. CI's ruff step (`.github/workflows/ci.yml`)
       is blocking, so a finding fails the build, but running it locally
       first saves the round trip.
