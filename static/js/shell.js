@@ -6886,18 +6886,25 @@ function hasParenthetical(text) {
         }
 
         // Whether the card's text is taller than its three-line preview.
-        function syncCardMoreButton(card) {
+        function syncCardMoreButton(card, measured) {
             const button = card.querySelector('[data-cm-action="more"]');
             const body = card.querySelector('[data-cm-body]');
             if (!button || !body) return;
             const expanded = card.dataset.cmState === 'expanded';
-            const height = body.scrollHeight;
+            const height = measured ?? body.scrollHeight;
             // No layout (or not yet laid out): a preview may be cut, so offer
             // the button; an open card has nothing to fold back.
             const overflows = height ? height > COMMENTARY_PREVIEW_PX + 4 : !expanded;
             button.hidden = !overflows;
             button.setAttribute('aria-expanded', String(expanded));
             button.textContent = t(expanded ? 'shell.show_less' : 'shell.read_more');
+        }
+
+        // Several cards at once: every height is read before any button is
+        // written, so the page lays out once instead of once per card.
+        function syncCardMoreButtons(cards) {
+            const heights = cards.map((card) => card.querySelector('[data-cm-body]')?.scrollHeight ?? 0);
+            cards.forEach((card, index) => syncCardMoreButton(card, heights[index]));
         }
 
         function paintCommentaryCard(card, data) {
@@ -7039,10 +7046,11 @@ function hasParenthetical(text) {
             const root = selectionInsightsBody?.querySelector('[data-cm-root]');
             const target = commentaryByKey(root, '.cm-card', key);
             if (!root || !target) return;
-            root.querySelectorAll('.cm-card').forEach((card) => {
+            const cards = Array.from(root.querySelectorAll('.cm-card'));
+            cards.forEach((card) => {
                 card.dataset.cmState = card === target ? 'expanded' : 'preview';
-                syncCardMoreButton(card);
             });
+            syncCardMoreButtons(cards);
             root.querySelectorAll('.cm-chip').forEach((chip) => {
                 const pressed = chip.dataset.cmKey === key;
                 chip.setAttribute('aria-pressed', String(pressed));
