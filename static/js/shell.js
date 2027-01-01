@@ -6907,7 +6907,7 @@ function hasParenthetical(text) {
             cards.forEach((card, index) => syncCardMoreButton(card, heights[index]));
         }
 
-        function paintCommentaryCard(card, data) {
+        function paintCommentaryCard(card, data, { measure = true } = {}) {
             if (!card?.isConnected || !data) return;
             const ref = card.dataset.cmRef;
             const passages = commentaryLinkedPassages.get(ref);
@@ -6920,7 +6920,7 @@ function hasParenthetical(text) {
             body.innerHTML = renderInlineCommentaryLines(data, passages);
             body.setAttribute('aria-busy', 'false');
             card.dataset.cmLoaded = '1';
-            syncCardMoreButton(card);
+            if (measure) syncCardMoreButton(card);
         }
 
         // Fetch one card's text (the plain text first so it paints at once, the
@@ -6997,10 +6997,14 @@ function hasParenthetical(text) {
             commentaryCardObserver?.disconnect();
 
             const cards = () => Array.from(root.querySelectorAll('.cm-card'));
-            const paintCached = () => cards().forEach((card) => {
-                const cached = card.dataset.cmLoaded ? null : commentaryCached(card.dataset.cmRef);
-                if (cached) paintCommentaryCard(card, cached);
-            });
+            const paintCached = () => {
+                const painted = cards().filter((card) => {
+                    const cached = card.dataset.cmLoaded ? null : commentaryCached(card.dataset.cmRef);
+                    if (cached) paintCommentaryCard(card, cached, { measure: false });
+                    return Boolean(cached);
+                });
+                syncCardMoreButtons(painted.filter((card) => card.isConnected));
+            };
             paintCached();
 
             const bundled = [...feed.featured]

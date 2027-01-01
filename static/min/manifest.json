@@ -85,7 +85,7 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:dabca34d77f21e906ccff61b45c851546b3ffe2939bc0d04bc4cd0632eb74ce2"
+        "source": "sha256:f6d6de7b71201a299579a9336e90faae15dc29e848bf064c5497f24a2aac2c31"
       },
       "topbar_shared.js": {
         "source": "sha256:47c58f5b5dec49c8d013a053050354bdf90ad7901ed7618607a182af1a471069"
@@ -167,7 +167,7 @@
         "js/motion.js": "ce7d9f70d652",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
-        "js/shell.js": "e38705c3c5a7",
+        "js/shell.js": "f1d4a71b63d9",
         "js/topbar_shared.js": "28be6a3af760"
       },
       "unreached": []
