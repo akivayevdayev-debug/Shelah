@@ -1297,6 +1297,16 @@
                     </p>
                 </section>
 
+                {#- The day's pasuk from the week's parasha: shell.js renderHomePasuk
+                    fills it from /api/parasha, or hides it when there is none. #}
+                <section id="homePasuk" class="home-pasuk" aria-busy="true">
+                    <div class="home-pasuk-skeleton" aria-hidden="true">
+                        <div class="sk-line"></div>
+                        <div class="sk-block"></div>
+                        <div class="sk-line"></div>
+                    </div>
+                </section>
+
                 <div class="home-main-layout grid grid-cols-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] gap-10">
                     <section>
                         <p class="home-section-label mb-5" {{ lang_attrs('home.library') }}>{{ _('home.library') }}</p>

@@ -1,0 +1,235 @@
+/* The daily pasuk pages: /parasha and /parasha/<slug>. Loaded after legal.css,
+   whose hero, text column and contents list they share. The verse is the one
+   large thing on the page; everything else is ordinary reading text. */
+
+/* A day link from the home page opens at its day: a smooth scroll down the
+   whole page on arrival takes seconds and misses, since the text above is
+   still settling. Links used inside the page keep the smooth scroll. */
+html {
+    scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:focus-within {
+        scroll-behavior: smooth;
+    }
+}
+
+.parasha-hero-he {
+    font-family: var(--font-hebrew-display);
+    font-size: var(--text-2xl);
+    line-height: 1.3;
+    color: var(--ink-secondary);
+    text-align: start;
+    direction: rtl;
+    inline-size: fit-content;
+}
+
+/* Hebrew title already is the heading. */
+html[lang="he"] .parasha-hero-he {
+    display: none;
+}
+
+.parasha-english-only {
+    margin-top: var(--sp-3);
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+}
+
+html[lang="en"] .parasha-english-only {
+    display: none;
+}
+
+/* English commentary keeps its own direction inside a right-to-left page. */
+.parasha-article [dir="ltr"] {
+    text-align: left;
+}
+
+.prose.parasha-article > h2 {
+    margin-bottom: 0;
+}
+
+.prose .parasha-aliyah {
+    margin-bottom: var(--sp-6);
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+}
+
+.prose .parasha-message {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    line-height: 1.4;
+    color: var(--ink-heading);
+    text-wrap: pretty;
+}
+
+.parasha-verse {
+    margin-block: 0 var(--sp-8);
+}
+
+.prose .parasha-verse blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-style: normal;
+    quotes: none;
+}
+
+.prose .parasha-verse-he {
+    margin-bottom: var(--sp-4);
+    font-family: var(--font-hebrew);
+    font-size: clamp(1.625rem, 1.3rem + 1.5vw, 2.25rem);
+    line-height: 1.75;
+    text-align: right;
+    color: var(--ink-heading);
+    text-wrap: pretty;
+}
+
+.prose .parasha-verse-en {
+    margin-bottom: var(--sp-2);
+    font-family: var(--font-serif);
+    line-height: 1.6;
+}
+
+.prose .parasha-verse figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--sp-3);
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+}
+
+.parasha-verse figcaption a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit-min);
+}
+
+.prose .parasha-takeaway {
+    padding-block-start: var(--sp-4);
+    border-block-start: 1px solid var(--surface-border);
+    font-weight: 600;
+    color: var(--ink-heading);
+}
+
+.parasha-sources {
+    margin-block-start: var(--sp-12);
+    border-block: 1px solid var(--surface-border);
+    font-size: var(--text-sm);
+}
+
+.parasha-sources summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--hit-min);
+    font-weight: 500;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+.parasha-sources summary::-webkit-details-marker {
+    display: none;
+}
+
+.parasha-sources summary::after {
+    content: '+';
+    font-size: var(--text-md);
+}
+
+.parasha-sources[open] summary::after {
+    content: '\2212';
+}
+
+.prose .parasha-note {
+    margin-block: var(--sp-4) var(--sp-8);
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+}
+
+.parasha-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-4);
+}
+
+.prose .parasha-pager a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: var(--hit-min);
+    color: var(--ink-heading);
+    text-decoration: none;
+    transition: color var(--motion-dur-fast) var(--motion-ease-out),
+        transform var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+.parasha-pager-next {
+    margin-inline-start: auto;
+}
+
+.parasha-pager svg:dir(rtl) {
+    transform: scaleX(-1);
+}
+
+/* ── /parasha: the five books, each parasha on its own line ── */
+
+.prose ul.parasha-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    column-gap: var(--sp-8);
+    padding: 0;
+    list-style: none;
+}
+
+.prose .parasha-list li {
+    margin: 0;
+    padding: 0;
+}
+
+.prose .parasha-list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    min-height: 3rem;
+    border-block-end: 1px solid var(--surface-border);
+    color: var(--ink-primary);
+    text-decoration: none;
+    transition: color var(--motion-dur-fast) var(--motion-ease-out),
+        transform var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+.parasha-list-he {
+    font-family: var(--font-hebrew-display);
+    color: var(--ink-secondary);
+}
+
+html[lang="he"] .parasha-list-he {
+    display: none;
+}
+
+.prose .parasha-list a:active,
+.prose .parasha-pager a:active {
+    transform: scale(0.97);
+}
+
+.parasha-list a:focus-visible,
+.parasha-pager a:focus-visible,
+.parasha-verse a:focus-visible,
+.parasha-sources summary:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .prose .parasha-list a:hover,
+    .prose .parasha-pager a:hover,
+    .parasha-sources summary:hover {
+        color: var(--accent-primary);
+    }
+}

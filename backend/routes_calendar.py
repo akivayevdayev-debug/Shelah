@@ -18,6 +18,7 @@ from backend import sefaria
 from backend.data_service import ShelahEngine
 from backend.health_check import health
 from backend.helpers import _is_same_origin_request, _coerce_int, _json_object_body
+from backend import parasha_daily
 from backend.minhag import resolve_minhag, sefaria_custom
 
 from app import (
@@ -470,6 +471,11 @@ def get_parasha():
         payload = _parasha_from_sefaria_calendar(data)
         if payload:
             payload["minhag"] = minhag
+            # The week's daily verses (checked-in text, no fetch); [] for a
+            # parasha that has not been written.
+            payload["daily"] = [
+                parasha_daily.summary(entry) for entry in parasha_daily.for_reading(payload["ref"])
+            ]
             return jsonify(payload)
     except Exception:
         pass

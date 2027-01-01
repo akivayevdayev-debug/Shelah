@@ -21,6 +21,7 @@ FOOTER_PAGES = SIBLING_PAGES + LEGAL_PAGES
 
 EVERY_LINK = [
     "/",
+    "/parasha",
     "/siddur",
     "/glossary",
     "/about",

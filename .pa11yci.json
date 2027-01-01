@@ -19,6 +19,8 @@
     "http://127.0.0.1:5001/acceptable-use",
     "http://127.0.0.1:5001/dmca",
     "http://127.0.0.1:5001/licenses",
-    "http://127.0.0.1:5001/tanakh"
+    "http://127.0.0.1:5001/tanakh",
+    "http://127.0.0.1:5001/parasha",
+    "http://127.0.0.1:5001/parasha/shemot"
   ]
 }

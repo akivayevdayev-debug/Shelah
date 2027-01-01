@@ -1962,6 +1962,7 @@ _BLUEPRINTS = [
     ("backend.routes_legal", "routes_legal"),
     ("backend.routes_privacy", "routes_privacy"),
     ("backend.routes_pages", "routes_pages"),
+    ("backend.routes_parasha", "routes_parasha"),
     ("backend.routes_feedback", "routes_feedback"),
     ("backend.routes_common_answers", "routes_common_answers"),
     ("backend.routes_suggestions", "routes_suggestions"),

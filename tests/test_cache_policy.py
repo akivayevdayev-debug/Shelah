@@ -293,7 +293,7 @@ def test_a_missing_font_is_not_cached_for_a_month(test_client):
 
 # ── HTML pages at Vercel's edge ──────────────────────────────────────────────
 
-@pytest.mark.parametrize("path", ["/", "/tanakh", "/about"])
+@pytest.mark.parametrize("path", ["/", "/tanakh", "/parasha", "/parasha/shemot", "/about"])
 def test_a_page_is_kept_long_at_the_edge(test_client, path):
     from app import HTML_EDGE_CACHE_CONTROL
 

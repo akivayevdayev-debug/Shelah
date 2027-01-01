@@ -287,7 +287,7 @@ class TestLlmsTxtRoute:
 
         llms_urls = set(re.findall(r"\]\((https://[^)]+)\)", llms_body))
         sitemap_urls = set(re.findall(r"<loc>(.*?)</loc>", sitemap_body))
-        library = re.compile(r"^https://shelah\.org/(text|prayer|community|siddur)/")
+        library = re.compile(r"^https://shelah\.org/(text|prayer|community|siddur|parasha)/")
         site_pages = {url for url in sitemap_urls if not library.match(url)}
 
         assert site_pages <= llms_urls
@@ -300,7 +300,7 @@ class TestLlmsTxtRoute:
 
         llms_body = test_client.get("/llms.txt").get_data(as_text=True)
         sitemap_urls = set(re.findall(r"<loc>(.*?)</loc>", test_client.get("/sitemap.xml").get_data(as_text=True)))
-        library = re.compile(r"^https://shelah\.org/(text|prayer|community|siddur)/")
+        library = re.compile(r"^https://shelah\.org/(text|prayer|community|siddur|parasha)/")
         linked = [u for u in re.findall(r"\]\((https://[^)]+)\)", llms_body) if library.match(u)]
         assert linked
         assert set(linked) <= sitemap_urls
@@ -325,7 +325,7 @@ class TestNewPagesLinkToLegalFooter:
     the cross-linking convention tests/test_routes_legal.py enforces for the
     legal pages themselves."""
 
-    NEW_PAGES = ["/about", "/help", "/glossary", "/tanakh"]
+    NEW_PAGES = ["/about", "/help", "/glossary", "/tanakh", "/parasha"]
     LEGAL_PATHS = [
         "/terms", "/privacy", "/ai-disclosure", "/acceptable-use",
         "/dmca", "/accessibility", "/licenses",

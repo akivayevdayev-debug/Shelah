@@ -23,7 +23,7 @@ from app import (
     CLERK_ENFORCE_AUTH,
     SIDDUR_SECTION_MAP,
 )
-from backend import i18n, page_meta, siddur_data
+from backend import i18n, page_meta, parasha_daily, siddur_data
 from backend.helpers import COMMUNITIES
 
 routes_pages = Blueprint("pages", __name__)
@@ -33,9 +33,7 @@ routes_pages = Blueprint("pages", __name__)
 _SITE_BASE_URL = page_meta.SITE_BASE_URL
 
 # The site's own pages -- no /ask (personalized/dynamic), no
-# devtools/api. A parasha page is NOT included here because no crawlable HTML
-# parasha page exists yet (only the JSON /api/parasha endpoint) -- see the
-# deferred write-up. /llms.txt lists these; /sitemap.xml adds the library's
+# devtools/api. /llms.txt lists these; /sitemap.xml adds the library's
 # content pages (_library_sitemap_paths) now that each has its own canonical
 # (audit U-1).
 _SITEMAP_PATHS = [
@@ -44,6 +42,7 @@ _SITEMAP_PATHS = [
     ("/help", "monthly", "0.6"),
     ("/glossary", "monthly", "0.6"),
     (page_meta.TANAKH_HUB_PATH, "monthly", "0.7"),
+    (parasha_daily.HUB_PATH, "monthly", "0.7"),
     ("/terms", "yearly", "0.3"),
     ("/privacy", "yearly", "0.3"),
     ("/ai-disclosure", "yearly", "0.3"),
@@ -114,6 +113,8 @@ def _library_sitemap_paths():
         if len(service["sections"]) > 1:
             for section in service["sections"]:
                 yield siddur_data.siddur_path(siddur_data.DEFAULT_RITE, service["slug"], section["slug"]), "yearly", "0.5"
+    for entry in parasha_daily.entries():
+        yield parasha_daily.path(entry["slug"]), "yearly", "0.6"
     for name in sorted(COMMUNITIES):
         yield page_meta.community_path(name), "monthly", "0.5"
 
@@ -376,6 +377,7 @@ _LLMS_PAGES = {
     "/help": ("About", "Help", "How to ask a good question, what the answer modes mean, reader features like Shul Mode and bookmarks, and a tour of the calendar and zmanim."),
     "/glossary": ("About", "Glossary", "Halachic terms such as kezayit, muktzeh and eruv, defined the way the AI assistant defines them."),
     page_meta.TANAKH_HUB_PATH: ("Library", "Tanakh chapters", "Every chapter of the Hebrew Bible, book by book, each linking to its Hebrew and English text."),
+    parasha_daily.HUB_PATH: ("Library", "Daily parasha", "A pasuk for every day of the week from each parasha, one from each aliyah, with the classic commentators."),
     "/ai-disclosure": ("About", "AI disclosure", "Which AI models are used, how retrieval works, the risk of hallucination, and what the AI does not do."),
     "/terms": (_LEGAL_SECTION, "Terms of service", "The rules, disclaimers and legal terms for using the service."),
     "/privacy": (_LEGAL_SECTION, "Privacy policy", "What data is collected, how it is used, who it is shared with, and your rights."),

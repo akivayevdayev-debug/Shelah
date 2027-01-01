@@ -225,5 +225,8 @@
   "reader_ask_qq_explain": "Explica de forma sencilla estas palabras de {ref}: qué dicen y qué significan.",
   "reader_ask_qq_words": "Traduce estas palabras de {ref} palabra por palabra, con el significado de cada una.",
   "reader_ask_qq_commentaries": "¿Qué dicen los principales comentaristas sobre estas palabras de {ref} y en qué difieren?",
-  "reader_ask_qq_study": "Prepara una breve guía de estudio de estas palabras de {ref}: las ideas clave, preguntas para debatir y fuentes para seguir."
+  "reader_ask_qq_study": "Prepara una breve guía de estudio de estas palabras de {ref}: las ideas clave, preguntas para debatir y fuentes para seguir.",
+  "pasuk_of_the_day": "Versículo del día",
+  "read_the_commentary": "Leer el comentario",
+  "also_this_week": "También esta semana: {name}"
 }

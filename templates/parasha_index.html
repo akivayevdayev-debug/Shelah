@@ -1,0 +1,67 @@
+{% from "components/icons.html" import phosphor %}
+<!DOCTYPE html>
+<html lang="{{ html_lang() }}" dir="{{ html_dir() }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ meta_text('parasha.hub_subtitle') }}">
+    <title {{ lang_attrs('page_meta.parasha_hub_title') }}>{{ _('page_meta.parasha_hub_title') }}</title>
+    <link rel="canonical" href="https://shelah.org/parasha">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ meta_text('page_meta.parasha_hub_title') }}">
+    <meta property="og:description" content="{{ meta_text('parasha.hub_subtitle') }}">
+    <meta property="og:url" content="https://shelah.org/parasha">
+    <meta name="theme-color" content="#f3ede0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
+    {% include 'components/theme_bootstrap.html' %}
+    {{ locale_head() }}
+    <meta property="og:image" content="https://shelah.org/static/og-image.png?v=3">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://shelah.org/static/og-image.png?v=3">
+    {% include 'components/app_icons.html' %}
+    <link rel="stylesheet" href="{{ asset_url('css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('style.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/tailwind.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/legal.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/parasha.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/site-footer.css') }}">
+</head>
+
+<body class="font-sans min-h-screen overflow-x-hidden flex flex-col">
+    <a href="#mainContent" class="skip-to-content" {{ lang_attrs('common.skip_to_main_content') }}>{{ _('common.skip_to_main_content') }}</a>
+
+    {% include 'components/legal_topbar.html' %}
+
+    <section class="legal-hero" aria-labelledby="heroTitle">
+        <div class="legal-toolbar">
+            <a href="/" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('parasha.back_to_shelah') }}>{{ _('parasha.back_to_shelah') }}</span></a>
+        </div>
+        <h1 id="heroTitle" {{ lang_attrs('parasha.daily_parasha') }}>{{ _('parasha.daily_parasha') }}</h1>
+        <p class="subtitle" {{ lang_attrs('parasha.hub_subtitle') }}>{{ _('parasha.hub_subtitle') }}</p>
+    </section>
+
+    <main id="mainContent" class="flex-1">
+        <article class="main-container prose prose-sm">
+            {% for book, entries in books %}
+            <section aria-labelledby="book-{{ book | lower }}">
+                <h2 id="book-{{ book | lower }}" {{ daily.book_attrs(book) }}>{{ daily.book_now(book) }}</h2>
+                <ul class="parasha-list">
+                    {%- for entry in entries %}
+                    <li><a href="{{ daily.path(entry.slug) }}">
+                        <span class="parasha-list-name" {{ daily.title_attrs(entry) }}>{{ daily.title_now(entry) }}</span>
+                        <span class="parasha-list-he" lang="he" dir="rtl" aria-hidden="true">{{ entry.title_he }}</span>
+                    </a></li>
+                    {%- endfor %}
+                </ul>
+            </section>
+            {% endfor %}
+        </article>
+    </main>
+
+    {% with current='parasha' %}{% include 'components/site_footer.html' %}{% endwith %}
+
+    {% include 'components/legal_scripts.html' %}
+</body>
+
+</html>

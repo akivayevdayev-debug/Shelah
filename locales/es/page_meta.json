@@ -22,6 +22,8 @@
   "licenses_title": "Licencias y atribución – Sh'elah",
   "notfound_description": "Página no encontrada: la página que buscas no existe en Sh'elah.",
   "notfound_title": "Página no encontrada – Sh'elah",
+  "parasha_hub_title": "La parashá de cada día – Sh'elah",
+  "parasha_page_title": "Parashat {name}: un versículo para cada día – Sh'elah",
   "prayer_description": "{name}: texto de la oración en Sh'elah, la enciclopedia de la Torá con IA.",
   "prayer_preview_in_hebrew": "Vista previa de {name} disponible en hebreo.",
   "privacy_description": "Política de privacidad de Sh'elah: qué datos recopilamos, cómo los usamos, con quién los compartimos y cuáles son tus derechos.",

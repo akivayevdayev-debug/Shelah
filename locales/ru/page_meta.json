@@ -22,6 +22,8 @@
   "licenses_title": "Лицензии и указание авторства – Sh'elah",
   "notfound_description": "Страница не найдена — такой страницы в Sh'elah нет.",
   "notfound_title": "Страница не найдена – Sh'elah",
+  "parasha_hub_title": "Недельная глава на каждый день – Sh'elah",
+  "parasha_page_title": "Глава {name}: стих на каждый день – Sh'elah",
   "prayer_description": "{name}: текст молитвы в Sh'elah — энциклопедии Торы на основе ИИ.",
   "prayer_preview_in_hebrew": "Предварительный просмотр «{name}» доступен на иврите.",
   "privacy_description": "Политика конфиденциальности Sh'elah — какие данные мы собираем, как их используем, кому передаём и какие у вас есть права.",

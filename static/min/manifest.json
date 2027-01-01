@@ -4,7 +4,7 @@
   "css": {
     "sources": {
       "css/tokens.css": "sha256:983e319b6930fe5aae190cfd50120c32df8152e2b927786eb995cda48872ddb5",
-      "style.css": "sha256:f821ce32437b4bbaf0194dbb806c7f30cd831e41b7b91f978c286e5566e56699",
+      "style.css": "sha256:a33c69f23c3903a2f2df991e577c10b422c2804de62a47d93fe2c29f88d2dd77",
       "css/typography.css": "sha256:ae12893deaf49678872f8aa886bb33e4aec29fec171bc81192d1d7e147ac6de2",
       "css/reader.css": "sha256:8370307290256a441be9147868136006a259331bd27a1dc40e573bcec4873540",
       "css/sidebar.css": "sha256:6919ec98c31ef70746ed919a1a85ead6ceb6bb5b9ff868bb8b7ff50ce0d2dada",
@@ -20,19 +20,19 @@
       "css/site-footer.css": "sha256:c77ea9d3c46f31014b1cc0235b2ae072015aa754d75c84a06cf8ad8fb44593a7",
       "css/tailwind.css": "sha256:c8ca7788104cf02b2dc677c048726c4067f3882b9958e3f376e6b24b6b7ea24e"
     },
-    "sourcesHash": "7e60ba5160643885ba5a02804c44de87da07356b2a9c77f06539ebbcd1ba6d4d",
+    "sourcesHash": "b7da68051dbaccfbc4f75905d578577fbfd651b1aacca1ad6942fed20451282c",
     "bundle": "css/app.css",
     "critical": {
       "home": {
         "file": "css/critical-home.css",
-        "sourcesHash": "7e60ba5160643885ba5a02804c44de87da07356b2a9c77f06539ebbcd1ba6d4d",
+        "sourcesHash": "b7da68051dbaccfbc4f75905d578577fbfd651b1aacca1ad6942fed20451282c",
         "routes": [
           "/"
         ]
       },
       "text": {
         "file": "css/critical-text.css",
-        "sourcesHash": "7e60ba5160643885ba5a02804c44de87da07356b2a9c77f06539ebbcd1ba6d4d",
+        "sourcesHash": "b7da68051dbaccfbc4f75905d578577fbfd651b1aacca1ad6942fed20451282c",
         "routes": [
           "/text/Genesis.1",
           "/text/Berakhot.2a"
@@ -40,7 +40,7 @@
       },
       "app": {
         "file": "css/critical-app.css",
-        "sourcesHash": "7e60ba5160643885ba5a02804c44de87da07356b2a9c77f06539ebbcd1ba6d4d",
+        "sourcesHash": "b7da68051dbaccfbc4f75905d578577fbfd651b1aacca1ad6942fed20451282c",
         "routes": [
           "/?text=Genesis.1",
           "/prayer/Shacharit",
@@ -85,7 +85,7 @@
         "source": "sha256:968aced3c444af8bc1de8da0954ad3704ee3acf4a2df7812da324e62c3890547"
       },
       "shell.js": {
-        "source": "sha256:ad130b1c1f8b4f9ccb36bc6990d759d6ae3a194b6351e0f1674b7a83465d4cda"
+        "source": "sha256:b022fc1dcb4846242bde73edf1c35fe0d3a79b478149cef0e3db7e128bc00948"
       },
       "topbar_shared.js": {
         "source": "sha256:47c58f5b5dec49c8d013a053050354bdf90ad7901ed7618607a182af1a471069"
@@ -167,7 +167,7 @@
         "js/motion.js": "ce7d9f70d652",
         "js/reveal.js": "a44a70067bf6",
         "js/sentry-init.js": "dda06e431a09",
-        "js/shell.js": "619c110c3365",
+        "js/shell.js": "d8fed45920f5",
         "js/topbar_shared.js": "28be6a3af760"
       },
       "unreached": []
@@ -200,10 +200,11 @@
       "locales/en/licenses.json": "sha256:ce8e2a972f31ca5fb21e13e0b1bf7f368cec80138a0f520b66f54466ae590202",
       "locales/en/names.json": "sha256:e11361c36ef145cb17ed35db0ef48affd5224c142d0d41ad43d641d24dbe7a13",
       "locales/en/notfound.json": "sha256:10a50290fafef5996eeea5d25c380abbfd0b6a7a32b41ae418132c7a377cc1f2",
-      "locales/en/page_meta.json": "sha256:97218b9491ad754e40d64f8681246e29998f75dc289e6c0562a9f36c456afc87",
+      "locales/en/page_meta.json": "sha256:a57c6fca4109d079116abc6817a306844b64c82519578440cfdcf380b6c8177f",
+      "locales/en/parasha.json": "sha256:141298b61efac26185f72ae48072cbe4d6ee93d81dee392c85622f8ac37de4c5",
       "locales/en/privacy.json": "sha256:48fa0127084f7fd2c2733c271c3a4a0bd9301724868a9797cdc715e584f3251e",
       "locales/en/seasonal.json": "sha256:b3f7f0f55f6a546bd7d6f6112637f28c811ce6b0999160db2a08b4fab749be52",
-      "locales/en/shell.json": "sha256:9fa1f9fd51572ae0991facb7771f74967e26e08fd9ed44b232a100f745514c9d",
+      "locales/en/shell.json": "sha256:a9b4f7fe2546ae726c4762ca1f0a147ce9f0730db9d7fb9ab7b323ee586a32c8",
       "locales/en/siddur.json": "sha256:5916d11bfb4dcd9127d877eabb4cae4cc4bc46191e6acf038f0c0178603ce9ec",
       "locales/en/siddur_day.json": "sha256:eb4231bd5b72c5a0ade051092df44c562a0e5d38f316b4a9225f9a7b3f09c10d",
       "locales/en/siddur_reader.json": "sha256:a4c51264e79561b82bbed90821aeacc3bb24903b50360f4041bfb578c2c5fa55",

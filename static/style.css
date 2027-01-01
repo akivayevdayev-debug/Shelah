@@ -3504,6 +3504,131 @@ body.mobile-panel-open {
     text-wrap: pretty;
 }
 
+/* The day's pasuk, under the week's parasha. Like the library rows below it,
+   the English sits on the left and the Hebrew on the right; on a narrow
+   screen the Hebrew comes first. The day's lesson waits on the parasha page,
+   so the library stays near the top of a phone. */
+.home-pasuk {
+    margin-block-end: var(--sp-12);
+}
+
+.home-pasuk[hidden] {
+    display: none;
+}
+
+.home-pasuk-body {
+    display: grid;
+    gap: var(--sp-3);
+    margin-block-start: var(--sp-3);
+}
+
+.home-pasuk-he {
+    font-family: var(--font-hebrew);
+    font-size: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+    line-height: 1.7;
+    text-align: right;
+    color: var(--ink-heading);
+    text-wrap: pretty;
+}
+
+.home-pasuk-en {
+    font-family: var(--font-serif);
+    font-size: var(--text-md);
+    line-height: 1.6;
+    text-align: left;
+    color: var(--ink-primary);
+    text-wrap: pretty;
+}
+
+.home-pasuk-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--sp-4);
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+}
+
+/* The text takes the skeleton's place with a short fade and no movement. */
+.home-pasuk:not([aria-busy]) .home-pasuk-body {
+    animation: shelah-overlay-in var(--motion-dur-base) var(--motion-ease-out);
+}
+
+/* As tall as the median day's verse at each width (measured over the year's
+   entries), so the library below stays put when the text arrives. */
+.home-pasuk-skeleton {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--sp-4);
+    min-block-size: max(15rem, 27rem - 30vw);
+}
+
+/* No translation in the Hebrew view. */
+html[lang="he"] .home-pasuk-skeleton {
+    min-block-size: max(11.5rem, 17rem - 14vw);
+}
+
+.home-pasuk-skeleton .sk-block {
+    block-size: auto;
+    min-block-size: 4rem;
+}
+
+/* The same columns as the library and zmanim underneath. */
+@media (min-width: 1280px) {
+    .home-pasuk-body:has(.home-pasuk-en) {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+        grid-template-rows: auto 1fr;
+        column-gap: 2.5rem;
+        row-gap: var(--sp-1);
+    }
+
+    .home-pasuk-body:has(.home-pasuk-en) .home-pasuk-he {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    html .home-pasuk-skeleton {
+        min-block-size: 11rem;
+    }
+
+    html[dir="rtl"] .home-pasuk-body:has(.home-pasuk-en) {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+    }
+
+    html[dir="rtl"] .home-pasuk-body:has(.home-pasuk-en) .home-pasuk-he {
+        grid-column: 1;
+    }
+}
+
+.home-pasuk-links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--hit-min);
+    font-weight: 500;
+    color: var(--ink-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: color var(--motion-dur-fast) var(--motion-ease-out),
+        transform var(--motion-dur-fast) var(--motion-ease-out);
+}
+
+.home-pasuk-links a:active {
+    transform: scale(0.97);
+}
+
+.home-pasuk-links a:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .home-pasuk-links a:hover {
+        color: var(--ink-link-hover);
+    }
+}
+
 /* The library reads like a shelf: each corpus's title and description take
    the colour its books are bound in, the Hebrew name stamped beside it in
    gilt, a hairline between rows. */

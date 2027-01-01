@@ -24,7 +24,7 @@ def test_glossary_page_carries_each_definition_per_language(test_client):
     assert 'data-he="נפח של זית' in html
 
 
-@pytest.mark.parametrize("path", ["/about", "/help", "/glossary", "/tanakh", "/terms", "/privacy", "/nope"])
+@pytest.mark.parametrize("path", ["/about", "/help", "/glossary", "/tanakh", "/parasha", "/parasha/shemot", "/terms", "/privacy", "/nope"])
 def test_static_pages_title_and_description_follow_the_language_switch(test_client, path):
     html = test_client.get(path).get_data(as_text=True)
     assert "<title data-en=" in html and ' data-fr="' in html and ' data-ar="' in html

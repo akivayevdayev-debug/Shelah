@@ -7980,6 +7980,7 @@ function hasParenthetical(text) {
                     enTitle,
                     heTitle,
                     minhag,
+                    daily: Array.isArray(data.daily) ? data.daily : [],
                     haftarah: haftarahRef ? { ref: haftarahRef, heTitle: String(data.haftarah.heTitle || '').trim() } : null,
                 };
                 payload.titleEn = payload.heTitle
@@ -12673,6 +12674,7 @@ function hasParenthetical(text) {
 
             applyToElement(quickLink);
             applyToElement(homeQuickLink);
+            renderHomePasuk(payload.daily);
             // Resolved: the page's English placeholder is no longer in play.
             delete homeQuickLink?.dataset.fallbackName;
             delete quickLink?.dataset.fallbackName;
@@ -12687,6 +12689,36 @@ function hasParenthetical(text) {
                 shabbatWeekLink.title = openTip;
                 shabbatWeekLink.dataset.onclickArg = ref;
             }
+        }
+
+        // Today's pasuk under the week's parasha: the entry for the reader's own
+        // weekday, Sunday first. A double parasha shows its first one and links
+        // to the other. Hidden when the week has no entry.
+        function renderHomePasuk(daily) {
+            const box = document.getElementById('homePasuk');
+            if (!box) return;
+            const [first, ...rest] = daily || [];
+            const today = first?.days?.[new Date().getDay()];
+            box.removeAttribute('aria-busy');
+            box.hidden = !today;
+            if (!today) return;
+            const nameOf = (entry) => {
+                if (isHebrewMode()) return entry.heTitle;
+                return parashaOwnName(entry.title);
+            };
+            const others = rest.map((entry) => `
+                <a href="${escapeHtml(entry.path)}#${escapeHtml(today.day)}">${escapeHtml(t('shell.also_this_week', { name: nameOf(entry) }))}</a>`).join('');
+            const english = isHebrewMode() ? '' : `
+                <p class="home-pasuk-en" lang="en" dir="ltr">${escapeHtml(today.en)}</p>`;
+            box.innerHTML = `
+                <h2 class="home-section-label">${escapeHtml(t('shell.pasuk_of_the_day'))}</h2>
+                <div class="home-pasuk-body">
+                <p class="home-pasuk-he" lang="he" dir="rtl">${escapeHtml(today.he)}</p>${english}
+                <div class="home-pasuk-links">
+                <span class="home-pasuk-ref">${escapeHtml(isHebrewMode() ? first.heTitle : `${today.ref} · JPS 1917`)}</span>
+                <a href="${escapeHtml(first.path)}#${escapeHtml(today.day)}">${escapeHtml(t('shell.read_the_commentary'))}</a>${others}
+                </div>
+                </div>`;
         }
 
         // Sets a link's text; the Hebrew name inside an English/other-language
@@ -12723,6 +12755,7 @@ function hasParenthetical(text) {
             try {
                 applyParashaLink(await fetchWeeklyParasha());
             } catch {
+                renderHomePasuk([]);
                 retryQuietly();
             }
         }

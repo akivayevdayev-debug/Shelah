@@ -225,5 +225,8 @@
   "reader_ask_qq_explain": "Explain these words from {ref} simply: what they say and what they mean.",
   "reader_ask_qq_words": "Translate these words from {ref} word by word, with the meaning of each word.",
   "reader_ask_qq_commentaries": "What do the main commentators say about these words from {ref}, and where do they differ?",
-  "reader_ask_qq_study": "Make a short study guide for these words from {ref}: the key ideas, questions to discuss and sources to look at next."
+  "reader_ask_qq_study": "Make a short study guide for these words from {ref}: the key ideas, questions to discuss and sources to look at next.",
+  "pasuk_of_the_day": "Pasuk of the day",
+  "read_the_commentary": "Read the commentary",
+  "also_this_week": "Also this week: {name}"
 }

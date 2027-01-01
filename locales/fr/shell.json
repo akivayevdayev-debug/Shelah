@@ -225,5 +225,8 @@
   "reader_ask_qq_explain": "Explique simplement ces mots de {ref} : ce qu'ils disent et ce qu'ils signifient.",
   "reader_ask_qq_words": "Traduis ces mots de {ref} mot à mot, avec le sens de chaque mot.",
   "reader_ask_qq_commentaries": "Que disent les principaux commentateurs sur ces mots de {ref}, et sur quoi divergent-ils ?",
-  "reader_ask_qq_study": "Prépare une courte fiche d'étude sur ces mots de {ref} : les idées clés, des questions à discuter et des sources à consulter ensuite."
+  "reader_ask_qq_study": "Prépare une courte fiche d'étude sur ces mots de {ref} : les idées clés, des questions à discuter et des sources à consulter ensuite.",
+  "pasuk_of_the_day": "Verset du jour",
+  "read_the_commentary": "Lire le commentaire",
+  "also_this_week": "Aussi cette semaine : {name}"
 }

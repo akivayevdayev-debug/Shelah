@@ -30,6 +30,8 @@ HTML_ROUTES = [
     "/help",
     "/glossary",
     "/tanakh",
+    "/parasha",
+    "/parasha/shemot",
     "/licenses",
     "/dmca",
     "/accessibility",

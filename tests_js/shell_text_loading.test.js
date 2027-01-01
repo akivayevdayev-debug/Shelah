@@ -1149,3 +1149,50 @@ test('Back to a verse puts its chapter back without fetching the verse alone', a
         page.close();
     }
 });
+
+// ── The day's pasuk under the week's parasha ───────────────────────────────
+
+const pasukDays = (name) => ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'shabbat']
+    .map((day) => ({ day, ref: `${name} ${day}`, he: `פסוק ${day}`, en: `<b>${day}</b> verse` }));
+const pasukEntry = (slug, title, heTitle) => ({ path: `/parasha/${slug}`, title, heTitle, days: pasukDays(title) });
+const TODAY = () => ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'shabbat'][new Date().getDay()];
+
+test('the home page shows today\'s pasuk, and links to both halves of a double parasha', async () => {
+    const page = await openPage();
+    try {
+        call(page, 'renderHomePasuk', [pasukEntry('vayakhel', 'Vayakhel', 'ויקהל'), pasukEntry('pekudei', 'Pekudei', 'פקודי')]);
+        const box = page.$('#homePasuk');
+        assert.equal(box.hidden, false);
+        assert.equal(box.hasAttribute('aria-busy'), false);
+        assert.equal(box.querySelector('.home-pasuk-he').textContent, `פסוק ${TODAY()}`);
+        assert.equal(box.querySelector('.home-pasuk-en').textContent, `<b>${TODAY()}</b> verse`, 'the text is escaped');
+        assert.deepEqual([...box.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+            [`/parasha/vayakhel#${TODAY()}`, `/parasha/pekudei#${TODAY()}`]);
+    } finally {
+        page.close();
+    }
+});
+
+test('a week with no entry hides the pasuk block', async () => {
+    const page = await openPage();
+    try {
+        for (const none of [[], undefined]) {
+            call(page, 'renderHomePasuk', none);
+            assert.equal(page.$('#homePasuk').hidden, true);
+            assert.equal(page.$('#homePasuk').hasAttribute('aria-busy'), false);
+        }
+    } finally {
+        page.close();
+    }
+});
+
+test('in Hebrew the pasuk stands without its English translation', async () => {
+    const page = await openPage({ storage: { preferredLanguage: 'he' } });
+    try {
+        call(page, 'renderHomePasuk', [pasukEntry('shemot', 'Shemot', 'שמות')]);
+        assert.equal(page.$('.home-pasuk-ref').textContent, 'שמות');
+        assert.equal(page.$('.home-pasuk-en'), null);
+    } finally {
+        page.close();
+    }
+});

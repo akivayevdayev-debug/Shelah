@@ -1,0 +1,111 @@
+{% from "components/icons.html" import phosphor %}
+<!DOCTYPE html>
+<html lang="{{ html_lang() }}" dir="{{ html_dir() }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {%- set name = daily.title_now(entry) %}
+    <meta name="description" content="{{ entry.message }}">
+    <title {{ daily.page_title_attrs(entry) }}>{{ _('page_meta.parasha_page_title', name=name) }}</title>
+    <link rel="canonical" href="{{ canonical }}">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ meta_text('page_meta.parasha_page_title', name=name) }}">
+    <meta property="og:description" content="{{ entry.message }}">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta name="theme-color" content="#f3ede0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
+    {% include 'components/theme_bootstrap.html' %}
+    {{ locale_head() }}
+    <meta property="og:image" content="https://shelah.org/static/og-image.png?v=3">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://shelah.org/static/og-image.png?v=3">
+    {% include 'components/app_icons.html' %}
+    <link rel="stylesheet" href="{{ asset_url('css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('style.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/tailwind.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/legal.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/parasha.css') }}">
+    <link rel="stylesheet" href="{{ asset_url('css/site-footer.css') }}">
+</head>
+
+<body class="font-sans min-h-screen overflow-x-hidden flex flex-col">
+    <a href="#mainContent" class="skip-to-content" {{ lang_attrs('common.skip_to_main_content') }}>{{ _('common.skip_to_main_content') }}</a>
+
+    {% include 'components/legal_topbar.html' %}
+
+    <section class="legal-hero" aria-labelledby="heroTitle">
+        <div class="legal-toolbar">
+            <a href="{{ daily.HUB_PATH }}" class="legal-back-link">{{ phosphor('arrow-left', size=16) }}<span {{ lang_attrs('parasha.all_parashot') }}>{{ _('parasha.all_parashot') }}</span></a>
+        </div>
+        <h1 id="heroTitle" {{ daily.title_attrs(entry) }}>{{ name }}</h1>
+        <p class="parasha-hero-he" lang="he" dir="rtl" aria-hidden="true">{{ entry.title_he }}</p>
+        <p class="parasha-english-only" {{ lang_attrs('parasha.english_only') }}>{{ _('parasha.english_only') }}</p>
+    </section>
+
+    {#- The days are h2s directly inside #legalDocumentBody: legal_scripts.html
+        builds the contents column (a collapsible list on phones) from them. #}
+    <main id="mainContent" class="flex-1">
+        <article id="legalDocumentBody" class="main-container prose prose-sm parasha-article">
+            <div lang="en" dir="ltr">
+                <p class="parasha-message">{{ daily.rich(entry.message) }}</p>
+                {% for paragraph in entry.body %}
+                <p>{{ daily.rich(paragraph) }}</p>
+                {% endfor %}
+                <p class="parasha-takeaway">{{ daily.rich(entry.takeaway) }}</p>
+            </div>
+
+            {% for day in entry.days %}
+            {% set day_key = ['parasha', day.day] | join('.') %}
+            {% set aliyah_key = ['parasha', 'aliyah_' ~ day.day] | join('.') %}
+            <h2 id="{{ day.day }}" {{ lang_attrs(day_key) }}>{{ _(day_key) }}</h2>
+            <p class="parasha-aliyah" {{ lang_attrs(aliyah_key) }}>{{ _(aliyah_key) }}</p>
+            <figure class="parasha-verse">
+                <blockquote>
+                    <p class="parasha-verse-he" lang="he" dir="rtl">{{ day.he }}</p>
+                    <p class="parasha-verse-en" lang="en" dir="ltr">{{ day.en }}</p>
+                </blockquote>
+                <figcaption>
+                    <a href="{{ text_path(day.text_ref) }}" title="{{ _('parasha.open_in_reader') }}">{{ day.ref }}</a>
+                    <span lang="en">JPS 1917</span>
+                </figcaption>
+            </figure>
+            <div lang="en" dir="ltr">
+                <p class="parasha-message">{{ daily.rich(day.message) }}</p>
+                {% for paragraph in day.body %}
+                <p>{{ daily.rich(paragraph) }}</p>
+                {% endfor %}
+                <p class="parasha-takeaway">{{ daily.rich(day.takeaway) }}</p>
+            </div>
+            {% endfor %}
+
+            <details class="parasha-sources">
+                <summary {{ lang_attrs('parasha.sources') }}>{{ _('parasha.sources') }}</summary>
+                <ul lang="en" dir="ltr">
+                    {% for source in entry.sources %}
+                    <li>{{ source }}</li>
+                    {% endfor %}
+                </ul>
+                {% for paragraph in entry.quoted %}
+                <p lang="en" dir="ltr">{{ paragraph }}</p>
+                {% endfor %}
+            </details>
+            <p class="parasha-note" {{ lang_attrs('parasha.about_note') }}>{{ _('parasha.about_note') }}</p>
+
+            <nav class="parasha-pager" {{ aria_attrs('parasha.more_parashot') }} aria-label="{{ _('parasha.more_parashot') }}">
+                {% if before %}
+                <a href="{{ daily.path(before.slug) }}" rel="prev">{{ phosphor('arrow-left', size=16) }}<span {{ daily.title_attrs(before) }}>{{ daily.title_now(before) }}</span></a>
+                {% endif %}
+                {% if after %}
+                <a href="{{ daily.path(after.slug) }}" rel="next" class="parasha-pager-next"><span {{ daily.title_attrs(after) }}>{{ daily.title_now(after) }}</span>{{ phosphor('arrow-right', size=16) }}</a>
+                {% endif %}
+            </nav>
+        </article>
+    </main>
+
+    {% with current='parasha' %}{% include 'components/site_footer.html' %}{% endwith %}
+
+    {% include 'components/legal_scripts.html' %}
+</body>
+
+</html>
