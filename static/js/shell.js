@@ -6886,12 +6886,12 @@ function hasParenthetical(text) {
         }
 
         // Whether the card's text is taller than its three-line preview.
-        function syncCardMoreButton(card) {
+        function syncCardMoreButton(card, measured) {
             const button = card.querySelector('[data-cm-action="more"]');
             const body = card.querySelector('[data-cm-body]');
             if (!button || !body) return;
             const expanded = card.dataset.cmState === 'expanded';
-            const height = body.scrollHeight;
+            const height = measured ?? body.scrollHeight;
             // No layout (or not yet laid out): a preview may be cut, so offer
             // the button; an open card has nothing to fold back.
             const overflows = height ? height > COMMENTARY_PREVIEW_PX + 4 : !expanded;
@@ -6900,7 +6900,14 @@ function hasParenthetical(text) {
             button.textContent = t(expanded ? 'shell.show_less' : 'shell.read_more');
         }
 
-        function paintCommentaryCard(card, data) {
+        // Several cards at once: every height is read before any button is
+        // written, so the page lays out once instead of once per card.
+        function syncCardMoreButtons(cards) {
+            const heights = cards.map((card) => card.querySelector('[data-cm-body]')?.scrollHeight ?? 0);
+            cards.forEach((card, index) => syncCardMoreButton(card, heights[index]));
+        }
+
+        function paintCommentaryCard(card, data, { measure = true } = {}) {
             if (!card?.isConnected || !data) return;
             const ref = card.dataset.cmRef;
             const passages = commentaryLinkedPassages.get(ref);
@@ -6913,7 +6920,7 @@ function hasParenthetical(text) {
             body.innerHTML = renderInlineCommentaryLines(data, passages);
             body.setAttribute('aria-busy', 'false');
             card.dataset.cmLoaded = '1';
-            syncCardMoreButton(card);
+            if (measure) syncCardMoreButton(card);
         }
 
         // Fetch one card's text (the plain text first so it paints at once, the
@@ -6990,10 +6997,14 @@ function hasParenthetical(text) {
             commentaryCardObserver?.disconnect();
 
             const cards = () => Array.from(root.querySelectorAll('.cm-card'));
-            const paintCached = () => cards().forEach((card) => {
-                const cached = card.dataset.cmLoaded ? null : commentaryCached(card.dataset.cmRef);
-                if (cached) paintCommentaryCard(card, cached);
-            });
+            const paintCached = () => {
+                const painted = cards().filter((card) => {
+                    const cached = card.dataset.cmLoaded ? null : commentaryCached(card.dataset.cmRef);
+                    if (cached) paintCommentaryCard(card, cached, { measure: false });
+                    return Boolean(cached);
+                });
+                syncCardMoreButtons(painted.filter((card) => card.isConnected));
+            };
             paintCached();
 
             const bundled = [...feed.featured]
@@ -7039,10 +7050,11 @@ function hasParenthetical(text) {
             const root = selectionInsightsBody?.querySelector('[data-cm-root]');
             const target = commentaryByKey(root, '.cm-card', key);
             if (!root || !target) return;
-            root.querySelectorAll('.cm-card').forEach((card) => {
+            const cards = Array.from(root.querySelectorAll('.cm-card'));
+            cards.forEach((card) => {
                 card.dataset.cmState = card === target ? 'expanded' : 'preview';
-                syncCardMoreButton(card);
             });
+            syncCardMoreButtons(cards);
             root.querySelectorAll('.cm-chip').forEach((chip) => {
                 const pressed = chip.dataset.cmKey === key;
                 chip.setAttribute('aria-pressed', String(pressed));
